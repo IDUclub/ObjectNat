@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v3.2.0 (2026-12-09)
+
+### Features
+
+- **accessibility**: Timetable routing on IduEdu 3.6 graphs
+  ([#27](https://github.com/IDUclub/ObjectNat/pull/27),
+  [`63b824a`](https://github.com/IDUclub/ObjectNat/commit/63b824a0fb1741325b210f7ce03d2ebff22a96ed))
+
+ObjectNat now requires IduEdu 3.6, whose graphs can carry a timetable (GTFS or
+  iduedu.generate_timetable).
+
+- get_[stepped_]graph_isochrones take departure_time, stat, max_transfers and min_transfer_min;
+  get_[stepped_]graph_coverage take the same with arrival_time. Without them the results are
+  unchanged. - get_isochrone_profile: isochrones of the same origins for a series of departure
+  times, each summarised over a window, with their area. - get_cumulative_opportunities: number (or
+  weighted sum) of opportunities within reach of every object, the cost to the nearest one, and an
+  optional opening-hours filter. - Docs: new Timetables page and example notebook (reliable
+  isochrones, daily profile, schools within reach, transfers, opening hours, transit noise by hour),
+  README sections, Russian translations. - Tests: time helpers and opening hours offline; the
+  timetable functions on a generated timetable of the test graph. The cached test graph is rebuilt
+  when it predates IduEdu 3.6. - rust/Cargo.lock follows the crate version 3.1.0.
+
+
 ## v3.1.0 (2026-11-20)
 
 ### Bug Fixes
