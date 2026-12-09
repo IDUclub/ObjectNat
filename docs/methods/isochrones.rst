@@ -86,8 +86,8 @@ Figures
 Limitations
 -----------
 
-- Travel times are those stored in the graph (``time_min``); congestion, timetables beyond the waiting times
-  modelled by IduEdu, and turn penalties are not considered.
+- Travel times are those stored in the graph (``time_min``), or taken from its timetable with ``departure_time``
+  (see :doc:`timetable`); congestion and turn penalties are not considered.
 - The polygon outside the network is an interpolation. ``"radius"`` assumes straight-line movement for at most
   ``off_network_distance`` from the streets; ``"separate"`` assumes it for the whole residual budget and therefore
   overestimates reach across blocks without paths.

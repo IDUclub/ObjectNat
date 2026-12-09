@@ -143,6 +143,19 @@ msgstr "Буфер рёбер графа для ``geometry_type=\"ways\"``, в �
 msgid "For ``geometry_type=\"radius\"``: how far from the network, in metres, a place may lie and still count as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by no more than this, so the area follows the network instead of growing into a straight-line circle around the start. ``None`` buffers by the whole remaining budget. Defaults to 150."
 msgstr "Для ``geometry_type=\"radius\"``: насколько далеко от сети, в метрах, может лежать место, чтобы считаться достигнутым. Каждый достижимый узел получает буфер радиусом в остаток бюджета, переведённый в расстояние, но не больше этого значения, поэтому территория повторяет сеть, а не разрастается в круг по прямой вокруг начальной точки. ``None`` строит буферы на весь остаток бюджета. По умолчанию 150."
 
+msgid "Arrival time at the destinations on a graph with a timetable (IduEdu 3.6+): ``\"HH:MM\"``, or a window ``(start, end)`` / ``(start, end, step_min)`` of arrivals summarised by ``stat``. Zones then show from where a destination is reached by that time. ``None`` (default) ignores the timetable and uses the mean waits stored in the graph."
+msgstr "Время прибытия к объектам на графе с расписанием (IduEdu 3.6+): ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)`` прибытий, сводимое по ``stat``. Зоны тогда показывают, откуда объект достижим к этому времени. ``None`` (по умолчанию) не учитывает расписание и использует средние ожидания, сохранённые в графе."
+
+#, python-format
+msgid "How the costs of an arrival window are combined: ``\"mean\"`` (IduEdu default), ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used with a window."
+msgstr "Как сводятся стоимости по окну прибытий: ``\"mean\"`` (по умолчанию в IduEdu), ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом, например ``85`` для стоимости, выдерживаемой в 85% случаев. Используется только с окном."
+
+msgid "Largest number of transfers between transit vehicles. ``None`` (default) sets no limit."
+msgstr "Наибольшее число пересадок между транспортными средствами. ``None`` (по умолчанию) — без ограничения."
+
+msgid "Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value."
+msgstr "Наименьшее время пересадки между транспортными средствами, минуты. ``None`` (по умолчанию) — значение IduEdu."
+
 msgid "Returns"
 msgstr "Возвращает"
 

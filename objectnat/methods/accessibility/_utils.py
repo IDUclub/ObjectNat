@@ -31,6 +31,29 @@ def node_points(urban_graph: UrbanGraph, table: pd.DataFrame) -> gpd.GeoDataFram
     return urban_graph.nodes_gdf.loc[pd.Index(table.index), ["geometry"]].join(table, how="left")
 
 
+def timetable_kwargs(
+    *,
+    departure_time=None,
+    arrival_time=None,
+    stat=None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
+) -> dict:
+    """
+    Timetable options for IduEdu searches, only those that are set.
+
+    Empty when none are set, so a search runs exactly as on a graph without a timetable.
+    """
+    options = {
+        "departure_time": departure_time,
+        "arrival_time": arrival_time,
+        "stat": stat,
+        "max_transfers": max_transfers,
+        "min_transfer_min": min_transfer_min,
+    }
+    return {name: value for name, value in options.items() if value is not None}
+
+
 def stepped_accessibility(
     urban_graph: UrbanGraph,
     *,
@@ -46,6 +69,7 @@ def stepped_accessibility(
     road_buffer_size: float,
     off_network_distance: float | None,
     reverse: bool,
+    timetable: dict | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Bands of width ``step`` of the cost to the nearest source: stepped isochrones search from the origins
@@ -68,6 +92,7 @@ def stepped_accessibility(
         cutoff=weight_value_cutoff,
         reverse=reverse,
         output="distances",
+        **(timetable or {}),
     ).sparse.to_dense()
     reachable = np.isfinite(distances)
     reachable_nodes = pd.DataFrame(

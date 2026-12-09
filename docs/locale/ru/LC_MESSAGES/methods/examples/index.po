@@ -38,6 +38,13 @@ msgstr ":doc:`coverage`"
 msgid "Coverage zones by time and distance, stepped coverage, graph-free radius coverage"
 msgstr "Зоны покрытия по времени и расстоянию, ступенчатое покрытие, покрытие по радиусу без графа"
 
+# | msgid ":doc:`viewshed`"
+msgid ":doc:`timetable`"
+msgstr ":doc:`timetable`"
+
+msgid "Graph with a generated timetable: reliable isochrones, daily profile, schools within reach, transfers, opening hours, transit noise by hour"
+msgstr "Граф со сгенерированным расписанием: надёжные изохроны, суточный профиль, достижимые школы, пересадки, часы работы, шум транспорта по часам"
+
 msgid ":doc:`calculate_od_matrix`"
 msgstr ":doc:`calculate_od_matrix`"
 

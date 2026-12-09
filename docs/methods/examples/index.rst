@@ -17,6 +17,9 @@ for another territory.
      - Isochrones and stepped isochrones on an intermodal graph, all geometry types
    * - :doc:`coverage`
      - Coverage zones by time and distance, stepped coverage, graph-free radius coverage
+   * - :doc:`timetable`
+     - Graph with a generated timetable: reliable isochrones, daily profile, schools within reach, transfers,
+       opening hours, transit noise by hour
    * - :doc:`calculate_od_matrix`
      - Building-to-service travel-time matrix with IduEdu, stored for the provision example
    * - :doc:`provision`
@@ -36,6 +39,7 @@ for another territory.
 
    isochrones
    coverage
+   timetable
    calculate_od_matrix
    provision
    visibility

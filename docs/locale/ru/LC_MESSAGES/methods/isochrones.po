@@ -140,6 +140,19 @@ msgstr "Для ``geometry_type=\"radius\"``: насколько далеко о�
 msgid "Number of parallel Numba threads. Defaults to the Numba runtime."
 msgstr "Число параллельных потоков Numba. По умолчанию определяется средой Numba."
 
+msgid "Departure time on a graph with a timetable (IduEdu 3.6+): ``\"HH:MM\"``, or a window ``(start, end)`` / ``(start, end, step_min)`` of departures summarised by ``stat``. ``None`` (default) ignores the timetable and uses the mean waits stored in the graph."
+msgstr "Время отправления на графе с расписанием (IduEdu 3.6+): ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)`` отправлений, сводимое по ``stat``. ``None`` (по умолчанию) не учитывает расписание и использует средние ожидания, сохранённые в графе."
+
+#, python-format
+msgid "How the costs of a departure window are combined: ``\"mean\"`` (IduEdu default), ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used with a window."
+msgstr "Как сводятся стоимости по окну отправлений: ``\"mean\"`` (по умолчанию в IduEdu), ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом, например ``85`` для стоимости, выдерживаемой в 85% случаев. Используется только с окном."
+
+msgid "Largest number of transfers between transit vehicles. ``None`` (default) sets no limit."
+msgstr "Наибольшее число пересадок между транспортными средствами. ``None`` (по умолчанию) — без ограничения."
+
+msgid "Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value."
+msgstr "Наименьшее время пересадки между транспортными средствами, минуты. ``None`` (по умолчанию) — значение IduEdu."
+
 msgid "Returns"
 msgstr "Возвращает"
 
@@ -233,8 +246,12 @@ msgstr "Ступенчатые изохроны до 15 минут поясам�
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "Travel times are those stored in the graph (``time_min``); congestion, timetables beyond the waiting times modelled by IduEdu, and turn penalties are not considered."
-msgstr "Время в пути берётся из графа (``time_min``); пробки, расписания (кроме времени ожидания, которое моделирует IduEdu) и штрафы за повороты не учитываются."
+# | msgid "Travel times are those stored in the graph (``time_min``);
+# | congestion, timetables beyond the waiting times modelled by IduEdu, and
+# turn
+# | penalties are not considered."
+msgid "Travel times are those stored in the graph (``time_min``), or taken from its timetable with ``departure_time`` (see :doc:`timetable`); congestion and turn penalties are not considered."
+msgstr "Время в пути берётся из графа (``time_min``) или из его расписания при заданном ``departure_time`` (см. :doc:`timetable`); пробки и штрафы за повороты не учитываются."
 
 msgid "The polygon outside the network is an interpolation. ``\"radius\"`` assumes straight-line movement for at most ``off_network_distance`` from the streets; ``\"separate\"`` assumes it for the whole residual budget and therefore overestimates reach across blocks without paths."
 msgstr "Полигон вне сети — интерполяция. ``\"radius\"`` предполагает движение по прямой не дальше ``off_network_distance`` от улиц; ``\"separate\"`` — на весь остаток бюджета и поэтому завышает достижимость через кварталы без проходов."

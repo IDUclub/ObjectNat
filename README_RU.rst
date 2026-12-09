@@ -65,6 +65,12 @@ Object-oriented Network Analysis Tools
 стоимость в пределах заданного бюджета минимальна (поиск по обращённому графу, ячейки Вороного узлов графа),
 поэтому зоны не перекрываются. ``get_radius_coverage`` строит зоны без графа, по фиксированному радиусу.
 
+**Расписания** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/timetable.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html>`__).
+На графе с расписанием (IduEdu 3.6+, GTFS или сгенерированным) изохроны и зоны покрытия принимают время отправления
+или прибытия, временное окно, сводимое медианой или процентилем, и ограничение числа пересадок.
+``get_isochrone_profile`` показывает, как охват места меняется в течение дня, а ``get_cumulative_opportunities``
+считает сервисы, достижимые из каждого здания, при желании — только открытые ко времени прибытия.
+
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png
    :align: center
    :width: 100%
@@ -144,8 +150,7 @@ Object-oriented Network Analysis Tools
 
     pip install objectnat
 
-ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 2.4.2 или новее,
-включая серию 3.x. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
+ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
 компилятор для ``pip`` не нужен. Установка из исходного кода (``pip install .``) собирает расширение и требует
 инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF нужен необязательный пакет
 ``rasterio``.
@@ -157,8 +162,7 @@ ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows
 
 Методы, работающие с графом, принимают ``iduedu.UrbanGraph`` (узлы и рёбра в виде GeoDataFrame, веса рёбер
 ``time_min`` и ``length_meter``) и используют алгоритмы Дейкстры из IduEdu; ObjectNat сам графы не строит.
-IduEdu загружает выгрузку Geofabrik и вырезает из неё территорию, поэтому запросы к Overpass не нужны
-(IduEdu 2.x для вырезания требует ``pip install "iduedu[pbf]"``, 3.x вырезает без дополнений)::
+IduEdu загружает выгрузку Geofabrik и вырезает из неё территорию, поэтому запросы к Overpass не нужны::
 
     import iduedu
     from iduedu import get_4326_boundary, get_intermodal_graph
