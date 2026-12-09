@@ -9,11 +9,13 @@
 | objectnat/\_config.py                                    |       14 |        0 |        0 |        0 |    100% |           |
 | objectnat/\_version.py                                   |        1 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/\_\_init\_\_.py                        |        0 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/accessibility/\_\_init\_\_.py          |        3 |        0 |        0 |        0 |    100% |           |
+| objectnat/methods/accessibility/\_\_init\_\_.py          |        5 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/accessibility/\_geometry.py            |      132 |        9 |       28 |        7 |     90% |42, 46, 107, 122, 134, 170, 176-178 |
-| objectnat/methods/accessibility/\_utils.py               |      223 |       37 |       80 |       31 |     76% |22, 24, 26, 55, 57, 59, 77, 114, 128-\>130, 137, 143, 147, 151, 154-155, 158, 164, 198-200, 213-216, 228-\>230, 246-248, 265-\>269, 267, 347, 349, 351, 353, 355, 362-\>366, 385, 405, 422, 448, 451 |
-| objectnat/methods/accessibility/coverage.py              |       44 |        4 |       14 |        4 |     86% |124, 126, 153, 184 |
-| objectnat/methods/accessibility/isochrones.py            |       66 |        6 |       20 |        6 |     86% |171, 173, 202, 209-\>220, 225-233, 244 |
+| objectnat/methods/accessibility/\_utils.py               |      226 |       37 |       80 |       31 |     76% |22, 24, 26, 79, 81, 83, 102, 139, 153-\>155, 162, 168, 172, 176, 179-180, 183, 189, 223-225, 238-241, 253-\>255, 271-273, 290-\>294, 292, 372, 374, 376, 378, 380, 387-\>391, 410, 430, 447, 473, 476 |
+| objectnat/methods/accessibility/coverage.py              |       44 |        4 |       14 |        4 |     86% |142, 144, 174, 205 |
+| objectnat/methods/accessibility/isochrones.py            |       66 |        6 |       20 |        6 |     86% |195, 197, 232, 239-\>250, 255-263, 274 |
+| objectnat/methods/accessibility/opportunities.py         |       65 |        1 |       22 |        1 |     98% |        26 |
+| objectnat/methods/accessibility/profile.py               |       23 |        0 |        6 |        0 |    100% |           |
 | objectnat/methods/accessibility/radius.py                |       14 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/insolation/\_\_init\_\_.py             |        1 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/insolation/\_points.py                 |       75 |        3 |       28 |        4 |     93% |28, 37, 67, 94-\>100 |
@@ -44,7 +46,7 @@
 | objectnat/methods/visibility/isovist.py                  |       89 |        2 |        4 |        1 |     97% |     72-73 |
 | objectnat/methods/visibility/viewshed.py                 |      131 |       20 |       42 |       12 |     78% |122-\>119, 205-210, 215-\>220, 218, 221, 223, 253, 264, 266, 270, 285-290, 303 |
 | objectnat/methods/visibility/visibility\_analysis.py     |       93 |       10 |       34 |       11 |     83% |130, 133, 143, 209, 211, 214, 217, 220, 224, 233-\>240, 242 |
-| **TOTAL**                                                | **3339** |  **369** |  **984** |  **199** | **86%** |           |
+| **TOTAL**                                                | **3432** |  **370** | **1012** |  **200** | **86%** |           |
 
 
 ## Setup coverage badge
