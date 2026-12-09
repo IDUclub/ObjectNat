@@ -17,6 +17,7 @@ from objectnat.methods.accessibility._utils import (
     node_points,
     select_geometry_nodes,
     stepped_accessibility,
+    timetable_kwargs,
 )
 
 
@@ -33,6 +34,10 @@ def get_graph_coverage(
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
+    arrival_time: Any = None,
+    stat: Literal["mean", "median", "min", "max"] | float | None = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate coverage zones of destinations (services) on an urban graph using
@@ -105,6 +110,19 @@ def get_graph_coverage(
             as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by
             no more than this, so the area follows the network instead of growing into a straight-line circle
             around the start. ``None`` buffers by the whole remaining budget. Defaults to 150.
+        arrival_time (str | tuple, optional):
+            Arrival time at the destinations on a graph with a timetable (IduEdu 3.6+): ``"HH:MM"``, or a
+            window ``(start, end)`` / ``(start, end, step_min)`` of arrivals summarised by ``stat``. Zones then
+            show from where a destination is reached by that time. ``None`` (default) ignores the timetable
+            and uses the mean waits stored in the graph.
+        stat (str | float, optional):
+            How the costs of an arrival window are combined: ``"mean"`` (IduEdu default), ``"median"``, ``"min"``,
+            ``"max"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used
+            with a window.
+        max_transfers (int, optional):
+            Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
+        min_transfer_min (float, optional):
+            Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
 
     Returns:
         gpd.GeoDataFrame:
@@ -137,6 +155,9 @@ def get_graph_coverage(
         weight=weight_type,
         cutoff=weight_value_cutoff,
         reverse=True,
+        **timetable_kwargs(
+            arrival_time=arrival_time, stat=stat, max_transfers=max_transfers, min_transfer_min=min_transfer_min
+        ),
     )
     source_nodes_s = nearest_sources.attrs["source_nodes"]
     distances = nearest_sources["dist"].sparse.to_dense()
@@ -220,6 +241,10 @@ def get_stepped_graph_coverage(
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
+    arrival_time: Any = None,
+    stat: Literal["mean", "median", "min", "max"] | float | None = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate stepped coverage zones of destinations (services), combining graph
@@ -289,6 +314,19 @@ def get_stepped_graph_coverage(
             as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by
             no more than this, so the area follows the network instead of growing into a straight-line circle
             around the start. ``None`` buffers by the whole remaining budget. Defaults to 150.
+        arrival_time (str | tuple, optional):
+            Arrival time at the destinations on a graph with a timetable (IduEdu 3.6+): ``"HH:MM"``, or a
+            window ``(start, end)`` / ``(start, end, step_min)`` of arrivals summarised by ``stat``. Zones then
+            show from where a destination is reached by that time. ``None`` (default) ignores the timetable
+            and uses the mean waits stored in the graph.
+        stat (str | float, optional):
+            How the costs of an arrival window are combined: ``"mean"`` (IduEdu default), ``"median"``, ``"min"``,
+            ``"max"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used
+            with a window.
+        max_transfers (int, optional):
+            Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
+        min_transfer_min (float, optional):
+            Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
 
     Returns:
         gpd.GeoDataFrame:
@@ -317,5 +355,8 @@ def get_stepped_graph_coverage(
         buffer_factor=buffer_factor,
         road_buffer_size=road_buffer_size,
         off_network_distance=off_network_distance,
+        timetable=timetable_kwargs(
+            arrival_time=arrival_time, stat=stat, max_transfers=max_transfers, min_transfer_min=min_transfer_min
+        ),
         reverse=True,
     )

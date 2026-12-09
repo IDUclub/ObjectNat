@@ -16,6 +16,7 @@ from objectnat.methods.accessibility._utils import (
     select_geometry_nodes,
     separated_buffer_groups,
     stepped_accessibility,
+    timetable_kwargs,
     ways_road_buffer_group,
 )
 
@@ -29,6 +30,7 @@ def _reachable_per_origin(
     weight_type: str,
     cutoff: float,
     max_workers: int | None,
+    timetable: dict,
 ):
     """
     Origins resolved to graph nodes, and for each origin the costs of the nodes it reaches.
@@ -51,6 +53,7 @@ def _reachable_per_origin(
             cutoff=cutoff,
             max_workers=max_workers,
             output="distances",
+            **timetable,
         )
         rows = ((index, row[row < np.inf]) for index, row in path_lengths.iterrows())
         return path_lengths.attrs["source_nodes"], rows
@@ -64,7 +67,12 @@ def _reachable_per_origin(
         gdf_name="gdf_origins",
     )
     rows = (
-        (index, single_source_dijkstra(urban_graph, node, weight=weight_type, cutoff=cutoff, output="distances"))
+        (
+            index,
+            single_source_dijkstra(
+                urban_graph, node, weight=weight_type, cutoff=cutoff, output="distances", **timetable
+            ),
+        )
         for index, node in origin_nodes_s.items()
     )
     return origin_nodes_s, rows
@@ -84,6 +92,10 @@ def get_graph_isochrones(
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
     max_workers: int | None = None,
+    departure_time: Any = None,
+    stat: Literal["mean", "median", "min", "max"] | float | None = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate accessibility isochrones from origin objects over an urban graph.
@@ -151,6 +163,18 @@ def get_graph_isochrones(
 
         max_workers (int, optional):
             Number of parallel Numba threads. Defaults to the Numba runtime.
+        departure_time (str | tuple, optional):
+            Departure time on a graph with a timetable (IduEdu 3.6+): ``"HH:MM"``, or a window
+            ``(start, end)`` / ``(start, end, step_min)`` of departures summarised by ``stat``.
+            ``None`` (default) ignores the timetable and uses the mean waits stored in the graph.
+        stat (str | float, optional):
+            How the costs of a departure window are combined: ``"mean"`` (IduEdu default), ``"median"``, ``"min"``,
+            ``"max"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used
+            with a window.
+        max_transfers (int, optional):
+            Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
+        min_transfer_min (float, optional):
+            Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
 
     Returns:
         gpd.GeoDataFrame:
@@ -187,6 +211,12 @@ def get_graph_isochrones(
         weight_type=weight_type,
         cutoff=calculation_cutoff,
         max_workers=max_workers,
+        timetable=timetable_kwargs(
+            departure_time=departure_time,
+            stat=stat,
+            max_transfers=max_transfers,
+            min_transfer_min=min_transfer_min,
+        ),
     )
 
     edge_speeds = ReachedEdgeSpeeds(urban_graph) if weight_type == "time_min" else None
@@ -270,6 +300,10 @@ def get_stepped_graph_isochrones(
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
+    departure_time: Any = None,
+    stat: Literal["mean", "median", "min", "max"] | float | None = None,
+    max_transfers: int | None = None,
+    min_transfer_min: float | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate stepped accessibility isochrones from origin objects over an urban
@@ -337,6 +371,18 @@ def get_stepped_graph_isochrones(
             as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by
             no more than this, so the area follows the network instead of growing into a straight-line circle
             around the start. ``None`` buffers by the whole remaining budget. Defaults to 150.
+        departure_time (str | tuple, optional):
+            Departure time on a graph with a timetable (IduEdu 3.6+): ``"HH:MM"``, or a window
+            ``(start, end)`` / ``(start, end, step_min)`` of departures summarised by ``stat``.
+            ``None`` (default) ignores the timetable and uses the mean waits stored in the graph.
+        stat (str | float, optional):
+            How the costs of a departure window are combined: ``"mean"`` (IduEdu default), ``"median"``, ``"min"``,
+            ``"max"`` or a percentile as a number, e.g. ``85`` for a cost met in 85% of the cases. Only used
+            with a window.
+        max_transfers (int, optional):
+            Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
+        min_transfer_min (float, optional):
+            Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
 
     Returns:
         gpd.GeoDataFrame:
@@ -367,5 +413,8 @@ def get_stepped_graph_isochrones(
         buffer_factor=buffer_factor,
         road_buffer_size=road_buffer_size,
         off_network_distance=off_network_distance,
+        timetable=timetable_kwargs(
+            departure_time=departure_time, stat=stat, max_transfers=max_transfers, min_transfer_min=min_transfer_min
+        ),
         reverse=False,
     )

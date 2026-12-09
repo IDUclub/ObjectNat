@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11, <3.15"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -1026,7 +1026,7 @@ wheels = [
 
 [[package]]
 name = "iduedu"
-version = "3.3.2"
+version = "3.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "geopandas" },
@@ -1038,13 +1038,13 @@ dependencies = [
     { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f0/e3/4fc862b2d6daf21e21a41eeff4ecbc75c35b4ea330f1ec3046d1b3e0cf09/iduedu-3.3.2.tar.gz", hash = "sha256:c3ade306b54ba3ee3446c0f4ebbe4284ed2cb0be4bf93ca655d68c5e56481512", size = 277982, upload-time = "2026-11-19T16:56:00.361Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ce/f3/2fd54a52809ce15c57a6b03379fce885c0d9f21dad3357beadb69350729d/iduedu-3.6.0.tar.gz", hash = "sha256:6b8846210ad3d84d282967bfe88768e42b6917a567f37ed1da4bea82f7efc9e8", size = 534496, upload-time = "2026-12-09T13:21:37.166Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/7f/a387923d4a5f53ae7f769edcb74b35a5e30f0137e12a58e0e76564172cd3/iduedu-3.3.2-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:aefeb77eb5b2474b042cf3f54df16b528791270e55e7986fb0aed6fafc0359ab", size = 1495934, upload-time = "2026-11-19T16:55:53.001Z" },
-    { url = "https://files.pythonhosted.org/packages/45/46/30d563100f73ce77c8a7fbab6610b8f287a7aa3acde10ea033c515a2d585/iduedu-3.3.2-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:5fcd5baece3644470f6c052756920e12915207ee1e0e3f36c7a51561ef432ba4", size = 1425463, upload-time = "2026-11-19T16:55:54.546Z" },
-    { url = "https://files.pythonhosted.org/packages/96/d9/6110c6f8a533d33f00d326d5e6aa054f36064331ad8043d604aeeabcb1cd/iduedu-3.3.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:da7aae1d819353c0cba273c6b8ae20265aef4979b793dc9614ac66f03f40a89b", size = 1507089, upload-time = "2026-11-19T16:55:55.944Z" },
-    { url = "https://files.pythonhosted.org/packages/0f/e3/faad344400f25d2822d1a440c3df0bd7b8b4d77fada498c49ce9f60cccfa/iduedu-3.3.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:9fb389e9799a4e57e59e7cbd23c15291dbff3b335fd166009664eb612e635c29", size = 1574843, upload-time = "2026-11-19T16:55:57.408Z" },
-    { url = "https://files.pythonhosted.org/packages/dc/23/48e49a4752d121a5c1d95c1a05f4926deda616b21e6dc3b10902b59fb83c/iduedu-3.3.2-cp311-abi3-win_amd64.whl", hash = "sha256:011aba0eb1b8280ffa3944b68d29f54e39fe242bbbb365b48d04efffad13b09f", size = 1457021, upload-time = "2026-11-19T16:55:58.876Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/26/215ec3596001c501332bd3fb41da8fbb955940fa001f66fea73ac6134f74/iduedu-3.6.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:cff70b0715c8f421db410b4b953a0d6fe2f5763b3c913ba96bc2641fee4c04c3", size = 1869491, upload-time = "2026-12-09T13:21:28.639Z" },
+    { url = "https://files.pythonhosted.org/packages/df/b9/0f704be5999f195741390aba6db7fae046cf8d8e346a0eefb1a29171e62c/iduedu-3.6.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:6d860166fde4689cc6a448c870804d6b90549fe9a901407820d862a9c25c3760", size = 1788192, upload-time = "2026-12-09T13:21:30.429Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/23/e27ece58e55a89026831c6be74495b213643d32d1d5424b5310d1613baa8/iduedu-3.6.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:41e3795873bf5d85bef5a47760a7b0ff0aaec2aad85a3ffb6a84cabb333d6328", size = 1866374, upload-time = "2026-12-09T13:21:32.088Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/09/04de73c4b57d0c7d1ca7a6c241db04eece9e1b68ae6869998d6925914f9c/iduedu-3.6.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:880f5a76891f608803883bc544e749c53405b8b3b87392e9f2cf3790c98c4bd0", size = 1952254, upload-time = "2026-12-09T13:21:33.743Z" },
+    { url = "https://files.pythonhosted.org/packages/77/a4/75f0c44c09d80e51954148596b423c3d271f05b7c3ff24007e65b48b8829/iduedu-3.6.0-cp311-abi3-win_amd64.whl", hash = "sha256:c76e9420d475cf73c979aa295f7cd4098e0b8cdd05216979bb1c26496f96c6d2", size = 1855481, upload-time = "2026-12-09T13:21:35.233Z" },
 ]
 
 [[package]]
@@ -2188,7 +2188,7 @@ viz = [
 [package.metadata]
 requires-dist = [
     { name = "geopandas", specifier = ">=1.1.0,<2.0.0" },
-    { name = "iduedu", specifier = ">=2.4.2,<4.0.0" },
+    { name = "iduedu", specifier = ">=3.6.0,<4.0.0" },
     { name = "loguru", specifier = ">=0.7.3,<0.8.0" },
     { name = "numpy", marker = "python_full_version < '3.14'", specifier = ">=2.0.0,<3.0.0" },
     { name = "numpy", marker = "python_full_version >= '3.14'", specifier = ">=2.4.0,<3.0.0" },

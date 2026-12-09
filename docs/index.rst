@@ -4,6 +4,7 @@
 
     methods/isochrones
     methods/coverage
+    methods/timetable
     methods/provision
     methods/visibility
     methods/noise
@@ -71,6 +72,10 @@ computed, the algorithm, the parameters and outputs with units, an example figur
      - Non-overlapping zones served by each service within a budget
      - :func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`,
        :func:`~objectnat.get_radius_coverage`
+   * - :doc:`methods/timetable`
+     - Accessibility by time of day on graphs with timetables: daily profiles, opportunities within reach,
+       opening hours
+     - :func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`
    * - :doc:`methods/provision`
      - Allocation of building demand to services of limited capacity within a cost threshold
      - :func:`~objectnat.get_service_provision` and helpers
@@ -107,8 +112,8 @@ Installation
 
    pip install objectnat
 
-ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 2.4.2 or newer, 3.x
-included. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
+ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6
+or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
 a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
 optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`.
 
@@ -118,8 +123,7 @@ Quickstart
 ----------
 
 Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the
-territory out of it and build the graph from the local file instead of the Overpass API (IduEdu 2.x
-needs ``pip install "iduedu[pbf]"`` for cutting, 3.x cuts without extras):
+territory out of it and build the graph from the local file instead of the Overpass API:
 
 .. code-block:: python
 

@@ -1,0 +1,208 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-09 16:59+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Timetables"
+msgstr "Расписания"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Since IduEdu 3.6 an ``iduedu.UrbanGraph`` can carry a **timetable**: GTFS graphs get the trips of one service day, and OSM graphs get generated trips from ``iduedu.generate_timetable`` (a fixed headway per route, estimated by IduEdu's headway model when OSM has no ``interval`` tag). With a timetable, the cost of a trip depends on when it starts: the wait at a stop is the time until the next departure, and at night there may be none."
+msgstr "Начиная с IduEdu 3.6 ``iduedu.UrbanGraph`` может нести **расписание**: графы GTFS получают рейсы одного дня обслуживания, а графы OSM — сгенерированные рейсы из ``iduedu.generate_timetable`` (постоянный интервал на маршрут, оцениваемый моделью интервалов IduEdu, если в OSM нет тега ``interval``). С расписанием стоимость поездки зависит от времени её начала: ожидание на остановке — это время до следующего отправления, а ночью его может не быть вовсе."
+
+msgid "ObjectNat uses the timetable in three ways:"
+msgstr "ObjectNat использует расписание тремя способами:"
+
+msgid "the isochrone and coverage functions accept a departure or arrival time, a summary of a time window and transfer limits;"
+msgstr "функции изохрон и покрытия принимают время отправления или прибытия, сводку по временному окну и ограничения пересадок;"
+
+msgid ":func:`objectnat.get_isochrone_profile` builds the isochrones of one place for a series of departure times;"
+msgstr ":func:`objectnat.get_isochrone_profile` строит изохроны одного места для ряда моментов отправления;"
+
+msgid ":func:`objectnat.get_cumulative_opportunities` counts the opportunities reachable from every object, optionally only those open at the arrival time."
+msgstr ":func:`objectnat.get_cumulative_opportunities` считает возможности, достижимые из каждого объекта, при желании — только открытые ко времени прибытия."
+
+msgid "Without these arguments every function works as before, with the mean waits stored in the graph."
+msgstr "Без этих аргументов все функции работают как прежде, со средними ожиданиями, сохранёнными в графе."
+
+msgid "Time arguments"
+msgstr "Аргументы времени"
+
+msgid "``departure_time`` (isochrones) and ``arrival_time`` (coverage, opportunities) take ``\"HH:MM\"`` or a window ``(start, end)`` / ``(start, end, step_min)``. A window is searched once per departure, and ``stat`` combines the costs:"
+msgstr "``departure_time`` (изохроны) и ``arrival_time`` (покрытие, возможности) принимают ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)``. Поиск по окну выполняется для каждого отправления, а ``stat`` сводит стоимости:"
+
+#, python-format
+msgid "``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number, for example ``85`` for the cost met in 85% of the departures: a reliable isochrone;"
+msgstr "``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом, например ``85`` для стоимости, выдерживаемой в 85% отправлений: надёжная изохрона;"
+
+msgid "``\"mean\"``, the default of IduEdu, is infinite for a place missed by any departure of the window within the cutoff, so it counts only places reached from every departure and is often stricter than ``85``."
+msgstr "``\"mean\"``, значение по умолчанию в IduEdu, бесконечно для места, которое хотя бы одно отправление окна не достигает в пределах порога, поэтому учитывает только места, достижимые при любом отправлении, и часто строже ``85``."
+
+msgid "``max_transfers`` limits the number of transfers between vehicles (``0``: only direct trips), and ``min_transfer_min`` sets the shortest transfer time."
+msgstr "``max_transfers`` ограничивает число пересадок между транспортными средствами (``0``: только прямые поездки), а ``min_transfer_min`` задаёт наименьшее время пересадки."
+
+msgid "On OSM graphs the generated trips start at a random phase of their headway, so the result of a single minute is one possible schedule. Use a window there; exact times are meaningful on GTFS graphs."
+msgstr "На графах OSM сгенерированные рейсы начинаются со случайной фазы интервала, поэтому результат для отдельной минуты — лишь одно из возможных расписаний. Там используйте окно; точное время осмысленно на графах GTFS."
+
+msgid "Daily profile"
+msgstr "Суточный профиль"
+
+msgid ":func:`objectnat.get_isochrone_profile` repeats :func:`objectnat.get_graph_isochrones` for every departure time, with a departure window of ``window_min`` minutes (30 by default) summarised by ``stat`` (median by default), and adds the columns ``departure_time`` and ``area``. Plotting ``area`` against ``departure_time`` shows when a place is best connected and when it falls back to walking."
+msgstr ":func:`objectnat.get_isochrone_profile` повторяет :func:`objectnat.get_graph_isochrones` для каждого времени отправления с окном отправлений шириной ``window_min`` минут (по умолчанию 30), сводимым по ``stat`` (по умолчанию медиана), и добавляет столбцы ``departure_time`` и ``area``. График ``area`` по ``departure_time`` показывает, когда место лучше всего связано и когда остаётся только пешая доступность."
+
+msgid "Isochrones of the same origins for a series of departure times on a graph with a timetable."
+msgstr "Изохроны одних и тех же точек отправления для ряда моментов отправления на графе с расписанием."
+
+msgid "Shows how the reach of a place changes over the day: one isochrone per origin and departure time, with its area, so the rows can be mapped one by one or plotted as a daily profile."
+msgstr "Показывает, как меняется охват места в течение дня: по одной изохроне на точку и время отправления, с её площадью, так что строки можно показать на карте по очереди или построить по ним суточный профиль."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "IduEdu graph with a timetable (IduEdu 3.6+, for example from ``iduedu.generate_timetable`` or GTFS)."
+msgstr "Граф IduEdu с расписанием (IduEdu 3.6+, например из ``iduedu.generate_timetable`` или GTFS)."
+
+#, python-brace-format
+msgid "Departure times, ``\"HH:MM\"`` strings or minutes after midnight, for example ``[f\"{h:02d}:00\" for h in range(6, 24)]``."
+msgstr "Моменты отправления: строки ``\"HH:MM\"`` или минуты после полуночи, например ``[f\"{h:02d}:00\" for h in range(6, 24)]``."
+
+msgid "Travel time limit of every isochrone, minutes."
+msgstr "Предел времени в пути для каждой изохроны, минуты."
+
+msgid "Origins as geometries; alternative to ``origin_nodes``."
+msgstr "Точки отправления в виде геометрий; альтернатива ``origin_nodes``."
+
+msgid "Origin graph node ids; alternative to ``gdf_origins``."
+msgstr "Идентификаторы узлов графа отправления; альтернатива ``gdf_origins``."
+
+msgid "Width of the departure window that starts at each departure time, minutes (default 30). The costs of the departures in the window are combined by ``stat``, which suits generated timetables whose single trips depend on a random phase. ``None`` uses the exact departure time."
+msgstr "Ширина окна отправлений, начинающегося в каждый момент отправления, минуты (по умолчанию 30). Стоимости отправлений в окне сводятся по ``stat``, что подходит для сгенерированных расписаний, где отдельные рейсы зависят от случайной фазы. ``None`` — точное время отправления."
+
+msgid "How the costs of a window are combined: ``\"median\"`` (default), ``\"mean\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. With a window, ``\"mean\"`` counts a place only if it is reached from every departure of the window."
+msgstr "Как сводятся стоимости по окну: ``\"median\"`` (по умолчанию), ``\"mean\"``, ``\"min\"``, ``\"max\"`` или процентиль числом. При окне ``\"mean\"`` учитывает место, только если оно достижимо при каждом отправлении окна."
+
+msgid "As in :func:`get_graph_isochrones`."
+msgstr "Как в :func:`get_graph_isochrones`."
+
+msgid "Largest number of transfers between transit vehicles. ``None`` (default) sets no limit."
+msgstr "Наибольшее число пересадок между транспортными средствами. ``None`` (по умолчанию) — без ограничения."
+
+msgid "Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value."
+msgstr "Наименьшее время пересадки между транспортными средствами, минуты. ``None`` (по умолчанию) — значение IduEdu."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "The isochrones of :func:`get_graph_isochrones` for every departure time, with the columns ``departure_time`` (``\"HH:MM\"``) and ``area`` (square metres, in the graph CRS)."
+msgstr "Изохроны :func:`get_graph_isochrones` для каждого момента отправления со столбцами ``departure_time`` (``\"HH:MM\"``) и ``area`` (квадратные метры, в CRS графа)."
+
+msgid "Return type"
+msgstr "Тип возвращаемого значения"
+
+msgid "Cumulative opportunities"
+msgstr "Накопленные возможности"
+
+msgid ":func:`objectnat.get_cumulative_opportunities` gives every object of ``gdf_from`` (buildings, grid cells) the number of opportunities of ``gdf_opportunities`` within ``weight_value_cutoff``, or their sum by ``weight_column`` (capacity, jobs), and the cost to the nearest one. The search runs from the opportunities over the reversed graph, once per opportunity location."
+msgstr ":func:`objectnat.get_cumulative_opportunities` даёт каждому объекту ``gdf_from`` (зданию, ячейке сетки) число возможностей из ``gdf_opportunities`` в пределах ``weight_value_cutoff`` или их сумму по ``weight_column`` (вместимость, рабочие места) и стоимость до ближайшей. Поиск идёт от возможностей по обращённому графу, по одному разу на каждое их местоположение."
+
+msgid "With ``opens_column`` and ``closes_column`` only opportunities open at ``arrival_time`` (or for the whole arrival window) are counted, so the same buildings can be compared during the working day and in the evening."
+msgstr "С ``opens_column`` и ``closes_column`` учитываются только возможности, открытые в ``arrival_time`` (или всё окно прибытия), так что одни и те же здания можно сравнить днём и вечером."
+
+msgid "Count the opportunities (services, jobs, places) that can be reached from every object within a cost limit."
+msgstr "Считает возможности (сервисы, рабочие места, места), достижимые из каждого объекта в пределах ограничения стоимости."
+
+msgid "This is the cumulative-opportunities measure of accessibility: for every object of ``gdf_from`` (buildings, grid cells, stops) it counts, or sums by ``weight_column``, the objects of ``gdf_opportunities`` reachable within ``weight_value_cutoff``. On a graph with a timetable the search can be tied to an arrival time (``arrival_time``), summarised over a window of arrivals (``stat``) and limited in transfers, and opportunities can be filtered by opening hours."
+msgstr "Это мера доступности накопленных возможностей: для каждого объекта ``gdf_from`` (здания, ячейки сетки, остановки) считается число объектов ``gdf_opportunities``, достижимых в пределах ``weight_value_cutoff``, или их сумма по ``weight_column``. На графе с расписанием поиск можно привязать ко времени прибытия (``arrival_time``), свести по окну прибытий (``stat``) и ограничить по пересадкам, а возможности — отфильтровать по часам работы."
+
+msgid "IduEdu graph to search on."
+msgstr "Граф IduEdu для поиска."
+
+msgid "Objects to measure accessibility for. Each is attached to its nearest graph node; on walk and intermodal graphs only nodes of walkable edges are used."
+msgstr "Объекты, для которых измеряется доступность. Каждый привязывается к ближайшему узлу графа; на пешеходных и интермодальных графах используются только узлы пешеходных рёбер."
+
+msgid "Opportunities to count, attached to the graph the same way."
+msgstr "Учитываемые возможности, привязываемые к графу так же."
+
+msgid "Largest cost to an opportunity that still counts, in units of ``weight_type``."
+msgstr "Наибольшая стоимость до возможности, при которой она ещё учитывается, в единицах ``weight_type``."
+
+msgid "Cost of the edges: travel time in minutes (default) or length in metres."
+msgstr "Стоимость рёбер: время в пути в минутах (по умолчанию) или длина в метрах."
+
+msgid "Column of ``gdf_opportunities`` summed instead of counting (capacity, jobs, floor area)."
+msgstr "Столбец ``gdf_opportunities``, который суммируется вместо подсчёта (вместимость, рабочие места, площадь)."
+
+msgid "Arrival time at the opportunities on a graph with a timetable (IduEdu 3.6+): ``\"HH:MM\"``, or a window ``(start, end)`` / ``(start, end, step_min)`` summarised by ``stat``. ``None`` (default) uses the mean waits stored in the graph."
+msgstr "Время прибытия к возможностям на графе с расписанием (IduEdu 3.6+): ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)``, сводимое по ``stat``. ``None`` (по умолчанию) использует средние ожидания, сохранённые в графе."
+
+msgid "How the costs of an arrival window are combined: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. Only used with a window."
+msgstr "Как сводятся стоимости по окну прибытий: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом. Используется только с окном."
+
+msgid "Columns of ``gdf_opportunities`` with opening and closing times (``\"HH:MM\"`` or minutes after midnight; a closing time before the opening time means open past midnight). With them, only opportunities open at ``arrival_time``, or for the whole arrival window, are counted. Missing columns mean open from midnight or until the end of the day."
+msgstr "Столбцы ``gdf_opportunities`` со временем открытия и закрытия (``\"HH:MM\"`` или минуты после полуночи; время закрытия раньше времени открытия означает работу после полуночи). С ними учитываются только возможности, открытые в ``arrival_time`` или всё окно прибытия. Отсутствующий столбец означает открытие с полуночи или работу до конца суток."
+
+msgid "A copy of ``gdf_from`` with two columns: ``opportunities`` (the count, or the sum of ``weight_column``, of the opportunities within reach) and ``nearest`` (the cost to the nearest counted opportunity, NaN when none is within ``weight_value_cutoff``)."
+msgstr "Копия ``gdf_from`` с двумя столбцами: ``opportunities`` (число достижимых возможностей или сумма ``weight_column`` по ним) и ``nearest`` (стоимость до ближайшей учтённой возможности, NaN, если ни одна не достижима в пределах ``weight_value_cutoff``)."
+
+msgid "Notes"
+msgstr "Примечания"
+
+msgid "The search runs from the opportunities over the reversed graph, once per graph node that carries opportunities, so its time depends on the number of opportunity locations, not on ``gdf_from``."
+msgstr "Поиск идёт от возможностей по обращённому графу, по одному разу на узел графа с возможностями, поэтому его время зависит от числа местоположений возможностей, а не от ``gdf_from``."
+
+msgid "On OSM graphs whose timetable is generated by IduEdu, use an arrival window: the trips of a single minute depend on the random phase of the generated schedule."
+msgstr "На графах OSM с расписанием, сгенерированным IduEdu, используйте окно прибытия: рейсы отдельной минуты зависят от случайной фазы сгенерированного расписания."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "The graph needs a timetable, for example a generated one:"
+msgstr "Графу нужно расписание, например сгенерированное:"
+
+#, python-format
+msgid "Reliable isochrone: 20 minutes from a place in 85% of the departures between 07:00 and 09:00."
+msgstr "Надёжная изохрона: 20 минут от места в 85% отправлений с 07:00 до 09:00."
+
+msgid "Schools reachable from every building by 08:00, and what transfers add:"
+msgstr "Школы, достижимые из каждого здания к 08:00, и что дают пересадки:"
+
+msgid "Opening hours: schools open from 08:00, some until 15:00, some until 19:00 or 21:00."
+msgstr "Часы работы: школы открыты с 08:00, одни до 15:00, другие до 19:00 или 21:00."
+
+msgid "Transit noise by hour: the timetable gives the number of trips per hour on every route section, and a line source of ``N`` vehicles per hour is ``10 lg N`` dB louder than one vehicle. Coincident sections add up as energies, so the sections can be passed as they are."
+msgstr "Шум транспорта по часам: расписание даёт число рейсов в час на каждом участке маршрута, а линейный источник из ``N`` машин в час на ``10 lg N`` дБ громче одной машины. Совпадающие участки складываются по энергии, поэтому их можно передать как есть."
+
+msgid "Generated OSM timetables keep one headway for the whole day, so this noise changes only when routes stop at night; GTFS timetables give the real peaks."
+msgstr "Сгенерированные расписания OSM сохраняют один интервал на весь день, поэтому такой шум меняется только ночью, когда маршруты не ходят; реальные пики дают расписания GTFS."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "Generated OSM timetables are a model: headways come from OSM tags or IduEdu's headway model, with one headway per route for the whole service day. Use windows and percentiles on them."
+msgstr "Сгенерированные расписания OSM — модель: интервалы берутся из тегов OSM или модели интервалов IduEdu, один интервал на маршрут на весь день обслуживания. Используйте на них окна и процентили."
+
+msgid "Objects and opportunities are attached to the nearest walkable graph node; the access distance is not added."
+msgstr "Объекты и возможности привязываются к ближайшему пешеходному узлу графа; расстояние подхода не добавляется."
+
+msgid "The level of one vehicle per hour in the noise example (58 dB at 1 m) is an illustrative calibration."
+msgstr "Уровень одной машины в час в примере шума (58 дБ на 1 м) — иллюстративная калибровка."
+
+msgid "Example notebook"
+msgstr "Пример в ноутбуке"
+
+msgid ":doc:`examples/timetable`"
+msgstr ":doc:`examples/timetable`"
+

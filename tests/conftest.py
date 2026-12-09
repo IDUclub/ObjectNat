@@ -6,7 +6,7 @@ import matplotlib
 import pandas as pd
 import pytest
 import shapely
-from iduedu import UrbanGraph, config, get_4326_boundary, get_intermodal_graph, use_pbf
+from iduedu import UrbanGraph, config, generate_timetable, get_4326_boundary, get_intermodal_graph, use_pbf
 from shapely import Point
 
 # Tests only render plots to PNG files; force the non-interactive backend so the
@@ -114,8 +114,11 @@ def osm_1114252() -> tuple:
     if os.path.exists(boundary_file) and os.path.exists(graph_file):
         try:
             logger.info(f"Loading cached test territory from {cache_dir}")
+            graph = UrbanGraph.read(graph_file)
+            if graph.routes is None:
+                raise ValueError("the cached graph has no routes (built before IduEdu 3.6)")
             with open(boundary_file, encoding="utf-8") as file:
-                return shapely.from_wkt(file.read()), UrbanGraph.read(graph_file)
+                return shapely.from_wkt(file.read()), graph
         except Exception as e:  # pylint: disable=broad-exception-caught
             logger.warning(f"Failed to load the cached test territory: {e}. Regenerating...")
     boundary, graph = _build_territory()
@@ -136,6 +139,12 @@ def boundary_osm_1114252(osm_1114252):
 @pytest.fixture(scope="session")
 def intermodal_osm_1114252(osm_1114252) -> UrbanGraph:
     return osm_1114252[1]
+
+
+@pytest.fixture(scope="session")
+def timetable_osm_1114252(intermodal_osm_1114252) -> UrbanGraph:
+    """The intermodal graph with a generated timetable for 05:00-25:00 (fixed seed, so results repeat)."""
+    return generate_timetable(intermodal_osm_1114252, start_time="05:00", end_time="25:00", seed=0)
 
 
 @pytest.fixture(scope="session")

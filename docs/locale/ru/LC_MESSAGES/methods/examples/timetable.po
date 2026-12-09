@@ -1,0 +1,95 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-09 17:11+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Timetables"
+msgstr "Расписания"
+
+msgid "On a graph with a timetable (IduEdu 3.6+) the cost of a trip depends on when it starts. This notebook shows what that changes on Vasilyevsky Island:"
+msgstr "На графе с расписанием (IduEdu 3.6+) стоимость поездки зависит от времени её начала. Этот ноутбук показывает, что это меняет на Васильевском острове:"
+
+msgid "reliable isochrones: the reach met in most departures of a time window (`stat`);"
+msgstr "надёжные изохроны: охват, выдерживаемый в большинстве отправлений временного окна (`stat`);"
+
+msgid "the daily profile of an isochrone, `get_isochrone_profile`;"
+msgstr "суточный профиль изохроны, `get_isochrone_profile`;"
+
+msgid "schools within reach of every building, `get_cumulative_opportunities`;"
+msgstr "школы, достижимые из каждого здания, `get_cumulative_opportunities`;"
+
+msgid "what transfers add (`max_transfers`);"
+msgstr "что дают пересадки (`max_transfers`);"
+
+msgid "opening hours of the schools;"
+msgstr "часы работы школ;"
+
+msgid "transit noise from the number of trips per hour."
+msgstr "шум транспорта по числу рейсов в час."
+
+msgid "The OSM graph gets a generated timetable (`iduedu.generate_timetable`): every route runs at a fixed headway with a random phase, so results are summarised over time windows rather than read for a single minute."
+msgstr "Граф OSM получает сгенерированное расписание (`iduedu.generate_timetable`): каждый маршрут ходит с постоянным интервалом и случайной фазой, поэтому результаты сводятся по временным окнам, а не читаются для отдельной минуты."
+
+msgid "1. Graph with a timetable"
+msgstr "1\\. Граф с расписанием"
+
+msgid "The intermodal graph of the district, then trips from 05:00 to 01:00 (`\"25:00\"`) generated with a fixed `seed`, so every run gives the same schedule."
+msgstr "Интермодальный граф района, затем рейсы с 05:00 до 01:00 (`\"25:00\"`), сгенерированные с фиксированным `seed`, чтобы каждый запуск давал одно и то же расписание."
+
+msgid "2. Reliable isochrone"
+msgstr "2\\. Надёжная изохрона"
+
+#, python-format
+msgid "20 minutes from the metro, departures every 2 minutes from 07:00 to 09:00. `stat` summarises the window: `\"min\"` is the best departure, `\"median\"` a typical one, `85` the reach met in 85% of the departures. `\"mean\"` counts only places reached from every departure, so it is stricter still. The dashed line ignores the timetable and uses the mean waits stored in the graph."
+msgstr "20 минут от метро, отправления каждые 2 минуты с 07:00 до 09:00. `stat` сводит окно: `\"min\"` — лучшее отправление, `\"median\"` — типичное, `85` — охват, выдерживаемый в 85% отправлений. `\"mean\"` учитывает только места, достижимые при каждом отправлении, поэтому ещё строже. Пунктир не учитывает расписание и использует средние ожидания, сохранённые в графе."
+
+msgid "3. Daily profile"
+msgstr "3\\. Суточный профиль"
+
+msgid "`get_isochrone_profile` repeats the isochrone for every departure time, here every 30 minutes from 05:00 to 24:00. Each departure is summarised over the next 30 minutes (`window_min`) by the median. The night value (03:00, no trips) is walking only."
+msgstr "`get_isochrone_profile` повторяет изохрону для каждого времени отправления, здесь каждые 30 минут с 05:00 до 24:00. Каждое отправление сводится медианой по следующим 30 минутам (`window_min`). Ночное значение (03:00, рейсов нет) — только пешком."
+
+msgid "4. Schools within reach"
+msgstr "4\\. Достижимые школы"
+
+msgid "`get_cumulative_opportunities` counts for every living building the schools reachable within 20 minutes when arriving between 07:30 and 08:30 (median over arrivals every 5 minutes). The search runs once from each school over the reversed graph. Walking only is the same count at 03:30, when no transit runs."
+msgstr "`get_cumulative_opportunities` считает для каждого жилого здания школы, достижимые за 20 минут при прибытии с 07:30 до 08:30 (медиана по прибытиям каждые 5 минут). Поиск идёт по одному разу от каждой школы по обращённому графу. Только пешком — тот же подсчёт в 03:30, когда транспорт не ходит."
+
+msgid "`nearest` is the travel time to the closest school, NaN when none is within the cutoff."
+msgstr "`nearest` — время в пути до ближайшей школы, NaN, если ни одна не достижима в пределах порога."
+
+msgid "5. Transfers"
+msgstr "5\\. Пересадки"
+
+msgid "The same count with `max_transfers=0`: only direct trips. The map shows how many schools each building loses without transfers."
+msgstr "Тот же подсчёт с `max_transfers=0`: только прямые поездки. Карта показывает, сколько школ теряет каждое здание без пересадок."
+
+msgid "6. Opening hours"
+msgstr "6\\. Часы работы"
+
+msgid "The example data has no opening hours, so they are made up here: every school opens at 08:00, most close at 15:00, some at 19:00 (after-school groups) and a few at 21:00 (clubs). With `opens_column` and `closes_column` only the schools open at the arrival time are counted. Filled dots are open schools, rings are closed ones."
+msgstr "В данных примера нет часов работы, поэтому здесь они придуманы: все школы открываются в 08:00, большинство закрывается в 15:00, часть в 19:00 (группы продлённого дня) и несколько в 21:00 (кружки). С `opens_column` и `closes_column` учитываются только школы, открытые ко времени прибытия. Закрашенные точки — открытые школы, кольца — закрытые."
+
+msgid "7. Transit noise by hour"
+msgstr "7\\. Шум транспорта по часам"
+
+msgid "The timetable gives the number of trips per hour on every route section. A line source of `N` vehicles per hour is `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative level), and coincident sections add up as energies in `simulate_noise_grid`. Generated timetables keep one headway for the whole day, so the noise differs between day and night only; GTFS timetables give the real peaks."
+msgstr "Расписание даёт число рейсов в час на каждом участке маршрута. Линейный источник из `N` машин в час на `10 lg N` дБ громче одной машины (здесь 58 дБ на 1 м, иллюстративный уровень), а совпадающие участки складываются по энергии в `simulate_noise_grid`. Сгенерированные расписания сохраняют один интервал на весь день, поэтому шум различается только днём и ночью; реальные пики дают расписания GTFS."
+
+msgid "8. Your own area"
+msgstr "8\\. Своя территория"
+
+msgid "Any `UrbanGraph` with a timetable works: a GTFS graph from IduEdu, or an OSM graph after `generate_timetable`. Replace the territory, the origins and the opportunities; keep time windows on generated timetables."
+msgstr "Подойдёт любой `UrbanGraph` с расписанием: граф GTFS из IduEdu или граф OSM после `generate_timetable`. Замените территорию, точки отправления и возможности; на сгенерированных расписаниях оставляйте временные окна."
+
