@@ -26,10 +26,10 @@ Time arguments
 ``(start, end)`` / ``(start, end, step_min)``. A window is searched once per departure, and ``stat`` combines the
 costs:
 
-- ``"median"``, ``"min"``, ``"max"`` or a percentile as a number, for example ``85`` for the cost met in 85% of
-  the departures: a reliable isochrone;
-- ``"mean"``, the default of IduEdu, is infinite for a place missed by any departure of the window within the
-  cutoff, so it counts only places reached from every departure and is often stricter than ``85``.
+- ``"mean"`` (the default of IduEdu), ``"median"``, ``"min"`` or ``"max"``;
+- a percentile as a number, for example ``85`` for the cost met in 85% of the departures: a reliable isochrone.
+
+The cutoff applies to the combined cost (IduEdu 3.6.1+), so one slow departure does not drop a place.
 
 ``max_transfers`` limits the number of transfers between vehicles (``0``: only direct trips), and
 ``min_transfer_min`` sets the shortest transfer time.
