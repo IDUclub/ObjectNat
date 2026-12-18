@@ -14,7 +14,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A squash merge of a pull request that was up to date with master puts on master exactly the files its last
+  # pull-request run tested. Then the push skips lint, the Rust job and the offline test matrix; the coverage job
+  # still runs, because it keeps the coverage baseline and the badge that later pull requests are compared with,
+  # and renders the test images for the assets branch.
+  tested:
+    name: Tested in a pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - name: Compare with the last pull-request run
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          skip=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/master ]; then
+            head="$(gh api "repos/$REPO/commits/$SHA/pulls" \
+              --jq '[.[] | select(.merged_at != null and .base.ref == "master")][0].head.sha // empty' || true)"
+            if [ -n "$head" ]; then
+              run="$(gh api "repos/$REPO/actions/workflows/quality.yml/runs?head_sha=$head&event=pull_request" \
+                --jq '.workflow_runs | sort_by(.created_at) | last | .conclusion // empty' || true)"
+              tested="$(gh api "repos/$REPO/git/commits/$head" --jq .tree.sha || true)"
+              merged="$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha || true)"
+              echo "pull request head $head: last run $run; tree $tested, master tree $merged"
+              if [ "$run" = success ] && [ -n "$tested" ] && [ "$tested" = "$merged" ]; then
+                skip=true
+              fi
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "Skip lint, the Rust job and the offline test matrix: $skip"
+
   lint:
+    needs: tested
+    if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -42,6 +83,8 @@ jobs:
 
   rust:
     name: Rust fmt, clippy, unit tests
+    needs: tested
+    if: needs.tested.outputs.skip != 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,6 +117,8 @@ jobs:
 
   compatibility:
     name: Offline tests (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    needs: tested
+    if: needs.tested.outputs.skip != 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
