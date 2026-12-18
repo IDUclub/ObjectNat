@@ -50,9 +50,15 @@ msgstr "Интермодальный граф района, затем рейс�
 msgid "2. Reliable isochrone"
 msgstr "2\\. Надёжная изохрона"
 
+# | msgid "20 minutes from the metro, departures every 2 minutes from 07:00 to
+# | 09:00. `stat` summarises the window: `\"min\"` is the best departure,
+# | `\"median\"` a typical one, `85` the reach met in 85% of the departures.
+# | `\"mean\"` counts only places reached from every departure, so it is
+# | stricter still. The dashed line ignores the timetable and uses the mean
+# | waits stored in the graph."
 #, python-format
-msgid "20 minutes from the metro, departures every 2 minutes from 07:00 to 09:00. `stat` summarises the window: `\"min\"` is the best departure, `\"median\"` a typical one, `85` the reach met in 85% of the departures. `\"mean\"` counts only places reached from every departure, so it is stricter still. The dashed line ignores the timetable and uses the mean waits stored in the graph."
-msgstr "20 минут от метро, отправления каждые 2 минуты с 07:00 до 09:00. `stat` сводит окно: `\"min\"` — лучшее отправление, `\"median\"` — типичное, `85` — охват, выдерживаемый в 85% отправлений. `\"mean\"` учитывает только места, достижимые при каждом отправлении, поэтому ещё строже. Пунктир не учитывает расписание и использует средние ожидания, сохранённые в графе."
+msgid "20 minutes from the metro, departures every 2 minutes from 07:00 to 09:00. `stat` summarises the window: `\"min\"` is the best departure, `\"median\"` a typical one, `85` the reach met in 85% of the departures and `\"mean\"` the average trip. The cutoff applies to the combined time, so one slow departure does not drop a place. The dashed line ignores the timetable and uses the mean waits stored in the graph."
+msgstr "20 минут от метро, отправления каждые 2 минуты с 07:00 до 09:00. `stat` сводит окно: `\"min\"` — лучшее отправление, `\"median\"` — типичное, `85` — охват, выдерживаемый в 85% отправлений, а `\"mean\"` — средняя поездка. Порог применяется к сводному времени, поэтому одно медленное отправление не исключает место. Пунктир не учитывает расписание и использует средние ожидания, сохранённые в графе."
 
 msgid "3. Daily profile"
 msgstr "3\\. Суточный профиль"

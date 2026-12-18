@@ -44,12 +44,19 @@ msgstr "Аргументы времени"
 msgid "``departure_time`` (isochrones) and ``arrival_time`` (coverage, opportunities) take ``\"HH:MM\"`` or a window ``(start, end)`` / ``(start, end, step_min)``. A window is searched once per departure, and ``stat`` combines the costs:"
 msgstr "``departure_time`` (изохроны) и ``arrival_time`` (покрытие, возможности) принимают ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)``. Поиск по окну выполняется для каждого отправления, а ``stat`` сводит стоимости:"
 
-#, python-format
-msgid "``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number, for example ``85`` for the cost met in 85% of the departures: a reliable isochrone;"
-msgstr "``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом, например ``85`` для стоимости, выдерживаемой в 85% отправлений: надёжная изохрона;"
+msgid "``\"mean\"`` (the default of IduEdu), ``\"median\"``, ``\"min\"`` or ``\"max\"``;"
+msgstr "``\"mean\"`` (значение по умолчанию в IduEdu), ``\"median\"``, ``\"min\"`` или ``\"max\"``;"
 
-msgid "``\"mean\"``, the default of IduEdu, is infinite for a place missed by any departure of the window within the cutoff, so it counts only places reached from every departure and is often stricter than ``85``."
-msgstr "``\"mean\"``, значение по умолчанию в IduEdu, бесконечно для места, которое хотя бы одно отправление окна не достигает в пределах порога, поэтому учитывает только места, достижимые при любом отправлении, и часто строже ``85``."
+# | msgid "``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a
+# number,
+# | for example ``85`` for the cost met in 85% of the departures: a reliable
+# | isochrone;"
+#, python-format
+msgid "a percentile as a number, for example ``85`` for the cost met in 85% of the departures: a reliable isochrone."
+msgstr "процентиль числом, например ``85`` для стоимости, выдерживаемой в 85% отправлений: надёжная изохрона."
+
+msgid "The cutoff applies to the combined cost (IduEdu 3.6.1+), so one slow departure does not drop a place."
+msgstr "Порог применяется к сводной стоимости (IduEdu 3.6.1+), поэтому одно медленное отправление не исключает место."
 
 msgid "``max_transfers`` limits the number of transfers between vehicles (``0``: only direct trips), and ``min_transfer_min`` sets the shortest transfer time."
 msgstr "``max_transfers`` ограничивает число пересадок между транспортными средствами (``0``: только прямые поездки), а ``min_transfer_min`` задаёт наименьшее время пересадки."
@@ -91,8 +98,11 @@ msgstr "Идентификаторы узлов графа отправлени�
 msgid "Width of the departure window that starts at each departure time, minutes (default 30). The costs of the departures in the window are combined by ``stat``, which suits generated timetables whose single trips depend on a random phase. ``None`` uses the exact departure time."
 msgstr "Ширина окна отправлений, начинающегося в каждый момент отправления, минуты (по умолчанию 30). Стоимости отправлений в окне сводятся по ``stat``, что подходит для сгенерированных расписаний, где отдельные рейсы зависят от случайной фазы. ``None`` — точное время отправления."
 
-msgid "How the costs of a window are combined: ``\"median\"`` (default), ``\"mean\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. With a window, ``\"mean\"`` counts a place only if it is reached from every departure of the window."
-msgstr "Как сводятся стоимости по окну: ``\"median\"`` (по умолчанию), ``\"mean\"``, ``\"min\"``, ``\"max\"`` или процентиль числом. При окне ``\"mean\"`` учитывает место, только если оно достижимо при каждом отправлении окна."
+# | msgid "How the costs of an arrival window are combined: ``\"mean\"``,
+# | ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. Only
+# | used with a window."
+msgid "How the costs of a window are combined: ``\"median\"`` (default), ``\"mean\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. The cutoff applies to the combined cost."
+msgstr "Как сводятся стоимости по окну: ``\"median\"`` (по умолчанию), ``\"mean\"``, ``\"min\"``, ``\"max\"`` или процентиль числом. Порог применяется к сводной стоимости."
 
 msgid "As in :func:`get_graph_isochrones`."
 msgstr "Как в :func:`get_graph_isochrones`."

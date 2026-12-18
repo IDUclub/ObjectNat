@@ -57,8 +57,7 @@ def get_isochrone_profile(
             single trips depend on a random phase. ``None`` uses the exact departure time.
         stat (str | float, optional):
             How the costs of a window are combined: ``"median"`` (default), ``"mean"``, ``"min"``, ``"max"``
-            or a percentile as a number. With a window, ``"mean"`` counts a place only if it is reached from
-            every departure of the window.
+            or a percentile as a number. The cutoff applies to the combined cost.
         graph_node_column, geometry_type, zone, buffer_factor, road_buffer_size, off_network_distance, max_workers:
             As in :func:`get_graph_isochrones`.
         max_transfers (int, optional):

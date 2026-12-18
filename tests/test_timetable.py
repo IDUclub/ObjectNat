@@ -48,11 +48,11 @@ def test_isochrones_depend_on_departure_time(timetable_osm_1114252, metro):
 def test_isochrone_stats_are_ordered(timetable_osm_1114252, metro):
     areas = {
         stat: _iso_area(timetable_osm_1114252, metro, departure_time=MORNING, stat=stat)
-        for stat in ("min", "median", 85, "mean")
+        for stat in ("min", "median", 85, "mean", "max")
     }
-    assert areas["min"] >= areas["median"] >= areas[85]
-    # "mean" counts a place only if every departure of the window reaches it within the cutoff
-    assert areas[85] >= areas["mean"]
+    assert areas["min"] >= areas["median"] >= areas[85] >= areas["max"]
+    # the cutoff applies to the mean cost, which lies between the best and the worst departure
+    assert areas["min"] >= areas["mean"] >= areas["max"]
 
 
 def test_isochrones_without_transfers_are_not_larger(timetable_osm_1114252, metro):
