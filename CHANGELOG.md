@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v3.2.1 (2026-12-18)
+
+### Bug Fixes
+
+- Require IduEdu 3.6.2, keep its log messages in its own sink, skip retested CI on master
+  ([#28](https://github.com/IDUclub/ObjectNat/pull/28),
+  [`8eeb284`](https://github.com/IDUclub/ObjectNat/commit/8eeb284afc36f171d62b7807913ecb21064b38e1))
+
+* ci: skip tests on master that the pull request already ran on the same files
+
+A squash merge of a pull request that was up to date with master puts on master the tree its last
+  pull-request run tested. A new first job, Tested in a pull request, finds the merged pull request
+  through the GitHub API, takes the conclusion of the last quality run on its head and compares the
+  head tree with the master tree. When the run passed and the trees match, lint, the Rust job and
+  the offline test matrix are skipped. The coverage job still runs: it keeps the coverage baseline
+  and badge and renders the test images for the assets branch. Skipped jobs leave the workflow
+  successful, so Release starts as before. Any other push (master moved on before the merge, a push
+  without a pull request) runs everything.
+
+* fix: require IduEdu 3.6.2 and keep its log messages in its own sink
+
+IduEdu 3.6.1 applies the cutoff of a time window to the combined cost for stat="mean" and
+  percentiles, so "mean" is no longer stricter than the 85th percentile; docs, the profile
+  docstring, the timetable notebook (re-run) and the RU catalogues say so. 3.6.2 stops
+  generate_timetable from warning per route.
+
+config.change_logger_lvl now filters iduedu records out of the ObjectNat sink and gives IduEdu its
+  own sink back through iduedu.config.configure_logging, so IduEdu messages keep IduEdu's level and
+  are printed once.
+
+
 ## v3.2.0 (2026-12-09)
 
 ### Features
