@@ -6,7 +6,7 @@
 |--------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
 | objectnat/\_\_init\_\_.py                                |        3 |        0 |        0 |        0 |    100% |           |
 | objectnat/\_api.py                                       |        7 |        0 |        0 |        0 |    100% |           |
-| objectnat/\_config.py                                    |       14 |        0 |        0 |        0 |    100% |           |
+| objectnat/\_config.py                                    |       20 |        0 |        0 |        0 |    100% |           |
 | objectnat/\_version.py                                   |        1 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/\_\_init\_\_.py                        |        0 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/accessibility/\_\_init\_\_.py          |        5 |        0 |        0 |        0 |    100% |           |
@@ -46,7 +46,7 @@
 | objectnat/methods/visibility/isovist.py                  |       89 |        2 |        4 |        1 |     97% |     72-73 |
 | objectnat/methods/visibility/viewshed.py                 |      131 |       20 |       42 |       12 |     78% |122-\>119, 205-210, 215-\>220, 218, 221, 223, 253, 264, 266, 270, 285-290, 303 |
 | objectnat/methods/visibility/visibility\_analysis.py     |       93 |       10 |       34 |       11 |     83% |130, 133, 143, 209, 211, 214, 217, 220, 224, 233-\>240, 242 |
-| **TOTAL**                                                | **3432** |  **370** | **1012** |  **200** | **86%** |           |
+| **TOTAL**                                                | **3438** |  **370** | **1012** |  **200** | **86%** |           |
 
 
 ## Setup coverage badge
