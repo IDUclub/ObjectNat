@@ -2,6 +2,64 @@
 
 <!-- version list -->
 
+## v3.4.0 (2026-12-22)
+
+### Chores
+
+- **qgis**: Qgis plugin with ObjectNat tools in the Processing toolbox
+  ([#31](https://github.com/IDUclub/ObjectNat/pull/31),
+  [`b210d92`](https://github.com/IDUclub/ObjectNat/commit/b210d92e440738fd15e20827976eca8ce939bb2a))
+
+* feat(qgis): QGIS plugin with ObjectNat tools in the Processing toolbox
+
+Twelve tools: isochrones, coverage, provision, network download, sunlight on the ground and on
+  facades, noise, isovists, viewsheds, exposure, openness and centre lines, in English and Russian.
+  ObjectNat is installed into a folder of the QGIS profile and runs in a separate process, since
+  QGIS ships older numpy, scipy and geopandas.
+
+* feat(qgis): networks from an own .osm.pbf file or a Geofabrik extract
+
+Accessibility tools and Save a network take a source of OpenStreetMap data: an Overpass server, the
+  smallest Geofabrik extract that covers the area (downloaded once, continued after an interruption)
+  or a file of the user.
+
+* fix(qgis): colours of loaded layers, language of the interface, installer on top
+
+QGIS deletes a tool before it styles the layers, so the post-processors were lost and results came
+  out grey. Bands get one legend class each. Texts follow the language of the interface, also with
+  --lang. The installer is listed next to the groups of tools.
+
+* chore(qgis): license and changelog in the plugin metadata
+
+* docs(qgis): plugin page with screenshots as its home page
+
+* ci: weekly check on Sunday morning, when machines are free
+
+* ci: time limit for the test matrix
+
+### Features
+
+- Noise over roofs, averaged provision, sun and many noise sources corrected
+  ([#32](https://github.com/IDUclub/ObjectNat/pull/32),
+  [`54e74ed`](https://github.com/IDUclub/ObjectNat/commit/54e74edefff76472ce504863a081d6c188bf7e2d))
+
+* fix(insolation): turn the sun, facades and OSM roofs to true north
+
+The angle between grid north and true north was applied with the wrong sign.
+
+* fix(noise): levels of many sources summed to the edge
+
+Sources are followed as far as their sum can reach the target level, not only to where each is heard
+  alone.
+
+* feat(noise): sound over roofs and from the ground
+
+simulate_noise_grid takes building heights, heights of sources and receivers and ground_absorption.
+  A long way round a corner costs its real length.
+
+* feat(provision): runs averages the allocations of several seeds
+
+
 ## v3.3.0 (2026-12-22)
 
 ### Features
