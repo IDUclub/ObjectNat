@@ -34,6 +34,7 @@ Notes for writing code:
 | Fast rough noise estimate | `calculate_simplified_noise_frame` |
 | Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
 | Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
+| Sample data to try any function: buildings, schools, trees, a street and transit graph | `load_example` |
 | Grid result to GeoTIFF, matplotlib or a web map | `rasterize`, `Raster` |
 | Centre lines and widths of street polygons, hipped roofs | `get_straight_skeleton` |
 

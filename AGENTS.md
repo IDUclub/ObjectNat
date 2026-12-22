@@ -118,6 +118,7 @@ objectnat/
                        over building heights and terrain), visibility catchment
     utils/
       geom_utils.py  — geometry helpers shared across methods
+      examples.py    — load_example: example data of the docs, downloaded once and checked by SHA-256
       scene.py       — 2.5D scene for insolation and viewsheds: building heights, terrain, local CRS
       skeleton.py    — get_straight_skeleton: centre lines (arcs with distances) and roof faces of polygons
       _building_details.py — OSM building parts, roof and height tags turned into volumes for the roof mesher
@@ -172,7 +173,9 @@ distance includes the boarding wait, and several of them can share one stop loca
 1114252 via Overpass, falling back to the Geofabrik extract (`iduedu.use_pbf`, cut file cached in
 `tests/test_cache/geofabrik/`) when Overpass does not answer, and caches the graph as `tests/test_cache/*.urbangraph`.
 Matplotlib runs on the `Agg` backend
-(set in conftest). Example data (buildings/services/etc.) lives under `docs/methods/examples/examples_data/`.
+(set in conftest). Example data (buildings, services, graph etc.) lives under `docs/methods/examples/examples_data/`;
+`load_example` reads it there in a checkout. A changed or new file needs its SHA-256 in `examples.py`. Notebooks load data
+only with `load_example`, so that they also run in Google Colab.
 
 ### Documentation in two languages
 
