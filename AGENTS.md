@@ -184,7 +184,7 @@ Matplotlib runs on the `Agg` backend
 `load_example` reads it there in a checkout. A changed or new file needs its SHA-256 in `examples.py`. Notebooks load data
 only with `load_example`, so that they also run in Google Colab.
 
-`.github/workflows/newest-dependencies.yml` runs the offline tests every Monday with the newest dependencies: for the last
+`.github/workflows/newest-dependencies.yml` runs the offline tests every Sunday with the newest dependencies: for the last
 release from PyPI and for master. A failure of the release means that new users have a broken version: fix it on master
 and move `uv.lock` to the versions that broke it.
 
