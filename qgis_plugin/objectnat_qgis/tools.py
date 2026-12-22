@@ -142,7 +142,7 @@ TOOLS = [
             "UNIT": ["time_min", "length_meter"],
             "SHAPE": ["radius", "ways"],
         },
-        {"OUTPUT": Style("blue", "dist", 0.6)},
+        {"OUTPUT": Style("blue", "dist", 0.6, bands=True)},
     ),
     Spec(
         "coverage",
@@ -254,7 +254,7 @@ TOOLS = [
             raster("Noise level"),
             sink("OUTPUT", "Noise zones, 5 dB each", optional=True),
         ],
-        styles={"RASTER": Style("orange"), "OUTPUT": Style("orange", "noise_level", 0.6)},
+        styles={"RASTER": Style("orange"), "OUTPUT": Style("orange", "noise_level", 0.6, bands=True)},
     ),
     Spec(
         "visibility",

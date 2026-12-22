@@ -48,7 +48,6 @@ class Tool(QgsProcessingAlgorithm):
     def __init__(self, spec: Spec):
         super().__init__()
         self.spec = spec
-        self.styles = []  # QGIS does not keep a reference to post-processors
 
     def createInstance(self):
         return Tool(self.spec)
@@ -78,7 +77,7 @@ class Tool(QgsProcessingAlgorithm):
     def canExecute(self):
         if environment.installed_version():
             return True, ""
-        return False, tr("Run the tool “Install or update ObjectNat” of this group first.")
+        return False, tr("Run the tool “Install or update ObjectNat” first.")
 
     def processAlgorithm(self, parameters, context, feedback):
         with tempfile.TemporaryDirectory(prefix="objectnat_", ignore_cleanup_errors=True) as folder:
@@ -176,6 +175,4 @@ class Tool(QgsProcessingAlgorithm):
     def style(self, destination, name, context):
         style = self.spec.styles.get(name)
         if style is not None and context.willLoadLayerOnCompletion(destination):
-            processor = style.processor()
-            self.styles.append(processor)
-            context.layerToLoadOnCompletionDetails(destination).setPostProcessor(processor)
+            context.layerToLoadOnCompletionDetails(destination).setPostProcessor(style.processor())

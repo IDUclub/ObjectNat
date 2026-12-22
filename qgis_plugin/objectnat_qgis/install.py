@@ -7,6 +7,8 @@ from .i18n import tr
 
 
 class InstallTool(QgsProcessingAlgorithm):
+    """Has no group, so it is listed next to the groups and is easy to find."""
+
     def createInstance(self):
         return InstallTool()
 
@@ -15,12 +17,6 @@ class InstallTool(QgsProcessingAlgorithm):
 
     def displayName(self):
         return tr("Install or update ObjectNat")
-
-    def group(self):
-        return tr("Setup")
-
-    def groupId(self):
-        return "setup"
 
     def shortHelpString(self):
         version = environment.installed_version()

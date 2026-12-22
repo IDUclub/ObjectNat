@@ -154,6 +154,18 @@ def test_every_text_has_a_russian_translation(monkeypatch):
     assert [t for t in texts if translate(t) is None] == []
 
 
+@pytest.mark.parametrize(
+    "interface, system, expected", [("en", "ru", "Noise"), ("ru_RU", "en", "Шум"), ("", "de", "Noise")]
+)
+def test_texts_follow_the_language_of_the_interface(monkeypatch, interface, system, expected):
+    application = types.SimpleNamespace(translation=lambda: interface)
+    core = types.ModuleType("qgis.core")
+    core.QgsApplication = types.SimpleNamespace(instance=lambda: application, locale=lambda: system)
+    monkeypatch.setitem(sys.modules, "qgis", types.ModuleType("qgis"))
+    monkeypatch.setitem(sys.modules, "qgis.core", core)
+    assert load("i18n").tr("Noise") == expected
+
+
 def test_archive_has_the_files_qgis_needs():
     package = types.ModuleType("package")
     package.__file__ = str(PLUGIN.parent / "package.py")

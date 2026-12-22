@@ -14,7 +14,7 @@ Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The 
 
 1. Build the archive with `python qgis_plugin/package.py` and choose *Plugins → Manage and Install Plugins → Install from
    ZIP* in QGIS 3.34 or newer (its Python must be 3.11 or newer; the Windows installers have 3.12).
-2. Open *Processing → Toolbox → ObjectNat → Setup* and run *Install or update ObjectNat* once. It downloads about 150 MB
+2. Open *Processing → Toolbox → ObjectNat* and run *Install or update ObjectNat* once. It downloads about 150 MB
    from PyPI.
 
 QGIS 4 (Qt 6) is not tested yet, so the plugin does not offer itself there.

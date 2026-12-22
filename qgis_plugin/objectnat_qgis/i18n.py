@@ -4,7 +4,6 @@ from qgis.core import QgsApplication
 
 RU = {
     # setup
-    "Setup": "Установка",
     "Install or update ObjectNat": "Установить или обновить ObjectNat",
     "Installed version": "Установленная версия",
     "Installed version: {}.": "Установленная версия: {}.",
@@ -13,8 +12,8 @@ RU = {
     "folder of the QGIS profile. Packages of QGIS and of other plugins are not changed. Run it once before the other tools and again to "
     "update.": "Скачивает ObjectNat и нужные ему пакеты с PyPI (около 150 МБ, на диске 600 МБ) в отдельную папку профиля QGIS. Пакеты "
     "QGIS и других модулей не меняются. Запустите один раз перед остальными инструментами и снова, чтобы обновить.",
-    "Run the tool “Install or update ObjectNat” of this group first.": "Сначала запустите инструмент «Установить или "
-    "обновить ObjectNat» из этой группы.",
+    "Run the tool “Install or update ObjectNat” first.": "Сначала запустите инструмент «Установить или обновить "
+    "ObjectNat».",
     "ObjectNat needs Python 3.11 or newer, this QGIS has {}.": "ObjectNat нужен Python 3.11 или новее, в этом QGIS {}.",
     "The Python interpreter of QGIS was not found.": "Не найден интерпретатор Python, с которым работает QGIS.",
     "The packages could not be installed, see the messages of pip above.": "Пакеты не установились, см. сообщения pip "
@@ -23,6 +22,7 @@ RU = {
     "Cancelled.": "Отменено.",
     "The layer “{}” has no coordinate system.": "У слоя «{}» не задана система координат.",
     "The result cannot be read: {}": "Не удалось прочитать результат: {}",
+    "up to {}": "до {}",
     # shared parameters
     "Area": "Территория",
     "Area (the whole layer if empty)": "Территория (если пусто — весь слой)",
@@ -165,7 +165,14 @@ def translate(text: str) -> str | None:
     return None if None in parts else "\n\n".join(parts)
 
 
+def language() -> str:
+    """Language of the QGIS interface; ``locale()`` alone names the system one when QGIS is started with ``--lang``."""
+    application = QgsApplication.instance()
+    chosen = application.translation() if hasattr(application, "translation") else ""
+    return (chosen or QgsApplication.locale())[:2]
+
+
 def tr(text: str) -> str:
-    if QgsApplication.locale().startswith("ru"):
+    if language() == "ru":
         return translate(text) or text
     return text

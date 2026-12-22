@@ -1,8 +1,10 @@
 """Colours of loaded results: one hue from light to dark, blue for good or neutral values, orange for noise."""
 
+from collections import deque
 from dataclasses import dataclass
 
 from qgis.core import (
+    QgsCategorizedSymbolRenderer,
     QgsClassificationEqualInterval,
     QgsColorRampShader,
     QgsGradientColorRamp,
@@ -12,11 +14,14 @@ from qgis.core import (
     QgsRasterBandStats,
     QgsRasterLayer,
     QgsRasterShader,
+    QgsRendererCategory,
     QgsSingleBandPseudoColorRenderer,
     QgsSymbol,
 )
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
+
+from .i18n import tr
 
 RAMPS = {
     "blue": ("#d5e6fb", "#5b9bea", "#0b3d85"),
@@ -24,6 +29,8 @@ RAMPS = {
     "sun": ("#3b3f6b", "#e58a4b", "#fff2b0"),
 }
 CLASSES = 6
+# QGIS deletes the tool right after the calculation, but colours the layers later: something has to keep the processors
+ALIVE = deque(maxlen=100)
 
 
 def ramp(name: str) -> QgsGradientColorRamp:
@@ -40,9 +47,12 @@ class Style:
     ramp: str = "blue"
     column: str | None = None
     opacity: float = 0.85
+    bands: bool = False  # the column holds the upper limit of each band: one class per band
 
     def processor(self):
-        return _Processor(self)
+        processor = _Processor(self)
+        ALIVE.append(processor)
+        return processor
 
     def raster(self, layer):
         stats = layer.dataProvider().bandStatistics(1, QgsRasterBandStats.Min | QgsRasterBandStats.Max)
@@ -58,17 +68,31 @@ class Style:
     def vector(self, layer):
         if self.column is None or layer.fields().indexOf(self.column) < 0 or not layer.featureCount():
             return
-        renderer = QgsGraduatedSymbolRenderer(self.column)
         symbol = QgsSymbol.defaultSymbol(layer.geometryType())
         if symbol.symbolLayer(0).layerType() in ("SimpleFill", "SimpleMarker"):
             symbol.symbolLayer(0).setStrokeStyle(Qt.PenStyle.NoPen)
         if symbol.symbolLayer(0).layerType() == "SimpleMarker":
             symbol.setSize(1.2)
+        layer.setRenderer(self.categories(layer, symbol) if self.bands else self.classes(layer, symbol))
+
+    def classes(self, layer, symbol):
+        method = QgsClassificationEqualInterval()
+        method.setLabelPrecision(2)
+        renderer = QgsGraduatedSymbolRenderer(self.column)
         renderer.setSourceSymbol(symbol)
-        renderer.setClassificationMethod(QgsClassificationEqualInterval())
+        renderer.setClassificationMethod(method)
         renderer.updateClasses(layer, CLASSES)
         renderer.updateColorRamp(ramp(self.ramp))
-        layer.setRenderer(renderer)
+        return renderer
+
+    def categories(self, layer, symbol):
+        values = sorted(layer.uniqueValues(layer.fields().indexOf(self.column)))
+        colors, renderer = ramp(self.ramp), QgsCategorizedSymbolRenderer(self.column)
+        for number, value in enumerate(values):
+            band = symbol.clone()
+            band.setColor(colors.color(number / max(len(values) - 1, 1)))
+            renderer.addCategory(QgsRendererCategory(value, band, tr("up to {}").format(f"{value:g}")))
+        return renderer
 
 
 class _Processor(QgsProcessingLayerPostProcessorInterface):
