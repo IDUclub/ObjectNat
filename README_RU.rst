@@ -46,7 +46,10 @@ Object-oriented Network Analysis Tools
 инсоляцию. Входные и выходные данные — GeoDataFrame библиотеки GeoPandas; ресурсоёмкие вычисления выполняются
 в скомпилированном расширении на Rust.
 
-`Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__
+Коротко: изохроны и зоны обслуживания, обеспеченность с учётом вместимости, изовисты и зоны видимости, карты шума,
+инсоляция территории и фасадов — для городов, на Python.
+
+`Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__ · `llms.txt для ИИ-ассистентов <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Функции старых версий <https://iduclub.github.io/ObjectNat/ru/renamed.html>`__
 
 ----
 

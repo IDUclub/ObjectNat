@@ -44,7 +44,10 @@ coverage and service provision on street graphs from `IduEdu <https://github.com
 2D and over building heights, noise levels and insolation. Inputs and outputs are GeoPandas GeoDataFrames; the
 computationally intensive parts run in a compiled Rust extension.
 
-`Documentation <https://iduclub.github.io/ObjectNat/>`__ · `Examples <https://iduclub.github.io/ObjectNat/methods/examples/index.html>`__ · `Документация на русском <https://iduclub.github.io/ObjectNat/ru/>`__
+In short: isochrones and service areas, provision with limited capacity, isovists and viewsheds, noise maps, and
+sunlight hours on the ground and on facades, for cities in Python.
+
+`Documentation <https://iduclub.github.io/ObjectNat/>`__ · `Examples <https://iduclub.github.io/ObjectNat/methods/examples/index.html>`__ · `Документация на русском <https://iduclub.github.io/ObjectNat/ru/>`__ · `llms.txt for AI assistants <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Functions of older versions <https://iduclub.github.io/ObjectNat/renamed.html>`__
 
 ----
 

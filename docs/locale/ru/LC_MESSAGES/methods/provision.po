@@ -14,6 +14,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Compute service provision between demand locations and service
+# | facilities."
+msgid "Service provision in Python: demand of buildings and capacity of services"
+msgstr "Обеспеченность сервисами на Python: спрос зданий и вместимость сервисов"
+
+msgid "Allocate the demand of residential buildings to schools, clinics or parks with limited capacity by a gravity model, and find underserved buildings and overloaded services with get_service_provision."
+msgstr "Распределение спроса жилых домов между школами, поликлиниками и парками ограниченной вместимости по гравитационной модели и поиск необеспеченных домов и перегруженных сервисов функцией get_service_provision."
+
 msgid "Service Provision"
 msgstr "Обеспеченность сервисами"
 

@@ -2,7 +2,7 @@
 name = "ObjectNat"
 # kept in sync with rust/Cargo.toml, objectnat/_version.py and CITATION.cff by python-semantic-release
 version = "3.2.2"
-description = "ObjectNat is an open-source library for object-level geospatial analysis on city networks, developed by the IDU team."
+description = "Isochrones, service provision, isovists and viewsheds, noise maps and sunlight hours for cities, on GeoPandas and OpenStreetMap networks"
 readme = "README.rst"
 requires-python = ">=3.11,<3.15"
 license = "BSD-3-Clause"
@@ -19,7 +19,16 @@ keywords = [
     "service provision",
     "visibility analysis",
     "isovist",
+    "viewshed",
     "noise simulation",
+    "noise map",
+    "insolation",
+    "sunlight hours",
+    "shadow analysis",
+    "urban planning",
+    "public transport",
+    "GTFS",
+    "OpenStreetMap",
     "street network",
     "GeoPandas",
 ]

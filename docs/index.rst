@@ -1,3 +1,7 @@
+.. meta::
+   :title: ObjectNat: isochrones, service provision, visibility, noise and sunlight analysis of cities in Python
+   :description: Open-source Python library for urban spatial analysis with GeoPandas: isochrones and coverage on street and public transport networks, service provision, isovists and viewsheds, noise maps, sunlight hours on the ground and facades.
+
 .. toctree::
     :hidden:
     :maxdepth: 1
@@ -13,6 +17,7 @@
     methods/skeleton
     methods/examples/index
     upgrading
+    renamed
 
 ObjectNat
 =========
@@ -103,6 +108,9 @@ provision allocation) run in parallel threads in a compiled Rust extension, ``ob
 IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
 every method.
 
+AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions
+that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages.
+
 ----
 
 Installation
@@ -115,7 +123,8 @@ Installation
 ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6
 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
 a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
-optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`.
+optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`,
+replacements of functions from 0.x and 1.x in :doc:`renamed`.
 
 ----
 

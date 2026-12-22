@@ -1,3 +1,7 @@
+.. meta::
+   :title: Public transport accessibility by time of day in Python
+   :description: Isochrones and cumulative opportunities on GTFS or generated timetables: departure and arrival times, percentiles of a time window, transfer limits, daily profiles and opening hours of services.
+
 Timetables
 ==========
 

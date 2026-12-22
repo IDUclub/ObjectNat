@@ -1,3 +1,7 @@
+.. meta::
+   :title: Sunlight hours on the ground and on facades in Python
+   :description: Compute hours of direct sunlight (insolation) and shadows among buildings, trees and terrain from GeoPandas footprints with heights: ground grids and facades floor by floor, for a day or a period.
+
 Insolation
 ==========
 

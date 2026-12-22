@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Isovists and viewsheds in Python: visibility analysis among buildings"
+msgstr "Изовисты и зоны видимости на Python: анализ видимости в застройке"
+
+msgid "Exact visibility polygons (isovists) and their metrics, 2.5D viewsheds over building heights and terrain, and visibility catchment maps of many observers from GeoPandas building footprints."
+msgstr "Точные полигоны видимости (изовисты) и их метрики, зоны видимости 2.5D с учётом высот зданий и рельефа и карты видимости для множества наблюдателей по контурам зданий GeoPandas."
+
 msgid "Visibility Analysis"
 msgstr "Анализ видимости"
 

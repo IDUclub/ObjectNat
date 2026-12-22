@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Urban analysis example notebooks in Python with GeoPandas"
+msgstr "Примеры городского анализа на Python с GeoPandas"
+
+msgid "Jupyter notebooks for ObjectNat: isochrones, coverage zones, timetables, travel-time matrices, service provision, isovists, viewsheds, noise maps and sunlight hours for a district of Saint Petersburg."
+msgstr "Ноутбуки Jupyter для ObjectNat: изохроны, зоны покрытия, расписания, матрицы времени в пути, обеспеченность сервисами, изовисты, зоны видимости, карты шума и инсоляция для района Санкт-Петербурга."
+
 msgid "Examples"
 msgstr "Примеры"
 

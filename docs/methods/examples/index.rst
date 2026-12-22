@@ -1,3 +1,7 @@
+.. meta::
+   :title: Urban analysis example notebooks in Python with GeoPandas
+   :description: Jupyter notebooks for ObjectNat: isochrones, coverage zones, timetables, travel-time matrices, service provision, isovists, viewsheds, noise maps and sunlight hours for a district of Saint Petersburg.
+
 Examples
 ========
 

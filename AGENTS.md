@@ -184,6 +184,14 @@ translate every empty or `#, fuzzy` entry (keep markup, roles, literals and link
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
 English; the update step keeps them so. `README_RU.rst` mirrors `README.rst`.
 
+### Search engines and AI assistants
+
+`docs/_ext/discover.py` (local Sphinx extension) writes page descriptions, Open Graph tags, `sitemap.xml`, `llms.txt`,
+`llms-full.txt` and redirects from removed pages. Every `.rst` page starts with `.. meta::` (`:title:` as people search
+for the task, `:description:` up to 300 characters). A new public function needs a row in `docs/llms.md` (the build
+warns about missing and unknown names); a renamed or removed one needs a row in `docs/renamed.rst`, and a removed page
+an entry in `REDIRECTS`.
+
 ### Releases
 
 The version lives in `pyproject.toml`, `rust/Cargo.toml`, `objectnat/_version.py` and `CITATION.cff`;

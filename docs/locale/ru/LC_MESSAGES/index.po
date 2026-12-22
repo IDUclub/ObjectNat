@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "ObjectNat: isochrones, service provision, visibility, noise and sunlight analysis of cities in Python"
+msgstr "ObjectNat: изохроны, обеспеченность сервисами, видимость, шум и инсоляция городов на Python"
+
+msgid "Open-source Python library for urban spatial analysis with GeoPandas: isochrones and coverage on street and public transport networks, service provision, isovists and viewsheds, noise maps, sunlight hours on the ground and facades."
+msgstr "Открытая библиотека Python для пространственного анализа города на GeoPandas: изохроны и зоны покрытия по улицам и общественному транспорту, обеспеченность сервисами, изовисты и зоны видимости, карты шума, инсоляция территории и фасадов."
+
 msgid "ObjectNat"
 msgstr "ObjectNat"
 
@@ -146,6 +152,9 @@ msgstr ":func:`~objectnat.get_straight_skeleton`"
 msgid "The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for every method."
 msgstr "Ресурсоёмкие части (точная видимость, лучи зрения 2.5D, инсоляция, шум на сетке приёмников и распределение в модели обеспеченности) выполняются в параллельных потоках в скомпилированном расширении на Rust, ``objectnat._rust``; поиск по графу использует ускоренные Numba процедуры Дейкстры из IduEdu. В разделе :doc:`methods/examples/index` для каждого метода есть исполняемый ноутбук."
 
+msgid "AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages."
+msgstr "ИИ-ассистенты могут читать `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__ — список задач и функций, которые их решают, и `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ со всеми страницами методов (на английском)."
+
 msgid "Installation"
 msgstr "Установка"
 
@@ -156,8 +165,14 @@ msgstr "Установка"
 # GeoTIFF
 # | terrain for insolation and viewsheds requires the optional ``rasterio``
 # | package. Changes for code written for 2.x are listed in :doc:`upgrading`."
-msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`."
-msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 2.x, перечислены на странице :doc:`upgrading`."
+# | installs IduEdu 3.6 or newer. Wheels contain the compiled extension, so
+# | ``pip`` needs no compiler; building from a source checkout requires a Rust
+# | toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for
+# | insolation and viewsheds requires the optional ``rasterio`` package.
+# Changes
+# | for code written for 2.x are listed in :doc:`upgrading`."
+msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
+msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
 
 msgid "Quickstart"
 msgstr "Быстрый старт"

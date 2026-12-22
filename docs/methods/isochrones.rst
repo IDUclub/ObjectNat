@@ -1,3 +1,7 @@
+.. meta::
+   :title: Isochrones in Python: areas reachable on foot, by car and by public transport
+   :description: Build isochrones from OpenStreetMap or GTFS networks as GeoDataFrames with get_graph_isochrones and get_stepped_graph_isochrones: time or distance budgets, bands, walk, drive and public transport graphs.
+
 Isochrones
 ==========
 
