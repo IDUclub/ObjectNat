@@ -15,7 +15,7 @@ selected buildings. Both functions accept a single day or a period. Typical uses
 playgrounds and dwellings, comparison of development scenarios, and the placement of planting that needs direct
 sun.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v2.gif
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif
    :alt: Ground shadows of a residential district on 21 June, 15-minute frames
    :align: center
    :width: 70%
@@ -186,7 +186,7 @@ columns directly, for example ``receivers["max_continuous_hours"] >= 2.5``.
 
 .. autofunction:: objectnat.get_insolation
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v4.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v5.png
    :alt: Direct sun hours on 21 March and 21 June
    :align: center
    :width: 100%
@@ -194,7 +194,7 @@ columns directly, for example ``receivers["max_continuous_hours"] >= 2.5``.
    Direct sun hours on 21 March and 21 June 2026 in a 500 × 400 m area (outlined), ``grid_step=2``,
    ``time_step_min=10``, receivers rasterized with :func:`objectnat.rasterize` on one colour scale. Building heights are ``storeys_count`` × 3 m.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v2.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v3.png
    :alt: Mean sun hours and longest continuous sun over a period
    :align: center
    :width: 100%
@@ -203,16 +203,16 @@ columns directly, for example ``receivers["max_continuous_hours"] >= 2.5``.
    :func:`objectnat.rasterize` on one scale. Left: mean daily sun hours. Right: longest continuous sunlit period on
    the worst day.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v2.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v3.png
    :alt: Sun hours without and with a ridge south of the area, and their difference
    :align: center
    :width: 100%
 
    The same area on 21 March on flat ground and with a synthetic ridge running west–east, 50 m high, its crest
-   50 m south of the area, given as a ``(heights, transform, crs)`` array (dashed contours in metres). The low
+   50 m south of the area, given as a ``(heights, transform, crs)`` array. The low
    equinox sun comes from the south. In the southern 40 m of the area, at the foot of the ridge, receivers lose
-   7 h a day on average, and two thirds of them get no direct sun at all; up to 180 m further north some places
-   still lose 1–2 h. A hill under the area itself changes little, because buildings and receivers rise with the
+   7 h a day on average, and two thirds of them get no direct sun at all; up to 140 m from the southern edge some
+   places still lose 1–3 h. A hill under the area itself changes little, because buildings and receivers rise with the
    ground.
 
 Facade insolation
@@ -235,7 +235,7 @@ which windows it shades.
 
 .. autofunction:: objectnat.get_facade_insolation
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v2.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v3.png
    :alt: Continuous facade insolation on floors 1, 5 and 10 and share of points meeting 2.5 h
    :align: center
    :width: 100%

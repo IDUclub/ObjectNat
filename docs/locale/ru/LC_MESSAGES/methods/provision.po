@@ -67,6 +67,10 @@ msgstr "**Следующий раунд.** Здания без неудовле�
 msgid "The random streams are seeded per object and iteration from ``seed``, so a fixed seed gives the same result regardless of the number of CPU cores. Different seeds give alternative allocations with the same model."
 msgstr "Случайные последовательности инициализируются из ``seed`` отдельно для каждого объекта и итерации, поэтому при фиксированном seed результат одинаков при любом числе ядер процессора. Разные seed дают альтернативные распределения в рамках той же модели."
 
+#, python-format
+msgid "One allocation is one possible distribution of people, so the provision of a single building changes from seed to seed. ``runs`` averages the allocations of several seeds (``seed``, ``seed + 1``, ...); flows and people then have fractions. On the example data the ``provision_value`` of 17 % of the buildings differs by more than 0.3 between six single allocations, and of 0.3 % between six means of 20. Use ``runs=20`` or more to compare single buildings; for the total of a district one allocation is enough."
+msgstr "Одно распределение — это один из возможных вариантов, поэтому обеспеченность отдельного здания меняется от seed к seed. ``runs`` усредняет распределения для нескольких seed (``seed``, ``seed + 1``, ...); потоки и число людей тогда получаются дробными. На данных примеров ``provision_value`` у 17 % зданий различается больше чем на 0,3 между шестью одиночными распределениями и у 0,3 % — между шестью средними по 20. Чтобы сравнивать отдельные здания, берите ``runs=20`` или больше; для итога по району хватает одного распределения."
+
 msgid "Outputs"
 msgstr "Результаты"
 
@@ -117,6 +121,9 @@ msgstr "Имя столбца с вместимостью сервисов. По
 
 msgid "Seed of the random draws in the allocation. A fixed seed yields reproducible results (independent of the number of CPU cores); vary it to sample alternative allocations. Default is ``0``."
 msgstr "Начальное значение генератора случайных выборок при распределении. Фиксированное значение даёт воспроизводимый результат (независимо от числа ядер процессора); меняйте его, чтобы получить альтернативные распределения. По умолчанию ``0``."
+
+msgid "Number of allocations to average, with the seeds ``seed``, ``seed + 1``, ... One allocation is one possible distribution of people, and the provision of a single building changes from draw to draw; the mean of 20 or more shows what is expected. Flows and people then have fractions. Default is ``1``."
+msgstr "Число усредняемых распределений с seed, равными ``seed``, ``seed + 1``, ... Одно распределение — это один из возможных вариантов, и обеспеченность отдельного здания меняется от розыгрыша к розыгрышу; среднее по 20 и более показывает ожидаемое значение. Потоки и число людей тогда получаются дробными. По умолчанию ``1``."
 
 msgid "Returns"
 msgstr "Возвращает"
@@ -220,8 +227,11 @@ msgstr ":func:`objectnat.clip_provision` с кругом радиусом 450 м
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "The allocation is stochastic: individual flows depend on ``seed``; aggregate metrics vary little between seeds for large inputs but can vary for small ones."
-msgstr "Распределение случайно: отдельные потоки зависят от ``seed``; сводные показатели для больших наборов данных мало меняются от seed к seed, но для малых могут меняться."
+# | msgid "The allocation is stochastic: individual flows depend on ``seed``;
+# | aggregate metrics vary little between seeds for large inputs but can vary
+# | for small ones."
+msgid "The allocation is stochastic: individual flows depend on ``seed``; aggregate metrics vary little between seeds for large inputs but can vary for small ones. ``runs`` averages several allocations."
+msgstr "Распределение случайно: отдельные потоки зависят от ``seed``; сводные показатели для больших наборов данных мало меняются от seed к seed, но для малых могут меняться. ``runs`` усредняет несколько распределений."
 
 msgid "Demand and capacity are integers (allocated in units); fractional values are truncated."
 msgstr "Спрос и вместимость — целые числа (распределяются поштучно); дробные значения отбрасываются."

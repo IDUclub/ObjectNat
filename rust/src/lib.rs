@@ -684,14 +684,20 @@ fn provision_allocate<'py>(
 ///         vertex and of a point just outside it (``None``: no diffraction); corner_links: ``(c, 2)``
 ///         int64, the corner rows of the previous and next vertex when they are corners of the same
 ///         outline, ``-1`` otherwise; wavelength: ``(n,)`` wavelength per source, metres, required with
-///         ``corners``.
+///         ``corners`` or ``tops``.
+///     tops: ``(m,)`` heights of the walls, metres, ``inf`` where unknown; sound then also goes over them
+///         (``None``: it does not); source_height, receiver_height: metres above the ground.
+///     ground_gain: factor of the energy for the sound the ground reflects, 1 (none) to 2 (hard ground).
+///     needed_db: receivers that cannot reach this level may be left out (``None``: compute all).
 ///
 /// Returns:
 ///     ``(ny, nx)`` float64 energy, ``sum(10 ** (L / 10))``; 0 where nothing arrives.
 #[pyfunction]
 #[pyo3(signature = (sources, source_db, air_db_per_m, veg_db_per_m, max_dist, segments, one_sided, wall_loss_db,
     tree_segments, grid, active, reflections=true, reflection_max_dist=50.0, floor_db=0.0, n_threads=None,
-    reflection_reach=None, corners=None, corner_links=None, wavelength=None))]
+    reflection_reach=None, corners=None, corner_links=None, wavelength=None,
+    tops=None, source_height=0.5, receiver_height=1.5, ground_gain=1.0,
+    needed_db=None))]
 #[allow(clippy::too_many_arguments)]
 fn noise_grid_energy<'py>(
     py: Python<'py>,
@@ -714,6 +720,11 @@ fn noise_grid_energy<'py>(
     corners: Option<PyReadonlyArray2<'py, f64>>,
     corner_links: Option<PyReadonlyArray2<'py, i64>>,
     wavelength: Option<PyReadonlyArray1<'py, f64>>,
+    tops: Option<PyReadonlyArray1<'py, f64>>,
+    source_height: f64,
+    receiver_height: f64,
+    ground_gain: f64,
+    needed_db: Option<f64>,
 ) -> PyResult<Bound<'py, PyArray2<f64>>> {
     let src = sources.as_array();
     let n = src.nrows();
@@ -739,6 +750,12 @@ fn noise_grid_energy<'py>(
         return Err(PyValueError::new_err(
             "segments must be (m, 4) with one flag and one loss per wall",
         ));
+    }
+    let tops: Option<Vec<f64>> = tops
+        .as_ref()
+        .map(|t| t.as_array().iter().copied().collect());
+    if tops.as_ref().is_some_and(|t| t.len() != segs.nrows()) {
+        return Err(PyValueError::new_err("tops must have one value per wall"));
     }
     let trees = tree_segments.as_array();
     if trees.nrows() > 0 && trees.ncols() != 4 {
@@ -799,10 +816,10 @@ fn noise_grid_energy<'py>(
     };
     let lambda: Vec<f64> = match &wavelength {
         Some(w) => w.as_array().iter().copied().collect(),
-        None if edges.is_empty() => vec![f64::NAN; n],
+        None if edges.is_empty() && tops.is_none() => vec![f64::NAN; n],
         None => {
             return Err(PyValueError::new_err(
-                "corners need a wavelength per source",
+                "corners and tops need a wavelength per source",
             ))
         }
     };
@@ -868,6 +885,13 @@ fn noise_grid_energy<'py>(
             reflection_max_dist,
             corners: &edges,
             floor_energy: 10f64.powf(floor_db / 10.0),
+            needed_energy: needed_db.map_or(0.0, |v| 10f64.powf(v / 10.0) * (1.0 - 1e-9)),
+            roofs: tops.as_ref().map(|t| noise::Roofs {
+                tops: t,
+                source_z: source_height,
+                receiver_z: receiver_height,
+            }),
+            ground_gain,
         };
         let run = || noise::receiver_energy(&input);
         match n_threads {

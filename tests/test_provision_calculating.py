@@ -340,6 +340,19 @@ def test_sparse_distance_matrix_gives_the_same_result(buildings, services, matri
     assert isinstance(sparse_result.distance_matrix.dtypes.iloc[0], pd.SparseDtype)
 
 
+def test_mean_of_several_runs(buildings, services, matrix):
+    options = dict(buildings=buildings, services=services, distance_matrix=matrix, threshold=15)
+    single = [calculate_provision(**options, seed=seed) for seed in range(4)]
+    mean = calculate_provision(**options, runs=4)
+    expected = sum(result.flow.sparse.to_dense().to_numpy(float) for result in single) / 4
+    np.testing.assert_allclose(mean.flow.sparse.to_dense().to_numpy(), expected)
+    people = mean.demand_rows[["supplied_demands_within", "supplied_demands_without", "demand_left"]].sum(axis=1)
+    np.testing.assert_allclose(people, mean.demand_rows["demand"], atol=0.02)
+    assert (mean.capacity_rows["capacity_left"] >= 0).all()
+    with pytest.raises(ValueError, match="runs"):
+        calculate_provision(**options, runs=0)
+
+
 # --------------------------------------------------------------------------- #
 # Provision exception classes
 # --------------------------------------------------------------------------- #
