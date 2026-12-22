@@ -147,6 +147,12 @@ calls it (see `objectnat/methods/visibility/_native.py`); the public API stays i
 There is no pure-Python fallback, so any machine building from source needs Rust. Versions in `pyproject.toml`, `rust/Cargo.toml`,
 `objectnat/_version.py` and `CITATION.cff` are bumped together by semantic-release.
 
+### QGIS plugin
+
+`qgis_plugin/objectnat_qgis/` (GPL-2.0-or-later, not part of the PyPI package) shows ObjectNat in the Processing toolbox.
+It runs `worker.py` in a separate process with its own packages, because QGIS ships older numpy, scipy and geopandas; see
+`qgis_plugin/README.md`. A change of a public function used in `worker.py` needs a change there (`tests/test_qgis_plugin.py`).
+
 ### Public accessibility API (all keyword-only after the graph)
 
 - `get_graph_isochrones(urban_graph, *, weight_value_cutoff, gdf_origins=..., geometry_type="radius"|"ways"|"separate", ...)`
