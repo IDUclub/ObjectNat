@@ -64,7 +64,8 @@ def describe(doctree) -> dict:
     """Title and description of a page: its meta directive or its first paragraph."""
     meta = {node["name"]: node["content"] for node in doctree.findall(nodes.meta) if "name" in node}
     if "description" not in meta:
-        paragraph = next((p for p in doctree.findall(nodes.paragraph) if isinstance(p.parent, nodes.section)), None)
+        paragraphs = (p for p in doctree.findall(nodes.paragraph) if isinstance(p.parent, nodes.section))
+        paragraph = next((p for p in paragraphs if not any(p.findall(nodes.image))), None)  # not a badge
         if paragraph is not None:
             meta["description"] = shorten(paragraph.astext())
             meta["generated"] = True
@@ -99,14 +100,11 @@ def add_tags(app, pagename, _templatename, context, doctree):
     language = app.config.language
     title = meta.get("title") or unescape(re.sub("<[^>]+>", "", context.get("title", "")))
     description = meta.get("description", "")
-    image = next((i["uri"] for i in doctree.findall(nodes.image) if i["uri"].startswith("http")), IMAGE)
-    if "shields.io" in image or image.endswith(".svg"):
-        image = IMAGE
+    images = [node["uri"] for node in doctree.findall(nodes.image)]
+    images = [uri for uri in images if uri.startswith("http") and not uri.endswith(".svg") and "shields.io" not in uri]
+    image = images[0] if images else IMAGE
     context["pageurl"] = page_url(pagename, language)  # canonical address
-    if pagename == "index":
-        context["docstitle"] = title  # the main page shows only this title
-    else:
-        context["title"] = escape(title)
+    context["search_title"] = title if "ObjectNat" in title else f"{title} - ObjectNat"  # _templates/page.html
 
     tags = []
     if meta.get("generated"):
