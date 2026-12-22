@@ -373,10 +373,13 @@ def sample_terrain(terrain_grid, xy: np.ndarray) -> np.ndarray:
 
 
 def grid_north_azimuth(local_crs, lon: float, lat: float) -> float:
-    """Azimuth of true north measured clockwise from grid north (meridian convergence), in degrees."""
+    """Azimuth of grid north measured clockwise from true north (meridian convergence), in degrees.
+
+    ``grid = true - convergence`` turns a true azimuth into the azimuth on the map, ``true = grid + convergence`` back.
+    """
     to_local = Transformer.from_crs(4326, local_crs, always_xy=True)
     (xa, xb), (ya, yb) = to_local.transform([lon, lon], [lat, lat + 0.001])
-    return float(np.degrees(np.arctan2(xb - xa, yb - ya)))
+    return -float(np.degrees(np.arctan2(xb - xa, yb - ya)))  # the way north on the map leans to the other side
 
 
 def kernel_scene(scene: Scene, shift: np.ndarray) -> tuple[np.ndarray, np.ndarray, dict]:
