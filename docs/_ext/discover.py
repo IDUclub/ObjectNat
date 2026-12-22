@@ -26,6 +26,8 @@ SITE = "https://iduclub.github.io/ObjectNat/"
 SOURCE = "https://github.com/IDUclub/ObjectNat"
 IMAGE = "https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png"
 DESCRIPTION_LENGTH = 300
+# public token of Google Search Console for the property SITE; without the tag the ownership is lost
+GOOGLE_VERIFICATION = "0Uep6Vr3I-8r7WTz3JTBorFfsgREcQXDZejmQYR4mqw"
 
 # address of a removed page -> page that replaces it
 REDIRECTS = {
@@ -124,6 +126,7 @@ def add_tags(app, pagename, _templatename, context, doctree):
         tags.append(f'<link rel="alternate" hreflang="{code}" href="{page_url(pagename, code)}">')
     tags.append(f'<link rel="alternate" hreflang="x-default" href="{page_url(pagename, "en")}">')
     if pagename == "index":
+        tags.append(f'<meta name="google-site-verification" content="{GOOGLE_VERIFICATION}">')
         tags.append(software(description))
     context["metatags"] = context.get("metatags", "") + "\n" + "\n".join(tags) + "\n"
 
