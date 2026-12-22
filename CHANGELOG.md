@@ -2,6 +2,42 @@
 
 <!-- version list -->
 
+## v3.2.2 (2026-12-22)
+
+### Performance Improvements
+
+- **visibility**: Shared rays in the viewshed catchment; Cargo.lock synced on release
+  ([#29](https://github.com/IDUclub/ObjectNat/pull/29),
+  [`de43ffd`](https://github.com/IDUclub/ObjectNat/commit/de43ffda9044fd8b3bc66a5154425f8b8b445463))
+
+* perf(visibility): cast shared rays once in the viewshed catchment
+
+Observers that stand at the same point with the same eye height but different view distances (for
+  example distance bands with their own weights) cast the same lines of sight. They are now tested
+  together: one line per cell, counted for every observer whose view distance reaches the cell.
+
+Six distance bands over central Saratov (42 thousand eyes) run 2.2-2.7 times faster. Counts are
+  identical, sums of weights differ by rounding only (3e-14); observers without repeats take the
+  same time as before.
+
+* test(visibility): shared eyes with different view distances count like single observers
+
+count_grid on repeated eyes in any order, equal radii, discs past the grid edge, a disc smaller than
+  a cell and an eye whose small disc misses the grid is compared with per-observer visible_cells.
+
+* fix(release): keep rust/Cargo.lock at the released version
+
+semantic-release bumped rust/Cargo.toml but not Cargo.lock, so every local build rewrote the lock.
+  The build command now runs cargo update --workspace (only the crate itself, locked dependencies
+  stay) and the lock is a release asset. Cargo.lock is synced to 3.2.1 here.
+
+* test: rebuild log sinks after capfd closes its stream
+
+The IduEdu logging test left the loguru sinks on the capfd stream, which is closed after the test,
+  so later warnings printed 'Logging error ... I/O operation on closed file'. A fixture requested
+  before capfd now restores the level after capfd is torn down.
+
+
 ## v3.2.1 (2026-12-18)
 
 ### Bug Fixes
