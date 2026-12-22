@@ -171,7 +171,8 @@ distance includes the boarding wait, and several of them can share one stop loca
 
 `tests/` (flat, not a package). `conftest.py` builds a session-scoped intermodal `UrbanGraph` for OSM relation
 1114252 via Overpass, falling back to the Geofabrik extract (`iduedu.use_pbf`, cut file cached in
-`tests/test_cache/geofabrik/`) when Overpass does not answer, and caches the graph as `tests/test_cache/*.urbangraph`.
+`tests/test_cache/geofabrik/`) when Overpass does not answer, then to the graph of the example data, and caches the graph
+as `tests/test_cache/*.urbangraph`.
 Matplotlib runs on the `Agg` backend
 (set in conftest). Example data (buildings, services, graph etc.) lives under `docs/methods/examples/examples_data/`;
 `load_example` reads it there in a checkout. A changed or new file needs its SHA-256 in `examples.py`. Notebooks load data
