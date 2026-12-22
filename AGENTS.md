@@ -187,6 +187,6 @@ English; the update step keeps them so. `README_RU.rst` mirrors `README.rst`.
 ### Releases
 
 The version lives in `pyproject.toml`, `rust/Cargo.toml`, `objectnat/_version.py` and `CITATION.cff`;
-python-semantic-release bumps all four (and refreshes `uv.lock`) on push to `master` from Conventional Commits,
-then the release workflow builds the sdist and abi3 wheels for Linux/macOS/Windows and publishes them — see
-CONTRIBUTING.md. Never bump the version or tag by hand.
+python-semantic-release bumps all four (and refreshes `uv.lock` and `rust/Cargo.lock`) on push to `master` from
+Conventional Commits, then the release workflow builds the sdist and abi3 wheels for Linux/macOS/Windows and publishes
+them — see CONTRIBUTING.md. Never bump the version or tag by hand.

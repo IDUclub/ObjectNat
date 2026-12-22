@@ -116,7 +116,7 @@ In the official `IDUclub/ObjectNat` repository, every successful `Tests and Cove
 
 1. runs [python-semantic-release](https://python-semantic-release.readthedocs.io/),
    which computes the next version, updates it in `pyproject.toml`, `rust/Cargo.toml`,
-   `objectnat/_version.py` and `CITATION.cff`, refreshes `uv.lock`, updates `CHANGELOG.md`,
+   `objectnat/_version.py` and `CITATION.cff`, refreshes `uv.lock` and `rust/Cargo.lock`, updates `CHANGELOG.md`,
    commits `chore(release): vX.Y.Z [skip ci]`, tags `vX.Y.Z`, builds the sdist and creates the GitHub Release;
 2. builds abi3 wheels with the Rust extension for Linux (x86_64, aarch64), macOS (arm64, x86_64) and
    Windows (x64), attaches them to the GitHub Release and publishes everything to PyPI via Trusted

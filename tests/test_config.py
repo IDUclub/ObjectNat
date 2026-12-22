@@ -1,5 +1,6 @@
 """Unit tests for the global configuration object."""
 
+import pytest
 from loguru import logger
 
 from objectnat import config
@@ -25,16 +26,21 @@ def test_change_logger_lvl_reconfigures_without_error():
         config.change_logger_lvl("INFO")
 
 
-def test_iduedu_messages_keep_their_own_sink_and_level(capfd):
+@pytest.fixture
+def restore_logging():
+    # Requested before capfd, so it is torn down after it: the sinks are rebuilt on the stderr that later tests
+    # write to, not on the capfd stream, which is closed at the end of the test.
+    yield
+    config.change_logger_lvl("INFO")
+
+
+def test_iduedu_messages_keep_their_own_sink_and_level(restore_logging, capfd):
     iduedu_logger = logger.patch(lambda record: record.update(name="iduedu.graph"))
-    try:
-        config.change_logger_lvl("DEBUG")
-        iduedu_logger.warning("iduedu warning")
-        iduedu_logger.info("iduedu info")
-        logger.debug("objectnat debug")
-        err = capfd.readouterr().err
-    finally:
-        config.change_logger_lvl("INFO")
+    config.change_logger_lvl("DEBUG")
+    iduedu_logger.warning("iduedu warning")
+    iduedu_logger.info("iduedu info")
+    logger.debug("objectnat debug")
+    err = capfd.readouterr().err
 
     assert err.count("iduedu warning") == 1  # printed once, by IduEdu's sink
     assert "iduedu info" not in err  # IduEdu keeps its WARNING level when ObjectNat logs DEBUG
