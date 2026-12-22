@@ -130,6 +130,6 @@ def calculate(job: Path, feedback) -> None:
 
     env = variables()
     env["PYTHONPATH"] = str(packages())
-    env["OBJECTNAT_QGIS_GRAPHS"] = str(home() / "graphs")
+    env["OBJECTNAT_QGIS_DATA"] = str(home())  # networks and extracts
     if run([python(), WORKER, job], env, feedback, on_line) != 0:
         raise QgsProcessingException("\n".join(errors) or tr("The calculation failed, see the messages above."))

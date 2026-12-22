@@ -8,8 +8,10 @@ import hashlib
 import json
 import os
 import sys
+import threading
 import time
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 
 import geopandas as gpd
@@ -133,7 +135,7 @@ def load_graph(job, places):
     reach = min(max(reach, 500.0), 20_000.0)
     hull = shapely.convex_hull(shapely.union_all(places.geometry.values)).buffer(reach, quad_segs=4)
     territory = gpd.GeoSeries([hull], crs=places.crs).to_crs(4326).iloc[0]
-    return download_graph(kind, territory)
+    return build_graph(kind, territory, job["PBF"], job["SOURCE"])
 
 
 def answers(server) -> bool:
@@ -149,36 +151,112 @@ def answers(server) -> bool:
         return False
 
 
-def download_graph(kind, territory):
+def build_graph(kind, territory, pbf=None, source="overpass"):
+    """The network of a territory from an .osm.pbf file, a Geofabrik extract or an Overpass server, kept for later."""
     import iduedu
 
-    folder = Path(os.environ.get("OBJECTNAT_QGIS_GRAPHS") or Path.home() / ".cache" / "objectnat-qgis")
-    key = hashlib.sha256(f"{kind} {shapely.set_precision(territory, 1e-4).wkt}".encode()).hexdigest()[:16]
-    path = folder / f"{kind}-{key}.urbangraph"
+    folder = Path(os.environ.get("OBJECTNAT_QGIS_DATA") or Path.home() / ".cache" / "objectnat-qgis")
+    origin = source
+    if pbf:
+        pbf = Path(pbf)
+        if not pbf.is_file():
+            raise UserError(f"The file {pbf} does not exist")
+        origin = f"{pbf.resolve()} {pbf.stat().st_size} {pbf.stat().st_mtime_ns}"  # an updated file is read again
+    key = hashlib.sha256(f"{kind} {origin} {shapely.set_precision(territory, 1e-4).wkt}".encode()).hexdigest()[:16]
+    path = folder / "graphs" / f"{kind}-{key}.urbangraph"
     if path.exists():
-        print(f"Network downloaded on {time.strftime('%Y-%m-%d', time.localtime(path.stat().st_mtime))}: {path}")
+        print(f"Network built on {time.strftime('%Y-%m-%d', time.localtime(path.stat().st_mtime))}: {path}")
         return iduedu.read_urban_graph(path)
-    print("Downloading the network from OpenStreetMap...")
     build = {"walk": iduedu.get_walk_graph, "drive": iduedu.get_drive_graph, "intermodal": iduedu.get_intermodal_graph}
+    if pbf:
+        graph = graph_from_file(build[kind], territory, pbf)
+    elif source == "geofabrik":
+        graph = graph_from_file(build[kind], territory, geofabrik_file(territory, folder / "geofabrik"))
+    else:
+        graph = graph_from_overpass(build[kind], territory)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    graph.write(path)
+    return graph
+
+
+def graph_from_file(build, territory, pbf):
+    import iduedu
+
+    print(f"Reading the network from {pbf} ({pbf.stat().st_size / 1e6:.0f} MB)...")
+    try:
+        with iduedu.use_pbf(pbf):
+            graph = build(territory=territory)
+    except Exception as error:
+        raise UserError(
+            f"No network could be built from {pbf.name}. Does the file cover the area? ({error})"
+        ) from error
+    if graph.edges_gdf.empty:
+        raise UserError(f"{pbf.name} has no streets in the area")
+    return graph
+
+
+def geofabrik_file(territory, folder):
+    """The area cut out of the smallest Geofabrik extract that covers it; the extract is downloaded once."""
+    import iduedu
+
+    try:
+        region = iduedu.find_geofabrik_region(territory, out_dir=folder)
+        extract = folder / f"{region}-latest.osm.pbf"
+        with progress_of(extract, region):
+            return iduedu.download_osm_pbf(territory=territory, region=region, out_dir=folder)
+    except Exception as error:
+        raise UserError(f"The Geofabrik extract could not be used: {error}") from error
+
+
+@contextmanager
+def progress_of(extract, region):
+    """Report the size of a file while it is downloaded: an extract may take hundreds of megabytes."""
+    if extract.exists():
+        print(f"Geofabrik extract {region}, downloaded earlier: {extract}")
+        yield
+        return
+    print(f"Downloading the Geofabrik extract {region}. It is large, but it is kept for all later runs.")
+    print("If you cancel, the next run continues from the same place.")
+    part, finished = extract.with_name(extract.name + ".part"), threading.Event()
+
+    def watch():
+        shown = 0
+        while not finished.wait(2):
+            size = part.stat().st_size / 1e6 if part.exists() else 0
+            if size - shown >= 25:
+                shown = size
+                print(f"{size:.0f} MB", flush=True)
+
+    thread = threading.Thread(target=watch, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        finished.set()
+        thread.join()
+
+
+def graph_from_overpass(build, territory):
+    import iduedu
+
+    print("Downloading the network from OpenStreetMap...")
     iduedu.config.set_rate_limit(max_retries=1)
     iduedu.config.set_timeout(90)
-    graph, problem = None, "no server answers"
+    problem = "no server answers"
     for server in SERVERS:
         if not answers(server):
             print(f"No answer from {server}")
             continue
         iduedu.config.set_overpass_url(server)
         try:
-            graph = build[kind](territory=territory)
-            break
+            return build(territory=territory)
         except Exception as error:  # pylint: disable=broad-exception-caught
             problem = error
             print(f"{server}: {error}")
-    if graph is None:
-        raise UserError(f"The network could not be downloaded from OpenStreetMap, try again later: {problem}")
-    folder.mkdir(parents=True, exist_ok=True)
-    graph.write(path)
-    return graph
+    raise UserError(
+        "The Overpass servers of OpenStreetMap did not provide the network. Try later, or choose the Geofabrik extract "
+        f"or your own .osm.pbf file as the source ({problem})"
+    )
 
 
 def isochrones(job):
@@ -249,7 +327,7 @@ def provision(job):
 
 def network(job):
     territory = job.area(None).to_crs(4326).geometry.iloc[0]
-    graph = download_graph(job["NETWORK"], territory)
+    graph = build_graph(job["NETWORK"], territory, job["PBF"], job["SOURCE"])
     target = Path(job.outputs["GRAPH_FILE"])
     graph.write(target if target.suffix == ".urbangraph" else target.with_suffix(".urbangraph"))
     columns = [c for c in ("type", "length_meter", "time_min", "geometry") if c in graph.edges_gdf]

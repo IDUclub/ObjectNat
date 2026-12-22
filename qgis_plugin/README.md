@@ -4,7 +4,7 @@ Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The 
 
 | Group | Tools |
 |---|---|
-| Accessibility | isochrones, service coverage zones, service provision, download of a network from OpenStreetMap |
+| Accessibility | isochrones, service coverage zones, service provision, a network saved for a larger area |
 | Sunlight | sunlight hours on the ground and on facades |
 | Noise | noise map around roads, points and areas |
 | Visibility | isovists, viewsheds over building heights, how many observers see each place, openness of space |
@@ -18,6 +18,19 @@ Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The 
    from PyPI.
 
 QGIS 4 (Qt 6) is not tested yet, so the plugin does not offer itself there.
+
+## Streets and public transport
+
+The accessibility tools build the network around the layer from OpenStreetMap data. Choose where the data comes from:
+
+| Source | When |
+|---|---|
+| Overpass server (default) | small areas; the public servers are overloaded at times |
+| Geofabrik extract | the smallest extract that covers the area is downloaded once (up to hundreds of megabytes, an interrupted download is continued) and works offline afterwards |
+| Own `.osm.pbf` file | you already have an extract; a whole region works too, a 660 MB file takes about half a minute |
+| Saved network | a `.urbangraph` file from the tool *Save a network* or from IduEdu |
+
+A network once built is kept in the QGIS profile and reused for the same area.
 
 ## How it works
 

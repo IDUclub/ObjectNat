@@ -115,6 +115,30 @@ def test_height_comes_from_the_first_field_with_a_value(worker):
     assert job.buildings()["height_m"].tolist() == [12.5, 12.0, 6.0]
 
 
+def test_network_comes_from_the_chosen_source_and_is_kept(worker, monkeypatch, tmp_path):
+    class Graph:
+        def write(self, path):
+            path.write_bytes(b"graph")
+
+    calls = []
+    monkeypatch.setenv("OBJECTNAT_QGIS_DATA", str(tmp_path / "data"))
+    monkeypatch.setattr(worker, "graph_from_file", lambda build, area, pbf: calls.append(pbf.name) or Graph())
+    monkeypatch.setattr(worker, "graph_from_overpass", lambda build, area: calls.append("overpass") or Graph())
+    monkeypatch.setattr(worker, "geofabrik_file", lambda area, folder: folder / "extract.osm.pbf")
+    monkeypatch.setattr("iduedu.read_urban_graph", lambda path: calls.append("kept"))
+    area, own = shapely.box(30.24, 59.94, 30.26, 59.95), tmp_path / "own.osm.pbf"
+    own.write_bytes(b"1")
+    worker.build_graph("walk", area)
+    worker.build_graph("walk", area)
+    worker.build_graph("walk", area, source="geofabrik")
+    worker.build_graph("walk", area, pbf=str(own), source="geofabrik")
+    own.write_bytes(b"22")  # an updated file is read again
+    worker.build_graph("walk", area, pbf=str(own))
+    assert calls == ["overpass", "kept", "extract.osm.pbf", "own.osm.pbf", "own.osm.pbf"]
+    with pytest.raises(worker.UserError, match="does not exist"):
+        worker.build_graph("walk", area, pbf=str(tmp_path / "missing.osm.pbf"))
+
+
 def test_every_text_has_a_russian_translation(monkeypatch):
     core = types.ModuleType("qgis.core")
     core.QgsApplication = None
@@ -124,7 +148,8 @@ def test_every_text_has_a_russian_translation(monkeypatch):
     tree = ast.parse((PLUGIN / "tools.py").read_text(encoding="utf-8"))
     texts = {n.value.strip() for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
     texts = {t for t in texts if t[:1].isupper() and not t.isupper() and "*." not in t and "tools" not in t.split()[:1]}
-    texts.discard(ast.get_docstring(tree))
+    documented = [n for n in ast.walk(tree) if isinstance(n, (ast.Module, ast.FunctionDef))]
+    texts -= {ast.get_docstring(n) for n in documented}
     assert len(texts) > 60
     assert [t for t in texts if translate(t) is None] == []
 

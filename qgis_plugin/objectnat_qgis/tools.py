@@ -27,6 +27,10 @@ POINT, LINE, POLYGON = (
     QgsProcessing.TypeVectorPolygon,
 )
 ANY = QgsProcessing.TypeVectorAnyGeometry
+SOURCES = {
+    "overpass": "Overpass server (small areas, no extra download)",
+    "geofabrik": "Geofabrik extract (large download, then works offline)",
+}
 NETWORKS = {
     "walk": "Walking",
     "intermodal": "Walking and public transport",
@@ -88,20 +92,30 @@ def buildings():
 def network():
     return [
         choice("NETWORK", "Network", NETWORKS.values()),
-        advanced(
-            QgsProcessingParameterFile(
-                "GRAPH",
-                tr("Saved network (downloaded from OpenStreetMap if empty)"),
-                extension="urbangraph",
-                optional=True,
-            )
+        *openstreetmap(),
+        QgsProcessingParameterFile(
+            "GRAPH", tr("Saved network (used instead of the above)"), extension="urbangraph", optional=True
+        ),
+    ]
+
+
+def openstreetmap():
+    """Where the streets come from."""
+    return [
+        choice("SOURCE", "Source of OpenStreetMap data", SOURCES.values()),
+        QgsProcessingParameterFile(
+            "PBF",
+            tr("Own OpenStreetMap file, .osm.pbf (used instead of the source)"),
+            optional=True,
+            fileFilter="OpenStreetMap (*.osm.pbf *.pbf)",
         ),
     ]
 
 
 NETWORK_NOTE = (
-    "Streets and public transport are downloaded from OpenStreetMap around the layer and kept in the QGIS profile, "
-    "so the next run is fast. “Download a network” saves one for a larger area."
+    "Streets and public transport come from OpenStreetMap: from an Overpass server, from a Geofabrik extract or from "
+    "your own .osm.pbf file. The network around the layer is kept in the QGIS profile, so the next run is fast. "
+    "“Save a network” builds one for a larger area."
 )
 HEIGHT_NOTE = "The height of a building is taken from the first field that has a value."
 
@@ -122,7 +136,12 @@ TOOLS = [
             choice("SHAPE", "Shape", ["Buffers around reachable crossings", "Reachable streets"]),
             sink("OUTPUT", "Isochrones"),
         ],
-        {"NETWORK": list(NETWORKS), "UNIT": ["time_min", "length_meter"], "SHAPE": ["radius", "ways"]},
+        {
+            "NETWORK": list(NETWORKS),
+            "SOURCE": list(SOURCES),
+            "UNIT": ["time_min", "length_meter"],
+            "SHAPE": ["radius", "ways"],
+        },
         {"OUTPUT": Style("blue", "dist", 0.6)},
     ),
     Spec(
@@ -139,7 +158,7 @@ TOOLS = [
             number("CUTOFF", "Limit", 15, 0.1),
             sink("OUTPUT", "Coverage zones"),
         ],
-        {"NETWORK": list(NETWORKS), "UNIT": ["time_min", "length_meter"]},
+        {"NETWORK": list(NETWORKS), "SOURCE": list(SOURCES), "UNIT": ["time_min", "length_meter"]},
     ),
     Spec(
         "provision",
@@ -162,12 +181,12 @@ TOOLS = [
             sink("OUTPUT_SERVICES", "Load of services"),
             sink("OUTPUT_LINKS", "Links between buildings and services", LINE, optional=True),
         ],
-        {"NETWORK": list(NETWORKS)},
+        {"NETWORK": list(NETWORKS), "SOURCE": list(SOURCES)},
         {"OUTPUT": Style("blue", "provision_value", 1.0)},
     ),
     Spec(
         "network",
-        "Download a network",
+        "Save a network",
         "Accessibility",
         "Builds a network from OpenStreetMap for an area and saves it to a file that the accessibility tools can use "
         "without the internet.",
@@ -175,10 +194,11 @@ TOOLS = [
         lambda: [
             QgsProcessingParameterExtent("AREA", tr("Area")),
             choice("NETWORK", "Network", NETWORKS.values(), 1),
+            *openstreetmap(),
             QgsProcessingParameterFileDestination("GRAPH_FILE", tr("Network"), "UrbanGraph (*.urbangraph)"),
             sink("OUTPUT", "Edges of the network", LINE),
         ],
-        {"NETWORK": list(NETWORKS)},
+        {"NETWORK": list(NETWORKS), "SOURCE": list(SOURCES)},
     ),
     Spec(
         "insolation",

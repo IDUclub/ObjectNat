@@ -41,8 +41,13 @@ RU = {
     "Walking": "Пешком",
     "Walking and public transport": "Пешком и на общественном транспорте",
     "Car": "На автомобиле",
-    "Saved network (downloaded from OpenStreetMap if empty)": "Сохранённая сеть (если пусто — скачивается из "
-    "OpenStreetMap)",
+    "Source of OpenStreetMap data": "Источник данных OpenStreetMap",
+    "Overpass server (small areas, no extra download)": "Сервер Overpass (небольшие территории, без лишней загрузки)",
+    "Geofabrik extract (large download, then works offline)": "Выгрузка Geofabrik (большая загрузка, затем работает без "
+    "сети)",
+    "Own OpenStreetMap file, .osm.pbf (used instead of the source)": "Свой файл OpenStreetMap, .osm.pbf (вместо "
+    "источника)",
+    "Saved network (used instead of the above)": "Сохранённая сеть (вместо всего выше)",
     "Limit": "Порог",
     "Units of the limit": "Единицы порога",
     "Minutes": "Минуты",
@@ -65,7 +70,7 @@ RU = {
     "Provision of buildings": "Обеспеченность зданий",
     "Load of services": "Загрузка сервисов",
     "Links between buildings and services": "Связи зданий с сервисами",
-    "Download a network": "Скачать сеть",
+    "Save a network": "Сохранить сеть",
     "Edges of the network": "Рёбра сети",
     # sunlight
     "Sunlight": "Инсоляция",
@@ -105,10 +110,12 @@ RU = {
 }
 
 NETWORK = (
-    "Streets and public transport are downloaded from OpenStreetMap around the layer and kept in the QGIS profile, "
-    "so the next run is fast. “Download a network” saves one for a larger area.",
-    "Улицы и общественный транспорт скачиваются из OpenStreetMap вокруг слоя и сохраняются в профиле QGIS, поэтому "
-    "следующий запуск идёт быстро. «Скачать сеть» сохраняет сеть для большей территории.",
+    "Streets and public transport come from OpenStreetMap: from an Overpass server, from a Geofabrik extract or from "
+    "your own .osm.pbf file. The network around the layer is kept in the QGIS profile, so the next run is fast. “Save "
+    "a network” builds one for a larger area.",
+    "Улицы и общественный транспорт берутся из OpenStreetMap: с сервера Overpass, из выгрузки Geofabrik или из своего "
+    "файла .osm.pbf. Сеть вокруг слоя сохраняется в профиле QGIS, поэтому следующий запуск идёт быстро. «Сохранить "
+    "сеть» строит сеть для большей территории.",
 )
 HEIGHT = (
     "The height of a building is taken from the first field that has a value.",
