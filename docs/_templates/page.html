@@ -1,0 +1,9 @@
+{% extends "!page.html" %}
+{#- <title> worded as people search for the task; set by docs/_ext/discover.py -#}
+{% block htmltitle %}
+{%- if search_title %}
+        <title>{{ search_title|e }}</title>
+{%- else %}
+{{ super() }}
+{%- endif %}
+{% endblock %}

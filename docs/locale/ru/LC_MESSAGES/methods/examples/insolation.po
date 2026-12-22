@@ -17,6 +17,12 @@ msgstr ""
 msgid "Insolation: sun hours on the ground and on facades"
 msgstr "Инсоляция: часы солнца на земле и на фасадах"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/insolation.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/insolation.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook computes hours of direct sunlight among buildings of known height with `get_insolation` (ground receivers) and `get_facade_insolation` (facade points per floor):"
 msgstr "Этот ноутбук рассчитывает часы прямого солнечного света среди зданий известной высоты функциями `get_insolation` (приёмники на земле) и `get_facade_insolation` (точки на фасадах по этажам):"
 

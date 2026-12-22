@@ -1,3 +1,7 @@
+.. meta::
+   :title: Isovists and viewsheds in Python: visibility analysis among buildings
+   :description: Exact visibility polygons (isovists) and their metrics, 2.5D viewsheds over building heights and terrain, and visibility catchment maps of many observers from GeoPandas building footprints.
+
 Visibility Analysis
 ===================
 

@@ -14,6 +14,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+# | msgid "Upgrading to 3.0"
+msgid "Upgrading to ObjectNat 3.0"
+msgstr "Переход на ObjectNat 3.0"
+
+msgid "What changes for code written for ObjectNat 2.x: removed parameters, new shape of radius isochrones, Rust engine, and the methods added in 3.0."
+msgstr "Что меняется для кода, написанного под ObjectNat 2.x: удалённые параметры, новая форма радиусных изохрон, движок на Rust и методы, добавленные в 3.0."
+
 msgid "Upgrading to 3.0"
 msgstr "Переход на 3.0"
 

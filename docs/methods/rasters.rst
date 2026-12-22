@@ -1,3 +1,7 @@
+.. meta::
+   :title: Grid results as GeoTIFF files, plots and web maps in Python
+   :description: Turn point grids of sunlight hours, noise levels, visibility counts and isovist metrics into rasters with rasterize: matplotlib plots, GeoTIFF files and folium web maps.
+
 Rasters
 =======
 

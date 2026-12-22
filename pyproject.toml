@@ -2,7 +2,7 @@
 name = "ObjectNat"
 # kept in sync with rust/Cargo.toml, objectnat/_version.py and CITATION.cff by python-semantic-release
 version = "3.2.2"
-description = "ObjectNat is an open-source library for object-level geospatial analysis on city networks, developed by the IDU team."
+description = "Isochrones, service provision, isovists and viewsheds, noise maps and sunlight hours for cities, on GeoPandas and OpenStreetMap networks"
 readme = "README.rst"
 requires-python = ">=3.11,<3.15"
 license = "BSD-3-Clause"
@@ -19,7 +19,16 @@ keywords = [
     "service provision",
     "visibility analysis",
     "isovist",
+    "viewshed",
     "noise simulation",
+    "noise map",
+    "insolation",
+    "sunlight hours",
+    "shadow analysis",
+    "urban planning",
+    "public transport",
+    "GTFS",
+    "OpenStreetMap",
     "street network",
     "GeoPandas",
 ]
@@ -51,6 +60,17 @@ dependencies = [
     "scipy>=1.16.0,<2.0.0; python_version < '3.14'",
     "scipy>=1.17.0,<2.0.0; python_version >= '3.14'",
     "tqdm>=4.66.2,<5.0.0",
+]
+
+[project.optional-dependencies]
+# data (objectnat.load_example) and maps of the example notebooks
+examples = [
+    "folium>=0.19.5,<1.0.0",
+    "mapclassify>=2.8.1,<3.0.0",
+    "matplotlib>=3.8.0,<4.0.0; python_version < '3.14'",
+    "matplotlib>=3.10.7,<4.0.0; python_version >= '3.14'",
+    "pyarrow>=18.1.0,<26.0.0; python_version < '3.14'",
+    "pyarrow>=22.0.0,<26.0.0; python_version >= '3.14'",
 ]
 
 [project.urls]

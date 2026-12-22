@@ -1,3 +1,7 @@
+.. meta::
+   :title: Upgrading to ObjectNat 3.0
+   :description: What changes for code written for ObjectNat 2.x: removed parameters, new shape of radius isochrones, Rust engine, and the methods added in 3.0.
+
 Upgrading to 3.0
 ================
 

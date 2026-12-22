@@ -17,6 +17,12 @@ msgstr ""
 msgid "2D visibility: visibility polygons, isovist metrics and catchment"
 msgstr "Видимость 2D: полигоны видимости, метрики изовист и охват"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/visibility.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/visibility.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "`get_visibility` computes the exact visibility polygon (isovist) of each observer within a view distance; obstacles are walls of infinite height. This notebook shows"
 msgstr "`get_visibility` вычисляет точный полигон видимости (изовисту) каждого наблюдателя в пределах дальности обзора; препятствия — стены бесконечной высоты. Этот ноутбук показывает"
 

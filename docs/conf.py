@@ -8,6 +8,7 @@ from pygments.lexers import get_lexer_by_name
 from sphinx.highlighting import lexers
 
 sys.path.insert(0, os.path.abspath(".."))
+sys.path.insert(0, os.path.abspath("_ext"))
 
 project = "ObjectNat"
 author = "Donny"
@@ -31,6 +32,7 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_autodoc_typehints",
     "sphinx_design",
+    "discover",  # docs/_ext/discover.py: page descriptions, sitemap.xml, llms.txt, redirects
 ]
 
 html_theme = "furo"
@@ -104,5 +106,6 @@ exclude_patterns = [
     ".DS_Store",
     "methods/clustering.rst",
     "methods/examples/clustering.ipynb",
+    "llms.md",  # source of llms.txt, not a page
 ]
 lexers["ipython2"] = get_lexer_by_name("ipython3")

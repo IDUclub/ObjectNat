@@ -20,6 +20,7 @@ from .methods.provision import (
     get_service_provision,
     recalculate_links,
 )
+from .methods.utils.examples import load_example
 from .methods.utils.raster import Raster, rasterize
 from .methods.utils.skeleton import get_straight_skeleton
 from .methods.visibility import (

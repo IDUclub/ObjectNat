@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Sunlight hours on the ground and on facades in Python"
+msgstr "Инсоляция территории и фасадов на Python"
+
+msgid "Compute hours of direct sunlight (insolation) and shadows among buildings, trees and terrain from GeoPandas footprints with heights: ground grids and facades floor by floor, for a day or a period."
+msgstr "Расчёт часов прямого солнечного света (инсоляции) и теней среди зданий, деревьев и рельефа по контурам GeoPandas с высотами: сетка на земле и фасады по этажам, за день или период."
+
 msgid "Insolation"
 msgstr "Инсоляция"
 

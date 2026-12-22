@@ -1,3 +1,7 @@
+.. meta::
+   :title: ObjectNat: isochrones, service provision, visibility, noise and sunlight analysis of cities in Python
+   :description: Open-source Python library for urban spatial analysis with GeoPandas: isochrones and coverage on street and public transport networks, service provision, isovists and viewsheds, noise maps, sunlight hours on the ground and facades.
+
 .. toctree::
     :hidden:
     :maxdepth: 1
@@ -13,6 +17,7 @@
     methods/skeleton
     methods/examples/index
     upgrading
+    renamed
 
 ObjectNat
 =========
@@ -101,7 +106,17 @@ computed, the algorithm, the parameters and outputs with units, an example figur
 The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and
 provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use
 IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
-every method.
+every method, which also opens in Google Colab.
+
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport.png
+   :alt: Schools within reach, school places, transit noise, sun on facades and open space of residential buildings
+   :align: center
+   :width: 100%
+
+   :doc:`methods/examples/district_passport`: five methods applied to every residential building of a neighbourhood.
+
+AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions
+that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages.
 
 ----
 
@@ -115,12 +130,25 @@ Installation
 ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6
 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
 a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
-optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`.
+optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`,
+replacements of functions from 0.x and 1.x in :doc:`renamed`.
 
 ----
 
 Quickstart
 ----------
+
+:func:`~objectnat.load_example` loads ready data of one district, enough to try every method (requires
+``pip install "objectnat[examples]"``):
+
+.. code-block:: python
+
+   from objectnat import get_graph_isochrones, load_example
+
+   graph = load_example("graph")  # walking and public transport
+   schools = load_example("services")
+   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+   isochrones.explore()
 
 Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the
 territory out of it and build the graph from the local file instead of the Overpass API:

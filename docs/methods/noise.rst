@@ -1,3 +1,7 @@
+.. meta::
+   :title: Urban noise maps in Python: sound levels around roads and point sources
+   :description: Simulate noise among buildings and vegetation from GeoPandas data: sound levels in dB on a receiver grid with reflections, diffraction around corners and air absorption, for point, line and polygon sources.
+
 Noise Simulation
 ================
 

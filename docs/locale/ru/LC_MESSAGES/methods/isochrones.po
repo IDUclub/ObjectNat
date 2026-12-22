@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Isochrones in Python: areas reachable on foot, by car and by public transport"
+msgstr "Изохроны на Python: пешеходная, автомобильная и транспортная доступность"
+
+msgid "Build isochrones from OpenStreetMap or GTFS networks as GeoDataFrames with get_graph_isochrones and get_stepped_graph_isochrones: time or distance budgets, bands, walk, drive and public transport graphs."
+msgstr "Построение изохрон по сетям OpenStreetMap и GTFS в виде GeoDataFrame функциями get_graph_isochrones и get_stepped_graph_isochrones: порог по времени или расстоянию, пояса, пешеходный, автомобильный и транспортный графы."
+
 msgid "Isochrones"
 msgstr "Изохроны"
 

@@ -16,12 +16,22 @@ def _is_sparse_matrix(distance_matrix: pd.DataFrame) -> bool:
     )
 
 
+def _to_coo(distance_matrix: pd.DataFrame) -> sparse.coo_matrix:
+    """Stored entries of a pandas sparse DataFrame with any fill value (``DataFrame.sparse.to_coo`` of pandas 3.1
+    and newer accepts only 0)."""
+    arrays = [distance_matrix.iloc[:, col].array for col in range(distance_matrix.shape[1])]
+    rows = [array.sp_index.to_int_index().indices for array in arrays]
+    cols = np.repeat(np.arange(len(arrays)), [len(row) for row in rows])
+    values = np.concatenate([array.sp_values for array in arrays])
+    return sparse.coo_matrix((values, (np.concatenate(rows), cols)), shape=distance_matrix.shape)
+
+
 def _distance_entries(
     distance_matrix: pd.DataFrame, max_cost: float | None = None
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Positions and values of the finite entries (row position, column position, cost), optionally capped."""
     if _is_sparse_matrix(distance_matrix):
-        coo = distance_matrix.sparse.to_coo()
+        coo = _to_coo(distance_matrix)
         rows, cols, values = coo.row, coo.col, coo.data.astype(float)
         keep = np.isfinite(values) if max_cost is None else values <= max_cost
         rows, cols, values = rows[keep], cols[keep], values[keep]
@@ -39,7 +49,7 @@ def _lookup_distances(distance_matrix: pd.DataFrame, rows: np.ndarray, cols: np.
     if len(rows) == 0:
         return np.empty(0, dtype=float)
     if _is_sparse_matrix(distance_matrix):
-        coo = distance_matrix.sparse.to_coo()
+        coo = _to_coo(distance_matrix)
         # shift costs by +1 so that a stored 0 differs from an absent (unreachable) pair
         shifted = sparse.csr_matrix((coo.data.astype(float) + 1.0, (coo.row, coo.col)), shape=coo.shape)
         values = np.asarray(shifted[rows, cols]).ravel() - 1.0
