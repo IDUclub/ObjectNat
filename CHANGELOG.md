@@ -2,6 +2,66 @@
 
 <!-- version list -->
 
+## v3.3.0 (2026-12-22)
+
+### Features
+
+- Example data in one line, notebooks in Colab, documentation that search and AI assistants can find
+  ([#30](https://github.com/IDUclub/ObjectNat/pull/30),
+  [`6c6ea66`](https://github.com/IDUclub/ObjectNat/commit/6c6ea66442c5f203981fc153c5ba4e79b7e70e62))
+
+* docs: page descriptions, sitemap, llms.txt and replacements of old function names
+
+Searches describe ObjectNat by its 0.x documentation. A local Sphinx extension adds titles worded as
+  tasks, descriptions, Open Graph tags, hreflang links, sitemap.xml, llms.txt with tasks and
+  functions, llms-full.txt and redirects from removed pages; the new page renamed.rst maps names of
+  0.x and 1.x to current functions.
+
+* docs: page titles from a template, canonical addresses
+
+* feat: load_example, ready data of one district in one line
+
+Buildings, schools, vegetation, an intermodal graph, travel times and the border of Vasilyevsky
+  Island are downloaded once from the repository, checked by SHA-256 and cached. The extra
+  objectnat[examples] installs the packages that read the data and draw the maps of the notebooks.
+
+* docs(examples): Open in Colab for every notebook and the district passport example
+
+Notebooks load their data with load_example, so they run without a checkout and without a Geofabrik
+  extract for the example district. The new notebook describes residential buildings of a
+  neighbourhood by schools within reach, school places, transit noise, sun on facades and open
+  space.
+
+* fix(provision): sparse travel-time matrices on pandas 3.1
+
+DataFrame.sparse.to_coo of pandas 3.1 refuses fill values other than 0, so get_service_provision
+  failed on the matrices of iduedu.od_matrix, whose fill value means unreachable. The stored entries
+  are now read directly. uv.lock moves to pandas 3.1.2 and geopandas 1.2.1, so that CI tests what a
+  new installation gets.
+
+* ci: weekly tests with the newest dependencies
+
+uv.lock hid that pandas 3.1 broke service provision of released versions. Every Monday the offline
+  tests run for the last release from PyPI and for master with the newest dependencies; on 3.2.2
+  this check fails on that bug.
+
+* docs: verify the site in Google Search Console
+
+* ci(release): build macOS wheels on Linux
+
+Hosted macOS runners are often unavailable, and a job that no runner takes is cancelled after 15
+  minutes: 3.2.0 and 3.2.2 were published only after a rerun. The crate has no C dependencies, so
+  Zig links the abi3 wheels for both architectures on Linux without a macOS SDK.
+
+* test: use the example graph when no OSM server answers
+
+* ci: Intel Mac in pull requests, Apple Silicon in the weekly check
+
+Hosted Apple Silicon machines are often unavailable and held up pull requests; an Intel one is found
+  at once. The weekly check runs the released arm64 wheel, which is built on Linux, on a real
+  machine.
+
+
 ## v3.2.2 (2026-12-22)
 
 ### Performance Improvements
