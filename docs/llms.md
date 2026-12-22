@@ -1,0 +1,56 @@
+# ObjectNat
+
+> ObjectNat is an open-source Python library for spatial analysis of cities on GeoPandas GeoDataFrames: isochrones and coverage zones on walk, drive and public transport networks, service provision with limited capacity, visibility (isovists, viewsheds), noise maps, and sunlight hours on the ground and on facades. The heavy parts run in a compiled Rust extension.
+
+Current version: {version}. Install: `pip install objectnat` (Python 3.11–3.14; Linux, macOS, Windows; wheels need no compiler). License: BSD-3-Clause.
+
+Notes for writing code:
+
+- Import every function from the top level: `from objectnat import get_graph_isochrones`.
+- Inputs and outputs are GeoDataFrames with a CRS. Distances are metres, times are minutes, sound levels are dB.
+- Graph methods take an `iduedu.UrbanGraph` as the first argument, not a NetworkX graph. Build it with IduEdu (installed with ObjectNat): `iduedu.get_walk_graph`, `get_drive_graph` or `get_intermodal_graph` (OpenStreetMap), `get_gtfs_public_transport_graph` (GTFS). All other arguments of graph methods are keyword-only.
+- Names from versions before 2.0, such as `get_accessibility_isochrones`, `get_visibility_accurate` and `get_clusters_polygon`, no longer exist. See [functions of older versions](https://iduclub.github.io/ObjectNat/renamed.html).
+
+## Tasks and functions
+
+| Task | Function |
+|---|---|
+| Area reachable within a time or distance (isochrone) by foot, car or public transport | `get_graph_isochrones` |
+| Isochrone split into time or distance bands | `get_stepped_graph_isochrones` |
+| How an isochrone changes over the day on a timetable | `get_isochrone_profile` |
+| Number of schools, jobs or shops reachable from every building | `get_cumulative_opportunities` |
+| Zones served by each facility along the network, without overlaps | `get_graph_coverage`, `get_stepped_graph_coverage` |
+| Service zones by straight-line radius, without a graph | `get_radius_coverage` |
+| Demand of buildings allocated to services with limited capacity | `get_service_provision`, `ProvisionResult` |
+| Provision as tables and lines on a map | `get_provision_buildings`, `get_provision_services`, `get_provision_links` |
+| Provision with a shorter threshold or for a part of the area | `recalculate_links`, `clip_provision` |
+| Visibility polygon (isovist) of an observer among buildings | `get_visibility` |
+| Isovist metrics over an area (openness, compactness, occlusivity) | `get_isovist_grid` |
+| Viewshed over building heights and terrain (2.5D) | `get_viewshed` |
+| How many observers see each place | `get_visibility_catchment`, `get_viewshed_catchment` |
+| Observer points along streets | `get_observer_points` |
+| Noise map around roads and point sources with reflections and diffraction | `simulate_noise_grid` |
+| Noise of point sources with multiple reflections and vegetation | `simulate_noise` |
+| Fast rough noise estimate | `calculate_simplified_noise_frame` |
+| Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
+| Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
+| Sample data to try any function: buildings, schools, trees, a street and transit graph | `load_example` |
+| Grid result to GeoTIFF, matplotlib or a web map | `rasterize`, `Raster` |
+| Centre lines and widths of street polygons, hipped roofs | `get_straight_skeleton` |
+
+## Methods
+
+{methods}
+
+## Example notebooks
+
+{examples}
+
+## More
+
+- [All method pages, signatures and docstrings in one file](https://iduclub.github.io/ObjectNat/llms-full.txt)
+- [Functions of older versions](https://iduclub.github.io/ObjectNat/renamed.html): old names and their replacements
+- [Upgrading to 3.0](https://iduclub.github.io/ObjectNat/upgrading.html)
+- [Source code](https://github.com/IDUclub/ObjectNat)
+- [PyPI](https://pypi.org/project/objectnat/)
+- [IduEdu](https://github.com/IDUclub/IduEdu): street and public transport graphs for ObjectNat

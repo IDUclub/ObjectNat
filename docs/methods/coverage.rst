@@ -1,3 +1,7 @@
+.. meta::
+   :title: Service coverage zones on a street network in Python
+   :description: Split a city into the zones served by each school, clinic or shop along the street network, by travel time or distance, without overlaps: get_graph_coverage, get_stepped_graph_coverage and get_radius_coverage.
+
 Coverage Zones
 ==============
 

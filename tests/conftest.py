@@ -9,6 +9,8 @@ import shapely
 from iduedu import UrbanGraph, config, generate_timetable, get_4326_boundary, get_intermodal_graph, use_pbf
 from shapely import Point
 
+from objectnat import load_example
+
 # Tests only render plots to PNG files; force the non-interactive backend so the
 # suite never needs a display/Tk (headless CI, Windows without Tk, etc.).
 matplotlib.use("Agg")
@@ -64,7 +66,9 @@ def trees_data():
 TERRITORY_OSM_ID = 1114252  # Vasileostrovsky district, Saint Petersburg
 GEOFABRIK_REGION = "northwestern-fed-district"
 # order in which OSM sources are tried; e.g. OBJECTNAT_TEST_OSM_SOURCES=pbf for Geofabrik only
-OSM_SOURCES = tuple(s.strip() for s in os.getenv("OBJECTNAT_TEST_OSM_SOURCES", "overpass,pbf").split(",") if s.strip())
+OSM_SOURCES = tuple(
+    s.strip() for s in os.getenv("OBJECTNAT_TEST_OSM_SOURCES", "overpass,pbf,example").split(",") if s.strip()
+)
 
 
 @contextmanager
@@ -91,8 +95,13 @@ def _build_territory() -> tuple:
     """Boundary and intermodal graph of the test territory from the first OSM source that works."""
     errors = []
     for name in OSM_SOURCES:
+        if name == "example":  # a runner without the network, or both servers are down
+            logger.warning("No OSM server answers: using the graph of the example data")
+            return load_example("boundary").geometry.iloc[0], load_example("graph")
         if name not in _OSM_SOURCES:
-            raise ValueError(f"Unknown OSM source {name!r} in OBJECTNAT_TEST_OSM_SOURCES; use pbf and/or overpass")
+            raise ValueError(
+                f"Unknown OSM source {name!r} in OBJECTNAT_TEST_OSM_SOURCES; use overpass, pbf and example"
+            )
         try:
             with _OSM_SOURCES[name]():
                 boundary = get_4326_boundary(osm_id=TERRITORY_OSM_ID)

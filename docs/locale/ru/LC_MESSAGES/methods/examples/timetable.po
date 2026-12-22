@@ -17,6 +17,12 @@ msgstr ""
 msgid "Timetables"
 msgstr "Расписания"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/timetable.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/timetable.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "On a graph with a timetable (IduEdu 3.6+) the cost of a trip depends on when it starts. This notebook shows what that changes on Vasilyevsky Island:"
 msgstr "На графе с расписанием (IduEdu 3.6+) стоимость поездки зависит от времени её начала. Этот ноутбук показывает, что это меняет на Васильевском острове:"
 

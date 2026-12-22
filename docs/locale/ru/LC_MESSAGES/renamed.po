@@ -1,0 +1,115 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-22 16:53+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "ObjectNat functions of older versions and their replacements"
+msgstr "Функции старых версий ObjectNat и их замены"
+
+msgid "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon and other ObjectNat names from versions 0.x and 1.x, and the functions that replace them."
+msgstr "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon и другие имена ObjectNat из версий 0.x и 1.x и функции, которые их заменяют."
+
+msgid "Functions of older versions"
+msgstr "Функции старых версий"
+
+msgid "Articles, search results and answers of AI assistants still mention functions of ObjectNat 0.x and 1.x. The table lists the names that no longer exist and what to call instead. Changes between 2.x and 3.0 are described in :doc:`upgrading`."
+msgstr "В статьях, результатах поиска и ответах ИИ-ассистентов до сих пор встречаются функции ObjectNat 0.x и 1.x. В таблице перечислены имена, которых больше нет, и то, что вызывать вместо них. Изменения между 2.x и 3.0 описаны на странице :doc:`upgrading`."
+
+msgid "Old name"
+msgstr "Старое имя"
+
+msgid "Use instead"
+msgstr "Чем заменить"
+
+msgid "``get_accessibility_isochrones``"
+msgstr "``get_accessibility_isochrones``"
+
+msgid ":func:`~objectnat.get_graph_isochrones`"
+msgstr ":func:`~objectnat.get_graph_isochrones`"
+
+msgid "``get_accessibility_isochrone_stepped``"
+msgstr "``get_accessibility_isochrone_stepped``"
+
+msgid ":func:`~objectnat.get_stepped_graph_isochrones`"
+msgstr ":func:`~objectnat.get_stepped_graph_isochrones`"
+
+msgid "``get_isochrone_zone_coverage``"
+msgstr "``get_isochrone_zone_coverage``"
+
+msgid ":func:`~objectnat.get_graph_coverage`"
+msgstr ":func:`~objectnat.get_graph_coverage`"
+
+msgid "``get_radius_zone_coverage``"
+msgstr "``get_radius_zone_coverage``"
+
+msgid ":func:`~objectnat.get_radius_coverage`"
+msgstr ":func:`~objectnat.get_radius_coverage`"
+
+msgid "``get_visibility_accurate``, ``get_visibilities_from_points``"
+msgstr "``get_visibility_accurate``, ``get_visibilities_from_points``"
+
+msgid ":func:`~objectnat.get_visibility`: always exact, takes one or many observers"
+msgstr ":func:`~objectnat.get_visibility`: всегда точный расчёт, один или много наблюдателей"
+
+msgid "``calculate_visibility_catchment_area``"
+msgstr "``calculate_visibility_catchment_area``"
+
+msgid ":func:`~objectnat.get_visibility_catchment`"
+msgstr ":func:`~objectnat.get_visibility_catchment`"
+
+msgid "``get_provision``"
+msgstr "``get_provision``"
+
+msgid ":func:`~objectnat.get_service_provision`"
+msgstr ":func:`~objectnat.get_service_provision`"
+
+msgid "``get_adjacency_matrix``"
+msgstr "``get_adjacency_matrix``"
+
+msgid "``iduedu.od_matrix``, see :doc:`methods/examples/calculate_od_matrix`"
+msgstr "``iduedu.od_matrix``, см. :doc:`methods/examples/calculate_od_matrix`"
+
+msgid "``get_intermodal_graph_from_osm``"
+msgstr "``get_intermodal_graph_from_osm``"
+
+msgid "``iduedu.get_intermodal_graph``"
+msgstr "``iduedu.get_intermodal_graph``"
+
+msgid "``gdf_to_graph``, ``graph_to_gdf``"
+msgstr "``gdf_to_graph``, ``graph_to_gdf``"
+
+msgid "``iduedu.gdf2graph``, ``iduedu.graph2gdf``"
+msgstr "``iduedu.gdf2graph``, ``iduedu.graph2gdf``"
+
+msgid "``get_clusters_polygon``, ``get_balanced_buildings``, ``get_demands``, ``download_buildings``"
+msgstr "``get_clusters_polygon``, ``get_balanced_buildings``, ``get_demands``, ``download_buildings``"
+
+msgid "Removed without a replacement in ObjectNat"
+msgstr "Удалены, замены в ObjectNat нет"
+
+msgid "Other changes since 1.x"
+msgstr "Другие изменения с версии 1.x"
+
+msgid "Graph methods take an ``iduedu.UrbanGraph`` as the first argument instead of a NetworkX graph, and all other arguments are keyword-only."
+msgstr "Методы на графах принимают первым аргументом ``iduedu.UrbanGraph`` вместо графа NetworkX, а все остальные аргументы передаются только по имени."
+
+msgid "Arguments of isochrones and coverage are renamed: ``points`` and ``point`` to ``gdf_origins``, ``gdf_to`` to ``gdf_destinations``, ``weight_value`` to ``weight_value_cutoff``, ``isochrone_type`` and ``step_type`` to ``geometry_type``."
+msgstr "Аргументы изохрон и зон покрытия переименованы: ``points`` и ``point`` в ``gdf_origins``, ``gdf_to`` в ``gdf_destinations``, ``weight_value`` в ``weight_value_cutoff``, ``isochrone_type`` и ``step_type`` в ``geometry_type``."
+
+msgid "Isochrones are returned as one GeoDataFrame, without the tables of public transport stops and routes."
+msgstr "Изохроны возвращаются одним GeoDataFrame, без таблиц остановок и маршрутов общественного транспорта."
+
+msgid ":func:`~objectnat.get_service_provision` returns a :class:`~objectnat.ProvisionResult`; the tables are built with :func:`~objectnat.get_provision_buildings`, :func:`~objectnat.get_provision_services` and :func:`~objectnat.get_provision_links`."
+msgstr ":func:`~objectnat.get_service_provision` возвращает :class:`~objectnat.ProvisionResult`; таблицы строят :func:`~objectnat.get_provision_buildings`, :func:`~objectnat.get_provision_services` и :func:`~objectnat.get_provision_links`."
+

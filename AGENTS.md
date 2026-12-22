@@ -118,6 +118,7 @@ objectnat/
                        over building heights and terrain), visibility catchment
     utils/
       geom_utils.py  — geometry helpers shared across methods
+      examples.py    — load_example: example data of the docs, downloaded once and checked by SHA-256
       scene.py       — 2.5D scene for insolation and viewsheds: building heights, terrain, local CRS
       skeleton.py    — get_straight_skeleton: centre lines (arcs with distances) and roof faces of polygons
       _building_details.py — OSM building parts, roof and height tags turned into volumes for the roof mesher
@@ -176,9 +177,16 @@ distance includes the boarding wait, and several of them can share one stop loca
 
 `tests/` (flat, not a package). `conftest.py` builds a session-scoped intermodal `UrbanGraph` for OSM relation
 1114252 via Overpass, falling back to the Geofabrik extract (`iduedu.use_pbf`, cut file cached in
-`tests/test_cache/geofabrik/`) when Overpass does not answer, and caches the graph as `tests/test_cache/*.urbangraph`.
+`tests/test_cache/geofabrik/`) when Overpass does not answer, then to the graph of the example data, and caches the graph
+as `tests/test_cache/*.urbangraph`.
 Matplotlib runs on the `Agg` backend
-(set in conftest). Example data (buildings/services/etc.) lives under `docs/methods/examples/examples_data/`.
+(set in conftest). Example data (buildings, services, graph etc.) lives under `docs/methods/examples/examples_data/`;
+`load_example` reads it there in a checkout. A changed or new file needs its SHA-256 in `examples.py`. Notebooks load data
+only with `load_example`, so that they also run in Google Colab.
+
+`.github/workflows/newest-dependencies.yml` runs the offline tests every Monday with the newest dependencies: for the last
+release from PyPI and for master. A failure of the release means that new users have a broken version: fix it on master
+and move `uv.lock` to the versions that broke it.
 
 ### Documentation in two languages
 
@@ -189,6 +197,14 @@ language switch (`docs/_templates/sidebar/lang.html`: the Russian site is the `r
 translate every empty or `#, fuzzy` entry (keep markup, roles, literals and links; decimal commas in Russian prose)
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
 English; the update step keeps them so. `README_RU.rst` mirrors `README.rst`.
+
+### Search engines and AI assistants
+
+`docs/_ext/discover.py` (local Sphinx extension) writes page descriptions, Open Graph tags, `sitemap.xml`, `llms.txt`,
+`llms-full.txt` and redirects from removed pages. Every `.rst` page starts with `.. meta::` (`:title:` as people search
+for the task, `:description:` up to 300 characters). A new public function needs a row in `docs/llms.md` (the build
+warns about missing and unknown names); a renamed or removed one needs a row in `docs/renamed.rst`, and a removed page
+an entry in `REDIRECTS`.
 
 ### Releases
 

@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Service coverage zones on a street network in Python"
+msgstr "Зоны покрытия сервисов по улично-дорожной сети на Python"
+
+msgid "Split a city into the zones served by each school, clinic or shop along the street network, by travel time or distance, without overlaps: get_graph_coverage, get_stepped_graph_coverage and get_radius_coverage."
+msgstr "Разделение города на зоны обслуживания школ, поликлиник и магазинов по улично-дорожной сети, по времени или расстоянию, без пересечений: get_graph_coverage, get_stepped_graph_coverage и get_radius_coverage."
+
 msgid "Coverage Zones"
 msgstr "Зоны покрытия"
 

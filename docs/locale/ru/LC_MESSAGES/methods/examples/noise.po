@@ -17,6 +17,12 @@ msgstr ""
 msgid "Noise simulation"
 msgstr "Моделирование шума"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/noise.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/noise.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "ObjectNat has three noise models with the same inputs (source level `source_noise_db` in dB at 1 m and characteristic frequency `geometric_mean_freq_hz` in Hz, per source or as arguments):"
 msgstr "В ObjectNat три модели шума с одинаковыми входными данными (уровень источника `source_noise_db` в дБ на расстоянии 1 м и характерная частота `geometric_mean_freq_hz` в Гц, для каждого источника или как аргументы):"
 

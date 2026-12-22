@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Public transport accessibility by time of day in Python"
+msgstr "Транспортная доступность по времени суток на Python"
+
+msgid "Isochrones and cumulative opportunities on GTFS or generated timetables: departure and arrival times, percentiles of a time window, transfer limits, daily profiles and opening hours of services."
+msgstr "Изохроны и число доступных объектов по расписаниям GTFS или сгенерированным расписаниям: время отправления и прибытия, процентили по окну времени, ограничение пересадок, суточный профиль и часы работы сервисов."
+
 msgid "Timetables"
 msgstr "Расписания"
 

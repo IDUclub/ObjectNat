@@ -1,3 +1,7 @@
+.. meta::
+   :title: Straight skeleton in Python: centre lines of streets and hipped roofs
+   :description: Straight skeleton of GeoPandas polygons with get_straight_skeleton: centre lines of road and river polygons with the local width, and faces of hipped roofs over building outlines in 2D or 3D.
+
 Straight Skeleton
 =================
 

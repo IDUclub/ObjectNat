@@ -1,3 +1,7 @@
+.. meta::
+   :title: Service provision in Python: demand of buildings and capacity of services
+   :description: Allocate the demand of residential buildings to schools, clinics or parks with limited capacity by a gravity model, and find underserved buildings and overloaded services with get_service_provision.
+
 Service Provision
 =================
 

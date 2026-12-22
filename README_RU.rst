@@ -46,7 +46,18 @@ Object-oriented Network Analysis Tools
 инсоляцию. Входные и выходные данные — GeoDataFrame библиотеки GeoPandas; ресурсоёмкие вычисления выполняются
 в скомпилированном расширении на Rust.
 
-`Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__
+Коротко: изохроны и зоны обслуживания, обеспеченность с учётом вместимости, изовисты и области видимости, карты шума,
+инсоляция территории и фасадов — для городов, на Python.
+
+`Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__ · `llms.txt для ИИ-ассистентов <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Функции старых версий <https://iduclub.github.io/ObjectNat/ru/renamed.html>`__
+
+**Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): пять
+методов для каждого жилого дома одного квартала.
+
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport.png
+   :align: center
+   :width: 100%
+   :alt: Школы в пределах доступности, места в школах, шум транспорта, солнце на фасадах и открытость вокруг жилых домов
 
 ----
 
@@ -149,6 +160,15 @@ Object-oriented Network Analysis Tools
 ::
 
     pip install objectnat
+
+Попробовать на готовых данных одного района (``pip install "objectnat[examples]"``)::
+
+    from objectnat import get_graph_isochrones, load_example
+
+    graph = load_example("graph")  # пешком и на общественном транспорте
+    schools = load_example("services")
+    isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # минуты
+    isochrones.explore()
 
 ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
 компилятор для ``pip`` не нужен. Установка из исходного кода (``pip install .``) собирает расширение и требует

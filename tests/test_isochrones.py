@@ -183,7 +183,6 @@ def visualize_isochrones(isochrones, point_from, buildings_data, title_suffix=""
         cmap="tab20",
         linewidth=0.8,
         categorical=True,
-        label="Isochrones",
     )
     point_from.plot(ax=ax, color="red", markersize=50, label="Start point")
     ax.set_title(f"Isochrone {title_suffix}")
@@ -220,7 +219,6 @@ def visualize_stepped_isochrones(stepped_isochrones, point_from, buildings_data,
         linewidth=0.2,
         legend=True,
         legend_kwds={"label": "Distance (meters)", "shrink": 0.5},
-        label="Stepped isochrone",
     )
     point_from.plot(ax=ax, color="red", markersize=50, label="Start point")
 

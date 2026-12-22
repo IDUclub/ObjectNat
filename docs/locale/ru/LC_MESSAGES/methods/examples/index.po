@@ -14,17 +14,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Urban analysis example notebooks in Python with GeoPandas"
+msgstr "Примеры городского анализа на Python с GeoPandas"
+
+msgid "Jupyter notebooks for ObjectNat: isochrones, coverage zones, timetables, travel-time matrices, service provision, isovists, viewsheds, noise maps and sunlight hours for a district of Saint Petersburg."
+msgstr "Ноутбуки Jupyter для ObjectNat: изохроны, зоны покрытия, расписания, матрицы времени в пути, обеспеченность сервисами, изовисты, области видимости, карты шума и инсоляция для района Санкт-Петербурга."
+
 msgid "Examples"
 msgstr "Примеры"
 
-msgid "Each notebook runs end to end on the example data in ``docs/methods/examples/examples_data/`` (buildings with ``storeys_count``, services with ``capacity``, vegetation polygons and a building-to-service travel-time matrix for Vasilyevsky Island, Saint Petersburg). Notebooks that use a street graph build it with IduEdu from a Geofabrik extract. Every notebook ends with a section *Your own area*, which shows what to replace to get the same results for another territory."
-msgstr "Каждый ноутбук целиком выполняется на данных из ``docs/methods/examples/examples_data/`` (здания со столбцом ``storeys_count``, сервисы со столбцом ``capacity``, полигоны растительности и матрица времени в пути от зданий до сервисов для Васильевского острова, Санкт-Петербург). Ноутбуки, которым нужен граф улиц, строят его с IduEdu по выгрузке Geofabrik. Каждый ноутбук заканчивается разделом *Своя территория*, который показывает, что заменить, чтобы получить такие же результаты для другой территории."
+msgid "Each notebook runs end to end, on your computer or in Google Colab: the button **Open in Colab** under the title of a notebook opens it in the browser with nothing to install. The notebooks use the example data described :ref:`below <example-data>`. Every notebook ends with a section *Your own area*, which shows what to replace to get the same results for another territory; where that section builds a street graph, it first downloads a Geofabrik extract, which can be large."
+msgstr "Каждый ноутбук выполняется от начала до конца на вашем компьютере или в Google Colab: кнопка **Open in Colab** под заголовком ноутбука открывает его в браузере без установки. Ноутбуки используют данные, описанные :ref:`ниже <example-data>`. Последний раздел каждого ноутбука, *Своя территория*, показывает, что заменить, чтобы получить такие же результаты для другого места; если в этом разделе строится граф улиц, сначала скачивается выгрузка Geofabrik, которая может быть большой."
 
 msgid "Notebook"
 msgstr "Ноутбук"
 
 msgid "Content"
 msgstr "Содержание"
+
+msgid ":doc:`district_passport`"
+msgstr ":doc:`district_passport`"
+
+msgid "Five methods for one neighbourhood: schools, provision, transit noise, sun and open space of every building"
+msgstr "Пять методов для одного квартала: школы, обеспеченность, шум транспорта, солнце и открытость у каждого дома"
 
 msgid ":doc:`isochrones`"
 msgstr ":doc:`isochrones`"
@@ -48,8 +60,10 @@ msgstr "Граф со сгенерированным расписанием: н�
 msgid ":doc:`calculate_od_matrix`"
 msgstr ":doc:`calculate_od_matrix`"
 
-msgid "Building-to-service travel-time matrix with IduEdu, stored for the provision example"
-msgstr "Матрица времени в пути от зданий до сервисов с IduEdu, сохранённая для примера обеспеченности"
+# | msgid "Building-to-service travel-time matrix with IduEdu, stored for the
+# | provision example"
+msgid "Building-to-service travel-time matrix with IduEdu, as used in the provision example"
+msgstr "Матрица времени в пути от зданий до сервисов с помощью IduEdu, как в примере обеспеченности"
 
 msgid ":doc:`provision`"
 msgstr ":doc:`provision`"
@@ -80,4 +94,68 @@ msgstr ":doc:`insolation`"
 
 msgid "Ground sun hours for a day and a period, terrain, facade insolation per floor with a norm check"
 msgstr "Часы солнца на земле за день и за период, рельеф, инсоляция фасадов по этажам с проверкой норматива"
+
+# | msgid "Examples"
+msgid "Example data"
+msgstr "Данные примеров"
+
+msgid "The notebooks load ready data for one district, Vasilyevsky Island in Saint Petersburg, with one function:"
+msgstr "Ноутбуки загружают готовые данные одного района, Васильевского острова в Санкт-Петербурге, одной функцией:"
+
+msgid "``pip install \"objectnat[examples]\"`` installs the packages needed to read the data and draw the maps."
+msgstr "``pip install \"objectnat[examples]\"`` устанавливает пакеты, нужные для чтения данных и рисования карт."
+
+msgid "Load example data: Vasilyevsky Island, Saint Petersburg, as used in the documentation."
+msgstr "Загружает данные примеров: Васильевский остров в Санкт-Петербурге, как в документации."
+
+msgid "The file is downloaded from the ObjectNat repository on the first call (all files together take about 5 MB) and kept in the user's cache folder, so later calls work offline. The folder is ``~/.cache/objectnat`` or the one in the environment variable ``OBJECTNAT_CACHE_DIR``. Reading the files requires ``pyarrow``, which ``pip install \"objectnat[examples]\"`` installs together with the plotting packages of the example notebooks."
+msgstr "При первом вызове файл скачивается из репозитория ObjectNat (все файлы вместе занимают около 5 МБ) и сохраняется в папке кэша пользователя, поэтому дальше функция работает без сети. Папка — ``~/.cache/objectnat`` или та, что задана в переменной окружения ``OBJECTNAT_CACHE_DIR``. Для чтения файлов нужен ``pyarrow``; ``pip install \"objectnat[examples]\"`` устанавливает его вместе с пакетами для рисования из ноутбуков."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags."
+msgstr "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags."
+
+msgid "Which data to load:"
+msgstr "Какие данные загрузить:"
+
+msgid "``\"boundary\"``: border of the district (EPSG:4326);"
+msgstr "``\"boundary\"``: граница района (EPSG:4326);"
+
+msgid "``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places needed) and ``is_living``;"
+msgstr "``\"buildings\"``: 4101 здание с колонками ``storeys_count`` (0 — неизвестно), ``demand`` (сколько нужно мест в школах) и ``is_living``;"
+
+msgid "``\"services\"``: 36 schools with ``capacity``;"
+msgstr "``\"services\"``: 36 школ с колонкой ``capacity``;"
+
+msgid "``\"trees\"``: vegetation polygons;"
+msgstr "``\"trees\"``: полигоны зелени;"
+
+msgid "``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap;"
+msgstr "``\"graph\"``: интермодальный граф ``iduedu.UrbanGraph``, пешком и на общественном транспорте, построенный по OpenStreetMap;"
+
+msgid "``\"travel_times\"``: travel times on foot and by public transport in minutes, rows ``buildings.index`` and columns ``services.index``;"
+msgstr "``\"travel_times\"``: время в пути пешком и на общественном транспорте в минутах, строки ``buildings.index``, столбцы ``services.index``;"
+
+msgid "``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags."
+msgstr "``\"buildings_3d\"``: здания и их части с тегами высоты и крыши из OpenStreetMap."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "A GeoDataFrame, in EPSG:32636 (metres) except the border; a DataFrame for ``\"travel_times\"``; an ``iduedu.UrbanGraph`` for ``\"graph\"``. The border, buildings, vegetation and the graph contain OpenStreetMap data, © OpenStreetMap contributors, ODbL."
+msgstr "GeoDataFrame в EPSG:32636 (метры), кроме границы; DataFrame для ``\"travel_times\"``; ``iduedu.UrbanGraph`` для ``\"graph\"``. Граница, здания, зелень и граф содержат данные OpenStreetMap, © участники OpenStreetMap, ODbL."
+
+msgid "Return type"
+msgstr "Тип возвращаемого значения"
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If ``name`` is unknown."
+msgstr "Если имя ``name`` неизвестно."
+
+msgid "If the file cannot be downloaded."
+msgstr "Если файл не удалось скачать."
 

@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Urban noise maps in Python: sound levels around roads and point sources"
+msgstr "Карты городского шума на Python: уровни звука у дорог и точечных источников"
+
+msgid "Simulate noise among buildings and vegetation from GeoPandas data: sound levels in dB on a receiver grid with reflections, diffraction around corners and air absorption, for point, line and polygon sources."
+msgstr "Моделирование шума среди зданий и зелени по данным GeoPandas: уровни звука в дБ на сетке приёмников с отражениями, дифракцией на углах и поглощением в воздухе для точечных, линейных и площадных источников."
+
 msgid "Noise Simulation"
 msgstr "Моделирование шума"
 

@@ -14,6 +14,12 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
+msgid "Grid results as GeoTIFF files, plots and web maps in Python"
+msgstr "Результаты на сетке: GeoTIFF, графики и веб-карты на Python"
+
+msgid "Turn point grids of sunlight hours, noise levels, visibility counts and isovist metrics into rasters with rasterize: matplotlib plots, GeoTIFF files and folium web maps."
+msgstr "Преобразование точек сетки с часами солнца, уровнями шума, числом наблюдателей и метриками изовистов в растры функцией rasterize: графики matplotlib, файлы GeoTIFF и веб-карты folium."
+
 msgid "Rasters"
 msgstr "Растры"
 

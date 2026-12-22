@@ -104,10 +104,6 @@ jobs:
             target: aarch64
           - os: windows-latest
             target: x64
-          - os: macos-latest
-            target: aarch64
-          - os: macos-latest
-            target: x86_64
     steps:
       - name: Checkout release tag
         uses: actions/checkout@v4
@@ -135,8 +131,48 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
+  # Built on Linux with Zig as the linker: hosted macOS runners are often unavailable, and a job that no runner takes
+  # is cancelled after 15 minutes, which stopped releases. The crate has no C dependencies and needs no macOS SDK.
+  macos-wheels:
+    name: Wheel (macOS, ${{ matrix.target }})
+    needs: version
+    if: needs.version.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build abi3 wheel
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup update stable
+          rustup default stable
+          rustup target add "$TARGET"
+          python -m pip install 'maturin[zig]>=1.9,<2.0'
+          maturin build --release --zig --target "$TARGET" --out dist
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error
+
   publish:
-    needs: [version, wheels]
+    needs: [version, wheels, macos-wheels]
     if: needs.version.outputs.released == 'true'
     runs-on: ubuntu-latest
     permissions:

@@ -17,8 +17,19 @@ msgstr ""
 msgid "Building-to-service travel-time matrix"
 msgstr "Матрица времени в пути от зданий до сервисов"
 
-msgid "This notebook computes the matrix of travel times from the example buildings to the example services on an intermodal graph (walk + public transport) with IduEdu's `od_matrix` and stores it in `examples_data/matrix_time.parquet` for the [provision example](provision.ipynb)."
-msgstr "Этот ноутбук рассчитывает матрицу времени в пути от зданий из примера до сервисов из примера по интермодальному графу (пешком + общественный транспорт) функцией `od_matrix` из IduEdu и сохраняет её в `examples_data/matrix_time.parquet` для [примера обеспеченности](provision.ipynb)."
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/calculate_od_matrix.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/calculate_od_matrix.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+# | msgid "This notebook computes the matrix of travel times from the example
+# | buildings to the example services on an intermodal graph (walk + public
+# | transport) with IduEdu's `od_matrix` and stores it in
+# | `examples_data/matrix_time.parquet` for the [provision
+# | example](provision.ipynb)."
+msgid "This notebook computes the matrix of travel times from the example buildings to the example services on an intermodal graph (walk + public transport) with IduEdu's `od_matrix`. A matrix computed this way is the example `travel_times` of `load_example`, used in the [provision example](provision.ipynb)."
+msgstr "Ноутбук рассчитывает матрицу времени в пути от зданий до сервисов из примера по интермодальному графу (пешком + общественный транспорт) функцией `od_matrix` из IduEdu. Рассчитанная так матрица — это пример `travel_times` функции `load_example`, который используется в [примере обеспеченности](provision.ipynb)."
 
 msgid "The last section, *Your own area*, explains how to compute the matrix for another territory."
 msgstr "Последний раздел, *Своя территория*, объясняет, как рассчитать матрицу для другой территории."
@@ -47,8 +58,8 @@ msgstr "`od_matrix` привязывает точки отправления и 
 msgid "5. Storage"
 msgstr "5\\. Сохранение"
 
-msgid "The matrix is stored for the provision example."
-msgstr "Матрица сохраняется для примера обеспеченности."
+msgid "The matrix is stored as a Parquet file in the current folder."
+msgstr "Матрица сохраняется в файл Parquet в текущей папке."
 
 msgid "6. Your own area"
 msgstr "6\\. Своя территория"

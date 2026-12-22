@@ -17,6 +17,12 @@ msgstr ""
 msgid "Coverage zones"
 msgstr "Зоны покрытия"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/coverage.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/coverage.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook builds coverage zones of the example services on an intermodal `UrbanGraph`: every place is assigned to the service it reaches at the lowest network cost within a budget, so zones do not overlap. It shows"
 msgstr "Этот ноутбук строит зоны покрытия сервисов из примера на интермодальном графе `UrbanGraph`: каждое место относится к сервису, до которого сетевая стоимость в пределах бюджета минимальна, поэтому зоны не перекрываются. Он показывает"
 
