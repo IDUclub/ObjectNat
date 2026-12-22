@@ -5,7 +5,7 @@
 | Name                                                     |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |--------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
 | objectnat/\_\_init\_\_.py                                |        3 |        0 |        0 |        0 |    100% |           |
-| objectnat/\_api.py                                       |        7 |        0 |        0 |        0 |    100% |           |
+| objectnat/\_api.py                                       |        8 |        0 |        0 |        0 |    100% |           |
 | objectnat/\_config.py                                    |       20 |        0 |        0 |        0 |    100% |           |
 | objectnat/\_version.py                                   |        1 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/\_\_init\_\_.py                        |        0 |        0 |        0 |        0 |    100% |           |
@@ -29,13 +29,14 @@
 | objectnat/methods/noise/noise\_simulation.py             |      364 |       23 |      122 |       20 |     91% |144, 208, 253, 260, 264, 272, 274, 279, 284, 286, 288, 297, 302, 313, 356-357, 401, 462-463, 470-\>465, 473, 525, 530, 549 |
 | objectnat/methods/noise/noise\_simulation\_simplified.py |       94 |        3 |       36 |        3 |     95% |187, 192, 225 |
 | objectnat/methods/provision/\_\_init\_\_.py              |        2 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/provision/\_matrix.py                  |       40 |        1 |       10 |        1 |     96% |        40 |
+| objectnat/methods/provision/\_matrix.py                  |       46 |        1 |       10 |        1 |     96% |        50 |
 | objectnat/methods/provision/provision.py                 |       20 |        0 |        2 |        0 |    100% |           |
 | objectnat/methods/provision/provision\_calculating.py    |      122 |        5 |       44 |        5 |     94% |27, 29, 43, 45, 194 |
 | objectnat/methods/provision/provision\_exceptions.py     |       36 |        0 |       16 |        0 |    100% |           |
 | objectnat/methods/provision/provision\_result.py         |       77 |        8 |       38 |        8 |     86% |56, 58, 60, 112, 134, 138, 140, 172 |
 | objectnat/methods/utils/\_\_init\_\_.py                  |        0 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/utils/\_building\_details.py           |      261 |        3 |       46 |        4 |     98% |204, 235-\>238, 336, 338 |
+| objectnat/methods/utils/examples.py                      |       54 |        0 |       14 |        0 |    100% |           |
 | objectnat/methods/utils/geom\_utils.py                   |       94 |        8 |       22 |        5 |     89% |21, 62, 69-71, 81-82, 98 |
 | objectnat/methods/utils/raster.py                        |      177 |       90 |       44 |       10 |     49% |19, 47, 58, 71-\>68, 113-115, 120-121, 133-140, 144-163, 189-203, 242-262, 266-289, 321, 323, 329-336, 338, 341, 343 |
 | objectnat/methods/utils/scene.py                         |      249 |       26 |       92 |       19 |     87% |133, 142, 178, 184-\>186, 256, 263, 265, 269-\>271, 272-273, 279, 294, 297-303, 310, 312, 318, 323-324, 340, 342, 351-352 |
@@ -46,7 +47,7 @@
 | objectnat/methods/visibility/isovist.py                  |       89 |        2 |        4 |        1 |     97% |     72-73 |
 | objectnat/methods/visibility/viewshed.py                 |      131 |       20 |       42 |       12 |     78% |122-\>119, 205-210, 215-\>220, 218, 221, 223, 253, 264, 266, 270, 285-290, 303 |
 | objectnat/methods/visibility/visibility\_analysis.py     |       93 |       10 |       34 |       11 |     83% |130, 133, 143, 209, 211, 214, 217, 220, 224, 233-\>240, 242 |
-| **TOTAL**                                                | **3438** |  **370** | **1012** |  **200** | **86%** |           |
+| **TOTAL**                                                | **3499** |  **370** | **1026** |  **200** | **86%** |           |
 
 
 ## Setup coverage badge
