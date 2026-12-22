@@ -4,6 +4,8 @@
 //! Targets are given as one absolute height per cell (NaN = not a target); an observer sees a cell
 //! within its radius when the line of sight from its eye to the target is clear in the 2.5D [`Scene`].
 
+use std::collections::HashMap;
+
 use rayon::prelude::*;
 
 use crate::insolation::Scene;
@@ -95,15 +97,42 @@ pub fn visible_cells(
     grid: &CellGrid,
     target_z: &[f64],
 ) -> Vec<u32> {
-    let mut out = Vec::new();
-    let Some((j0, j1)) = grid.span(grid.y0, grid.ny, eye[1] - r, eye[1] + r) else {
-        return out;
+    cells_within(scene, eye, &[r], grid, target_z).0
+}
+
+/// Flat indices of the cells visible from `eye` within the widest of the descending `radii` and, for more
+/// than one radius, how many of the radii reach each cell. Every cell takes one line of sight.
+fn cells_within(
+    scene: &Scene,
+    eye: [f64; 3],
+    radii: &[f64],
+    grid: &CellGrid,
+    target_z: &[f64],
+) -> (Vec<u32>, Vec<u32>) {
+    let (mut cells, mut reached) = (Vec::new(), Vec::new());
+    // The discs are nested: once one misses the grid or a row, so do all the smaller ones.
+    let rows: Vec<(usize, usize)> = radii
+        .iter()
+        .map_while(|&r| grid.span(grid.y0, grid.ny, eye[1] - r, eye[1] + r))
+        .collect();
+    let Some(&(j0, j1)) = rows.first() else {
+        return (cells, reached);
     };
-    let r2 = r * r;
+    let mut spans: Vec<(usize, usize)> = Vec::with_capacity(radii.len());
     for j in j0..=j1 {
         let dy = grid.y0 + (j as f64 + 0.5) * grid.cell - eye[1];
-        let half = (r2 - dy * dy).max(0.0).sqrt();
-        let Some((i0, i1)) = grid.span(grid.x0, grid.nx, eye[0] - half, eye[0] + half) else {
+        spans.clear();
+        for (&r, &(first, last)) in radii.iter().zip(&rows) {
+            if j < first || j > last {
+                break;
+            }
+            let half = (r * r - dy * dy).max(0.0).sqrt();
+            match grid.span(grid.x0, grid.nx, eye[0] - half, eye[0] + half) {
+                Some(span) => spans.push(span),
+                None => break,
+            }
+        }
+        let Some(&(i0, i1)) = spans.first() else {
             continue;
         };
         for i in i0..=i1 {
@@ -114,11 +143,14 @@ pub fn visible_cells(
             }
             let p = grid.centre(i, j);
             if scene.line_clear(eye, [p[0], p[1], z]) {
-                out.push(c as u32);
+                cells.push(c as u32);
+                if radii.len() > 1 {
+                    reached.push(spans.partition_point(|&(a, b)| a <= i && i <= b) as u32);
+                }
             }
         }
     }
-    out
+    (cells, reached)
 }
 
 /// Visible cells of every observer, in parallel.
@@ -135,6 +167,45 @@ pub fn visible_cells_many(
         .collect()
 }
 
+/// Observers that share an eye, widest view first: they cast the same rays, so each cell is tested once.
+struct Bundle {
+    eye: [f64; 3],
+    radii: Vec<f64>,
+    /// Sum of the weights of the first `k + 1` observers.
+    weights: Vec<f64>,
+}
+
+fn bundles(eyes: &[[f64; 3]], radii: &[f64], weights: Option<&[f64]>) -> Vec<Bundle> {
+    let mut slot: HashMap<[u64; 3], usize> = HashMap::with_capacity(eyes.len());
+    let mut members: Vec<Vec<usize>> = Vec::new();
+    for (k, eye) in eyes.iter().enumerate() {
+        let next = members.len();
+        let at = *slot.entry(eye.map(f64::to_bits)).or_insert(next);
+        if at == next {
+            members.push(Vec::new());
+        }
+        members[at].push(k);
+    }
+    members
+        .into_iter()
+        .map(|mut ids| {
+            ids.sort_by(|&a, &b| radii[b].total_cmp(&radii[a]));
+            let mut total = 0.0;
+            Bundle {
+                eye: eyes[ids[0]],
+                radii: ids.iter().map(|&k| radii[k]).collect(),
+                weights: ids
+                    .iter()
+                    .map(|&k| {
+                        total += weights.map_or(0.0, |w| w[k]);
+                        total
+                    })
+                    .collect(),
+            }
+        })
+        .collect()
+}
+
 /// Per cell: the number of observers that see it and the sum of their weights.
 pub fn count_grid(
     scene: &Scene,
@@ -147,15 +218,25 @@ pub fn count_grid(
     let mut counts = vec![0u32; grid.nx * grid.ny];
     let mut sums = weights.map(|_| vec![0.0f64; grid.nx * grid.ny]);
     const CHUNK: usize = 512; // bounds the memory of the collected index lists
-    for start in (0..eyes.len()).step_by(CHUNK) {
-        let end = (start + CHUNK).min(eyes.len());
-        let seen = visible_cells_many(scene, &eyes[start..end], &radii[start..end], grid, target_z);
-        for (k, cells) in seen.iter().enumerate() {
-            let w = weights.map(|w| w[start + k]);
-            for &c in cells {
-                counts[c as usize] += 1;
-                if let (Some(s), Some(w)) = (sums.as_mut(), w) {
-                    s[c as usize] += w;
+    for chunk in bundles(eyes, radii, weights).chunks(CHUNK) {
+        let seen: Vec<(Vec<u32>, Vec<u32>)> = chunk
+            .par_iter()
+            .map(|b| cells_within(scene, b.eye, &b.radii, grid, target_z))
+            .collect();
+        for (bundle, (cells, reached)) in chunk.iter().zip(&seen) {
+            if reached.is_empty() {
+                for &c in cells {
+                    counts[c as usize] += 1;
+                    if let Some(s) = sums.as_mut() {
+                        s[c as usize] += bundle.weights[0];
+                    }
+                }
+                continue;
+            }
+            for (&c, &n) in cells.iter().zip(reached) {
+                counts[c as usize] += n;
+                if let Some(s) = sums.as_mut() {
+                    s[c as usize] += bundle.weights[n as usize - 1];
                 }
             }
         }
