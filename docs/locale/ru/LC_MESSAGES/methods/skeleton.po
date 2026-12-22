@@ -17,10 +17,10 @@ msgstr ""
 # | msgid "Calculate the straight skeleton of polygons: their centre lines or
 # | the faces of a hipped roof."
 msgid "Straight skeleton in Python: centre lines of streets and hipped roofs"
-msgstr "Прямолинейный скелет на Python: осевые линии улиц и вальмовые крыши"
+msgstr "Прямой скелет на Python: осевые линии улиц и вальмовые крыши"
 
 msgid "Straight skeleton of GeoPandas polygons with get_straight_skeleton: centre lines of road and river polygons with the local width, and faces of hipped roofs over building outlines in 2D or 3D."
-msgstr "Прямолинейный скелет полигонов GeoPandas функцией get_straight_skeleton: осевые линии полигонов дорог и рек с местной шириной и скаты вальмовых крыш над контурами зданий в 2D и 3D."
+msgstr "Прямой скелет полигонов GeoPandas функцией get_straight_skeleton: осевые линии полигонов дорог и рек с местной шириной и скаты вальмовых крыш над контурами зданий в 2D и 3D."
 
 msgid "Straight Skeleton"
 msgstr "Прямой скелет"

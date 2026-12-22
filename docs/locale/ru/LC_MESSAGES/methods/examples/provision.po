@@ -17,6 +17,12 @@ msgstr ""
 msgid "Service provision"
 msgstr "Обеспеченность сервисами"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/provision.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/provision.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "`get_service_provision` allocates the demand of buildings to services with limited capacity, given a matrix of travel costs and a normative threshold. This notebook"
 msgstr "`get_service_provision` распределяет спрос зданий между сервисами с ограниченной вместимостью по матрице стоимостей пути и нормативному порогу. Этот ноутбук"
 
@@ -32,8 +38,12 @@ msgstr "удаляет связи длиннее 8 минут функцией `
 msgid "repeats the calculation with a pandas sparse matrix."
 msgstr "повторяет расчёт с разреженной матрицей pandas."
 
-msgid "The matrix in `examples_data/matrix_time.parquet` was computed with IduEdu ([calculate_od_matrix](calculate_od_matrix.ipynb)); unreachable pairs are `inf`."
-msgstr "Матрица в `examples_data/matrix_time.parquet` рассчитана с IduEdu ([calculate_od_matrix](calculate_od_matrix.ipynb)); недостижимые пары равны `inf`."
+# | msgid "The matrix in `examples_data/matrix_time.parquet` was computed with
+# | IduEdu ([calculate_od_matrix](calculate_od_matrix.ipynb)); unreachable
+# pairs
+# | are `inf`."
+msgid "The matrix `load_example(\"travel_times\")` was computed with IduEdu ([calculate_od_matrix](calculate_od_matrix.ipynb)); unreachable pairs are `inf`."
+msgstr "Матрица `load_example(\"travel_times\")` рассчитана с помощью IduEdu ([calculate_od_matrix](calculate_od_matrix.ipynb)); недостижимые пары равны `inf`."
 
 msgid "The last section, *Your own area*, shows what to replace to get the same pictures for another territory."
 msgstr "Последний раздел, *Своя территория*, показывает, что заменить, чтобы получить такие же картинки для другой территории."

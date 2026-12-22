@@ -5,11 +5,11 @@
 Examples
 ========
 
-Each notebook runs end to end on the example data in ``docs/methods/examples/examples_data/`` (buildings with
-``storeys_count``, services with ``capacity``, vegetation polygons and a building-to-service travel-time matrix for
-Vasilyevsky Island, Saint Petersburg). Notebooks that use a street graph build it with IduEdu from a Geofabrik
-extract. Every notebook ends with a section *Your own area*, which shows what to replace to get the same results
-for another territory.
+Each notebook runs end to end, on your computer or in Google Colab: the button **Open in Colab** under the title of a
+notebook opens it in the browser with nothing to install. The notebooks use the example data described
+:ref:`below <example-data>`. Every notebook ends with a section *Your own area*, which shows what to replace to get
+the same results for another territory; where that section builds a street graph, it first downloads a Geofabrik
+extract, which can be large.
 
 .. list-table::
    :header-rows: 1
@@ -17,6 +17,8 @@ for another territory.
 
    * - Notebook
      - Content
+   * - :doc:`district_passport`
+     - Five methods for one neighbourhood: schools, provision, transit noise, sun and open space of every building
    * - :doc:`isochrones`
      - Isochrones and stepped isochrones on an intermodal graph, all geometry types
    * - :doc:`coverage`
@@ -25,7 +27,7 @@ for another territory.
      - Graph with a generated timetable: reliable isochrones, daily profile, schools within reach, transfers,
        opening hours, transit noise by hour
    * - :doc:`calculate_od_matrix`
-     - Building-to-service travel-time matrix with IduEdu, stored for the provision example
+     - Building-to-service travel-time matrix with IduEdu, as used in the provision example
    * - :doc:`provision`
      - Service provision, recalculation with a shorter threshold, clipping, sparse matrices
    * - :doc:`visibility`
@@ -37,10 +39,30 @@ for another territory.
    * - :doc:`insolation`
      - Ground sun hours for a day and a period, terrain, facade insolation per floor with a norm check
 
+.. _example-data:
+
+Example data
+------------
+
+The notebooks load ready data for one district, Vasilyevsky Island in Saint Petersburg, with one function:
+
+.. code-block:: python
+
+   from objectnat import get_graph_isochrones, load_example
+
+   graph = load_example("graph")  # iduedu.UrbanGraph: walking and public transport
+   schools = load_example("services")
+   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+
+``pip install "objectnat[examples]"`` installs the packages needed to read the data and draw the maps.
+
+.. autofunction:: objectnat.load_example
+
 .. toctree::
    :hidden:
    :maxdepth: 1
 
+   district_passport
    isochrones
    coverage
    timetable

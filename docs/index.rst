@@ -106,7 +106,14 @@ computed, the algorithm, the parameters and outputs with units, an example figur
 The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and
 provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use
 IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
-every method.
+every method, which also opens in Google Colab.
+
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport.png
+   :alt: Schools within reach, school places, transit noise, sun on facades and open space of residential buildings
+   :align: center
+   :width: 100%
+
+   :doc:`methods/examples/district_passport`: five methods applied to every residential building of a neighbourhood.
 
 AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions
 that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages.
@@ -130,6 +137,18 @@ replacements of functions from 0.x and 1.x in :doc:`renamed`.
 
 Quickstart
 ----------
+
+:func:`~objectnat.load_example` loads ready data of one district, enough to try every method (requires
+``pip install "objectnat[examples]"``):
+
+.. code-block:: python
+
+   from objectnat import get_graph_isochrones, load_example
+
+   graph = load_example("graph")  # walking and public transport
+   schools = load_example("services")
+   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+   isochrones.explore()
 
 Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the
 territory out of it and build the graph from the local file instead of the Overpass API:

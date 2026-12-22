@@ -17,6 +17,12 @@ msgstr ""
 msgid "2.5D visibility: viewsheds and viewshed catchment"
 msgstr "Видимость 2.5D: области видимости и их охват"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/viewshed.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/viewshed.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "`get_visibility` treats every obstacle as a wall of infinite height. `get_viewshed` uses building heights and terrain: a grid cell is visible when the line of sight from the observer's eye to the cell passes above every wall and above the ground. This notebook"
 msgstr "`get_visibility` считает каждое препятствие стеной бесконечной высоты. `get_viewshed` учитывает высоты зданий и рельеф: ячейка сетки видна, если луч зрения от глаз наблюдателя до ячейки проходит выше всех стен и выше земли. Этот ноутбук"
 

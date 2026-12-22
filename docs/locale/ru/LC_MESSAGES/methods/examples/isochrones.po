@@ -17,6 +17,12 @@ msgstr ""
 msgid "Isochrones"
 msgstr "Изохроны"
 
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/isochrones.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/isochrones.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
 msgid "This notebook builds isochrones on an intermodal `UrbanGraph` from IduEdu (walk + public transport):"
 msgstr "Этот ноутбук строит изохроны на интермодальном графе `UrbanGraph` из IduEdu (пешком + общественный транспорт):"
 

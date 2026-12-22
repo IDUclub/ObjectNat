@@ -1,0 +1,136 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-22 17:07+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "District passport: five methods for one neighbourhood"
+msgstr "Паспорт квартала: пять методов для одного места"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb)"
+msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "This notebook describes every residential building of a neighbourhood by five indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds."
+msgstr "Ноутбук описывает каждый жилой дом квартала пятью показателями, рассчитанными разными методами ObjectNat, сводит их в одну таблицу и показывает, какие дома проходят все выбранные пороги."
+
+msgid "Question"
+msgstr "Вопрос"
+
+msgid "Function"
+msgstr "Функция"
+
+msgid "Indicator of a building"
+msgstr "Показатель здания"
+
+msgid "How many schools are near?"
+msgstr "Сколько школ рядом?"
+
+msgid "`get_cumulative_opportunities`"
+msgstr "`get_cumulative_opportunities`"
+
+msgid "schools within 15 minutes"
+msgstr "школы в пределах 15 минут"
+
+msgid "Are there enough places in them?"
+msgstr "Хватает ли в них мест?"
+
+msgid "`get_service_provision`"
+msgstr "`get_service_provision`"
+
+msgid "share of demand supplied within 10 minutes"
+msgstr "доля спроса, обеспеченная в пределах 10 минут"
+
+msgid "Is it quiet?"
+msgstr "Тихо ли здесь?"
+
+msgid "`simulate_noise_grid`"
+msgstr "`simulate_noise_grid`"
+
+msgid "highest transit noise level at the walls, dB"
+msgstr "наибольший уровень шума транспорта у стен, дБ"
+
+msgid "Is there enough sun?"
+msgstr "Хватает ли солнца?"
+
+msgid "`get_facade_insolation`"
+msgstr "`get_facade_insolation`"
+
+msgid "share of facade points with 2.5 hours of continuous sun"
+msgstr "доля точек фасада с 2,5 часа непрерывного солнца"
+
+msgid "Is the space around open?"
+msgstr "Открыто ли пространство вокруг?"
+
+msgid "`get_isovist_grid`"
+msgstr "`get_isovist_grid`"
+
+msgid "share of the surroundings visible from the ground"
+msgstr "доля окружения, видимая с земли"
+
+msgid "The input is a GeoDataFrame of buildings, one of schools and a graph, so the same code works for any city. The last section shows how to get the data for your own area."
+msgstr "На входе GeoDataFrame зданий, GeoDataFrame школ и граф, поэтому тот же код работает для любого города. В последнем разделе показано, как получить данные для своей территории."
+
+msgid "1. Schools: choice and places"
+msgstr "1\\. Школы: выбор и места"
+
+msgid "The number of schools within reach says how much choice a family has. Provision also takes into account that the places in every school are limited and shared with the neighbours, so it is computed for the whole district."
+msgstr "Число школ в пределах доступности показывает, насколько широк выбор у семьи. Обеспеченность учитывает и то, что мест в каждой школе ограниченное число и их делят с соседями, поэтому она рассчитывается для всего района."
+
+msgid "2. Transit noise"
+msgstr "2\\. Шум транспорта"
+
+msgid "The generated timetable gives the number of buses, trolleybuses and trams per hour on every street. A line source of `N` vehicles per hour is `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative level). Private cars are not included: add their streets to `sources` in the same way if you have traffic counts."
+msgstr "Сгенерированное расписание даёт число автобусов, троллейбусов и трамваев в час на каждой улице. Линейный источник с `N` машинами в час на `10 lg N` дБ громче одной машины (здесь 58 дБ на расстоянии 1 м, условный уровень). Личные автомобили не учтены: если есть данные об интенсивности движения, добавьте улицы в `sources` тем же способом."
+
+msgid "3. Sun on the facades"
+msgstr "3\\. Солнце на фасадах"
+
+msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April. 0 storeys means an unknown height in this dataset."
+msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца. 0 этажей в этом наборе означает неизвестную высоту."
+
+msgid "4. Open space"
+msgstr "4\\. Открытое пространство"
+
+msgid "`get_isovist_grid` puts an observer into every open cell and measures how much of the disc within 150 m is visible. A building gets the mean of the cells within 15 m of its walls."
+msgstr "`get_isovist_grid` ставит наблюдателя в каждую свободную ячейку и измеряет, какая часть круга радиусом 150 м ему видна. Зданию присваивается среднее по ячейкам не дальше 15 м от его стен."
+
+msgid "5. Passport"
+msgstr "5\\. Паспорт"
+
+msgid "The thresholds below are examples, not norms: replace them with the requirements of your project."
+msgstr "Пороги ниже — это пример, а не нормы: замените их требованиями своего проекта."
+
+msgid "The table can be sorted, joined to other data or saved for a GIS with `passport.to_file(\"passport.gpkg\")`."
+msgstr "Таблицу можно отсортировать, соединить с другими данными или сохранить для ГИС: `passport.to_file(\"passport.gpkg\")`."
+
+msgid "6. Your own area"
+msgstr "6\\. Своя территория"
+
+msgid "Replace the example data and `area`; the rest of the code stays the same."
+msgstr "Замените данные примера и `area`; остальной код не меняется."
+
+msgid "`buildings`: footprints with `storeys_count` (or a height column) and `demand`, for example the number of school-age children; `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
+msgstr "`buildings`: контуры зданий с колонкой `storeys_count` (или с высотой) и `demand`, например числом детей школьного возраста; `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
+
+msgid "`schools`: points or polygons with `capacity`;"
+msgstr "`schools`: точки или полигоны с колонкой `capacity`;"
+
+msgid "`graph` and the travel-time matrix: IduEdu builds them for any OSM relation, as below."
+msgstr "`graph` и матрица времени в пути: IduEdu строит их для любого отношения OSM, как показано ниже."
+
+msgid "The [travel-time matrix](calculate_od_matrix.ipynb) notebook computes the matrix for `get_service_provision`."
+msgstr "Ноутбук [о матрице времени в пути](calculate_od_matrix.ipynb) рассчитывает матрицу для `get_service_provision`."
+
