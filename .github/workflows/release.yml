@@ -59,8 +59,9 @@ jobs:
       - name: Install Python Semantic Release
         run: python -m pip install 'python-semantic-release==9.21.1'
 
-      # Bumps pyproject.toml, rust/Cargo.toml, objectnat/_version.py and CITATION.cff, refreshes uv.lock,
-      # updates CHANGELOG.md, commits, tags, builds the sdist (build_command) and creates the GitHub Release.
+      # Bumps pyproject.toml, rust/Cargo.toml, objectnat/_version.py and CITATION.cff, refreshes uv.lock and
+      # rust/Cargo.lock, updates CHANGELOG.md, commits, tags, builds the sdist (build_command) and creates the
+      # GitHub Release.
       - name: Python Semantic Release
         id: release
         env:

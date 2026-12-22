@@ -195,10 +195,11 @@ markers = ["network: needs the OSM graph of the test territory (Overpass or Geof
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version", "rust/Cargo.toml:package.version"]
 version_variables = ["objectnat/_version.py:VERSION", "CITATION.cff:version"]
-assets = ["uv.lock"]
+assets = ["uv.lock", "rust/Cargo.lock"]
 tag_format = "v{version}"
 commit_message = "chore(release): v{version} [skip ci]\n\nAutomated release, see CHANGELOG.md."
-build_command = "python -m pip install uv 'maturin>=1.9,<2.0' && uv lock && maturin sdist --out dist"
+# cargo update --workspace writes the new crate version into Cargo.lock and leaves the locked dependencies as they are
+build_command = "python -m pip install uv 'maturin>=1.9,<2.0' && uv lock && cargo update --workspace --manifest-path rust/Cargo.toml && maturin sdist --out dist"
 allow_zero_version = false
 major_on_zero = true
 
