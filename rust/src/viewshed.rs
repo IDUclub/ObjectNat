@@ -315,4 +315,48 @@ mod tests {
         assert_eq!(counts[10 * 20 + 7], 2);
         assert_eq!(sums.unwrap()[10 * 20 + 7], 3.5);
     }
+
+    #[test]
+    fn shared_eyes_with_different_radii_count_like_single_observers() {
+        let grid = CellGrid {
+            x0: -10.0,
+            y0: -10.0,
+            cell: 1.0,
+            nx: 20,
+            ny: 20,
+        };
+        let wall = vec![Seg {
+            a: [3.0, -4.0],
+            b: [3.0, 4.0],
+        }];
+        let scene = Scene::new(wall, vec![5.0], None);
+        let mut target_z = vec![0.0; 400];
+        target_z[3] = f64::NAN; // not a target
+        let (a, b, edge, off) = (
+            [0.2, 0.3, 1.6],
+            [-6.0, 5.0, 1.6],
+            [9.6, -9.6, 1.6],
+            [30.0, 0.0, 1.6],
+        );
+        // repeated eyes in any order, equal radii, discs past the grid edge, a disc smaller than a cell,
+        // and an eye whose small disc misses the grid while its widest one reaches it
+        let eyes = [a, b, a, edge, a, b, a, edge, off, off, a];
+        let radii = [3.0, 4.0, 12.5, 6.0, 0.3, 4.0, 7.0, 30.0, 25.0, 5.0, 7.0];
+        let weights = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0];
+
+        let mut expected_counts = vec![0u32; 400];
+        let mut expected_sums = vec![0.0f64; 400];
+        for k in 0..eyes.len() {
+            for c in visible_cells(&scene, eyes[k], radii[k], &grid, &target_z) {
+                expected_counts[c as usize] += 1;
+                expected_sums[c as usize] += weights[k];
+            }
+        }
+        let (counts, sums) = count_grid(&scene, &eyes, &radii, Some(&weights), &grid, &target_z);
+        assert_eq!(counts, expected_counts);
+        for (s, e) in sums.unwrap().iter().zip(&expected_sums) {
+            assert!((s - e).abs() < 1e-9, "{s} != {e}");
+        }
+        assert!(expected_counts.iter().any(|&n| n >= 4)); // the shared eyes overlap
+    }
 }
