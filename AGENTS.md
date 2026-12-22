@@ -148,6 +148,12 @@ calls it (see `objectnat/methods/visibility/_native.py`); the public API stays i
 There is no pure-Python fallback, so any machine building from source needs Rust. Versions in `pyproject.toml`, `rust/Cargo.toml`,
 `objectnat/_version.py` and `CITATION.cff` are bumped together by semantic-release.
 
+### QGIS plugin
+
+`qgis_plugin/objectnat_qgis/` (GPL-2.0-or-later, not part of the PyPI package) shows ObjectNat in the Processing toolbox.
+It runs `worker.py` in a separate process with its own packages, because QGIS ships older numpy, scipy and geopandas; see
+`qgis_plugin/README.md`. A change of a public function used in `worker.py` needs a change there (`tests/test_qgis_plugin.py`).
+
 ### Public accessibility API (all keyword-only after the graph)
 
 - `get_graph_isochrones(urban_graph, *, weight_value_cutoff, gdf_origins=..., geometry_type="radius"|"ways"|"separate", ...)`
@@ -178,7 +184,7 @@ Matplotlib runs on the `Agg` backend
 `load_example` reads it there in a checkout. A changed or new file needs its SHA-256 in `examples.py`. Notebooks load data
 only with `load_example`, so that they also run in Google Colab.
 
-`.github/workflows/newest-dependencies.yml` runs the offline tests every Monday with the newest dependencies: for the last
+`.github/workflows/newest-dependencies.yml` runs the offline tests every Sunday with the newest dependencies: for the last
 release from PyPI and for master. A failure of the release means that new users have a broken version: fix it on master
 and move `uv.lock` to the versions that broke it.
 

@@ -120,6 +120,7 @@ jobs:
     needs: tested
     if: needs.tested.outputs.skip != 'true'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20 # a frozen machine otherwise holds the run for hours
     strategy:
       fail-fast: false
       matrix:

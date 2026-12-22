@@ -5,7 +5,9 @@ name: Newest dependencies
 # GitHub emails about a failed scheduled run.
 on:
   schedule:
-    - cron: "17 5 * * 1" # Mondays
+    # Sunday 04:37 UTC: a weekend night or early morning nearly everywhere, so machines are more likely to be free;
+    # not at the full hour, when GitHub starts most scheduled runs
+    - cron: "37 4 * * 0"
   workflow_dispatch:
   pull_request:
     branches: [master]
@@ -20,6 +22,7 @@ jobs:
     # a pull request cannot repair a version that is already released
     if: github.event_name != 'pull_request' && github.repository == 'IDUclub/ObjectNat'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20 # a frozen machine otherwise holds the run for hours
     strategy:
       fail-fast: false
       matrix:
@@ -58,6 +61,7 @@ jobs:
   source:
     name: Source, Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20 # a frozen machine otherwise holds the run for hours
     strategy:
       fail-fast: false
       matrix:

@@ -1,0 +1,66 @@
+# ObjectNat for QGIS
+
+Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The interface is in English and Russian.
+
+![Isochrones of schools in QGIS](https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/qgis_isochrones.png)
+
+| Group | Tools |
+|---|---|
+| Accessibility | isochrones, service coverage zones, service provision, a network saved for a larger area |
+| Sunlight | sunlight hours on the ground and on facades |
+| Noise | noise map around roads, points and areas |
+| Visibility | isovists, viewsheds over building heights, how many observers see each place, openness of space |
+| Geometry | centre lines of polygons |
+
+Every tool is a usual Processing dialog with a description, so it also works in batch mode, in models and from Python.
+
+![Dialog of the tool Isochrones](https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/qgis_isochrones_dialog.png)
+
+To try the tools, take the [example data](https://github.com/IDUclub/ObjectNat/tree/master/docs/methods/examples/examples_data)
+of ObjectNat: buildings with storeys, schools with capacity and trees of one district (GeoParquet files, QGIS opens them by
+drag and drop).
+
+## Installation
+
+1. Build the archive with `python qgis_plugin/package.py` and choose *Plugins → Manage and Install Plugins → Install from
+   ZIP* in QGIS 3.34 or newer (its Python must be 3.11 or newer; the Windows installers have 3.12).
+2. Open *Processing → Toolbox → ObjectNat* and run *Install or update ObjectNat* once. It downloads about 150 MB
+   from PyPI.
+
+QGIS 4 (Qt 6) is not tested yet, so the plugin does not offer itself there.
+
+## Streets and public transport
+
+The accessibility tools build the network around the layer from OpenStreetMap data. Choose where the data comes from:
+
+| Source | When |
+|---|---|
+| Overpass server (default) | small areas; the public servers are overloaded at times |
+| Geofabrik extract | the smallest extract that covers the area is downloaded once (up to hundreds of megabytes, an interrupted download is continued) and works offline afterwards |
+| Own `.osm.pbf` file | you already have an extract; a whole region works too, a 660 MB file takes about half a minute |
+| Saved network | a `.urbangraph` file from the tool *Save a network* or from IduEdu |
+
+A network once built is kept in the QGIS profile and reused for the same area.
+
+## How it works
+
+ObjectNat needs newer versions of numpy, scipy and geopandas than QGIS ships, and other plugins rely on the versions of
+QGIS. So the packages go to the folder `objectnat` of the QGIS profile, and every tool runs `worker.py` in a separate
+Python process that sees only them. Layers travel as GeoPackage files. To remove everything, delete that folder.
+
+| File | Purpose |
+|---|---|
+| `tools.py` | parameters of the tools, one `Spec` each |
+| `worker.py` | calculations, one function per tool; needs no QGIS and is tested by `tests/test_qgis_plugin.py` |
+| `algorithm.py` | Processing algorithm of a `Spec`: collects parameters, runs the worker, loads the results |
+| `environment.py` | package folder and separate process |
+| `styles.py`, `i18n.py` | colours of the results, Russian texts |
+
+A new tool is a `Spec` in `tools.py`, a function of the same name in `worker.py` and its texts in `i18n.py`.
+
+Try a tool without the interface: `qgis_process run objectnat:insolation -- BUILDINGS=buildings.gpkg RASTER=sun.tif`.
+
+## License
+
+The plugin uses the QGIS API and is distributed under the GNU GPL, version 2 or later (`objectnat_qgis/LICENSE`). The
+ObjectNat library, which it runs as a separate program, stays under BSD-3-Clause.
