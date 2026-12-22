@@ -26,8 +26,11 @@ msgstr "Открыть в Colab"
 msgid "ObjectNat has three noise models with the same inputs (source level `source_noise_db` in dB at 1 m and characteristic frequency `geometric_mean_freq_hz` in Hz, per source or as arguments):"
 msgstr "В ObjectNat три модели шума с одинаковыми входными данными (уровень источника `source_noise_db` в дБ на расстоянии 1 м и характерная частота `geometric_mean_freq_hz` в Гц, для каждого источника или как аргументы):"
 
-msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths, first-order reflections and diffraction around building corners, energy summation; point, line and polygon sources;"
-msgstr "`simulate_noise_grid`: уровни на сетке приёмников, прямые пути, отражения первого порядка и дифракция у углов зданий, энергетическое суммирование; точечные, линейные и площадные источники;"
+# | msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths,
+# | first-order reflections and diffraction around building corners, energy
+# | summation; point, line and polygon sources;"
+msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths, first-order reflections and diffraction around building corners and over roofs, energy summation; point, line and polygon sources;"
+msgstr "`simulate_noise_grid`: уровни на сетке приёмников, прямые пути, отражения первого порядка и дифракция у углов зданий и через крыши, энергетическое суммирование; точечные, линейные и площадные источники;"
 
 msgid "`simulate_noise`: wave-front model for point sources with multiple reflections and vegetation;"
 msgstr "`simulate_noise`: модель волнового фронта для точечных источников с многократными отражениями и растительностью;"
@@ -53,6 +56,12 @@ msgstr "Полосы имеют ширину `db_sim_step` дБ; приёмни�
 msgid "Two equal sources add +3 dB in this model, because energies are summed. Without reflections and diffraction the area behind the buildings stays silent:"
 msgstr "В этой модели два одинаковых источника дают +3 дБ, потому что энергии суммируются. Без отражений и дифракции за зданиями тихо:"
 
+msgid "Over the roofs and from the ground"
+msgstr "Через крыши и от земли"
+
+msgid "So far every building was too high for the sound to pass, so inner courtyards are silent. With heights (`storeys_column`, `height_column` or `default_height`) the sound also goes over the roofs, and `ground_absorption` adds the sound reflected by the ground: 0 is asphalt, 1 is grass. The map shows levels from 35 dB. 0 storeys means an unknown height in this dataset."
+msgstr "До сих пор каждое здание было для звука непреодолимо высоким, поэтому во внутренних дворах тихо. С высотами (`storeys_column`, `height_column` или `default_height`) звук проходит и через крыши, а `ground_absorption` добавляет звук, отражённый землёй: 0 — асфальт, 1 — трава. На карте уровни от 35 дБ. 0 этажей в этом наборе означает неизвестную высоту."
+
 msgid "2. Wave-front simulation"
 msgstr "2\\. Моделирование волнового фронта"
 
@@ -65,8 +74,17 @@ msgstr "3\\. Упрощённый шумовой каркас"
 msgid "`calculate_simplified_noise_frame` accepts point, line and polygon sources and needs no propagation simulation; obstacles act only as line-of-sight masks."
 msgstr "`calculate_simplified_noise_frame` принимает точечные, линейные и площадные источники и не требует моделирования распространения; препятствия служат только масками прямой видимости."
 
-msgid "The models differ: `simulate_noise_grid` and `simulate_noise` include reflections, the simplified frame does not; `simulate_noise` and the simplified frame combine sources by the band maximum, `simulate_noise_grid` by energy summation. Only `simulate_noise_grid` includes diffraction around building corners; none of them models ground effect. See the [noise page](../noise.rst)."
-msgstr "Модели различаются: `simulate_noise_grid` и `simulate_noise` учитывают отражения, упрощённый каркас — нет; `simulate_noise` и упрощённый каркас объединяют источники по максимуму полосы, `simulate_noise_grid` — энергетическим суммированием. Дифракцию у углов зданий учитывает только `simulate_noise_grid`; влияние земли не моделирует ни одна. См. [страницу шума](../noise.rst)."
+# | msgid "The models differ: `simulate_noise_grid` and `simulate_noise`
+# include
+# | reflections, the simplified frame does not; `simulate_noise` and the
+# | simplified frame combine sources by the band maximum,
+# `simulate_noise_grid`
+# | by energy summation. Only `simulate_noise_grid` includes diffraction
+# around
+# | building corners; none of them models ground effect. See the [noise
+# | page](../noise.rst)."
+msgid "The models differ: `simulate_noise_grid` and `simulate_noise` include reflections, the simplified frame does not; `simulate_noise` and the simplified frame combine sources by the band maximum, `simulate_noise_grid` by energy summation. Only `simulate_noise_grid` includes diffraction around building corners and over roofs, and the ground. See the [noise page](../noise.rst)."
+msgstr "Модели различаются: `simulate_noise_grid` и `simulate_noise` учитывают отражения, упрощённый каркас — нет; `simulate_noise` и упрощённый каркас объединяют источники по максимуму полосы, `simulate_noise_grid` — энергетическим суммированием. Дифракцию у углов зданий и через крыши, а также землю учитывает только `simulate_noise_grid`. См. [страницу шума](../noise.rst)."
 
 msgid "4. Your own area"
 msgstr "4\\. Своя территория"

@@ -87,9 +87,13 @@ def _flow_from_records(
 
     flow_sparse = sparse.coo_matrix((values, (rows, columns)), shape=(len(building_index), len(service_index)))
     flow_sparse.sum_duplicates()
-    return pd.DataFrame.sparse.from_spmatrix(flow_sparse, index=building_index, columns=service_index).astype(
-        pd.SparseDtype("int", 0)
-    )
+    flow = pd.DataFrame.sparse.from_spmatrix(flow_sparse, index=building_index, columns=service_index)
+    if np.issubdtype(np.asarray(values).dtype, np.integer):
+        return flow.astype(pd.SparseDtype("int", 0))
+    # the mean of several runs has fractions of people; absent pairs are 0, not the NaN pandas gives to floats
+    columns = [flow.iloc[:, k].array for k in range(flow.shape[1])]
+    columns = [pd.arrays.SparseArray(c.sp_values, sparse_index=c.sp_index, fill_value=0.0) for c in columns]
+    return pd.DataFrame(dict(enumerate(columns)), index=building_index).set_axis(service_index, axis=1)
 
 
 def _summarize_flow(
@@ -102,6 +106,11 @@ def _summarize_flow(
     demand = demand.astype(int)
     capacity = capacity.astype(int)
     flow_coo = flow.sparse.to_coo()
+    # whole people for one run, two decimals for the mean of several
+    whole = np.issubdtype(flow_coo.data.dtype, np.integer) or flow_coo.nnz == 0
+
+    def people(values):
+        return values.astype(int) if whole else np.round(values, 2) + 0.0  # no negative zero
 
     building_count = len(flow.index)
     service_count = len(flow.columns)
@@ -146,9 +155,9 @@ def _summarize_flow(
     demand_rows = pd.DataFrame(
         {
             "demand": demand.reindex(flow.index).astype(int),
-            "demand_left": (demand_values - supplied_total).astype(int),
-            "supplied_demands_within": supplied_within.astype(int),
-            "supplied_demands_without": supplied_without.astype(int),
+            "demand_left": people(demand_values - supplied_total),
+            "supplied_demands_within": people(supplied_within),
+            "supplied_demands_without": people(supplied_without),
             "min_dist": _min_distances(distance_matrix),
             "avg_dist": np.round(avg_dist, 2),
             "provision_value": np.round(provision_value, 2),
@@ -158,10 +167,10 @@ def _summarize_flow(
     capacity_rows = pd.DataFrame(
         {
             "capacity": capacity.reindex(flow.columns).astype(int),
-            "capacity_left": (capacity_values - carried_total).astype(int),
-            "carried_capacity_within": carried_within.astype(int),
-            "carried_capacity_without": carried_without.astype(int),
-            "service_load": carried_total.astype(int),
+            "capacity_left": people(capacity_values - carried_total),
+            "carried_capacity_within": people(carried_within),
+            "carried_capacity_without": people(carried_without),
+            "service_load": people(carried_total),
         },
         index=flow.columns,
     )
@@ -177,6 +186,7 @@ def calculate_provision(
     buildings_demand_column: str = "demand",
     services_capacity_column: str = "capacity",
     seed: int = 0,
+    runs: int = 1,
 ) -> ProvisionResult:
     """Calculate service provision with the gravity-probabilistic model (allocation runs in Rust)."""
     _validate_inputs(
@@ -188,6 +198,8 @@ def calculate_provision(
         services_capacity_column=services_capacity_column,
     )
 
+    if runs < 1:
+        raise ValueError("runs must be at least 1.")
     building_index = buildings.index
     service_index = services.index
     if not (distance_matrix.index.equals(building_index) and distance_matrix.columns.equals(service_index)):
@@ -204,15 +216,21 @@ def calculate_provision(
         f"Calculating provision from {len(services)} services to {len(buildings)} buildings "
         f"over {len(costs)} reachable pairs."
     )
-    flow_rows, flow_cols, flow_values = provision_allocate(
-        rows,
-        cols,
-        costs,
-        demand.to_numpy(dtype=np.int64),
-        capacity.to_numpy(dtype=np.int64),
-        float(threshold),
-        seed=int(seed) & 0xFFFFFFFFFFFFFFFF,
-    )
+    allocations = [
+        provision_allocate(
+            rows,
+            cols,
+            costs,
+            demand.to_numpy(dtype=np.int64),
+            capacity.to_numpy(dtype=np.int64),
+            float(threshold),
+            seed=(int(seed) + run) & 0xFFFFFFFFFFFFFFFF,
+        )
+        for run in range(runs)
+    ]
+    flow_rows, flow_cols, flow_values = (np.concatenate(part) for part in zip(*allocations))
+    if runs > 1:
+        flow_values = flow_values / runs
 
     flow = _flow_from_records(building_index, service_index, flow_rows, flow_cols, flow_values)
     demand_rows, capacity_rows = _summarize_flow(flow, demand, capacity, distance_matrix, threshold)

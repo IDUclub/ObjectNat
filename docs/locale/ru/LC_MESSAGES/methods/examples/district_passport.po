@@ -92,14 +92,25 @@ msgstr "Число школ в пределах доступности пока�
 msgid "2. Transit noise"
 msgstr "2\\. Шум транспорта"
 
-msgid "The generated timetable gives the number of buses, trolleybuses and trams per hour on every street. A line source of `N` vehicles per hour is `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative level). Private cars are not included: add their streets to `sources` in the same way if you have traffic counts."
-msgstr "Сгенерированное расписание даёт число автобусов, троллейбусов и трамваев в час на каждой улице. Линейный источник с `N` машинами в час на `10 lg N` дБ громче одной машины (здесь 58 дБ на расстоянии 1 м, условный уровень). Личные автомобили не учтены: если есть данные об интенсивности движения, добавьте улицы в `sources` тем же способом."
+# | msgid "The generated timetable gives the number of buses, trolleybuses and
+# | trams per hour on every street. A line source of `N` vehicles per hour is
+# | `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative
+# | level). Private cars are not included: add their streets to `sources` in
+# the
+# | same way if you have traffic counts."
+msgid "The generated timetable gives the number of buses, trolleybuses and trams per hour on every street. A line source of `N` vehicles per hour is `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative level). Private cars are not included: add their streets to `sources` in the same way if you have traffic counts. The sound goes around the buildings and over their roofs; 0 storeys means an unknown height in this dataset."
+msgstr "Сгенерированное расписание даёт число автобусов, троллейбусов и трамваев в час на каждой улице. Линейный источник с `N` машинами в час на `10 lg N` дБ громче одной машины (здесь 58 дБ на расстоянии 1 м, условный уровень). Личные автомобили не учтены: если есть данные об интенсивности движения, добавьте улицы в `sources` тем же способом. Звук огибает здания и проходит над их крышами; 0 этажей в этом наборе означает неизвестную высоту."
 
 msgid "3. Sun on the facades"
 msgstr "3\\. Солнце на фасадах"
 
-msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April. 0 storeys means an unknown height in this dataset."
-msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца. 0 этажей в этом наборе означает неизвестную высоту."
+# | msgid "`get_facade_insolation` places points along the walls on every
+# floor.
+# | `norm_hours=2.5` marks the points that get at least 2.5 hours of
+# continuous
+# | sun on 22 April. 0 storeys means an unknown height in this dataset."
+msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April."
+msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца."
 
 msgid "4. Open space"
 msgstr "4\\. Открытое пространство"

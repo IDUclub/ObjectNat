@@ -647,6 +647,23 @@ impl Obstacles {
         out.dedup_by(|b, a| (*b - *a).abs() < 1e-12);
     }
 
+    /// Walls that `p -> q` crosses, as (parameter along the segment, wall id), in order along it.
+    pub fn segment_hits(&self, p: Pt, q: Pt, out: &mut Vec<(f64, u32)>) {
+        out.clear();
+        self.grid.walk_segment(p, q, |items| {
+            for &id in items {
+                if let Some((t, u)) = segment_params(p, q, &self.segs[id as usize]) {
+                    if t > 0.0 && t < 1.0 && (0.0..=1.0).contains(&u) {
+                        out.push((t, id));
+                    }
+                }
+            }
+            false
+        });
+        out.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        out.dedup_by_key(|h| h.1);
+    }
+
     /// Visibility polygon ring (counter-clockwise, not closed) of observer `o` within radius `r`.
     pub fn visibility(&self, o: Pt, r: f64, quad_segs: usize, sc: &mut Scratch) -> Vec<Pt> {
         if r.is_nan() || r <= 0.0 {

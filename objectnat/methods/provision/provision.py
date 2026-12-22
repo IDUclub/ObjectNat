@@ -14,6 +14,7 @@ def get_service_provision(
     buildings_demand_column: str = "demand",
     services_capacity_column: str = "capacity",
     seed: int = 0,
+    runs: int = 1,
 ) -> ProvisionResult:
     """
     Compute service provision between demand locations and service facilities.
@@ -46,6 +47,10 @@ def get_service_provision(
             Seed of the random draws in the allocation. A fixed seed yields
             reproducible results (independent of the number of CPU cores); vary it
             to sample alternative allocations. Default is ``0``.
+        runs:
+            Number of allocations to average, with the seeds ``seed``, ``seed + 1``, ... One allocation is one
+            possible distribution of people, and the provision of a single building changes from draw to draw;
+            the mean of 20 or more shows what is expected. Flows and people then have fractions. Default is ``1``.
 
     Returns:
         ProvisionResult:
@@ -60,6 +65,7 @@ def get_service_provision(
         buildings_demand_column=buildings_demand_column,
         services_capacity_column=services_capacity_column,
         seed=seed,
+        runs=runs,
     )
 
 

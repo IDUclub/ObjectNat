@@ -15,6 +15,7 @@ from objectnat.methods.noise.noise_reduce import (
     vegetation_db_per_m,
 )
 from objectnat.methods.utils.raster import grid_attrs, grid_zones, resolve_output
+from objectnat.methods.utils.scene import _building_heights
 from objectnat.methods.visibility._native import geometries_to_segments
 
 FLOOR_MARGIN_DB = 10.0  # paths this far below the target can still add up above it
@@ -51,6 +52,13 @@ def simulate_noise_grid(
     reflections: bool = True,
     reflection_max_dist: float = 50.0,
     diffraction: bool = True,
+    height_column: str | None = None,
+    storeys_column: str | None = None,
+    storey_height: float = 3.0,
+    default_height: float | None = None,
+    source_height: float = 0.5,
+    receiver_height: float = 1.5,
+    ground_absorption: float | None = None,
     grid_step: float = 2.0,
     source_spacing: float | None = None,
     source_position_buffer_r: float = 0,
@@ -66,16 +74,19 @@ def simulate_noise_grid(
     * the direct path, when no obstacle blocks it;
     * first-order reflections from obstacle walls (image-source method), when ``reflections`` is True;
     * diffraction around one or two corners of an obstacle (vertical building edges) into its shadow, when
-      ``diffraction`` is True.
+      ``diffraction`` is True;
+    * the way over the roofs, for the direct and the reflected sound, when the heights of the obstacles are given
+      (``height_column``, ``storeys_column`` or ``default_height``).
 
     Each path loses ``20 lg r`` (geometric spreading, ``r`` in metres), air absorption ``k r`` (``k`` from
     temperature and frequency, as in :func:`simulate_noise`), a reflection loss ``-10 lg(1 - a)`` per
     reflection (``a`` = absorption ratio of the wall) and, through vegetation, the foliage rate of
-    :func:`simulate_noise` times the length crossed. A diffracted path has the level at the direct distance
-    minus the barrier attenuation of ISO 9613-2 without the ground term, ``10 lg(3 + 40 C3 δ / λ)``: ``δ`` is
-    how much longer the path through the corners is, ``λ`` the wavelength, ``C3 = 1`` around one corner
-    (Maekawa's formula) and ``(1 + (5 λ / e)²) / (1/3 + (5 λ / e)²)`` around two corners ``e`` metres apart.
-    The attenuation is at most 20 dB around one corner and 25 dB around two. Paths and sources add up as
+    :func:`simulate_noise` times the length crossed. A path around corners or over roofs also loses the barrier
+    attenuation of ISO 9613-2 without the ground term, ``10 lg(3 + 40 C3 δ / λ)``: ``δ`` is how much longer than
+    the straight line the path is, ``λ`` the wavelength, ``C3 = 1`` for one edge (Maekawa's formula) and
+    ``(1 + (5 λ / e)²) / (1/3 + (5 λ / e)²)`` for several, the first and the last ``e`` metres apart. The
+    attenuation is at most 20 dB for one edge and 25 dB for several. With ``ground_absorption`` the sound the
+    ground reflects is added. Paths and sources add up as
     energies, so two equal sources give +3 dB. Receivers inside obstacles are skipped. The levels are then
     grouped into bands of ``db_sim_step`` dB and returned as polygons, like :func:`simulate_noise`.
 
@@ -116,6 +127,23 @@ def simulate_noise_grid(
             corner that the source sees at the edge of an obstacle gets the diffracted sound, and along the
             shadowed side of the obstacle's convex hull the sound also bends around the next corner. Corners
             are the convex vertices of the merged outlines simplified by 0.5 m, and the ends of lines.
+        height_column:
+            Column of ``obstacles`` with their height, m. With heights the sound also goes over the roofs into yards
+            and behind buildings; without them (default) every obstacle is too high for that.
+        storeys_column:
+            Column with the number of storeys, used where the height is missing.
+        storey_height:
+            Height of one storey, m.
+        default_height:
+            Height of obstacles without a value, m. Without it nothing gets over them.
+        source_height:
+            Height of the sources above the ground, m (default 0.5, road traffic). Used with heights.
+        receiver_height:
+            Height of the receivers above the ground, m (default 1.5, a person). Used with heights.
+        ground_absorption:
+            How soft the ground is, from 0 (asphalt, paving, water) to 1 (grass, soil). The sound reflected by the
+            ground adds ``3 (1 - ground_absorption)`` dB, and as much again behind roofs, where the ground reflects
+            on both sides. ``None`` (default) leaves the ground out.
         grid_step:
             Receiver spacing in metres; smaller is finer and slower.
         source_spacing:
@@ -140,9 +168,10 @@ def simulate_noise_grid(
         their ``attrs`` record the grid, so :func:`rasterize` turns ``noise_level`` into a :class:`Raster`.
 
     Notes:
-        Not modelled: ground effect, diffraction over roofs (obstacle heights are not used), paths around
-        three or more corners and reflections of higher order. Places that sound reaches only around three
-        or more corners (inner courtyards, the second row of buildings) get reflected sound only.
+        For levels behind buildings give the heights and ``ground_absorption``: without heights the inner courtyards
+        and the second row of buildings get reflected sound only. Not modelled: terrain, wind and temperature
+        gradients, paths around three or more corners in plan and reflections of higher order, which fill
+        narrow yards.
     """
     output = resolve_output(output, "receivers")
     if source_points is None or len(source_points) == 0:
@@ -151,6 +180,8 @@ def simulate_noise_grid(
         raise ValueError("grid_step must be > 0.")
     if db_sim_step <= 0:
         raise ValueError("db_sim_step must be > 0.")
+    if ground_absorption is not None and not 0 <= ground_absorption <= 1:
+        raise ValueError("ground_absorption must be between 0 (hard) and 1 (soft).")
     if source_position_buffer_r < 0:
         raise ValueError("source_position_buffer_r must be non-negative.")
 
@@ -171,10 +202,18 @@ def simulate_noise_grid(
 
     air = np.array([get_air_resist_ratio(air_temperature, f, True) for f in freqs])
     veg = np.array([vegetation_db_per_m(f) for f in freqs])
+    # hard ground returns as much energy as comes straight (+3 dB), soft ground none
+    ground_db = 0.0 if ground_absorption is None else 3.0 * (1 - ground_absorption)
+    # one source is followed to where it alone gives the target; several add up above it from further away
+    # so far that all that is left out of n points is less than a tenth of the target energy (0.4 dB); lines are
+    # followed beyond their own reach anyway, sample by sample, and FLOOR_MARGIN_DB more is enough for them
+    count = int(shapely.get_num_geometries(sources.geometry.values).sum())
+    margin_db = min(FLOOR_MARGIN_DB + 10 * np.log10(count), LINE_FLOOR_MARGIN_DB) if count > 1 else 0.0
+    lowest_db = target_noise_db - ground_db - np.where(samples["is_point"], margin_db, min(margin_db, FLOOR_MARGIN_DB))
     reach = np.array(
         [
-            _reach(full, target_noise_db, k, is_point)
-            for full, k, is_point in zip(samples["full_level"], air, samples["is_point"])
+            _reach(full, lowest, k, is_point)
+            for full, lowest, k, is_point in zip(samples["full_level"], lowest_db, air, samples["is_point"])
         ]
     )
     # Reflections of a line sample are followed only while that sample alone stays within
@@ -182,15 +221,17 @@ def simulate_noise_grid(
     # direct field of the whole line, which is summed in full.
     reflection_reach = np.array(
         [
-            r if is_point else _reach(level, target_noise_db - FLOOR_MARGIN_DB, k, True)
+            r if is_point else _reach(level, target_noise_db - ground_db - FLOOR_MARGIN_DB, k, True)
             for r, level, k, is_point in zip(reach, levels, air, samples["is_point"])
         ]
     )
 
     # receiver grid over the reach of the sources; obstacles and trees outside it cannot matter
-    origin = xy.min(axis=0) - reach.max()
-    x0, y0 = np.floor(origin / grid_step) * grid_step
-    x1, y1 = xy.max(axis=0) + reach.max()
+    low, high = xy.min(axis=0) - reach.max(), xy.max(axis=0) + reach.max()
+    if count > 1:
+        low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db)
+    x0, y0 = np.floor(low / grid_step) * grid_step
+    x1, y1 = high
     nx = int(np.floor((x1 - x0) / grid_step)) + 1
     ny = int(np.floor((y1 - y0) / grid_step)) + 1
     gx = x0 + np.arange(nx) * grid_step
@@ -198,6 +239,7 @@ def simulate_noise_grid(
     receivers = shapely.points(np.repeat(gx[None, :], ny, axis=0).ravel(), np.repeat(gy, nx))
     area = shapely.box(x0 - grid_step, y0 - grid_step, x1 + grid_step, y1 + grid_step)
 
+    tops = None  # heights of the walls, for sound over the roofs
     # obstacles -> walls with reflection losses
     if obstacles is not None and len(obstacles):
         obstacles = obstacles.to_crs(local_crs)
@@ -211,6 +253,9 @@ def simulate_noise_grid(
         obstacle_geoms = _cut_holes_around_sources(obstacles.geometry.values, source_geoms, source_position_buffer_r)
         segments, one_sided, owner = geometries_to_segments(obstacle_geoms, return_owner=True)
         wall_loss = -10 * np.log10(np.clip(1 - absorb[owner], 1e-6, 1))
+        if height_column is not None or storeys_column is not None or default_height is not None:
+            heights = _building_heights(obstacles, height_column, storeys_column, storey_height, default_height)
+            tops = np.where(np.isnan(heights), np.inf, heights)[owner]  # of unknown height: nothing gets over it
         obstacle_union = shapely.union_all(obstacle_geoms)
         # corners of the merged outlines: where buildings touch, their facades run on without an edge
         merged = shapely.get_parts(obstacle_union)
@@ -262,12 +307,19 @@ def simulate_noise_grid(
         active,
         reflections=bool(reflections),
         reflection_max_dist=float(reflection_max_dist),
-        floor_db=float(target_noise_db) - (FLOOR_MARGIN_DB if samples["is_point"].all() else LINE_FLOOR_MARGIN_DB),
+        floor_db=float(target_noise_db)
+        - ground_db
+        - (max(margin_db, FLOOR_MARGIN_DB) if samples["is_point"].all() else LINE_FLOOR_MARGIN_DB),
+        needed_db=float(target_noise_db),
         n_threads=max_workers,
         reflection_reach=np.ascontiguousarray(reflection_reach, dtype=float),
         corners=np.ascontiguousarray(corners - np.tile(shift, 4), dtype=float) if len(corners) else None,
         corner_links=np.ascontiguousarray(links, dtype=np.int64) if len(corners) else None,
         wavelength=np.ascontiguousarray(speed_of_sound / freqs, dtype=float),
+        tops=np.ascontiguousarray(tops, dtype=float) if tops is not None else None,
+        source_height=float(source_height),
+        receiver_height=float(receiver_height),
+        ground_gain=float(10 ** (ground_db / 10)),
     ).ravel()
 
     with np.errstate(divide="ignore"):
@@ -417,6 +469,26 @@ def _sample_sources(geometries: np.ndarray, levels: np.ndarray, freqs: np.ndarra
 def _reach(level: float, target: float, air: float, is_point: bool) -> float:
     """Distance at which a point (or line) source drops to ``target``."""
     return decay_distance(level, target, air, line=not is_point) if level > target else 0.0
+
+
+def _audible_extent(low, high, xy, levels, air, target: float, cells: int = 64) -> tuple[np.ndarray, np.ndarray]:
+    """Bounds within ``low``-``high`` outside which all sources together stay below ``target`` in the open."""
+    size = (high - low) / cells
+    if not (size > 0).all():
+        return low, high
+    row, col = np.divmod(np.arange(cells * cells), cells)
+    corner = low + np.column_stack([col, row]) * size
+    energy = np.zeros(len(corner))
+    for start in range(0, len(xy), 256):
+        part = slice(start, start + 256)
+        # the distance from every source to the nearest point of the cell
+        gap = np.clip(xy[None, part], corner[:, None], corner[:, None] + size) - xy[None, part]
+        distance = np.maximum(np.hypot(gap[..., 0], gap[..., 1]), 1.0)
+        energy += (10 ** ((levels[part] - air[part] * distance) / 10) / distance**2).sum(axis=1)
+    heard = energy >= 10 ** (target / 10)
+    if not heard.any():
+        return low, high
+    return corner[heard].min(axis=0), corner[heard].max(axis=0) + size
 
 
 def _level_bands(

@@ -1,6 +1,7 @@
 import geopandas as gpd
 import numpy as np
 import pytest
+from pyproj import Geod, Transformer
 from shapely import Point, box
 
 from objectnat import get_facade_insolation, get_insolation, rasterize
@@ -20,6 +21,34 @@ def test_sun_position_saint_petersburg_midsummer():
     assert elevation.max() == pytest.approx(90 - 59.94 + 23.44, abs=0.05)
     assert azimuth[elevation.argmax()] == pytest.approx(180, abs=0.5)
     assert (elevation > 0).sum() / 60 == pytest.approx(18.7, abs=0.15)  # hours above the horizon
+
+
+def _true_bearing(x, y, x0=X0, y0=Y0):
+    """Bearings from (x0, y0) measured on the ellipsoid, clockwise from true north, -180...180."""
+    lon, lat = Transformer.from_crs(CRS, 4326, always_xy=True).transform(np.append(x, x0), np.append(y, y0))
+    n = len(lon) - 1
+    return Geod(ellps="WGS84").inv(np.full(n, lon[-1]), np.full(n, lat[-1]), lon[:-1], lat[:-1])[0]
+
+
+@pytest.mark.parametrize("x0", [X0, 1_000_000 - X0])  # west and east of the central meridian: north leans both ways
+def test_shadows_are_symmetric_about_true_north(x0):
+    # the sun of a day is symmetric about true south, so the hours lost behind a round tower are about true north
+    tower = gpd.GeoDataFrame({"height": [80.0]}, geometry=[Point(x0, Y0).buffer(5)], crs=CRS)
+    points = get_insolation(tower, "2026-03-21", area=Point(x0, Y0).buffer(70), grid_step=2, time_step_min=5)
+    ring = points[points.distance(Point(x0, Y0)).between(50, 70)]
+    lost = points.attrs["day_length_hours"] - ring["sun_hours"]
+    bearing = _true_bearing(ring.geometry.x.to_numpy(), ring.geometry.y.to_numpy(), x0)
+    assert abs(np.average(bearing, weights=lost)) < 0.5  # degrees; the lean of the map is 2.3
+
+
+def test_facade_azimuth_is_measured_from_true_north():
+    house = box(X0 - 10, Y0 - 5, X0 + 10, Y0 + 5)
+    points = get_facade_insolation(
+        gpd.GeoDataFrame({"height": [6.0]}, geometry=[house], crs=CRS), "2026-06-21", time_step_min=60
+    )
+    walls = {"north": (0, 100), "east": (100, 0), "south": (0, -100), "west": (-100, 0)}
+    expected = [_true_bearing([X0 + dx], [Y0 + dy])[0] % 360 for dx, dy in walls.values()]
+    np.testing.assert_allclose(sorted(points["facade_azimuth"].unique()), sorted(expected), atol=0.05)
 
 
 def test_courtyard_stays_in_shadow_in_winter():
@@ -91,7 +120,7 @@ def test_facade_insolation_by_floor():
     assert not (points.distance(annex) < 0.5).any()  # no points on the wall shared with the annex
     # grid north is 2.3 degrees off true north here (meridian convergence of UTM 36)
     south = points[(points["facade_azimuth"] - 180).abs() < 5]
-    north = points[(points["facade_azimuth"] - 0).abs() < 5]
+    north = points[((points["facade_azimuth"] + 180) % 360 - 180).abs() < 5]  # 357.6 degrees
     assert len(south) and len(north)
     assert north["sun_hours"].max() < 0.5  # at the equinox the sun stays south of east-west
     by_floor = south.groupby("floor")["sun_hours"].mean()

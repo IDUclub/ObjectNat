@@ -248,7 +248,7 @@ def _grid_north_azimuths(local_crs, lon, lat):
     # Keep the scalar scene helper (and the legacy path) unchanged; one Transformer for the whole batch.
     to_local = Transformer.from_crs(4326, local_crs, always_xy=True)
     (xa, xb), (ya, yb) = to_local.transform(np.stack([lon, lon]), np.stack([lat, lat + 0.001]))
-    return np.degrees(np.arctan2(xb - xa, yb - ya))
+    return -np.degrees(np.arctan2(xb - xa, yb - ya))
 
 
 def _exposed_undersides(polygons, bottom, eave, raised):

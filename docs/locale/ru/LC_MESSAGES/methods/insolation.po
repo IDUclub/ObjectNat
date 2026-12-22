@@ -279,8 +279,19 @@ msgstr "Период 22 апреля – 22 августа 2026 года с ``da
 msgid "Sun hours without and with a ridge south of the area, and their difference"
 msgstr "Часы солнца без гряды к югу от территории и с ней, и их разность"
 
-msgid "The same area on 21 March on flat ground and with a synthetic ridge running west–east, 50 m high, its crest 50 m south of the area, given as a ``(heights, transform, crs)`` array (dashed contours in metres). The low equinox sun comes from the south. In the southern 40 m of the area, at the foot of the ridge, receivers lose 7 h a day on average, and two thirds of them get no direct sun at all; up to 180 m further north some places still lose 1–2 h. A hill under the area itself changes little, because buildings and receivers rise with the ground."
-msgstr "Та же территория 21 марта на ровной земле и с синтетической грядой высотой 50 м, вытянутой с запада на восток, с гребнем в 50 м к югу от территории, заданной массивом ``(heights, transform, crs)`` (пунктирные изолинии в метрах). Низкое солнце в равноденствие светит с юга. В южных 40 м территории, у подножия гряды, приёмники теряют в среднем 7 ч в сутки, и две трети из них вообще не получают прямого солнца; до 180 м севернее отдельные места всё ещё теряют 1–2 ч. Холм под самой территорией мало что меняет, потому что здания и приёмники поднимаются вместе с землёй."
+# | msgid "The same area on 21 March on flat ground and with a synthetic ridge
+# | running west–east, 50 m high, its crest 50 m south of the area, given as a
+# | ``(heights, transform, crs)`` array (dashed contours in metres). The low
+# | equinox sun comes from the south. In the southern 40 m of the area, at the
+# | foot of the ridge, receivers lose 7 h a day on average, and two thirds of
+# | them get no direct sun at all; up to 180 m further north some places still
+# | lose 1–2 h. A hill under the area itself changes little, because buildings
+# | and receivers rise with the ground."
+# | them get no direct sun at all; up to 140 m from the southern edge some
+# | places still lose 1–3 h. A hill under the area itself changes little,
+# | because buildings and receivers rise with the ground."
+msgid "The same area on 21 March on flat ground and with a synthetic ridge running west–east, 50 m high, its crest 50 m south of the area, given as a ``(heights, transform, crs)`` array. The low equinox sun comes from the south. In the southern 40 m of the area, at the foot of the ridge, receivers lose 7 h a day on average, and two thirds of them get no direct sun at all; up to 140 m from the southern edge some places still lose 1–3 h. A hill under the area itself changes little, because buildings and receivers rise with the ground."
+msgstr "Та же территория 21 марта на ровной земле и с синтетической грядой высотой 50 м, вытянутой с запада на восток, с гребнем в 50 м к югу от территории, заданной массивом ``(heights, transform, crs)``. Низкое солнце в равноденствие светит с юга. В южных 40 м территории, у подножия гряды, приёмники теряют в среднем 7 ч в сутки, и две трети из них вообще не получают прямого солнца; до 140 м от южного края отдельные места всё ещё теряют 1–3 ч. Холм под самой территорией мало что меняет, потому что здания и приёмники поднимаются вместе с землёй."
 
 msgid "Facade insolation"
 msgstr "Инсоляция фасадов"

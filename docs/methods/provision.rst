@@ -50,6 +50,12 @@ cost, in the same place as the service, gets a finite weight. The allocation run
 The random streams are seeded per object and iteration from ``seed``, so a fixed seed gives the same result
 regardless of the number of CPU cores. Different seeds give alternative allocations with the same model.
 
+One allocation is one possible distribution of people, so the provision of a single building changes from seed to
+seed. ``runs`` averages the allocations of several seeds (``seed``, ``seed + 1``, ...); flows and people then have
+fractions. On the example data the ``provision_value`` of 17 % of the buildings differs by more than 0.3 between six
+single allocations, and of 0.3 % between six means of 20. Use ``runs=20`` or more to compare single buildings; for the
+total of a district one allocation is enough.
+
 Outputs
 -------
 
@@ -132,7 +138,7 @@ Limitations
 -----------
 
 - The allocation is stochastic: individual flows depend on ``seed``; aggregate metrics vary little between seeds
-  for large inputs but can vary for small ones.
+  for large inputs but can vary for small ones. ``runs`` averages several allocations.
 - Demand and capacity are integers (allocated in units); fractional values are truncated.
 - The model has no explicit choice behaviour (quality, preference, catchment rules); every reachable service
   within ``3 * threshold`` can receive demand.
