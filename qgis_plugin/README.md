@@ -2,6 +2,8 @@
 
 Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The interface is in English and Russian.
 
+![Isochrones of schools in QGIS](https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/qgis_isochrones.png)
+
 | Group | Tools |
 |---|---|
 | Accessibility | isochrones, service coverage zones, service provision, a network saved for a larger area |
@@ -9,6 +11,14 @@ Tools of ObjectNat in the Processing toolbox of QGIS, without writing code. The 
 | Noise | noise map around roads, points and areas |
 | Visibility | isovists, viewsheds over building heights, how many observers see each place, openness of space |
 | Geometry | centre lines of polygons |
+
+Every tool is a usual Processing dialog with a description, so it also works in batch mode, in models and from Python.
+
+![Dialog of the tool Isochrones](https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/qgis_isochrones_dialog.png)
+
+To try the tools, take the [example data](https://github.com/IDUclub/ObjectNat/tree/master/docs/methods/examples/examples_data)
+of ObjectNat: buildings with storeys, schools with capacity and trees of one district (GeoParquet files, QGIS opens them by
+drag and drop).
 
 ## Installation
 
