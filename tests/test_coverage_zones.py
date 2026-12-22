@@ -149,7 +149,6 @@ def visualize_coverage_zones(coverage_gdf, buildings_data, services_data, title_
         edgecolor="black",
         linewidth=0.2,
         categorical=True,
-        label="Coverage zones",
     )
     services_data.plot(ax=ax, color="red", markersize=15, edgecolor="white", linewidth=0.3, label="Services")
     ax.set_title(f"Coverage zones {title_suffix}")
