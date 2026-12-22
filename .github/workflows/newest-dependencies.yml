@@ -16,14 +16,21 @@ permissions:
 
 jobs:
   released:
-    name: Release from PyPI, Python ${{ matrix.python-version }}
+    name: Release from PyPI, ${{ matrix.os }}, Python ${{ matrix.python-version }}
     # a pull request cannot repair a version that is already released
     if: github.event_name != 'pull_request' && github.repository == 'IDUclub/ObjectNat'
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.14"]
+        include:
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.14"
+          # the wheel for Apple Silicon is built on Linux, so this is where it runs; the queue delays nobody here
+          - os: macos-latest
+            python-version: "3.14"
     steps:
       - name: Checkout repository with tags
         uses: actions/checkout@v4
