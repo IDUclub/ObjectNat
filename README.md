@@ -23,7 +23,7 @@
 | objectnat/methods/insolation/\_trees.py                  |      134 |        2 |       40 |        0 |     99% |     60-61 |
 | objectnat/methods/insolation/insolation.py               |      219 |        8 |       62 |       11 |     93% |204-\>210, 208-\>210, 224, 418, 429, 479-\>485, 486, 500, 644, 647, 649 |
 | objectnat/methods/noise/\_\_init\_\_.py                  |        4 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/noise/noise\_grid.py                   |      239 |       34 |       70 |       22 |     81% |32-37, 178, 180, 182, 186, 196, 199, 272-273, 275-278, 293-294, 332, 353-\>377, 368-\>374, 378-383, 385-\>392, 399, 403, 437, 451, 478, 490, 499 |
+| objectnat/methods/noise/noise\_grid.py                   |      262 |       34 |       74 |       22 |     83% |33-38, 184, 186, 188, 195, 205, 208, 283-284, 286-289, 304-305, 341, 362-\>386, 377-\>383, 387-392, 394-\>401, 408, 412, 446, 461, 516, 528, 537 |
 | objectnat/methods/noise/noise\_init\_data.py             |        3 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/noise/noise\_reduce.py                 |       47 |        2 |       20 |        2 |     94% |  125, 128 |
 | objectnat/methods/noise/noise\_simulation.py             |      364 |       23 |      122 |       20 |     91% |144, 208, 253, 260, 264, 272, 274, 279, 284, 286, 288, 297, 302, 313, 356-357, 401, 462-463, 470-\>465, 473, 525, 530, 549 |
@@ -47,7 +47,7 @@
 | objectnat/methods/visibility/isovist.py                  |       89 |        2 |        4 |        1 |     97% |     72-73 |
 | objectnat/methods/visibility/viewshed.py                 |      131 |       20 |       42 |       12 |     78% |122-\>119, 205-210, 215-\>220, 218, 221, 223, 253, 264, 266, 270, 285-290, 303 |
 | objectnat/methods/visibility/visibility\_analysis.py     |       93 |        9 |       34 |       10 |     85% |130, 133, 143, 209, 211, 217, 220, 224, 233-\>240, 242 |
-| **TOTAL**                                                | **3541** |  **332** | **1044** |  **206** | **88%** |           |
+| **TOTAL**                                                | **3564** |  **332** | **1048** |  **206** | **88%** |           |
 
 
 ## Setup coverage badge
