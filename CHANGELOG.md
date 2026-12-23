@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v3.5.0 (2026-12-23)
+
+### Features
+
+- **noise**: Several reflections in simulate_noise_grid, walls near the receiver reflect
+  ([#33](https://github.com/IDUclub/ObjectNat/pull/33),
+  [`7200d99`](https://github.com/IDUclub/ObjectNat/commit/7200d995d130f507e2b5e893aff2541b174799a3))
+
+- reflection_n: largest number of reflections on one way, 2 by default - a wall reflects when it is
+  near the source or near the receiver; before, only walls that the source sees did, so walls of
+  yards and walls far from the source were missing and places behind buildings were too quiet -
+  walls of a yard reflect sound that came over a roof - samples of several lines on one street are
+  joined
+
+
 ## v3.4.0 (2026-12-22)
 
 ### Chores
