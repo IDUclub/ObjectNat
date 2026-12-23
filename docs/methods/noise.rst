@@ -205,7 +205,7 @@ Limitations
 - :func:`objectnat.simulate_noise` and :func:`objectnat.calculate_simplified_noise_frame` combine sources by the
   band maximum; :func:`objectnat.simulate_noise_grid` sums energies.
 
-Background on the wave-front model is given on the
+The physics of :func:`objectnat.simulate_noise_grid` is explained step by step, with animations, on the
 `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page
 describes the current behaviour.
 

@@ -7,7 +7,9 @@ import numpy as np
 import pandas as pd
 import shapely
 
+from objectnat import config
 from objectnat._rust import noise_grid_energy  # pylint: disable=no-name-in-module
+from objectnat.methods.insolation._points import within_pairs
 from objectnat.methods.noise.noise_reduce import (
     decay_distance,
     get_air_resist_ratio,
@@ -18,6 +20,10 @@ from objectnat.methods.utils.raster import grid_attrs, grid_zones, resolve_outpu
 from objectnat.methods.utils.scene import _building_heights
 from objectnat.methods.visibility._native import geometries_to_segments
 
+logger = config.logger
+
+MANY_RECEIVERS = 20_000_000  # grids larger than this are computed with a warning
+RECEIVER_BLOCK = 1_000_000  # receivers checked against the obstacles at once
 FLOOR_MARGIN_DB = 10.0  # paths this far below the target can still add up above it
 LINE_FLOOR_MARGIN_DB = 25.0  # many weak samples of a long line add up: keep more of them
 MANY_FLOOR_MARGIN_DB = 30.0  # the most for many point sources
@@ -150,7 +156,8 @@ def simulate_noise_grid(
             ground adds ``3 (1 - ground_absorption)`` dB, and as much again behind roofs, where the ground reflects
             on both sides. ``None`` (default) leaves the ground out.
         grid_step:
-            Receiver spacing in metres; smaller is finer and slower.
+            Receiver spacing in metres; smaller is finer, slower and takes more memory: half the step means four
+            times as many receivers. Grids of more than 20 million receivers log a warning.
         source_spacing:
             Spacing of the point samples along line and polygon sources, metres (default 5). Each
             sample gets ``source_noise_db - 10 lg(pi / s)``, so that a long line follows the line-source
@@ -247,7 +254,12 @@ def simulate_noise_grid(
     ny = int(np.floor((y1 - y0) / grid_step)) + 1
     gx = x0 + np.arange(nx) * grid_step
     gy = y0 + np.arange(ny) * grid_step
-    receivers = shapely.points(np.repeat(gx[None, :], ny, axis=0).ravel(), np.repeat(gy, nx))
+    if nx * ny > MANY_RECEIVERS:
+        logger.warning(
+            f"The noise grid has {nx * ny / 1e6:.0f} million receivers ({nx} x {ny}, {(x1 - x0) / 1000:.1f} x "
+            f"{(y1 - y0) / 1000:.1f} km): the calculation may take long and need a lot of memory. "
+            f"Increase grid_step (now {grid_step:g} m) or raise target_noise_db (now {target_noise_db:g} dB)."
+        )
     area = shapely.box(x0 - grid_step, y0 - grid_step, x1 + grid_step, y1 + grid_step)
 
     tops = None  # heights of the walls, for sound over the roofs
@@ -290,8 +302,11 @@ def simulate_noise_grid(
 
     active = np.ones(nx * ny, dtype=bool)
     if len(obstacle_geoms):
-        inside, _ = shapely.STRtree(obstacle_geoms).query(receivers, predicate="within")
-        active[inside] = False
+        for first in range(0, ny, max(1, RECEIVER_BLOCK // nx)):  # rows in blocks: no coordinates of the whole grid
+            rows = gy[first : first + max(1, RECEIVER_BLOCK // nx)]
+            xy_rows = np.column_stack([np.tile(gx, len(rows)), np.repeat(rows, nx)])
+            inside, _ = within_pairs(obstacle_geoms, xy_rows, gx=gx, gy=rows, max_workers=max_workers)
+            active[first * nx + inside] = False
 
     # local coordinates keep the kernel's arithmetic precise
     shift = np.array([x0, y0])
@@ -333,13 +348,15 @@ def simulate_noise_grid(
 
     with np.errstate(divide="ignore"):
         level = 10 * np.log10(energy)
-    heard = level >= target_noise_db
+    heard = np.flatnonzero(level >= target_noise_db)
+    level = level[heard]
+    xy_heard = np.column_stack([gx[heard % nx], gy[heard // nx]])
     if output != "receivers":
-        bands = _level_bands(receivers[heard], level[heard], target_noise_db, db_sim_step, grid_step, obstacle_union)
+        bands = _level_bands(xy_heard, level, target_noise_db, db_sim_step, grid_step, obstacle_union)
         bands = gpd.GeoDataFrame(bands, geometry="geometry", crs=local_crs).to_crs(original_crs)
         if output == "zones":
             return bands
-    points = gpd.GeoDataFrame({"noise_level": level[heard]}, geometry=receivers[heard], crs=local_crs)
+    points = gpd.GeoDataFrame({"noise_level": level}, geometry=shapely.points(xy_heard), crs=local_crs)
     points = points.to_crs(original_crs)
     points.attrs.update(grid_attrs(local_crs, grid_step, (x0, y0)))
     return points if output == "receivers" else (bands, points)
@@ -530,11 +547,11 @@ def _audible_extent(low, high, xy, levels, air, target: float, cells: int = 64) 
 
 
 def _level_bands(
-    points: np.ndarray, level: np.ndarray, target_db: float, step: float, cell: float, obstacles_union
+    xy: np.ndarray, level: np.ndarray, target_db: float, step: float, cell: float, obstacles_union
 ) -> pd.DataFrame:
     """Merge receiver cells into one polygon per level band (labelled by the band's upper bound)."""
-    if len(points) == 0:
+    if len(xy) == 0:
         return pd.DataFrame({"noise_level": pd.Series(dtype=float), "geometry": pd.Series(dtype=object)})
     label = target_db + step * np.ceil(np.round((level - target_db) / step, 9))
-    zones = grid_zones(shapely.get_coordinates(points), label, cell, obstacles_union)[::-1]
+    zones = grid_zones(xy, label, cell, obstacles_union)[::-1]
     return pd.DataFrame([{"noise_level": float(value), "geometry": geom} for value, geom in zones])

@@ -111,7 +111,6 @@ msgstr "Уровни ниже ``target_noise_db`` отбрасываются, о
 
 # the
 # roofs
-# the
 # reflection
 # distance
 msgid "Computation time is proportional to the number of receivers times the number of point sources and line samples within reach. Every further reflection makes the calculation longer. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``grid_step`` or ``source_spacing``, or :func:`objectnat.calculate_simplified_noise_frame` for a first estimate."
@@ -182,7 +181,6 @@ msgid "Include reflections from obstacle walls."
 msgstr "Учитывать отражения от стен препятствий."
 
 # one
-# one
 msgid "Largest number of reflections on one way (default 2). The second one matters in yards and narrow streets; further ones add less, and each makes the calculation longer. 0 is the same as ``reflections=False``."
 msgstr "Наибольшее число отражений на одном пути (по умолчанию 2). Второе важно во дворах и узких улицах; следующие добавляют меньше, и с каждым расчёт идёт дольше. 0 — то же, что ``reflections=False``."
 
@@ -214,8 +212,8 @@ msgstr "Высота приёмников над землёй, м (по умол
 msgid "How soft the ground is, from 0 (asphalt, paving, water) to 1 (grass, soil). The sound reflected by the ground adds ``3 (1 - ground_absorption)`` dB, and as much again behind roofs, where the ground reflects on both sides. ``None`` (default) leaves the ground out."
 msgstr "Насколько мягкая земля, от 0 (асфальт, плитка, вода) до 1 (трава, грунт). Звук, отражённый землёй, добавляет ``3 (1 - ground_absorption)`` дБ и ещё столько же за крышами, где земля отражает по обе стороны. С ``None`` (по умолчанию) земля не учитывается."
 
-msgid "Receiver spacing in metres; smaller is finer and slower."
-msgstr "Шаг приёмников в метрах; меньший шаг подробнее и медленнее."
+msgid "Receiver spacing in metres; smaller is finer, slower and takes more memory: half the step means four times as many receivers. Grids of more than 20 million receivers log a warning."
+msgstr "Шаг приёмников в метрах; чем он меньше, тем подробнее и медленнее расчёт и тем больше памяти он занимает: при вдвое меньшем шаге приёмников вчетверо больше. Для сеток больше 20 миллионов приёмников в журнал пишется предупреждение."
 
 # a
 # (3
@@ -423,8 +421,8 @@ msgstr "Каждый источник описан одним уровнем и 
 msgid ":func:`objectnat.simulate_noise` and :func:`objectnat.calculate_simplified_noise_frame` combine sources by the band maximum; :func:`objectnat.simulate_noise_grid` sums energies."
 msgstr ":func:`objectnat.simulate_noise` и :func:`objectnat.calculate_simplified_noise_frame` объединяют источники по максимуму полосы; :func:`objectnat.simulate_noise_grid` суммирует энергии."
 
-msgid "Background on the wave-front model is given on the `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page describes the current behaviour."
-msgstr "Описание волновой модели есть в `вики проекта <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; справочник API на этой странице описывает текущее поведение."
+msgid "The physics of :func:`objectnat.simulate_noise_grid` is explained step by step, with animations, on the `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page describes the current behaviour."
+msgstr "Физика :func:`objectnat.simulate_noise_grid` шаг за шагом, с анимациями, объясняется в `вики проекта <https://github.com/IDUclub/ObjectNat/wiki/Симуляция-шумового-распространения>`__; справочник API на этой странице описывает текущее поведение."
 
 msgid "Example notebook"
 msgstr "Пример в ноутбуке"
