@@ -124,8 +124,8 @@ msgstr "5\\. Паспорт"
 msgid "The thresholds below are examples, not norms: replace them with the requirements of your project."
 msgstr "Пороги ниже — это пример, а не нормы: замените их требованиями своего проекта."
 
-msgid "The upper row of the figure shows what the methods compute: a line leads from a building to every school that has places for its children within 10 minutes. The lower row turns it into the passport. `A` and `B` are two buildings to compare: every tick of a row is one building, better values are on the right, and the blue part of the row meets the threshold. Put the ids of your own buildings into `compare` and what you see into `finding`."
-msgstr "Верхний ряд рисунка показывает, что считают сами методы: линии ведут от дома к каждой школе, где детям хватило мест в пределах 10 минут. Нижний ряд сводит это в паспорт. `A` и `B` — два дома для сравнения: каждая черта в строке — один дом, лучшие значения справа, а голубая часть строки отвечает порогу. Подставьте номера своих домов в `compare`, а свой вывод о них — в `finding`."
+msgid "The upper row of the figure shows what the methods compute: a line leads from a building to every school that has places for its children within 10 minutes. The lower row turns it into the passport; the grey buildings have no schoolchildren, so they are left out. `A` and `B` are two buildings to compare: every line of a row is one building, better values are on the right, and the green part of the row meets the threshold. Put the ids of your own buildings into `compare` and what you see into `finding`."
+msgstr "Верхний ряд рисунка показывает, что считают сами методы: линии ведут от дома к каждой школе, где детям хватило мест в пределах 10 минут. Нижний ряд сводит это в паспорт; в серых зданиях нет школьников, поэтому они не участвуют. `A` и `B` — два дома для сравнения: каждая черта в строке — один дом, лучшие значения справа, а зелёная часть строки отвечает порогу. Подставьте номера своих домов в `compare`, а свой вывод о них — в `finding`."
 
 msgid "The table can be sorted, joined to other data or saved for a GIS with `passport.to_file(\"passport.gpkg\")`."
 msgstr "Таблицу можно отсортировать, соединить с другими данными или сохранить для ГИС: `passport.to_file(\"passport.gpkg\")`."
@@ -136,8 +136,8 @@ msgstr "6\\. Своя территория"
 msgid "Replace the example data and `area`; the rest of the code stays the same."
 msgstr "Замените данные примера и `area`; остальной код не меняется."
 
-msgid "`buildings`: footprints with `storeys_count` (or a height column) and `demand`, for example the number of school-age children; `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
-msgstr "`buildings`: контуры зданий с колонкой `storeys_count` (или с высотой) и `demand`, например числом детей школьного возраста; `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
+msgid "`buildings`: footprints with `storeys_count` (or a height column) and `demand`, for example the number of school-age children (buildings without them are left out); `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
+msgstr "`buildings`: контуры зданий с колонкой `storeys_count` (или с высотой) и `demand`, например числом детей школьного возраста (здания без них не участвуют); `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
 
 msgid "`schools`: points or polygons with `capacity`;"
 msgstr "`schools`: точки или полигоны с колонкой `capacity`;"
