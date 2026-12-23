@@ -108,12 +108,13 @@ provision allocation) run in parallel threads in a compiled Rust extension, ``ob
 IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
 every method, which also opens in Google Colab.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v3.png
-   :alt: Schools within reach, school places, transit noise, sun on facades and open space of residential buildings
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v4.png
+   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
    :align: center
    :width: 100%
 
-   :doc:`methods/examples/district_passport`: five methods applied to every residential building of a neighbourhood.
+   :doc:`methods/examples/district_passport`: five methods for one neighbourhood and what every residential building in it
+   lacks.
 
 AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions
 that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages.

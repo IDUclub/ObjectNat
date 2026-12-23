@@ -50,12 +50,12 @@ sunlight hours on the ground and on facades, for cities in Python.
 `Documentation <https://iduclub.github.io/ObjectNat/>`__ · `Examples <https://iduclub.github.io/ObjectNat/methods/examples/index.html>`__ · `Документация на русском <https://iduclub.github.io/ObjectNat/ru/>`__ · `llms.txt for AI assistants <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Functions of older versions <https://iduclub.github.io/ObjectNat/renamed.html>`__
 
 **District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): five
-methods applied to every residential building of one neighbourhood.
+methods for one neighbourhood and what every residential building in it lacks.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v3.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v4.png
    :align: center
    :width: 100%
-   :alt: Schools within reach, school places, transit noise, sun on facades and open space of residential buildings
+   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
 
 ----
 

@@ -159,11 +159,11 @@ msgstr ":func:`~objectnat.get_straight_skeleton`"
 msgid "The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for every method, which also opens in Google Colab."
 msgstr "Ресурсоёмкие части (точная видимость, лучи видимости 2.5D, инсоляция, шум на сетке приёмников и распределение обеспеченности) выполняются в параллельных потоках скомпилированного расширения на Rust ``objectnat._rust``; поиск по графам использует алгоритмы Дейкстры из IduEdu, ускоренные Numba. В разделе :doc:`methods/examples/index` для каждого метода есть исполняемый ноутбук, который открывается и в Google Colab."
 
-msgid "Schools within reach, school places, transit noise, sun on facades and open space of residential buildings"
-msgstr "Школы в пределах доступности, места в школах, шум транспорта, солнце на фасадах и открытость вокруг жилых домов"
+msgid "Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared"
+msgstr "Карты мест в школах, шума транспорта, солнца и открытости, число выполненных критериев у каждого жилого дома и сравнение двух домов"
 
-msgid ":doc:`methods/examples/district_passport`: five methods applied to every residential building of a neighbourhood."
-msgstr ":doc:`methods/examples/district_passport`: пять методов для каждого жилого дома одного квартала."
+msgid ":doc:`methods/examples/district_passport`: five methods for one neighbourhood and what every residential building in it lacks."
+msgstr ":doc:`methods/examples/district_passport`: пять методов для одного квартала и чего не хватает каждому жилому дому в нём."
 
 msgid "AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages."
 msgstr "ИИ-ассистенты могут читать `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__ — список задач и функций, которые их решают, и `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ со всеми страницами методов (на английском)."
