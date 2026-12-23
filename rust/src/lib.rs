@@ -2,6 +2,7 @@
 
 mod buffers;
 pub mod catchment;
+mod echoes;
 mod grid;
 pub mod insolation;
 pub mod noise;
@@ -669,7 +670,11 @@ fn provision_allocate<'py>(
     Ok((b.into_pyarray(py), s.into_pyarray(py), v.into_pyarray(py)))
 }
 
-/// Sound energy per receiver of a regular grid (direct paths + first-order reflections).
+/// The walls are indexed as for this view radius, in cells of a quarter of it: sound follows long ways between
+/// many walls, and cells as large as its reach would hold hundreds of them.
+const NOISE_VIEW: f64 = 60.0;
+
+/// Sound energy per receiver of a regular grid (direct paths, reflections, diffraction, ways over roofs).
 ///
 /// Args:
 ///     sources: ``(n, 2)`` source coordinates; ``source_db``, ``air_db_per_m``, ``veg_db_per_m``,
@@ -677,7 +682,8 @@ fn provision_allocate<'py>(
 ///     segments: ``(m, 4)`` walls; ``one_sided``: ``(m,)`` back-face flags; ``wall_loss_db``: ``(m,)``.
 ///     tree_segments: ``(t, 4)`` boundaries of non-overlapping vegetation polygons (may be empty).
 ///     grid: ``(x0, y0, step, nx, ny)``; ``active``: ``(ny * nx,)`` bool, receivers to compute.
-///     reflections: include first-order reflections from walls within ``reflection_max_dist`` of a source;
+///     reflection_n: largest number of reflections on one way; only walls within ``reflection_max_dist`` of the
+///     source or of the receiver reflect;
 ///     floor_db: paths below it are skipped; reflection_reach: ``(n,)`` reach of each source's image
 ///     sources and diffracted paths (defaults to ``max_dist``).
 ///     corners: ``(c, 8)`` edges for diffraction, ``x, y`` of the corner, of its previous and next
@@ -694,7 +700,7 @@ fn provision_allocate<'py>(
 ///     ``(ny, nx)`` float64 energy, ``sum(10 ** (L / 10))``; 0 where nothing arrives.
 #[pyfunction]
 #[pyo3(signature = (sources, source_db, air_db_per_m, veg_db_per_m, max_dist, segments, one_sided, wall_loss_db,
-    tree_segments, grid, active, reflections=true, reflection_max_dist=50.0, floor_db=0.0, n_threads=None,
+    tree_segments, grid, active, reflection_n=2, reflection_max_dist=50.0, floor_db=0.0, n_threads=None,
     reflection_reach=None, corners=None, corner_links=None, wavelength=None,
     tops=None, source_height=0.5, receiver_height=1.5, ground_gain=1.0,
     needed_db=None))]
@@ -712,7 +718,7 @@ fn noise_grid_energy<'py>(
     tree_segments: PyReadonlyArray2<'py, f64>,
     grid: (f64, f64, f64, usize, usize),
     active: PyReadonlyArray1<'py, bool>,
-    reflections: bool,
+    reflection_n: usize,
     reflection_max_dist: f64,
     floor_db: f64,
     n_threads: Option<usize>,
@@ -866,7 +872,7 @@ fn noise_grid_energy<'py>(
         .collect();
 
     let energy = py.detach(|| {
-        let walls = Obstacles::from_walls(walls, typical);
+        let walls = Obstacles::from_walls(walls, typical.min(NOISE_VIEW));
         let trees = (!tree_segs.is_empty()).then(|| Obstacles::new(tree_segs, typical));
         let input = noise::NoiseInput {
             walls: &walls,
@@ -881,7 +887,7 @@ fn noise_grid_energy<'py>(
                 ny,
             },
             active: &active,
-            reflections,
+            reflection_n,
             reflection_max_dist,
             corners: &edges,
             floor_energy: 10f64.powf(floor_db / 10.0),

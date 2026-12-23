@@ -19,7 +19,8 @@ from objectnat.methods.utils.scene import _building_heights
 from objectnat.methods.visibility._native import geometries_to_segments
 
 FLOOR_MARGIN_DB = 10.0  # paths this far below the target can still add up above it
-LINE_FLOOR_MARGIN_DB = 30.0  # many weak samples of a long line add up: keep more of them
+LINE_FLOOR_MARGIN_DB = 25.0  # many weak samples of a long line add up: keep more of them
+MANY_FLOOR_MARGIN_DB = 30.0  # the most for many point sources
 DIFFRACTION_SIMPLIFY = 0.5  # m: outline details smaller than this are no edges of their own
 CORNER_OFFSET = 0.05  # m: what a corner sees is computed from this far outside it
 MIN_CORNER_SINE = 0.05  # an outline turning by less than about 3 degrees has no corner there
@@ -50,6 +51,7 @@ def simulate_noise_grid(
     target_noise_db: float = 40,
     db_sim_step: float = 1,
     reflections: bool = True,
+    reflection_n: int = 2,
     reflection_max_dist: float = 50.0,
     diffraction: bool = True,
     height_column: str | None = None,
@@ -72,7 +74,7 @@ def simulate_noise_grid(
     noise models. Every receiver collects sound energy from every source along:
 
     * the direct path, when no obstacle blocks it;
-    * first-order reflections from obstacle walls (image-source method), when ``reflections`` is True;
+    * reflections from obstacle walls (image-source method), up to ``reflection_n`` on one way;
     * diffraction around one or two corners of an obstacle (vertical building edges) into its shadow, when
       ``diffraction`` is True;
     * the way over the roofs, for the direct and the reflected sound, when the heights of the obstacles are given
@@ -118,10 +120,13 @@ def simulate_noise_grid(
         db_sim_step:
             Width of the output level bands, dB.
         reflections:
-            Include first-order reflections from obstacle walls.
+            Include reflections from obstacle walls.
+        reflection_n:
+            Largest number of reflections on one way (default 2). The second one matters in yards and narrow streets;
+            further ones add less, and each makes the calculation longer. 0 is the same as ``reflections=False``.
         reflection_max_dist:
-            Only walls closer than this to a source reflect it, metres (default 50, as the maximum
-            reflection distance of engineering models). Larger values are slower.
+            Only walls closer than this to the source or to the receiver reflect, metres (default 50). Larger values
+            are slower.
         diffraction:
             Bend sound around the corners of obstacles: a receiver hidden from a source but seen from a
             corner that the source sees at the edge of an obstacle gets the diffracted sound, and along the
@@ -150,7 +155,8 @@ def simulate_noise_grid(
             Spacing of the point samples along line and polygon sources, metres (default 5). Each
             sample gets ``source_noise_db - 10 lg(pi / s)``, so that a long line follows the line-source
             law ``source_noise_db - 10 lg d - k d`` (3 dB per doubling of distance). Closer to the line
-            than about ``source_spacing`` the individual samples show.
+            than about ``source_spacing`` the individual samples show. Samples of different lines closer than half
+            of it are joined into one.
         source_position_buffer_r:
             Radius in metres cut out of an obstacle or tree that contains a source, as in
             :func:`simulate_noise`.
@@ -169,9 +175,9 @@ def simulate_noise_grid(
 
     Notes:
         For levels behind buildings give the heights and ``ground_absorption``: without heights the inner courtyards
-        and the second row of buildings get reflected sound only. Not modelled: terrain, wind and temperature
-        gradients, paths around three or more corners in plan and reflections of higher order, which fill
-        narrow yards.
+        and the second row of buildings get reflected sound only. Sound that came over a roof is reflected by the walls
+        of the yard as well. Not modelled: terrain, wind and temperature gradients, paths around three or more corners
+        in plan, and ways that are both reflected and bent around a corner in plan.
     """
     output = resolve_output(output, "receivers")
     if source_points is None or len(source_points) == 0:
@@ -182,6 +188,9 @@ def simulate_noise_grid(
         raise ValueError("db_sim_step must be > 0.")
     if ground_absorption is not None and not 0 <= ground_absorption <= 1:
         raise ValueError("ground_absorption must be between 0 (hard) and 1 (soft).")
+    if reflection_n < 0 or int(reflection_n) != reflection_n:
+        raise ValueError("reflection_n must be a whole number, 0 or more.")
+    reflection_n = int(reflection_n) if reflections and obstacles is not None and len(obstacles) else 0
     if source_position_buffer_r < 0:
         raise ValueError("source_position_buffer_r must be non-negative.")
 
@@ -194,7 +203,7 @@ def simulate_noise_grid(
     spacing = float(source_spacing) if source_spacing is not None else 5.0
     if spacing <= 0:
         raise ValueError("source_spacing must be > 0.")
-    samples = _sample_sources(sources.geometry.values, levels, freqs, spacing)
+    samples = _join_samples(_sample_sources(sources.geometry.values, levels, freqs, spacing), spacing / 2)
     if len(samples["xy"]) == 0:
         raise ValueError("source_points has no usable geometry.")
     xy, levels, freqs = samples["xy"], samples["level"], samples["freq"]
@@ -208,28 +217,30 @@ def simulate_noise_grid(
     # so far that all that is left out of n points is less than a tenth of the target energy (0.4 dB); lines are
     # followed beyond their own reach anyway, sample by sample, and FLOOR_MARGIN_DB more is enough for them
     count = int(shapely.get_num_geometries(sources.geometry.values).sum())
-    margin_db = min(FLOOR_MARGIN_DB + 10 * np.log10(count), LINE_FLOOR_MARGIN_DB) if count > 1 else 0.0
-    lowest_db = target_noise_db - ground_db - np.where(samples["is_point"], margin_db, min(margin_db, FLOOR_MARGIN_DB))
+    margin_db = min(FLOOR_MARGIN_DB + 10 * np.log10(count), MANY_FLOOR_MARGIN_DB) if count > 1 else 0.0
+    # in the open, reflections may add as much as the direct sound each
+    echo_db = 10 * np.log10(1 + reflection_n)
+    alone_db = np.where(samples["is_point"], margin_db, min(margin_db, FLOOR_MARGIN_DB))
+    lowest_db = target_noise_db - ground_db - np.maximum(alone_db, echo_db)
     reach = np.array(
         [
             _reach(full, lowest, k, is_point)
             for full, lowest, k, is_point in zip(samples["full_level"], lowest_db, air, samples["is_point"])
         ]
     )
-    # Reflections of a line sample are followed only while that sample alone stays within
-    # FLOOR_MARGIN_DB of the target: far reflections of single samples are negligible next to the
-    # direct field of the whole line, which is summed in full.
-    reflection_reach = np.array(
-        [
-            r if is_point else _reach(level, target_noise_db - ground_db - FLOOR_MARGIN_DB, k, True)
-            for r, level, k, is_point in zip(reach, levels, air, samples["is_point"])
-        ]
+    # ways with reflections and around corners are followed, each on its own, down to the quietest that counts
+    n_points = int(samples["is_point"].sum())
+    floor_margin_db = max(
+        min(FLOOR_MARGIN_DB + 10 * np.log10(max(n_points, 1)), MANY_FLOOR_MARGIN_DB),
+        FLOOR_MARGIN_DB if n_points == len(xy) else LINE_FLOOR_MARGIN_DB,
     )
+    floor_db = target_noise_db - ground_db - floor_margin_db
+    reflection_reach = np.array([_reach(level, floor_db, k, True) for level, k in zip(levels, air)])
 
     # receiver grid over the reach of the sources; obstacles and trees outside it cannot matter
     low, high = xy.min(axis=0) - reach.max(), xy.max(axis=0) + reach.max()
     if count > 1:
-        low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db)
+        low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db - echo_db)
     x0, y0 = np.floor(low / grid_step) * grid_step
     x1, y1 = high
     nx = int(np.floor((x1 - x0) / grid_step)) + 1
@@ -305,11 +316,9 @@ def simulate_noise_grid(
         np.ascontiguousarray(shifted_trees, dtype=float),
         (0.0, 0.0, float(grid_step), nx, ny),
         active,
-        reflections=bool(reflections),
+        reflection_n=reflection_n,
         reflection_max_dist=float(reflection_max_dist),
-        floor_db=float(target_noise_db)
-        - ground_db
-        - (max(margin_db, FLOOR_MARGIN_DB) if samples["is_point"].all() else LINE_FLOOR_MARGIN_DB),
+        floor_db=float(floor_db),
         needed_db=float(target_noise_db),
         n_threads=max_workers,
         reflection_reach=np.ascontiguousarray(reflection_reach, dtype=float),
@@ -445,6 +454,7 @@ def _sample_sources(geometries: np.ndarray, levels: np.ndarray, freqs: np.ndarra
     full_level = [levels[owner[point_mask]]]
     freq = [freqs[owner[point_mask]]]
     is_point = [np.ones(point_mask.sum(), dtype=bool)]
+    owners = [owner[point_mask]]
     lengths = shapely.length(lines)
     for line, length, src in zip(lines, lengths, line_owner):
         if length <= 0:
@@ -457,13 +467,41 @@ def _sample_sources(geometries: np.ndarray, levels: np.ndarray, freqs: np.ndarra
         full_level.append(np.full(n, levels[src]))
         freq.append(np.full(n, freqs[src]))
         is_point.append(np.zeros(n, dtype=bool))
+        owners.append(np.full(n, src))
     return {
         "xy": np.vstack(xy),
         "level": np.concatenate(level),
         "full_level": np.concatenate(full_level),
         "freq": np.concatenate(freq),
         "is_point": np.concatenate(is_point),
+        "owner": np.concatenate(owners),
     }
+
+
+def _join_samples(samples: dict, cell: float) -> dict:
+    """
+    One sample instead of several lines' samples of one frequency in a square of ``cell`` metres, with their energy
+    and in their middle. Routes that share a street are heard as one: apart, each of them would be too quiet to follow
+    its reflections as far as those of the whole street matter.
+    """
+    line = ~samples["is_point"]
+    if not line.any() or (samples["owner"][line] == samples["owner"][line][0]).all():
+        return samples
+    xy, energy = samples["xy"][line], 10 ** (samples["level"][line] / 10)
+    keys = np.column_stack([np.floor(xy / cell), samples["freq"][line]])
+    _, first, group = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+    group = group.ravel()
+    total = np.bincount(group, energy)
+    middle = np.column_stack([np.bincount(group, energy * xy[:, k]) / total for k in (0, 1)])
+    joined = {
+        "xy": middle,
+        "level": 10 * np.log10(total),
+        "full_level": 10 * np.log10(np.bincount(group, 10 ** (samples["full_level"][line] / 10))),
+        "freq": samples["freq"][line][first],
+        "is_point": np.zeros(len(first), dtype=bool),
+        "owner": samples["owner"][line][first],
+    }
+    return {name: np.concatenate([values[~line], joined[name]]) for name, values in samples.items()}
 
 
 def _reach(level: float, target: float, air: float, is_point: bool) -> float:

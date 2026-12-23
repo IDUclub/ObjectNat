@@ -238,7 +238,7 @@ TOOLS = [
         "noise",
         "Noise map",
         "Noise",
-        "Sound levels around roads, points and areas among buildings: direct sound, first reflections and diffraction "
+        "Sound levels around roads, points and areas among buildings: direct sound, reflections and diffraction "
         "around corners. The level of a source is given at 1 m from it. Heights of buildings and ground effect are "
         "not used.",
         "methods/noise.html",

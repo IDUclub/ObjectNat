@@ -52,7 +52,7 @@ sunlight hours on the ground and on facades, for cities in Python.
 **District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): five
 methods applied to every residential building of one neighbourhood.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v2.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v3.png
    :align: center
    :width: 100%
    :alt: Schools within reach, school places, transit noise, sun on facades and open space of residential buildings
@@ -112,14 +112,14 @@ eye (by default 1.6 m above the ground or a roof) to the cell passes above every
    :alt: 2D visibility polygon, street-level viewshed and roof-level viewshed
 
 **Noise** (`docs <https://iduclub.github.io/ObjectNat/methods/noise.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/noise.html>`__). ``simulate_noise_grid``
-computes sound levels on a receiver grid from point, line and polygon sources: direct paths and first-order
+computes sound levels on a receiver grid from point, line and polygon sources: direct paths and
 reflections with geometric spreading, air absorption, wall absorption and vegetation attenuation, and diffraction
 around building corners into their shadows, summed as energies. ``simulate_noise`` is a wave-front model for point
 sources with multiple reflections, and ``calculate_simplified_noise_frame`` a fast estimate from visibility masks and
 distance decay. With building heights the sound also goes over the roofs into yards, and ``ground_absorption``
 adds the reflection from the ground. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v3.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :align: center
    :width: 100%
    :alt: Noise levels on a receiver grid and the levels added by reflections and by diffraction

@@ -140,9 +140,9 @@ HELP = {
     "Hours of direct sun on a day for points along the walls on every floor. meets_norm shows which points get the "
     "required hours of continuous sun.": "Часы прямого солнца за день для точек вдоль стен на каждом этаже. meets_norm "
     "показывает, какие точки получают требуемые часы непрерывного солнца.",
-    "Sound levels around roads, points and areas among buildings: direct sound, first reflections and diffraction "
+    "Sound levels around roads, points and areas among buildings: direct sound, reflections and diffraction "
     "around corners. The level of a source is given at 1 m from it. Heights of buildings and ground effect are not "
-    "used.": "Уровни звука вокруг дорог, точек и площадок среди зданий: прямой звук, первые отражения и огибание углов. "
+    "used.": "Уровни звука вокруг дорог, точек и площадок среди зданий: прямой звук, отражения и огибание углов. "
     "Уровень источника задаётся на расстоянии 1 м от него. Высоты зданий и влияние земли не учитываются.",
     "Area visible from every point among buildings of any height, with the metrics of the isovist.": "Область, видимая "
     "из каждой точки среди зданий любой высоты, с метриками изовиста.",

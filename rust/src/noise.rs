@@ -4,9 +4,7 @@
 //! propagation paths:
 //!
 //! * the direct path, when no wall blocks the line between source and receiver;
-//! * first-order reflections (image-source method): the source is mirrored in every wall it sees
-//!   (visible parts of walls come from the visibility kernel), and a receiver gets the reflection when
-//!   the line from the image to it crosses that visible part and nothing blocks the way back;
+//! * reflections (image-source method), see `echoes`;
 //! * diffraction around vertical edges: a convex corner of an obstacle outline that the source sees at
 //!   the edge of the obstacle (a silhouette corner) sends sound into the obstacle's shadow, to the
 //!   receivers that are hidden from the source but seen from the corner; along the shadowed side of
@@ -33,6 +31,7 @@ use std::sync::Arc;
 
 use rayon::prelude::*;
 
+use crate::echoes::add_echoes;
 use crate::visibility::{disc_polygon, Grid, Obstacles, Pt, Scratch, Seg};
 
 /// Regular receiver grid: receiver `(i, j)` sits at `(x0 + i * step, y0 + j * step)`.
@@ -51,7 +50,7 @@ pub struct Source {
     pub air_db_per_m: f64,
     pub veg_db_per_m: f64,
     pub max_dist: f64,
-    /// Reach of the image sources (reflections) and of the diffracted paths of this source, metres.
+    /// Longest way with reflections, metres; ways around corners end there or at `max_dist`.
     pub reflection_reach: f64,
     /// Wavelength at the characteristic frequency, metres.
     pub wavelength: f64,
@@ -72,14 +71,16 @@ pub struct Corner {
 }
 
 /// `10^(-x/10)` for an attenuation of `x` dB per metre over `m` metres, as `exp(-K x m)`.
-const DB_TO_NEPER: f64 = std::f64::consts::LN_10 / 10.0;
+pub(crate) const DB_TO_NEPER: f64 = std::f64::consts::LN_10 / 10.0;
 /// Diffraction takes at least `10 lg 3` dB (Maekawa, at the shadow boundary) ...
 const SHADOW_BOUNDARY_FACTOR: f64 = 1.0 / 3.0;
 /// Share of the energy at a receiver below which the ways over roofs are not looked at (0.004 dB).
-const NEGLIGIBLE: f64 = 1e-3;
+pub(crate) const NEGLIGIBLE: f64 = 1e-3;
 /// ... and at most 20 dB around one edge and 25 dB around two (ISO 9613-2).
 const MIN_DIFFRACTION_FACTOR: f64 = 0.01;
 const MIN_DOUBLE_DIFFRACTION_FACTOR: f64 = 0.003_162_277_660_168_379_5;
+/// A wall reflects what meets it this far below its top or lower, metres.
+const GRAZING: f64 = 0.1;
 
 /// Heights for the way over the roofs, metres above a flat ground.
 pub struct Roofs<'a> {
@@ -99,8 +100,9 @@ pub struct NoiseInput<'a> {
     pub grid: GridSpec,
     /// `true` for receivers to compute (`nx * ny`, row-major by `j`).
     pub active: &'a [bool],
-    pub reflections: bool,
-    /// Only walls closer than this to a source reflect it (metres).
+    /// Largest number of reflections on one way; 0 for none.
+    pub reflection_n: usize,
+    /// Only walls closer than this to the source or to the receiver reflect (metres).
     pub reflection_max_dist: f64,
     /// Edges sound bends around; empty for no diffraction.
     pub corners: &'a [Corner],
@@ -202,11 +204,11 @@ fn dot(p: Pt, q: Pt) -> f64 {
 }
 
 #[inline]
-fn dist(p: Pt, q: Pt) -> f64 {
+pub(crate) fn dist(p: Pt, q: Pt) -> f64 {
     (p[0] - q[0]).hypot(p[1] - q[1])
 }
 
-fn point_segment_dist(p: Pt, a: Pt, b: Pt) -> f64 {
+pub(crate) fn point_segment_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     let ab = sub(b, a);
     let len2 = ab[0] * ab[0] + ab[1] * ab[1];
     let t = if len2 > 0.0 {
@@ -218,7 +220,7 @@ fn point_segment_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     dist(p, [a[0] + t * ab[0], a[1] + t * ab[1]])
 }
 
-/// Reach of the reflections and diffraction paths of a source.
+/// Reach of the diffraction paths of a source.
 #[inline]
 fn secondary_reach(src: &Source) -> f64 {
     src.reflection_reach.min(src.max_dist)
@@ -228,8 +230,6 @@ fn secondary_reach(src: &Source) -> f64 {
 enum Path {
     /// Straight from the source, where it is visible (`None`: everywhere within reach).
     Direct(Option<Arc<Star>>),
-    /// Mirrored in a wall: the visible part `(a, b)` of the wall and its id.
-    Reflection(Pt, Pt, u32),
     /// Bent around a corner into the shadow of its obstacle.
     Diffraction(Box<Edge>),
     /// Over the roofs, to the receivers the source does not see in plan.
@@ -258,18 +258,18 @@ struct Edge {
     first_star: Option<Arc<Star>>,
 }
 
-/// Something that sends sound into a region: a source, an image source or a diffracting corner.
+/// Something that sends sound into a region: a source or a diffracting corner.
 struct Emitter {
     source: usize,
-    /// Source power `10^(L0/10)`, minus the reflection loss for image sources.
+    /// Source power `10^(L0/10)`.
     power: f64,
-    /// Point the path length is measured from: the source (direct and diffracted paths) or its image.
+    /// The source, where the path length is measured from.
     origin: Pt,
     path: Path,
     bbox: [f64; 4],
 }
 
-/// The direct path and the reflections of one source, its visibility polygon and the corners it sees at
+/// The direct path of one source, its visibility polygon and the corners it sees at
 /// the edges of obstacles.
 struct SourcePaths {
     emitters: Vec<Emitter>,
@@ -320,7 +320,8 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
     let lowest = input.roofs.as_ref().map_or(0.0, |r| {
         r.tops.iter().copied().fold(f64::INFINITY, f64::min)
     });
-    let tile_results: Vec<(usize, Vec<(usize, f64)>)> = (0..ntx * nty)
+    let needed = input.needed_energy / input.ground_gain;
+    let tile_results: Vec<Vec<(usize, f64)>> = (0..ntx * nty)
         .into_par_iter()
         .filter(|&t| {
             let (i, j) = (t % ntx * TILE, t / ntx * TILE);
@@ -332,7 +333,7 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
                     p[1].clamp(low[1], low[1] + size),
                 ]
             };
-            !tiles[t].is_empty() && may_be_needed(input, &emitters, &tiles[t], near)
+            !tiles[t].is_empty() && open_total(input, &emitters, &tiles[t], near) >= needed
         })
         .map_init(
             || (Vec::new(), Vec::new(), Shared::new()),
@@ -346,11 +347,13 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
                             continue;
                         }
                         let r = [g.x0 + i as f64 * g.step, g.y0 + j as f64 * g.step];
-                        if input.roofs.is_some()
-                            && !may_be_needed(input, &emitters, &tiles[t], |_| r)
-                        {
+                        let most = open_total(input, &emitters, &tiles[t], |_| r);
+                        if most < needed {
                             continue;
                         }
+                        // what the reflections may bring in addition
+                        let more =
+                            most * input.reflection_n as f64 / (1 + input.reflection_n) as f64;
                         let mut energy = 0.0;
                         later.clear();
                         shared.next_receiver();
@@ -367,59 +370,57 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
                                         emitter: k,
                                         most: open_field(input, emitter, r),
                                         around: 0.0,
-                                        mirror: None,
                                     });
                                 }
                                 continue;
                             }
-                            match path_energy(input, emitter, r, crossings) {
-                                Arrival::Energy(e) => {
-                                    if matches!(emitter.path, Path::Diffraction(_))
-                                        && around.0 == emitter.source
-                                    {
-                                        around.1 += e;
-                                        if let Some(own) =
-                                            later.iter_mut().rev().find(|l| l.mirror.is_none())
-                                        {
-                                            own.around = around.1;
-                                        }
-                                    } else {
-                                        energy += e;
-                                    }
+                            let e = path_energy(input, emitter, r, crossings);
+                            if matches!(emitter.path, Path::Diffraction(_))
+                                && around.0 == emitter.source
+                            {
+                                around.1 += e;
+                                if let Some(own) = later.last_mut() {
+                                    own.around = around.1;
                                 }
-                                Arrival::Blocked(mirror) => later.push(Later {
-                                    emitter: k,
-                                    most: open_field(input, emitter, r),
-                                    around: 0.0,
-                                    mirror: Some(mirror),
-                                }),
+                            } else {
+                                energy += e;
                             }
                         }
                         energy += over_the_roofs(
-                            input, &emitters, later, shared, energy, lowest, r, crossings,
+                            input,
+                            &emitters,
+                            later,
+                            shared,
+                            energy,
+                            needed - more,
+                            lowest,
+                            r,
+                            crossings,
                         );
-                        if energy > 0.0 {
-                            out.push((idx, energy));
-                        }
+                        out.push((idx, energy));
                     }
                 }
-                (t, out)
+                out
             },
         )
         .collect();
 
     let mut energy = vec![0.0; g.nx * g.ny];
-    for (_, cells) in tile_results {
-        for (idx, e) in cells {
-            energy[idx] += e * input.ground_gain;
-        }
+    let mut wanted = vec![false; g.nx * g.ny];
+    for (idx, e) in tile_results.into_iter().flatten() {
+        energy[idx] = e;
+        wanted[idx] = true;
+    }
+    add_echoes(input, &wanted, &mut energy);
+    for e in &mut energy {
+        *e *= input.ground_gain;
     }
     energy
 }
 
 fn build_emitters(input: &NoiseInput) -> Vec<Emitter> {
     let corner_index = corner_grid(input.corners);
-    // 1. per source: the direct path, the reflections and the corners at the edges of what it sees
+    // 1. per source: the direct path and the corners at the edges of what it sees
     let per_source: Vec<SourcePaths> = input
         .sources
         .par_iter()
@@ -509,56 +510,6 @@ fn source_paths(
             path: Path::Roofs(star.clone()),
             bbox: [src.at[0] - r, src.at[1] - r, src.at[0] + r, src.at[1] + r],
         });
-    }
-    if let (Some(runs), true) = (&runs, input.reflections) {
-        for &(wall, a, b) in &runs.runs {
-            let Some(w) = wall else { continue };
-            if point_segment_dist(src.at, a, b) > input.reflection_max_dist {
-                continue;
-            }
-            let seg = &input.walls.segs[w as usize];
-            let e = sub(seg.b, seg.a);
-            let len2 = e[0] * e[0] + e[1] * e[1];
-            if len2 == 0.0 || dist(a, b) < 1e-6 {
-                continue;
-            }
-            // mirror the source in the wall's supporting line
-            let ap = sub(src.at, seg.a);
-            let t = (ap[0] * e[0] + ap[1] * e[1]) / len2;
-            let foot = [seg.a[0] + t * e[0], seg.a[1] + t * e[1]];
-            let image = [2.0 * foot[0] - src.at[0], 2.0 * foot[1] - src.at[1]];
-            if dist(image, src.at) < 1e-9 {
-                continue; // source on the wall line
-            }
-            let loss = input.wall_loss_db.get(w as usize).copied().unwrap_or(0.0);
-            // wedge from the image through the visible part, cut at the reach of the image
-            let reach = secondary_reach(src);
-            let mut xs = vec![a[0], b[0]];
-            let mut ys = vec![a[1], b[1]];
-            for k in 0..=8 {
-                let f = k as f64 / 8.0;
-                let p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-                let d = sub(p, image);
-                let n = d[0].hypot(d[1]);
-                if n > 0.0 {
-                    xs.push(image[0] + d[0] / n * reach);
-                    ys.push(image[1] + d[1] / n * reach);
-                }
-            }
-            let bbox = [
-                xs.iter().copied().fold(f64::INFINITY, f64::min),
-                ys.iter().copied().fold(f64::INFINITY, f64::min),
-                xs.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                ys.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-            ];
-            out.push(Emitter {
-                source: s,
-                power: power * 10f64.powf(-loss / 10.0),
-                origin: image,
-                path: Path::Reflection(a, b, w),
-                bbox,
-            });
-        }
     }
     let sights = match (&star, corner_index) {
         (Some(star), Some(index)) => edge_sights(input, index, src, star),
@@ -740,21 +691,6 @@ fn diffraction_emitter(
     })
 }
 
-/// What `path_energy` finds: sound, or a reflection behind obstacles that may still pass over them.
-enum Arrival {
-    Energy(f64),
-    Blocked(Mirror),
-}
-
-/// A reflection on its way: where the wall stands between image (0) and receiver (1), the wall and the
-/// point of it.
-#[derive(Clone, Copy)]
-struct Mirror {
-    t: f64,
-    wall: u32,
-    at: Pt,
-}
-
 /// A way over the roofs to one receiver, looked at after all the others.
 struct Later {
     emitter: u32,
@@ -762,7 +698,6 @@ struct Later {
     most: f64,
     /// What comes around the corners from the same source.
     around: f64,
-    mirror: Option<Mirror>,
 }
 
 /// Attenuations over the roofs found for one receiver, by direction and distance of the source. A street is many
@@ -833,6 +768,7 @@ fn over_the_roofs(
     ways: &mut [Later],
     shared: &mut Shared,
     before: f64,
+    needed: f64,
     lowest: f64,
     r: Pt,
     crossings: &mut Vec<f64>,
@@ -840,7 +776,6 @@ fn over_the_roofs(
     if ways.is_empty() {
         return 0.0;
     }
-    let needed = input.needed_energy / input.ground_gain;
     let mut energy = 0.0;
     let mut left = 0.0;
     for w in ways.iter_mut() {
@@ -866,29 +801,21 @@ fn over_the_roofs(
         let src = &input.sources[e.source];
         let open = open_field(input, e, r);
         // samples of a street seen in nearly the same direction from nearly the same distance share a way
-        let shared = w.mirror.is_none().then(|| shared.place(e.origin, r));
-        if let Some(k) = shared.as_ref().and_then(|slot| slot.found(input, e.source)) {
+        let slot = shared.place(e.origin, r);
+        if let Some(k) = slot.found(input, e.source) {
             energy += (open * k).min(w.most);
             continue;
         }
-        let mut factor = roof_factor(input, src, e.origin, r, w.mirror.map(|m| (m.t, m.wall)));
+        let mut factor = roof_factor(input, src, r);
         let veg = if open * factor < input.floor_energy {
             0.0
         } else {
-            match w.mirror {
-                None => vegetation_db(input, src, src.at, r, crossings),
-                Some(m) => {
-                    vegetation_db(input, src, src.at, m.at, crossings)
-                        + vegetation_db(input, src, m.at, r, crossings)
-                }
-            }
+            vegetation_db(input, src, src.at, r, crossings)
         };
         if veg > 0.0 {
             factor *= (-DB_TO_NEPER * veg).exp();
         }
-        if let Some(slot) = shared {
-            slot.keep(e.source, factor);
-        }
+        slot.keep(e.source, factor);
         energy += (open * factor).min(w.most);
     }
     energy
@@ -912,33 +839,19 @@ fn roof_bound(input: &NoiseInput, source: usize, length: f64, lowest: f64) -> f6
     barrier.max(MIN_DIFFRACTION_FACTOR) * input.ground_gain * (1.0 + 1e-9)
 }
 
-/// Whether the emitters together could bring the energy asked for if nothing stood in their way. `at` gives
-/// the place to look at for the origin of an emitter: the receiver, or the nearest point of a tile.
-fn may_be_needed(
-    input: &NoiseInput,
-    emitters: &[Emitter],
-    ids: &[u32],
-    at: impl Fn(Pt) -> Pt,
-) -> bool {
-    let needed = input.needed_energy / input.ground_gain;
+/// The most the emitters together could bring if nothing stood in their way, every reflection adding no more
+/// than the direct sound. `at` gives the place to look at for the origin of an emitter: the receiver, or the
+/// nearest point of a tile.
+fn open_total(input: &NoiseInput, emitters: &[Emitter], ids: &[u32], at: impl Fn(Pt) -> Pt) -> f64 {
     let mut most = 0.0;
     for &k in ids {
         let e = &emitters[k as usize];
         // over the roofs and around the corners comes no more than the direct sound counted already
-        let share = match e.path {
-            Path::Direct(_) | Path::Reflection(..) => 1.0,
-            Path::Roofs(_) => 0.0,
-            Path::Diffraction(_) if input.roofs.is_some() => 0.0,
-            Path::Diffraction(_) => SHADOW_BOUNDARY_FACTOR,
-        };
-        if share > 0.0 {
-            most += share * open_field(input, e, at(e.origin));
-        }
-        if most >= needed {
-            return true;
+        if let Path::Direct(_) = e.path {
+            most += open_field(input, e, at(e.origin));
         }
     }
-    false
+    most * (1 + input.reflection_n) as f64
 }
 
 /// Energy of the emitter at `r` with nothing in between.
@@ -949,7 +862,7 @@ fn open_field(input: &NoiseInput, e: &Emitter, r: Pt) -> f64 {
 }
 
 /// Energy (`10^(L/10)`) delivered by an emitter to receiver `r`; 0 when the path does not exist.
-fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>) -> Arrival {
+fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>) -> f64 {
     let src = &input.sources[e.source];
     let length = dist(e.origin, r);
     let reach = match e.path {
@@ -957,55 +870,21 @@ fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>)
         _ => secondary_reach(src),
     };
     if length > reach {
-        return Arrival::Energy(0.0);
+        return 0.0;
     }
     let l = length.max(1.0);
     let mut energy = e.power / (l * l) * (-DB_TO_NEPER * src.air_db_per_m * length).exp();
     if energy < input.floor_energy {
-        return Arrival::Energy(0.0);
+        return 0.0;
     }
     let arrives = match &e.path {
         Path::Direct(star) => {
             if let Some(star) = star {
                 if !star.contains(r) {
-                    return Arrival::Energy(0.0);
+                    return 0.0;
                 }
             }
             let veg = vegetation_db(input, src, src.at, r, crossings);
-            if veg > 0.0 {
-                energy *= (-DB_TO_NEPER * veg).exp();
-            }
-            energy
-        }
-        &Path::Reflection(a, b, wall) => {
-            // receiver on the source's side of the wall, path image -> receiver through the visible part
-            let side_src = cross(sub(b, a), sub(src.at, a));
-            let side_rcv = cross(sub(b, a), sub(r, a));
-            if side_src * side_rcv <= 0.0 {
-                return Arrival::Energy(0.0);
-            }
-            let d = sub(r, e.origin);
-            let ab = sub(b, a);
-            let den = cross(d, ab);
-            if den == 0.0 {
-                return Arrival::Energy(0.0);
-            }
-            let w = sub(a, e.origin);
-            let t = cross(w, ab) / den;
-            let u = cross(w, d) / den;
-            if !(0.0..=1.0).contains(&u) || t <= 0.0 || t >= 1.0 {
-                return Arrival::Energy(0.0);
-            }
-            let p = [a[0] + u * ab[0], a[1] + u * ab[1]];
-            if input.walls.segment_blocked(p, r, Some(wall)) {
-                // the reflected sound may go over the roofs as well
-                return match input.roofs {
-                    Some(_) => Arrival::Blocked(Mirror { t, wall, at: p }),
-                    None => Arrival::Energy(0.0),
-                };
-            }
-            let veg = vegetation_db(input, src, src.at, p, crossings)
-                + vegetation_db(input, src, p, r, crossings);
             if veg > 0.0 {
                 energy *= (-DB_TO_NEPER * veg).exp();
             }
@@ -1015,7 +894,7 @@ fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>)
         Path::Roofs(_) => 0.0,
         Path::Diffraction(edge) => {
             if energy * SHADOW_BOUNDARY_FACTOR < input.floor_energy {
-                return Arrival::Energy(0.0);
+                return 0.0;
             }
             // in the obstacle's shadow, seen from the corner but not from the source (nor from the
             // first corner of two)
@@ -1027,7 +906,7 @@ fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>)
                     .is_some_and(|star| star.contains(r))
                 || !edge.corner_star.contains(r)
             {
-                return Arrival::Energy(0.0);
+                return 0.0;
             }
             let way = edge.to_corner + dist(edge.corner, r);
             let detour = (way - length).max(0.0);
@@ -1037,7 +916,7 @@ fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>)
             energy *= (l / w).powi(2) * (-DB_TO_NEPER * src.air_db_per_m * detour).exp();
             energy *= (1.0 / (3.0 + 40.0 * edge.c3 * detour / src.wavelength)).max(edge.min_factor);
             if energy < input.floor_energy {
-                return Arrival::Energy(0.0);
+                return 0.0;
             }
             let veg = edge.veg_db + vegetation_db(input, src, edge.corner, r, crossings);
             if veg > 0.0 {
@@ -1046,29 +925,49 @@ fn path_energy(input: &NoiseInput, e: &Emitter, r: Pt, crossings: &mut Vec<f64>)
             energy
         }
     };
-    Arrival::Energy(arrives)
+    arrives
 }
 
-/// What is left of the energy after the way over everything between `origin` and `r`: the barrier
-/// attenuation of ISO 9613-2 along the upper convex hull of the vertical section. `origin` is the source or
-/// its image in a wall; then `mirror` is where on the way that wall stands, and nothing counts before it.
-fn roof_factor(
-    input: &NoiseInput,
-    src: &Source,
-    origin: Pt,
-    r: Pt,
-    mirror: Option<(f64, u32)>,
-) -> f64 {
+/// What is left of the energy after the way over everything between a source and `r`.
+fn roof_factor(input: &NoiseInput, src: &Source, r: Pt) -> f64 {
     let Some(roofs) = &input.roofs else {
         return 0.0;
     };
-    let length = dist(origin, r);
+    let length = dist(src.at, r);
     let mut hits = Vec::new();
-    input.walls.segment_hits(origin, r, &mut hits);
-    if let Some((at, wall)) = mirror {
-        hits.retain(|&(t, id)| t > at + 1e-9 && id != wall);
+    input.walls.segment_hits(src.at, r, &mut hits);
+    let mut section = Vec::with_capacity(hits.len());
+    for (t, wall) in hits {
+        let top = roofs
+            .tops
+            .get(wall as usize)
+            .copied()
+            .unwrap_or(f64::INFINITY);
+        if !top.is_finite() {
+            return 0.0;
+        }
+        section.push([t * length, top]);
     }
-    let (zs, zr) = (roofs.source_z, roofs.receiver_z);
+    if section.is_empty() {
+        return 1.0;
+    }
+    let ends = (roofs.source_z, roofs.receiver_z);
+    section_factor(input, src.wavelength, ends, &section, &[], length)
+}
+
+/// The barrier attenuation of ISO 9613-2, as a factor, along the upper convex hull of a vertical section:
+/// `ends` are the heights at 0 and at `length`, `section` holds the obstacles between them as (distance,
+/// height) in order. `mirrors` are the walls that reflect the sound on its way, as (distance, height): the way
+/// has to meet every one of them below its top.
+pub(crate) fn section_factor(
+    input: &NoiseInput,
+    wavelength: f64,
+    ends: (f64, f64),
+    section: &[Pt],
+    mirrors: &[Pt],
+    length: f64,
+) -> f64 {
+    let (zs, zr) = ends;
     let straight = length.hypot(zr - zs);
     // the edge that comes closest to the straight line from below, if nothing rises above the line
     let mut clearance = f64::INFINITY;
@@ -1084,17 +983,8 @@ fn roof_factor(
         }
         hull.push(p);
     };
-    for &(t, wall) in &hits {
-        let top = roofs
-            .tops
-            .get(wall as usize)
-            .copied()
-            .unwrap_or(f64::INFINITY);
-        if !top.is_finite() {
-            return 0.0;
-        }
-        let x = t * length;
-        if top > zs + (zr - zs) * t {
+    for &[x, top] in section {
+        if top > zs + (zr - zs) * x / length {
             add([x, top]);
         } else {
             let detour = x.hypot(top - zs) + (length - x).hypot(zr - top) - straight;
@@ -1102,39 +992,48 @@ fn roof_factor(
         }
     }
     add([length, zr]);
-    if let Some((at, wall)) = mirror {
-        // the wall has to be high enough to send the sound on its way
-        let slope = (hull[1][1] - hull[0][1]) / hull[1][0];
-        let top = roofs
-            .tops
-            .get(wall as usize)
-            .copied()
-            .unwrap_or(f64::INFINITY);
-        if zs + slope * at * length > top {
+    let mut leg = 0;
+    for &[x, top] in mirrors {
+        while leg + 2 < hull.len() && hull[leg + 1][0] < x {
+            leg += 1;
+        }
+        let (p, q) = (hull[leg], hull[leg + 1]);
+        let z = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]).max(1e-9);
+        // a wall no higher than the way only grazes it: the wall two houses share, for one
+        if z >= top - GRAZING {
             return 0.0;
         }
+    }
+    if section.is_empty() {
+        return 1.0;
     }
     let edges = hull.len() - 2;
     if edges == 0 {
         // the sound passes above everything: from the attenuation of the shadow boundary down to none
         let gain = input.ground_gain;
-        return gain / (3.0 - 40.0 * clearance / src.wavelength).max(gain);
+        return gain / (3.0 - 40.0 * clearance / wavelength).max(gain);
     }
     let way: f64 = hull.windows(2).map(|w| dist(w[0], w[1])).sum();
     let (c3, least) = if edges == 1 {
         (1.0, MIN_DIFFRACTION_FACTOR)
     } else {
         let apart: f64 = hull[1..=edges].windows(2).map(|w| dist(w[0], w[1])).sum();
-        let q = (5.0 * src.wavelength / apart).powi(2);
+        let q = (5.0 * wavelength / apart).powi(2);
         ((1.0 + q) / (1.0 / 3.0 + q), MIN_DOUBLE_DIFFRACTION_FACTOR)
     };
     // the ground reflects on both sides of the roofs: once here, once with every receiver
-    let barrier = 1.0 / (3.0 + 40.0 * c3 * (way - straight).max(0.0) / src.wavelength);
+    let barrier = 1.0 / (3.0 + 40.0 * c3 * (way - straight).max(0.0) / wavelength);
     barrier.max(least) * input.ground_gain
 }
 
 /// Attenuation by vegetation along `p -> q`: rate times the length inside tree polygons.
-fn vegetation_db(input: &NoiseInput, src: &Source, p: Pt, q: Pt, crossings: &mut Vec<f64>) -> f64 {
+pub(crate) fn vegetation_db(
+    input: &NoiseInput,
+    src: &Source,
+    p: Pt,
+    q: Pt,
+    crossings: &mut Vec<f64>,
+) -> f64 {
     let Some(trees) = input.trees else {
         return 0.0;
     };
@@ -1216,14 +1115,14 @@ mod tests {
             .collect()
     }
 
-    fn run(walls: Vec<Wall>, trees: Option<Vec<Seg>>, reflections: bool) -> (Vec<f64>, GridSpec) {
-        run_with(walls, trees, reflections, &[])
+    fn run(walls: Vec<Wall>, trees: Option<Vec<Seg>>, reflection_n: usize) -> (Vec<f64>, GridSpec) {
+        run_with(walls, trees, reflection_n, &[])
     }
 
     fn run_with(
         walls: Vec<Wall>,
         trees: Option<Vec<Seg>>,
-        reflections: bool,
+        reflection_n: usize,
         corners: &[Corner],
     ) -> (Vec<f64>, GridSpec) {
         let n = walls.len();
@@ -1252,8 +1151,9 @@ mod tests {
             sources: std::slice::from_ref(&source),
             grid,
             active: &vec![true; grid.nx * grid.ny],
-            reflections,
+            reflection_n,
             reflection_max_dist: 1e9,
+
             corners,
             floor_energy: 1.0,
             needed_energy: 0.0,
@@ -1309,14 +1209,14 @@ mod tests {
 
     #[test]
     fn free_field_follows_the_distance_law() {
-        let (e, g) = run(Vec::new(), None, true);
+        let (e, g) = run(Vec::new(), None, 1);
         assert!((level(&e, g, 10.0, 0.0) - (90.0 - 20.0)).abs() < 1e-9);
         assert!((level(&e, g, 0.0, -40.0) - (90.0 - 20.0 * 40f64.log10())).abs() < 1e-9);
     }
 
     #[test]
     fn building_casts_a_shadow_and_reflects() {
-        let (e, g) = run(square(20.0, 0.0, 5.0), None, true);
+        let (e, g) = run(square(20.0, 0.0, 5.0), None, 1);
         assert!(
             e[(50) * g.nx + 50 + 40] == 0.0,
             "behind the building nothing arrives"
@@ -1324,7 +1224,7 @@ mod tests {
         // in front of the building the reflection adds energy: louder than free field
         let free = 90.0 - 20.0 * 10f64.log10();
         assert!(level(&e, g, 10.0, 0.0) > free + 0.5);
-        let (e0, _) = run(square(20.0, 0.0, 5.0), None, false);
+        let (e0, _) = run(square(20.0, 0.0, 5.0), None, 0);
         assert!((level(&e0, g, 10.0, 0.0) - free).abs() < 1e-9);
     }
 
@@ -1334,10 +1234,10 @@ mod tests {
         let (e, g) = run_with(
             square(20.0, 0.0, 5.0),
             None,
-            false,
+            0,
             &square_corners(20.0, 0.0, 5.0),
         );
-        let (e0, _) = run(square(20.0, 0.0, 5.0), None, false);
+        let (e0, _) = run(square(20.0, 0.0, 5.0), None, 0);
         let at = |e: &[f64], x: f64, y: f64| {
             e[((y - g.y0) / g.step).round() as usize * g.nx
                 + ((x - g.x0) / g.step).round() as usize]
@@ -1371,7 +1271,7 @@ mod tests {
                 b: ring[(k + 1) % 4],
             })
             .collect();
-        let (e, g) = run(Vec::new(), Some(trees), false);
+        let (e, g) = run(Vec::new(), Some(trees), 0);
         let free = 90.0 - 20.0 * 30f64.log10();
         assert!((level(&e, g, 30.0, 0.0) - (free - 0.1 * 10.0)).abs() < 1e-6);
         // inside the trees: 5 m of foliage

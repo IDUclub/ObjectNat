@@ -134,8 +134,9 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/skeleton.rs    — straight skeletons of many polygons in parallel, flattened for numpy (rayon)
   src/grid.rs        — classifies points against polygons and flags uncertain results for GEOS
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
-  src/noise.rs       — receiver-grid noise: direct paths, first-order reflections and diffraction around one or
-                       two building corners (Maekawa / ISO 9613-2), energy sum (rayon)
+  src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
+                       (Maekawa / ISO 9613-2), energy sum (rayon)
+  src/echoes.rs      — reflections for noise.rs: chains of up to `reflection_n` walls near the source or the receiver
   src/buffers.rs     — point buffers that lie inside a bigger neighbour's polygon (k-d tree), dropped before unions
   src/lib.rs         — Python bindings (`visibility_polygons`, `provision_allocate`, `noise_grid_energy`)
 ```
