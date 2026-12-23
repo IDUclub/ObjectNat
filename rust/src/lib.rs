@@ -693,6 +693,8 @@ const NOISE_VIEW: f64 = 60.0;
 ///         ``corners`` or ``tops``.
 ///     tops: ``(m,)`` heights of the walls, metres, ``inf`` where unknown; sound then also goes over them
 ///         (``None``: it does not); source_height, receiver_height: metres above the ground.
+///     terrain, terrain_grid: heights of the ground ``(ny, nx)`` without missing data and ``(x0, y0, sx, sy)``;
+///         ``tops`` are then above the same zero, and required.
 ///     ground_gain: factor of the energy for the sound the ground reflects, 1 (none) to 2 (hard ground).
 ///     needed_db: receivers that cannot reach this level may be left out (``None``: compute all).
 ///
@@ -703,7 +705,7 @@ const NOISE_VIEW: f64 = 60.0;
     tree_segments, grid, active, reflection_n=2, reflection_max_dist=50.0, floor_db=0.0, n_threads=None,
     reflection_reach=None, corners=None, corner_links=None, wavelength=None,
     tops=None, source_height=0.5, receiver_height=1.5, ground_gain=1.0,
-    needed_db=None))]
+    needed_db=None, terrain=None, terrain_grid=None))]
 #[allow(clippy::too_many_arguments)]
 fn noise_grid_energy<'py>(
     py: Python<'py>,
@@ -731,6 +733,8 @@ fn noise_grid_energy<'py>(
     receiver_height: f64,
     ground_gain: f64,
     needed_db: Option<f64>,
+    terrain: Option<PyReadonlyArray2<'py, f64>>,
+    terrain_grid: Option<(f64, f64, f64, f64)>,
 ) -> PyResult<Bound<'py, PyArray2<f64>>> {
     let src = sources.as_array();
     let n = src.nrows();
@@ -763,6 +767,40 @@ fn noise_grid_energy<'py>(
     if tops.as_ref().is_some_and(|t| t.len() != segs.nrows()) {
         return Err(PyValueError::new_err("tops must have one value per wall"));
     }
+    let terrain = match (&terrain, terrain_grid) {
+        (Some(z), Some((x0, y0, sx, sy))) => {
+            let z = z.as_array();
+            let (ny, nx) = z.dim();
+            if tops.is_none()
+                || nx < 2
+                || ny < 2
+                || sx.is_nan()
+                || sy.is_nan()
+                || sx <= 0.0
+                || sy <= 0.0
+                || z.iter().any(|v| !v.is_finite())
+            {
+                return Err(PyValueError::new_err(
+                    "terrain needs tops, at least 2 x 2 finite heights and positive cell sizes",
+                ));
+            }
+            Some(insolation::Terrain {
+                x0,
+                y0,
+                sx,
+                sy,
+                nx,
+                ny,
+                z: z.iter().copied().collect(),
+            })
+        }
+        (None, None) => None,
+        _ => {
+            return Err(PyValueError::new_err(
+                "terrain and terrain_grid go together",
+            ))
+        }
+    };
     let trees = tree_segments.as_array();
     if trees.nrows() > 0 && trees.ncols() != 4 {
         return Err(PyValueError::new_err("tree_segments must be (t, 4)"));
@@ -896,6 +934,7 @@ fn noise_grid_energy<'py>(
                 tops: t,
                 source_z: source_height,
                 receiver_z: receiver_height,
+                terrain: terrain.as_ref(),
             }),
             ground_gain,
         };

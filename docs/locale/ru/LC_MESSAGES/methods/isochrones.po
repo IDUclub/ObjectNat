@@ -62,6 +62,15 @@ msgstr "На пешеходных и интермодальных графах �
 msgid "Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2·step), …`` that contains its cost, up to ``weight_value_cutoff`` (by default the cost of the farthest reachable node), and build one band per interval: ``geometry_type=None`` uses Voronoi cells around the nodes, ``\"radius\"`` and ``\"ways\"`` clip these cells to the residual-radius buffers or to the buffered streets, and ``\"separate\"`` builds independent buffers per interval. With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest origin. The column ``dist`` contains the upper bound of the interval."
 msgstr "Ступенчатые изохроны относят каждый достижимый узел к интервалу ``[0, step), [step, 2·step), …``, в который попадает его стоимость, вплоть до ``weight_value_cutoff`` (по умолчанию — стоимость самого дальнего достижимого узла), и строят по одному поясу на интервал: ``geometry_type=None`` использует ячейки Вороного вокруг узлов, ``\"radius\"`` и ``\"ways\"`` обрезают эти ячейки по буферам остаточного расстояния или по буферам улиц, а ``\"separate\"`` строит независимые буферы для каждого интервала. При нескольких точках отправления пояса описывают их совместную достижимость: каждый узел получает стоимость от ближайшей точки. Столбец ``dist`` содержит верхнюю границу интервала."
 
+msgid "Slopes"
+msgstr "Уклоны"
+
+msgid "Isochrones, coverage zones, provision and every other method on a graph take the travel times of the graph, so hills matter as soon as the graph knows them. IduEdu adds heights to the nodes and slopes to the edges (``add_elevation``: a GeoTIFF, points or contour lines with heights, or a function) and changes the times by a speed model (``apply_grade_speed``: ``\"tobler\"`` for walking, ``\"cycling\"``, or a function):"
+msgstr "Изохроны, зоны покрытия, обеспеченность и все остальные методы на графе берут время в пути из графа, поэтому рельеф влияет на них, как только он есть в графе. IduEdu добавляет узлам высоты, а рёбрам уклоны (``add_elevation``: GeoTIFF, точки или горизонтали с высотами либо функция) и пересчитывает время по модели скорости (``apply_grade_speed``: ``\"tobler\"`` для пешеходов, ``\"cycling\"`` для велосипеда или своя функция):"
+
+msgid "An edge that serves both directions, as the streets of a walking graph do, gets the mean time of the way up and the way down. To tell them apart the graph needs one edge per direction. ``weight_type=\"length_meter\"`` ignores slopes."
+msgstr "Ребро, которое служит обоим направлениям, как улицы пешеходного графа, получает среднее время подъёма и спуска. Чтобы их различать, в графе нужно отдельное ребро на каждое направление. При ``weight_type=\"length_meter\"`` уклоны не учитываются."
+
 msgid "Outputs"
 msgstr "Результаты"
 

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import shapely
 from pyproj import Transformer
+from scipy.ndimage import distance_transform_edt
 
 from objectnat import config
 
@@ -131,6 +132,11 @@ def _prepare_scene_context(buildings, area, terrain, terrain_height_column, terr
     """Choose the original local CRS and prepare the complete terrain grid once."""
     if not isinstance(buildings, gpd.GeoDataFrame) or buildings.crs is None:
         raise ValueError("buildings must be a GeoDataFrame with a CRS")
+    return terrain_context(buildings, area, terrain, terrain_height_column, terrain_cell)
+
+
+def terrain_context(buildings, area, terrain, terrain_height_column, terrain_cell):
+    """Local metric CRS (that of a terrain raster, else a UTM zone) and the terrain grid, ``None`` without terrain."""
     terrain_grid = None
     if isinstance(terrain, gpd.GeoDataFrame):
         local_crs = _estimate_local_crs(buildings, area, terrain)
@@ -353,11 +359,36 @@ def _terrain_grid(heights: np.ndarray, transform) -> tuple:
     return np.ascontiguousarray(z, dtype=float), x0, y0, sx, sy
 
 
-def sample_terrain(terrain_grid, xy: np.ndarray) -> np.ndarray:
-    """Bilinear terrain heights at points (NaN outside), as the Rust kernel samples them."""
+def complete_terrain(terrain_grid) -> tuple:
+    """The terrain grid with missing heights filled from the nearest known ones."""
+    z, x0, y0, sx, sy = terrain_grid
+    known = np.isfinite(z)
+    if not known.any():
+        raise ValueError("terrain has no heights")
+    if not known.all():
+        nearest = distance_transform_edt(~known, sampling=(sy, sx), return_distances=False, return_indices=True)
+        z = z[tuple(nearest)]
+    return np.ascontiguousarray(z, dtype=float), x0, y0, sx, sy
+
+
+def warn_outside_terrain(terrain_grid, xy: np.ndarray) -> None:
+    """Warn when some of the points lie outside the terrain, where the heights of its edge are used."""
+    z, x0, y0, sx, sy = terrain_grid
+    ny, nx = z.shape
+    low, high = (x0 - sx / 2, y0 - sy / 2), (x0 + (nx - 0.5) * sx, y0 + (ny - 0.5) * sy)
+    outside = float(np.mean((xy < low).any(axis=1) | (xy > high).any(axis=1))) if len(xy) else 0.0
+    if outside > 0:
+        logger.warning(f"terrain does not cover {outside:.0%} of the result; the heights of its edge are used there")
+
+
+def sample_terrain(terrain_grid, xy: np.ndarray, *, clamp: bool = False) -> np.ndarray:
+    """Bilinear terrain heights at points, as the Rust kernels sample them. Outside the grid NaN or, with ``clamp``, the
+    height of its nearest edge."""
     z, x0, y0, sx, sy = terrain_grid
     ny, nx = z.shape
     fx, fy = (xy[:, 0] - x0) / sx, (xy[:, 1] - y0) / sy
+    if clamp:
+        fx, fy = np.clip(fx, 0, nx - 1), np.clip(fy, 0, ny - 1)
     out = np.full(len(xy), np.nan)
     ok = (fx >= 0) & (fx <= nx - 1) & (fy >= 0) & (fy <= ny - 1)
     i = np.minimum(np.floor(fx[ok]).astype(int), nx - 2)

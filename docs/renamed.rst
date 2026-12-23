@@ -6,7 +6,7 @@ Functions of older versions
 ===========================
 
 Articles, search results and answers of AI assistants still mention functions of ObjectNat 0.x and 1.x. The table
-lists the names that no longer exist and what to call instead. Changes between 2.x and 3.0 are described in
+lists the names that no longer exist or are deprecated and what to call instead. Changes between 2.x and 3.0 are described in
 :doc:`upgrading`.
 
 .. list-table::
@@ -23,6 +23,8 @@ lists the names that no longer exist and what to call instead. Changes between 2
      - :func:`~objectnat.get_graph_coverage`
    * - ``get_radius_zone_coverage``
      - :func:`~objectnat.get_radius_coverage`
+   * - ``simulate_noise``
+     - :func:`~objectnat.simulate_noise_grid`; the old name still works with a warning until 4.0
    * - ``get_visibility_accurate``, ``get_visibilities_from_points``
      - :func:`~objectnat.get_visibility`: always exact, takes one or many observers
    * - ``calculate_visibility_catchment_area``

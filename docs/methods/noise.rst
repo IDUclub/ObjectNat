@@ -9,7 +9,7 @@ Overview
 --------
 
 The noise functions estimate sound levels around **sources** among **obstacles** (buildings, walls) and vegetation
-and return them as polygons of level bands (``noise_level``, dB). The three functions differ in the propagation
+and return them as polygons of level bands (``noise_level``, dB). The two functions differ in the propagation
 model and in computation time:
 
 .. list-table::
@@ -21,18 +21,18 @@ model and in computation time:
      - Model
    * - :func:`objectnat.simulate_noise_grid`
      - points, lines, polygons
-     - Levels on a regular grid of **receivers**: direct path, reflections and diffraction around
-       building corners, energy summation (Rust)
-   * - :func:`objectnat.simulate_noise`
-     - points
-     - Wave-front propagation by decay layers with multiple reflections and obstacle absorption
+     - Levels on a regular grid of **receivers**: direct path, reflections, diffraction around
+       building corners, sound over roofs and hills, energy summation (Rust)
    * - :func:`objectnat.calculate_simplified_noise_frame`
      - points, lines, polygons
      - Visibility masks and distance decay, without reflections or absorption
 
-All three take the source level ``source_noise_db`` (dB at 1 m from the source) and the characteristic frequency
+Both take the source level ``source_noise_db`` (dB at 1 m from the source) and the characteristic frequency
 ``geometric_mean_freq_hz`` (Hz) either as arguments or as per-source columns, and the air temperature (°C), which
 sets the air absorption.
+
+The former wave-front function ``simulate_noise`` is deprecated. It passes its call on to
+:func:`objectnat.simulate_noise_grid` and will be removed in ObjectNat 4.0.
 
 Receiver-grid simulation
 ------------------------
@@ -79,11 +79,18 @@ The **ground** reflects sound as well. ``ground_absorption`` describes it from 0
 soil): the reflected energy adds ``3 (1 - ground_absorption)`` dB, and behind roofs twice as much, because the ground
 reflects on both sides of the building. By default the ground is left out.
 
+With ``terrain`` (polygons with heights, a GeoTIFF or an array) sources, receivers and buildings stand on the
+**terrain**, and the ground itself can be in the way. It enters the vertical section of a path together with the roofs:
+a hill that rises above the line of sight attenuates the sound like a wall of its height, for the direct sound, for
+reflections and for the ways around corners. Close below the line of sight the attenuation fades out, so there is no jump at the
+edge of the shadow. An even slope only makes the way a little longer, and a valley takes nothing. The model needs the
+bare ground: in a surface model with trees and roofs every bump would be an obstacle.
+
 A place can be loud because many sources add up there, none of which would be heard alone. Every source is therefore
 followed further than to its own ``target_noise_db``: all that is left out of several point sources is less than 0.4 dB.
 
 Levels below ``target_noise_db`` are dropped, and the rest are grouped into bands of ``db_sim_step`` dB.
-``noise_level`` is the upper bound of the band, as in :func:`objectnat.simulate_noise`. With
+``noise_level`` is the upper bound of the band. With
 ``output="receivers"`` the function returns the receiver points with their exact levels instead of the bands; with
 ``output="both"`` it returns both.
 
@@ -127,6 +134,14 @@ roofs, so give the heights of the buildings when their level matters; without he
    heights the yards are silent. Right: ``storeys_column="storeys_count"``, ``default_height=6`` and
    ``ground_absorption=0``.
 
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png
+   :alt: Sound levels on flat ground and with a hill
+   :align: center
+   :width: 100%
+
+   The same sources and buildings with ``terrain``. Left: flat ground. Right: an invented hill 12 m high (contours
+   every 2 m) next to one of the point sources, with a sound shadow behind it.
+
 .. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :alt: Continuous receiver levels and the levels added by reflections and by diffraction
    :align: center
@@ -139,33 +154,6 @@ roofs, so give the heights of the buildings when their level matters; without he
    comparison) and by diffraction (``diffraction=False``); cells reached only by these paths are compared with
    ``target_noise_db``. Diffraction fills the shadows beside the beams and behind the buildings next to the point
    sources.
-
-Wave-front simulation
----------------------
-
-Method
-~~~~~~
-
-:func:`objectnat.simulate_noise` models propagation from point sources in decay layers of ``db_sim_step`` dB. A
-layer is the area within the distance at which the level drops by one step, limited by the visibility polygon of
-the source. Obstacle boundaries reached by the sound become secondary sources of reflected sound, up to
-``reflection_n`` reflections (default 3), with a level reduced by the absorption ratio of the obstacle
-(``absorb_ratio_column``, ``standart_absorb_ratio``); no reflections start within ``dead_area_r`` metres of the
-previous source. Vegetation (``trees``, rasterized with ``tree_resolution``) reduces the level in the shadow sector
-behind tree polygons by a frequency-dependent amount that grows with the depth of foliage crossed. The simulation
-stops at ``target_noise_db``. For a source inside an obstacle or tree polygon, ``source_position_buffer_r`` cuts a
-hole of that radius around the source; ``use_parallel`` distributes the work over processes.
-
-.. autofunction:: objectnat.simulate_noise
-
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_simulation_v4.png
-   :alt: Level bands of the wave-front simulation for two point sources
-   :align: center
-   :width: 75%
-
-   :func:`objectnat.simulate_noise` for the two point sources of the :func:`objectnat.simulate_noise_grid` example
-   (95 dB at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, ``reflection_n=2``,
-   ``target_noise_db=40``, ``db_sim_step=5``.
 
 Simplified noise frame
 ----------------------
@@ -194,18 +182,19 @@ reflections and vegetation are not modelled.
 Limitations
 -----------
 
-- None of the models includes terrain or meteorological refraction. :func:`objectnat.simulate_noise_grid` follows
-  up to ``reflection_n`` reflections, so it underestimates narrow yards, where sound is reflected many times, and
-  diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner in
-  plan. The ways over the roofs and the ground reflection are
-  computed only when heights and ``ground_absorption`` are given.
-  :func:`objectnat.simulate_noise` and :func:`objectnat.calculate_simplified_noise_frame` include no diffraction.
+- Wind and temperature gradients, which bend the sound, are not modelled. :func:`objectnat.simulate_noise_grid`
+  follows up to ``reflection_n`` reflections, so it underestimates narrow yards, where sound is reflected many times,
+  and diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner
+  in plan. The ways over the roofs, the terrain and the ground reflection are computed only when heights, ``terrain``
+  and ``ground_absorption`` are given.
+- Hills are followed over, not around: the sound does not bend sideways around the end of a hill.
+- :func:`objectnat.calculate_simplified_noise_frame` includes no diffraction, and its ground is flat. For places with
+  hills use :func:`objectnat.simulate_noise_grid`.
 - Each source is described by one level and one characteristic frequency; spectra are not modelled, and the results
   are not equivalent to standardized calculation methods such as ISO 9613-2 or CNOSSOS-EU.
-- :func:`objectnat.simulate_noise` and :func:`objectnat.calculate_simplified_noise_frame` combine sources by the
-  band maximum; :func:`objectnat.simulate_noise_grid` sums energies.
+- :func:`objectnat.calculate_simplified_noise_frame` combines sources by the band maximum; :func:`objectnat.simulate_noise_grid` sums energies.
 
-Background on the wave-front model is given on the
+The physics of :func:`objectnat.simulate_noise_grid` is explained step by step, with animations, on the
 `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page
 describes the current behaviour.
 

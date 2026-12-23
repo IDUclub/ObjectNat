@@ -419,8 +419,8 @@ msgstr "Число наблюдателей, которые видят кажд�
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "2D visibility ignores heights: low walls, fences and garages block the view as tall buildings do."
-msgstr "Видимость 2D не учитывает высоты: низкие стены, заборы и гаражи закрывают обзор так же, как высокие здания."
+msgid "2D visibility ignores heights and terrain: low walls, fences and garages block the view as tall buildings do, and hills do not. Where the ground is not flat use :func:`objectnat.get_viewshed` and :func:`objectnat.get_viewshed_catchment`."
+msgstr "Видимость 2D не учитывает высоты и рельеф: низкие стены, заборы и гаражи закрывают обзор так же, как высокие здания, а холмы не закрывают. Если местность неровная, используйте :func:`objectnat.get_viewshed` и :func:`objectnat.get_viewshed_catchment`."
 
 msgid "2.5D viewsheds use flat roofs and vertical walls; trees, street furniture and pitched roofs are not modelled. Results are discrete at ``cell_size``."
 msgstr "Области видимости 2.5D используют плоские крыши и вертикальные стены; деревья, уличная мебель и скатные крыши не моделируются. Результаты дискретны с шагом ``cell_size``."

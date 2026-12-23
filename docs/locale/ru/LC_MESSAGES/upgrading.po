@@ -78,8 +78,8 @@ msgstr "Ничего: модель и сигнатура не изменилис
 msgid "Noise reflections are deterministic"
 msgstr "Отражения шума детерминированы"
 
-msgid ":func:`~objectnat.simulate_noise` gives the same result on every run"
-msgstr ":func:`~objectnat.simulate_noise` даёт одинаковый результат при каждом запуске"
+msgid "``simulate_noise`` gives the same result on every run"
+msgstr "``simulate_noise`` даёт одинаковый результат при каждом запуске"
 
 msgid "None needed"
 msgstr "Ничего"

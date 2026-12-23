@@ -248,7 +248,9 @@ street level only where the terrain or ``observer_height`` lifts the eye above t
 Limitations
 -----------
 
-- 2D visibility ignores heights: low walls, fences and garages block the view as tall buildings do.
+- 2D visibility ignores heights and terrain: low walls, fences and garages block the view as tall buildings do, and
+  hills do not. Where the ground is not flat use :func:`objectnat.get_viewshed` and
+  :func:`objectnat.get_viewshed_catchment`.
 - 2.5D viewsheds use flat roofs and vertical walls; trees, street furniture and pitched roofs are not modelled.
   Results are discrete at ``cell_size``.
 - Neither model accounts for atmospheric conditions, lighting or the visual acuity of the observer; a cell is

@@ -1,51 +1,13 @@
 import geopandas as gpd
 import numpy as np
 import shapely
-from shapely import Point, Polygon
+from shapely import Polygon
 
 from objectnat.methods.utils.raster import grid_attrs
 from objectnat.methods.visibility._native import geometries_to_segments, native_visibility_polygons
 from objectnat.methods.visibility.isovist import ISOVIST_METRICS, add_isovist_metrics
 
 VIEW_DISC_QUAD_SEGS = 16  # matches Point.buffer(): the view polygon the kernel clips to
-
-
-def dist_to_furthest_point(point_from: Point, view_polygon: Polygon) -> float:
-    """
-    Compute the maximum distance from an observer point to the boundary of a visibility polygon.
-
-    The function measures the Euclidean distance from the observer point to all
-    vertices of the polygon's exterior ring and returns the maximum distance,
-    rounded to one decimal place.
-
-    Args:
-        point_from (Point):
-            Observer location in the same CRS as ``view_polygon``.
-        view_polygon (Polygon):
-            Polygon representing the visibility area or any polygonal geometry
-            around the observer.
-
-    Returns:
-        float:
-            Maximum distance from ``point_from`` to the vertices of
-            ``view_polygon``, rounded to one decimal place.
-    """
-    coords = np.asarray(view_polygon.exterior.coords, dtype="float64")
-    dx = coords[:, 0] - point_from.x
-    dy = coords[:, 1] - point_from.y
-    res = float(np.sqrt(dx * dx + dy * dy).max())
-    return round(res, 1)
-
-
-def visibility_polygon(point_from: Point, obstacles: gpd.GeoDataFrame, view_distance: float) -> Polygon:
-    """Exact visibility polygon of one observer among ``obstacles``, both in the same metric CRS."""
-    point_buffer = point_from.buffer(view_distance)
-    idx = obstacles.sindex.query(point_buffer, predicate="intersects")
-    if len(idx) == 0:
-        return point_buffer
-    segments, one_sided = geometries_to_segments(obstacles.geometry.values[idx])
-    xy = np.array([[point_from.x, point_from.y]])
-    return native_visibility_polygons(xy, np.array([float(view_distance)]), segments, one_sided, n_threads=1)[0]
 
 
 def _visibility_accurate_batch(

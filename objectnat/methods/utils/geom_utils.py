@@ -1,5 +1,3 @@
-import math
-
 import geopandas as gpd
 import numpy as np
 import shapely
@@ -38,37 +36,6 @@ def polygons_to_multilinestring(geom: Polygon | MultiPolygon) -> MultiLineString
     if geom.geom_type == "MultiPolygon":
         return MultiLineString([line for polygon in geom.geoms for line in polygon_to_lines(polygon)])
     raise TypeError(f"Expected Polygon or MultiPolygon, got {geom.geom_type}")
-
-
-def get_point_from_a_thorough_b(a: Point, b: Point, dist):
-    """
-    Func to get Point from point a thorough point b on dist
-    """
-    direction = math.atan2(b.y - a.y, b.x - a.x)
-    c_x = a.x + dist * math.cos(direction)
-    c_y = a.y + dist * math.sin(direction)
-    return Point(c_x, c_y)
-
-
-def gdf_to_circle_zones_from_point(
-    gdf: gpd.GeoDataFrame, point_from: Point, zone_radius, resolution=4, explode_multigeom=True
-) -> gpd.GeoDataFrame:
-    """n_segments = 4*resolution,e.g. if resolution = 4 that means there will be 16 segments"""
-    crs = gdf.crs
-    buffer = point_from.buffer(zone_radius, quad_segs=resolution)
-    parts, _ = clip_polygons(gdf.geometry.values, buffer)
-    gdf_unary = shapely.union_all(parts)
-    if gdf_unary.is_empty:
-        return gpd.GeoDataFrame(geometry=[], crs=crs)
-    boundaries = shapely.boundary(shapely.get_parts(gdf_unary))
-    zones_lines = [LineString([Point(coords1), Point(point_from)]) for coords1 in buffer.exterior.coords[:-1]]
-    zones = np.asarray(list(polygonize(unary_union(list(boundaries) + zones_lines))), dtype=object)
-    if explode_multigeom:
-        zone_parts, _ = clip_polygons(zones, gdf_unary)
-        return gpd.GeoDataFrame(geometry=zone_parts, crs=crs)
-    clipped = shapely.intersection(zones, gdf_unary)
-    clipped = clipped[~shapely.is_empty(clipped)]
-    return gpd.GeoDataFrame(geometry=clipped, crs=crs)
 
 
 def remove_inner_geom(geom):

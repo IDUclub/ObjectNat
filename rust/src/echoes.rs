@@ -464,6 +464,7 @@ struct Tracer {
     way: Vec<Pt>,
     hits: Vec<(f64, u32)>,
     section: Vec<Pt>,
+    ground: Vec<Pt>,
     passes: Vec<Pt>,
     crossings: Vec<f64>,
 }
@@ -697,8 +698,15 @@ impl Tracer {
                 .copied()
                 .unwrap_or(f64::INFINITY)
         };
-        let ends = (roofs.receiver_z, roofs.source_z);
+        let ends = roofs.ends_back(self.way[0], src.at);
+        // the ground only makes the way longer; fewer edges can still lower C3 (at most 3) or the limit (5 dB)
+        let least_walls = if roofs.terrain.is_some() {
+            least / 3.2
+        } else {
+            least
+        };
         self.section.clear();
+        self.ground.clear();
         self.passes.clear();
         let mut gone = 0.0;
         for k in 0..self.way.len() - 1 {
@@ -730,22 +738,36 @@ impl Tracer {
                         src.wavelength,
                         ends,
                         &self.section,
+                        &[],
                         &self.passes,
                         length,
                     );
-                    if so_far < least {
+                    if so_far < least_walls {
                         return 0.0;
                     }
                 }
             }
         }
-        section_factor(
-            input,
-            src.wavelength,
-            ends,
-            &self.section,
-            &self.passes,
-            length,
-        )
+        let factor = |ground: &[Pt]| {
+            section_factor(
+                input,
+                src.wavelength,
+                ends,
+                &self.section,
+                ground,
+                &self.passes,
+                length,
+            )
+        };
+        let walls = factor(&[]);
+        if roofs.terrain.is_none() || walls < least_walls {
+            return walls;
+        }
+        let mut gone = 0.0;
+        for leg in self.way.windows(2) {
+            roofs.ground_profile(leg[0], leg[1], gone, &mut self.ground);
+            gone += dist(leg[0], leg[1]);
+        }
+        factor(&self.ground)
     }
 }

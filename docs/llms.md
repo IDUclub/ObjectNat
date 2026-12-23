@@ -29,8 +29,8 @@ Notes for writing code:
 | Viewshed over building heights and terrain (2.5D) | `get_viewshed` |
 | How many observers see each place | `get_visibility_catchment`, `get_viewshed_catchment` |
 | Observer points along streets | `get_observer_points` |
-| Noise map around roads and point sources with reflections and diffraction | `simulate_noise_grid` |
-| Noise of point sources with multiple reflections and vegetation | `simulate_noise` |
+| Noise map around roads and point sources with reflections, diffraction, vegetation, building heights and terrain | `simulate_noise_grid` |
+| Deprecated name of `simulate_noise_grid` | `simulate_noise` |
 | Fast rough noise estimate | `calculate_simplified_noise_frame` |
 | Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
 | Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
