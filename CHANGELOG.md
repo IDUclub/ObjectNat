@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v3.6.0 (2026-12-23)
+
+### Chores
+
+- **qgis**: Plugin 0.2.0 works in QGIS 4 ([#34](https://github.com/IDUclub/ObjectNat/pull/34),
+  [`e2b4a32`](https://github.com/IDUclub/ObjectNat/commit/e2b4a32889d7f73ed64e260c2090a91a932a9697))
+
+Scoped enums that Qt 6 requires, parameterAsStrings instead of the deprecated parameterAsFields, and
+  qgisMaximumVersion 4.99. One archive serves QGIS 3 and QGIS 4.
+
+### Documentation
+
+- District passport figure shows what the methods compute and what buildings lack
+  ([#35](https://github.com/IDUclub/ObjectNat/pull/35),
+  [`679cfd6`](https://github.com/IDUclub/ObjectNat/commit/679cfd6201ca7f1c9d8a45f75ec8fdaca92016c7))
+
+The figure of the district passport shows the layers of the methods, the criteria every building
+  meets and two buildings compared.
+
+### Features
+
+- **noise**: Terrain in simulate_noise_grid, less memory on large grids, simulate_noise deprecated
+  ([#36](https://github.com/IDUclub/ObjectNat/pull/36),
+  [`3b8a533`](https://github.com/IDUclub/ObjectNat/commit/3b8a533353c9319244a0f1ee799efd732cc4aab7))
+
+Sources, receivers and buildings stand on the terrain, and hills are in the way of the direct,
+  reflected and diffracted sound. simulate_noise is a deprecated name of simulate_noise_grid; the
+  wave-front model is removed. Very large receiver grids log a warning. The documentation shows how
+  slopes of the graph enter isochrones, coverage and provision.
+
+
 ## v3.5.0 (2026-12-23)
 
 ### Features
