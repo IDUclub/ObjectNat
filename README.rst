@@ -52,7 +52,7 @@ sunlight hours on the ground and on facades, for cities in Python.
 **District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): five
 methods for one neighbourhood and what every residential building in it lacks.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v4.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
    :align: center
    :width: 100%
    :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared

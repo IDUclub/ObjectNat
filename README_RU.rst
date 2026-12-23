@@ -54,7 +54,7 @@ Object-oriented Network Analysis Tools
 **Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): пять
 методов для одного квартала и чего не хватает каждому жилому дому в нём.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v4.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
    :align: center
    :width: 100%
    :alt: Карты мест в школах, шума транспорта, солнца и открытости, число выполненных критериев у каждого жилого дома и сравнение двух домов
