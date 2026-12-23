@@ -18,15 +18,15 @@
 | objectnat/methods/accessibility/profile.py               |       23 |        0 |        6 |        0 |    100% |           |
 | objectnat/methods/accessibility/radius.py                |       14 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/insolation/\_\_init\_\_.py             |        1 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/insolation/\_points.py                 |       75 |        3 |       28 |        4 |     93% |28, 37, 67, 94-\>100 |
+| objectnat/methods/insolation/\_points.py                 |       75 |        2 |       28 |        3 |     95% |28, 67, 94-\>100 |
 | objectnat/methods/insolation/\_sun.py                    |       43 |        1 |        2 |        1 |     96% |        83 |
 | objectnat/methods/insolation/\_trees.py                  |      134 |        2 |       40 |        0 |     99% |     60-61 |
 | objectnat/methods/insolation/insolation.py               |      219 |        8 |       62 |       11 |     93% |204-\>210, 208-\>210, 224, 418, 429, 479-\>485, 486, 500, 644, 647, 649 |
 | objectnat/methods/noise/\_\_init\_\_.py                  |        4 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/noise/noise\_grid.py                   |      262 |       34 |       74 |       22 |     83% |33-38, 184, 186, 188, 195, 205, 208, 283-284, 286-289, 304-305, 341, 362-\>386, 377-\>383, 387-392, 394-\>401, 408, 412, 446, 461, 516, 528, 537 |
+| objectnat/methods/noise/noise\_grid.py                   |      287 |       18 |       88 |       16 |     90% |46-51, 207, 209, 211, 218, 231, 234, 412-\>436, 427-\>433, 444-\>451, 458, 496, 511, 566, 578, 587 |
 | objectnat/methods/noise/noise\_init\_data.py             |        3 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/noise/noise\_reduce.py                 |       47 |        2 |       20 |        2 |     94% |  125, 128 |
-| objectnat/methods/noise/noise\_simulation.py             |      364 |       23 |      122 |       20 |     91% |144, 208, 253, 260, 264, 272, 274, 279, 284, 286, 288, 297, 302, 313, 356-357, 401, 462-463, 470-\>465, 473, 525, 530, 549 |
+| objectnat/methods/noise/noise\_simulation.py             |       11 |        0 |        4 |        0 |    100% |           |
 | objectnat/methods/noise/noise\_simulation\_simplified.py |       94 |        3 |       36 |        3 |     95% |187, 192, 225 |
 | objectnat/methods/provision/\_\_init\_\_.py              |        2 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/provision/\_matrix.py                  |       46 |        1 |       10 |        1 |     96% |        50 |
@@ -37,17 +37,17 @@
 | objectnat/methods/utils/\_\_init\_\_.py                  |        0 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/utils/\_building\_details.py           |      261 |        3 |       46 |        4 |     98% |204, 235-\>238, 336, 338 |
 | objectnat/methods/utils/examples.py                      |       54 |        0 |       14 |        0 |    100% |           |
-| objectnat/methods/utils/geom\_utils.py                   |       94 |        8 |       22 |        5 |     89% |21, 62, 69-71, 81-82, 98 |
+| objectnat/methods/utils/geom\_utils.py                   |       72 |        4 |       18 |        3 |     92% |19, 48-49, 65 |
 | objectnat/methods/utils/raster.py                        |      177 |       84 |       44 |       10 |     52% |19, 47, 58, 71-\>68, 113-115, 120-121, 133-140, 147-148, 189-203, 242-262, 266-289, 321, 323, 329-336, 338, 341, 343 |
-| objectnat/methods/utils/scene.py                         |      249 |       23 |       92 |       16 |     89% |133, 142, 178, 184-\>186, 256, 263, 265, 294, 297-303, 310, 312, 318, 323-324, 340, 342, 351-352 |
+| objectnat/methods/utils/scene.py                         |      270 |       23 |      100 |       17 |     89% |134, 148, 184, 190-\>192, 262, 269, 271, 300, 303-309, 316, 318, 324, 329-330, 346, 348, 357-358, 380-\>exit |
 | objectnat/methods/utils/skeleton.py                      |       60 |       20 |       20 |        9 |     61% |84, 86, 88, 94, 101, 106, 126-127, 130-\>133, 137-149 |
 | objectnat/methods/visibility/\_\_init\_\_.py             |        3 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/visibility/\_native.py                 |       83 |        2 |       24 |        3 |     95% |112-\>114, 132, 150 |
+| objectnat/methods/visibility/\_native.py                 |       83 |        3 |       24 |        5 |     93% |112-\>114, 122, 132, 135-\>129, 150 |
 | objectnat/methods/visibility/catchment.py                |      101 |       14 |       36 |       10 |     81% |73, 75, 77, 85, 88, 102, 112, 120, 163, 167, 209-212 |
 | objectnat/methods/visibility/isovist.py                  |       89 |        2 |        4 |        1 |     97% |     72-73 |
 | objectnat/methods/visibility/viewshed.py                 |      131 |       20 |       42 |       12 |     78% |122-\>119, 205-210, 215-\>220, 218, 221, 223, 253, 264, 266, 270, 285-290, 303 |
-| objectnat/methods/visibility/visibility\_analysis.py     |       93 |        9 |       34 |       10 |     85% |130, 133, 143, 209, 211, 217, 220, 224, 233-\>240, 242 |
-| **TOTAL**                                                | **3564** |  **332** | **1048** |  **206** | **88%** |           |
+| objectnat/methods/visibility/visibility\_analysis.py     |       79 |        9 |       32 |       10 |     83% |92, 95, 105, 171, 173, 179, 182, 186, 195-\>202, 204 |
+| **TOTAL**                                                | **3221** |  **289** |  **946** |  **180** | **88%** |           |
 
 
 ## Setup coverage badge
