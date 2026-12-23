@@ -22,11 +22,11 @@ from .i18n import tr
 from .styles import Style
 
 POINT, LINE, POLYGON = (
-    QgsProcessing.TypeVectorPoint,
-    QgsProcessing.TypeVectorLine,
-    QgsProcessing.TypeVectorPolygon,
+    QgsProcessing.SourceType.TypeVectorPoint,
+    QgsProcessing.SourceType.TypeVectorLine,
+    QgsProcessing.SourceType.TypeVectorPolygon,
 )
-ANY = QgsProcessing.TypeVectorAnyGeometry
+ANY = QgsProcessing.SourceType.TypeVectorAnyGeometry
 SOURCES = {
     "overpass": "Overpass server (small areas, no extra download)",
     "geofabrik": "Geofabrik extract (large download, then works offline)",
@@ -43,12 +43,12 @@ def layer(name, title, *types, optional=False):
 
 
 def column(name, title, parent):
-    kind = QgsProcessingParameterField.Numeric
+    kind = QgsProcessingParameterField.DataType.Numeric
     return QgsProcessingParameterField(name, tr(title), None, parent, kind, optional=True)
 
 
 def number(name, title, default, low=0.0, high=None, integer=False):
-    kind = QgsProcessingParameterNumber.Integer if integer else QgsProcessingParameterNumber.Double
+    kind = QgsProcessingParameterNumber.Type.Integer if integer else QgsProcessingParameterNumber.Type.Double
     limits = {"minValue": low} if high is None else {"minValue": low, "maxValue": high}
     return QgsProcessingParameterNumber(name, tr(title), kind, default, **limits)
 
@@ -64,7 +64,7 @@ def area(title="Area (the whole layer if empty)"):
 def day(default):
     # noon, so that no time zone turns it into another day
     value = QDateTime(QDate.fromString(default, "yyyy-MM-dd"), QTime(12, 0))
-    return QgsProcessingParameterDateTime("DATE", tr("Date"), QgsProcessingParameterDateTime.Date, value)
+    return QgsProcessingParameterDateTime("DATE", tr("Date"), QgsProcessingParameterDateTime.Type.Date, value)
 
 
 def sink(name, title, kind=POLYGON, optional=False):
@@ -76,7 +76,7 @@ def raster(title):
 
 
 def advanced(definition):
-    definition.setFlags(definition.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
+    definition.setFlags(definition.flags() | QgsProcessingParameterDefinition.Flag.FlagAdvanced)
     return definition
 
 
@@ -170,10 +170,12 @@ TOOLS = [
         "methods/provision.html",
         lambda: [
             layer("BUILDINGS", "Buildings", ANY),
-            QgsProcessingParameterField("DEMAND", tr("Demand"), None, "BUILDINGS", QgsProcessingParameterField.Numeric),
+            QgsProcessingParameterField(
+                "DEMAND", tr("Demand"), None, "BUILDINGS", QgsProcessingParameterField.DataType.Numeric
+            ),
             layer("SERVICES", "Services", ANY),
             QgsProcessingParameterField(
-                "CAPACITY", tr("Capacity"), None, "SERVICES", QgsProcessingParameterField.Numeric
+                "CAPACITY", tr("Capacity"), None, "SERVICES", QgsProcessingParameterField.DataType.Numeric
             ),
             *network(),
             number("CUTOFF", "Limit, minutes", 10, 0.1),
