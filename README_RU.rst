@@ -52,12 +52,12 @@ Object-oriented Network Analysis Tools
 `Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__ · `llms.txt для ИИ-ассистентов <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Функции старых версий <https://iduclub.github.io/ObjectNat/ru/renamed.html>`__
 
 **Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): пять
-методов для каждого жилого дома одного квартала.
+методов для одного квартала и чего не хватает каждому жилому дому в нём.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v3.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v4.png
    :align: center
    :width: 100%
-   :alt: Школы в пределах доступности, места в школах, шум транспорта, солнце на фасадах и открытость вокруг жилых домов
+   :alt: Карты мест в школах, шума транспорта, солнца и открытости, число выполненных критериев у каждого жилого дома и сравнение двух домов
 
 ----
 

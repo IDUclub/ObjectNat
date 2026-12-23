@@ -109,8 +109,8 @@ msgstr "3\\. Солнце на фасадах"
 # | `norm_hours=2.5` marks the points that get at least 2.5 hours of
 # continuous
 # | sun on 22 April. 0 storeys means an unknown height in this dataset."
-msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April."
-msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца."
+msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April. `get_insolation` computes the hours of sun on the ground, here only for the map below."
+msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца. `get_insolation` считает часы солнца на земле, здесь — только для карты ниже."
 
 msgid "4. Open space"
 msgstr "4\\. Открытое пространство"
@@ -123,6 +123,9 @@ msgstr "5\\. Паспорт"
 
 msgid "The thresholds below are examples, not norms: replace them with the requirements of your project."
 msgstr "Пороги ниже — это пример, а не нормы: замените их требованиями своего проекта."
+
+msgid "The upper row of the figure shows what the methods compute: a line leads from a building to every school that has places for its children within 10 minutes. The lower row turns it into the passport. `A` and `B` are two buildings to compare: every tick of a row is one building, better values are on the right, and the blue part of the row meets the threshold. Put the ids of your own buildings into `compare` and what you see into `finding`."
+msgstr "Верхний ряд рисунка показывает, что считают сами методы: линии ведут от дома к каждой школе, где детям хватило мест в пределах 10 минут. Нижний ряд сводит это в паспорт. `A` и `B` — два дома для сравнения: каждая черта в строке — один дом, лучшие значения справа, а голубая часть строки отвечает порогу. Подставьте номера своих домов в `compare`, а свой вывод о них — в `finding`."
 
 msgid "The table can be sorted, joined to other data or saved for a GIS with `passport.to_file(\"passport.gpkg\")`."
 msgstr "Таблицу можно отсортировать, соединить с другими данными или сохранить для ГИС: `passport.to_file(\"passport.gpkg\")`."
