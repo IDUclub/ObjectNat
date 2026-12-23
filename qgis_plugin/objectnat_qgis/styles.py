@@ -55,11 +55,11 @@ class Style:
         return processor
 
     def raster(self, layer):
-        stats = layer.dataProvider().bandStatistics(1, QgsRasterBandStats.Min | QgsRasterBandStats.Max)
+        stats = layer.dataProvider().bandStatistics(1, QgsRasterBandStats.Stats.Min | QgsRasterBandStats.Stats.Max)
         low, high = stats.minimumValue, stats.maximumValue
         if not low < high:
             return
-        function = QgsColorRampShader(low, high, ramp(self.ramp), QgsColorRampShader.Interpolated)
+        function = QgsColorRampShader(low, high, ramp(self.ramp), QgsColorRampShader.Type.Interpolated)
         function.classifyColorRamp(CLASSES)
         shader = QgsRasterShader()
         shader.setRasterShaderFunction(function)

@@ -13,6 +13,7 @@ from qgis.core import (
     QgsProcessingException,
     QgsProcessingParameterBoolean,
     QgsProcessingParameterDateTime,
+    QgsProcessingParameterDefinition,
     QgsProcessingParameterEnum,
     QgsProcessingParameterExtent,
     QgsProcessingParameterFeatureSink,
@@ -123,7 +124,7 @@ class Tool(QgsProcessingAlgorithm):
         if isinstance(definition, QgsProcessingParameterNumber):
             return self.parameterAsDouble(*args)
         if isinstance(definition, QgsProcessingParameterField):
-            return (self.parameterAsFields(*args) or [None])[0]
+            return (self.parameterAsStrings(*args) or [None])[0]
         if isinstance(definition, QgsProcessingParameterDateTime):
             return self.parameterAsDateTime(*args).date().toString("yyyy-MM-dd")
         if isinstance(definition, QgsProcessingParameterExtent):
@@ -136,7 +137,7 @@ class Tool(QgsProcessingAlgorithm):
     def export(self, definition, args, path: Path):
         source = self.parameterAsSource(*args)
         if source is None:
-            if definition.flags() & definition.FlagOptional:
+            if definition.flags() & QgsProcessingParameterDefinition.Flag.FlagOptional:
                 return None
             raise QgsProcessingException(self.invalidSourceError(args[0], args[1]))
         if not source.sourceCrs().isValid():
@@ -148,7 +149,7 @@ class Tool(QgsProcessingAlgorithm):
         options.attributes = [i for i, f in enumerate(layer.fields()) if f.name().lower() != "fid"]
         options.skipAttributeCreation = not options.attributes
         error = QgsVectorFileWriter.writeAsVectorFormatV3(layer, str(path), QgsCoordinateTransformContext(), options)
-        if error[0] != QgsVectorFileWriter.NoError:
+        if error[0] != QgsVectorFileWriter.WriterError.NoError:
             raise QgsProcessingException(error[1])
         return str(path)
 
@@ -168,7 +169,7 @@ class Tool(QgsProcessingAlgorithm):
             attributes = feature.attributes()[skip:]
             feature.setFields(fields, True)
             feature.setAttributes(attributes)
-            sink.addFeature(feature, QgsFeatureSink.FastInsert)
+            sink.addFeature(feature, QgsFeatureSink.Flag.FastInsert)
         del sink
         return destination
 
