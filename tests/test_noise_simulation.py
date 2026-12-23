@@ -1,251 +1,55 @@
-import math
 import os
-import time
-from collections import deque
 
 import geopandas as gpd
 import pandas as pd
 import pytest
+from geopandas.testing import assert_geodataframe_equal
 from matplotlib import pyplot as plt
-from shapely import GeometryCollection, LineString, MultiPolygon, Point, Polygon, box
+from shapely import box
 
-from objectnat import calculate_simplified_noise_frame, config, simulate_noise
+from objectnat import calculate_simplified_noise_frame, config, simulate_noise, simulate_noise_grid
 from objectnat.methods.noise import get_air_resist_ratio
-from objectnat.methods.noise.noise_simulation import (
-    _angle_from_point,
-    _cut_source_buffer_from_containing_geometries,
-    _iter_polygonal_geometries,
-    _recursive_simulation_queue,
-    _tree_angular_span,
-)
 from tests.conftest import output_dir
 
 logger = config.logger
 
 
-def _queued_noise_task(task, simulation_ind):
-    point = task[0]
-    if point.x == 0:
-        next_task = (_queued_noise_task, (Point(10, 0),), {"simulation_ind": simulation_ind})
-        return "first", [next_task]
-    return "second", None
-
-
-def test_recursive_simulation_queue_adds_reflection_tasks():
-    source = Point(0, 0)
-    tasks = deque([(_queued_noise_task, (source,), {"simulation_ind": 0})])
-    dead_areas = {0: source.buffer(1)}
-
-    results = _recursive_simulation_queue(tasks, dead_areas, dead_area_r=1, use_parallel=False)
-
-    assert results == ["first", "second"]
-    assert not tasks
-    assert dead_areas[0].covers(Point(10, 0))
-
-
-def test_recursive_simulation_queue_is_independent_of_worker_timing():
-    # Both parents propose a reflection inside the same dead area. The parent queued first must win
-    # even though it finishes last.
-    def make(name, delay, child_name, child_x):
-        child = (child_name, Point(child_x, 0))
-        return (_ordered_parent_task, (Point(-1, 0), name, delay, child), {"simulation_ind": 0})
-
-    tasks = deque([make("slow-first", 0.3, "child-of-first", 10.0), make("fast-second", 0.0, "child-of-second", 10.5)])
-    dead_areas = {0: Point(-1, 0).buffer(1)}
-
-    results = _recursive_simulation_queue(tasks, dead_areas, dead_area_r=2, use_parallel=False)
-
-    assert results == ["slow-first", "fast-second", "child-of-first"]
-
-
-def _ordered_parent_task(task, simulation_ind):
-    _, name, delay, child = task
-    time.sleep(delay)
-    if child is None:
-        return name, None
-    child_name, child_point = child
-    return name, [(_ordered_parent_task, (child_point, child_name, 0.0, None), {"simulation_ind": simulation_ind})]
-
-
-def test_iter_polygonal_geometries():
-    poly = box(0, 0, 1, 1)
-    multi = MultiPolygon([box(0, 0, 1, 1), box(2, 2, 3, 3)])
-    collection = GeometryCollection([box(0, 0, 1, 1), LineString([(0, 0), (1, 1)])])
-
-    assert _iter_polygonal_geometries(poly) == [poly]
-    assert _iter_polygonal_geometries(multi) == [multi]
-    # Only the polygonal member of the collection survives.
-    assert _iter_polygonal_geometries(collection) == [box(0, 0, 1, 1)]
-    # Non-polygonal geometry yields nothing.
-    assert _iter_polygonal_geometries(LineString([(0, 0), (1, 1)])) == []
-
-
-def test_angle_from_point_cardinal_directions():
-    origin = Point(0, 0)
-    assert _angle_from_point(origin, Point(1, 0)) == pytest.approx(0.0)
-    assert _angle_from_point(origin, Point(0, 1)) == pytest.approx(math.pi / 2)
-    assert _angle_from_point(origin, Point(-1, 0)) == pytest.approx(math.pi)
-    # Due south normalizes into [0, 2*pi) rather than staying negative.
-    assert _angle_from_point(origin, Point(0, -1)) == pytest.approx(3 * math.pi / 2)
-
-
-def test_source_position_buffer_cuts_containing_geometry():
-    source_point = Point(0, 0)
-    geometries = gpd.GeoDataFrame(geometry=[box(-5, -5, 5, 5), box(10, 10, 12, 12)], crs=3857)
-
-    result = _cut_source_buffer_from_containing_geometries(geometries, source_point, 1)
-
-    assert len(result) == len(geometries)
-    assert not result.iloc[0].geometry.covers(source_point)
-    assert result.iloc[1].geometry.equals(geometries.iloc[1].geometry)
-
-
-def test_source_position_buffer_non_positive_radius_is_noop():
-    source_point = Point(0, 0)
-    geometries = gpd.GeoDataFrame(geometry=[box(-5, -5, 5, 5)], crs=3857)
-    # radius <= 0 short-circuits and returns the same object untouched.
-    assert _cut_source_buffer_from_containing_geometries(geometries, source_point, 0) is geometries
-
-
-def test_source_position_buffer_no_containing_geometry_is_noop():
-    source_point = Point(100, 100)
-    geometries = gpd.GeoDataFrame(geometry=[box(-5, -5, 5, 5)], crs=3857)
-    # Source is not inside any geometry, so nothing is cut.
-    result = _cut_source_buffer_from_containing_geometries(geometries, source_point, 1)
-    assert result.iloc[0].geometry.equals(geometries.iloc[0].geometry)
-
-
-def test_tree_angular_span_degenerate_returns_none():
-    source_point = Point(0, 0)
-    # All exterior vertices sit within SOURCE_VERTEX_EPS of the source -> fewer than 2 usable points.
-    tiny_tree = Polygon([(1e-9, 0), (2e-9, 0), (1e-9, 1e-9)])
-    assert _tree_angular_span(tiny_tree, source_point) is None
-
-
-def test_tree_angular_span_handles_zero_angle_seam():
-    source_point = Point(0, 0)
-    tree_sector = Polygon([source_point, Point(10, -1), Point(20, 0), Point(10, 1), source_point])
-
-    span = _tree_angular_span(tree_sector, source_point)
-
-    assert span is not None
-    start_point, end_point, delta_angle = span
-    assert start_point.distance(source_point) > 0
-    assert end_point.distance(source_point) > 0
-    assert delta_angle == pytest.approx(2 * math.atan(0.1))
-
-
-def test_source_position_buffer_rejects_negative_radius(gdf_1point, buildings_data):
-    with pytest.raises(ValueError, match="source_position_buffer_r must be non-negative"):
-        simulate_noise(
-            source_points=gdf_1point,
-            obstacles=buildings_data,
+def test_simulate_noise_passes_the_call_on_to_the_grid(gdf_1point, buildings_data, trees_data):
+    with pytest.warns(FutureWarning, match="simulate_noise_grid"):
+        old = simulate_noise(
+            gdf_1point,
+            buildings_data,
             source_noise_db=90,
             geometric_mean_freq_hz=2000,
-            source_position_buffer_r=-1,
+            standart_absorb_ratio=0.2,
+            trees=trees_data,
+            tree_resolution=8,
+            air_temperature=10,
+            target_noise_db=50,
+            db_sim_step=2,
+            reflection_n=1,
+            dead_area_r=5,
+            use_parallel=False,
         )
-
-
-def test_basic_functionality(gdf_1point, buildings_data, trees_data):
-    gdf_1point = gdf_1point.to_crs(4326)
-    source_noise_db = 90
-    target_noise_db = 40
-    reflection_n = 2
-    geometric_mean_freq_hz = 2000
-    result = simulate_noise(
-        source_points=gdf_1point,
-        obstacles=buildings_data,
-        source_noise_db=source_noise_db,
-        geometric_mean_freq_hz=2000,
-        standart_absorb_ratio=0.05,
+    new = simulate_noise_grid(
+        gdf_1point,
+        buildings_data,
+        90,
+        2000,
+        standard_absorb_ratio=0.2,
         trees=trees_data,
-        tree_resolution=8,
-        air_temperature=20,
-        target_noise_db=target_noise_db,
-        db_sim_step=1,
-        reflection_n=reflection_n,
-        dead_area_r=5,
-        use_parallel=False,
+        air_temperature=10,
+        target_noise_db=50,
+        db_sim_step=2,
+        reflection_n=1,
     )
-
-    assert isinstance(result, gpd.GeoDataFrame)
-    assert not result.empty
-    assert "geometry" in result.columns
-    assert "noise_level" in result.columns
-    assert result["noise_level"].max() <= source_noise_db
-    assert result["noise_level"].min() >= target_noise_db
-    assert result.crs == gdf_1point.crs
-
-    plot_simulation_result(
-        result_gdf=result,
-        source_points=gdf_1point,
-        buildings=buildings_data,
-        trees=trees_data,
-        source_db_range=(source_noise_db, target_noise_db),
-        reflection_n=reflection_n,
-        frequency_desc=geometric_mean_freq_hz,
-        output_filename="noise_simulation_1point",
-    )
+    assert not old.empty
+    assert_geodataframe_equal(old, new)
 
 
-def test_multiple_sources(buildings_data, trees_data):
-    p1 = Point(30.27060176, 59.93546846)
-    p2 = Point(30.27303864, 59.9362777)
-    p3 = Point(30.26804078, 59.93474246)
-    gdf = gpd.GeoDataFrame(
-        {
-            "source_noise_db": [85, 90, 95],
-            "geometric_mean_freq_hz": [500, 1000, 2000],
-            "geometry": [p1, p2, p3],
-        },
-        crs=4326,
-    )
-
-    target_noise_db = 50
-    reflection_n = 2
-    result = simulate_noise(
-        source_points=gdf,
-        obstacles=buildings_data,
-        standart_absorb_ratio=0.05,
-        trees=trees_data,
-        tree_resolution=4,
-        air_temperature=20,
-        target_noise_db=target_noise_db,
-        db_sim_step=1,
-        reflection_n=reflection_n,
-        dead_area_r=5,
-    )
-
-    assert isinstance(result, gpd.GeoDataFrame)
-    assert not result.empty
-    assert "geometry" in result.columns
-    assert "noise_level" in result.columns
-    assert result["noise_level"].max() <= gdf["source_noise_db"].max()
-    assert result["noise_level"].min() >= 40
-    assert result.crs == gdf.crs
-
-    plot_simulation_result(
-        result_gdf=result,
-        source_points=gdf,
-        buildings=buildings_data,
-        trees=trees_data,
-        source_db_range=(gdf["source_noise_db"].max(), target_noise_db),
-        reflection_n=reflection_n,
-        frequency_desc="Mixed",
-        output_filename="noise_simulation_3points",
-    )
-
-
-def test_wrong_db_value(gdf_1point, buildings_data):
-    gdf_1point = gdf_1point.to_crs(4326)
-    with pytest.raises(ValueError) as _:
-        _ = simulate_noise(
-            source_points=gdf_1point,
-            obstacles=buildings_data,
-            source_noise_db=350,
-            geometric_mean_freq_hz=2000,
-            db_sim_step=4,
-        )
+def test_simulate_noise_keeps_its_input_checks(gdf_1point, buildings_data):
+    with pytest.warns(FutureWarning), pytest.raises(ValueError):
+        simulate_noise(gdf_1point, buildings_data, source_noise_db=350, geometric_mean_freq_hz=2000)
 
 
 def test_out_of_range_values(gdf_1point, buildings_data):

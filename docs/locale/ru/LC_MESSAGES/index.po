@@ -119,8 +119,8 @@ msgstr ":doc:`methods/noise`"
 msgid "Sound levels (dB) around point, line and polygon sources among obstacles and vegetation"
 msgstr "Уровни звука (дБ) вокруг точечных, линейных и площадных источников среди препятствий и растительности"
 
-msgid ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.simulate_noise`, :func:`~objectnat.calculate_simplified_noise_frame`"
-msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.simulate_noise`, :func:`~objectnat.calculate_simplified_noise_frame`"
+msgid ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`"
+msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`"
 
 msgid ":doc:`methods/insolation`"
 msgstr ":doc:`methods/insolation`"

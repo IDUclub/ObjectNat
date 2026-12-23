@@ -10,7 +10,6 @@ from shapely import LineString, MultiPolygon, Point, Polygon, box
 from objectnat.methods.utils.geom_utils import (
     distribute_points_on_linestrings,
     distribute_points_on_polygons,
-    get_point_from_a_thorough_b,
     polygons_to_multilinestring,
     remove_inner_geom,
 )
@@ -44,17 +43,6 @@ def test_polygons_to_multilinestring_multipolygon():
 def test_polygons_to_multilinestring_rejects_non_polygon():
     with pytest.raises(TypeError):
         polygons_to_multilinestring(Point(0, 0))
-
-
-# --------------------------------------------------------------------------- #
-# get_point_from_a_thorough_b
-# --------------------------------------------------------------------------- #
-def test_get_point_from_a_thorough_b_along_axes():
-    east = get_point_from_a_thorough_b(Point(0, 0), Point(1, 0), 5)
-    assert (east.x, east.y) == pytest.approx((5.0, 0.0))
-
-    north = get_point_from_a_thorough_b(Point(0, 0), Point(0, 2), 3)
-    assert (north.x, north.y) == pytest.approx((0.0, 3.0))
 
 
 # --------------------------------------------------------------------------- #

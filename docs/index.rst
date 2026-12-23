@@ -91,8 +91,7 @@ computed, the algorithm, the parameters and outputs with units, an example figur
        :func:`~objectnat.get_visibility_catchment`, :func:`~objectnat.get_viewshed_catchment`
    * - :doc:`methods/noise`
      - Sound levels (dB) around point, line and polygon sources among obstacles and vegetation
-     - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.simulate_noise`,
-       :func:`~objectnat.calculate_simplified_noise_frame`
+     - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`
    * - :doc:`methods/insolation`
      - Direct sun hours on the ground and on facades per floor, for a day or a period
      - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`

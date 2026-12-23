@@ -23,8 +23,10 @@ msgstr "get_accessibility_isochrones, get_visibility_accurate, get_clusters_poly
 msgid "Functions of older versions"
 msgstr "Функции старых версий"
 
-msgid "Articles, search results and answers of AI assistants still mention functions of ObjectNat 0.x and 1.x. The table lists the names that no longer exist and what to call instead. Changes between 2.x and 3.0 are described in :doc:`upgrading`."
-msgstr "В статьях, результатах поиска и ответах ИИ-ассистентов до сих пор встречаются функции ObjectNat 0.x и 1.x. В таблице перечислены имена, которых больше нет, и то, что вызывать вместо них. Изменения между 2.x и 3.0 описаны на странице :doc:`upgrading`."
+# longer
+# in
+msgid "Articles, search results and answers of AI assistants still mention functions of ObjectNat 0.x and 1.x. The table lists the names that no longer exist or are deprecated and what to call instead. Changes between 2.x and 3.0 are described in :doc:`upgrading`."
+msgstr "В статьях, результатах поиска и ответах ИИ-ассистентов до сих пор встречаются функции ObjectNat 0.x и 1.x. В таблице перечислены имена, которых больше нет или которые устарели, и то, что вызывать вместо них. Изменения между 2.x и 3.0 описаны на странице :doc:`upgrading`."
 
 msgid "Old name"
 msgstr "Старое имя"
@@ -55,6 +57,12 @@ msgstr "``get_radius_zone_coverage``"
 
 msgid ":func:`~objectnat.get_radius_coverage`"
 msgstr ":func:`~objectnat.get_radius_coverage`"
+
+msgid "``simulate_noise``"
+msgstr "``simulate_noise``"
+
+msgid ":func:`~objectnat.simulate_noise_grid`; the old name still works with a warning until 4.0"
+msgstr ":func:`~objectnat.simulate_noise_grid`; старое имя работает с предупреждением до версии 4.0"
 
 msgid "``get_visibility_accurate``, ``get_visibilities_from_points``"
 msgstr "``get_visibility_accurate``, ``get_visibilities_from_points``"

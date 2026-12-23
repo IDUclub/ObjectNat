@@ -39,7 +39,7 @@ What changes for existing code
        number of cores; :func:`~objectnat.get_service_provision` also accepts a pandas sparse OD matrix
      - None needed: the model and the signature are unchanged
    * - Noise reflections are deterministic
-     - :func:`~objectnat.simulate_noise` gives the same result on every run
+     - ``simulate_noise`` gives the same result on every run
      - None needed
    * - Installation
      - Wheels contain the compiled extension; building from source requires Rust; IduEdu 2.4.2 or newer, 3.x included

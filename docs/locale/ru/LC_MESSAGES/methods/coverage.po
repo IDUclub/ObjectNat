@@ -56,6 +56,9 @@ msgstr "Зоны обрезаются по ``zone`` (например, по гр
 msgid "On walk and intermodal graphs only pedestrian (``type == \"walk\"``) edges shape ``\"ways\"``, and only their end nodes shape any geometry, as for isochrones."
 msgstr "На пешеходных и интермодальных графах форму ``\"ways\"`` задают только пешеходные рёбра (``type == \"walk\"``), а геометрию любого типа — только их концевые узлы, как и для изохрон."
 
+msgid "Hills lengthen the travel times when the graph has slopes, see :ref:`Slopes <graph-slopes>`."
+msgstr "Подъёмы удлиняют время в пути, если в графе есть уклоны, см. :ref:`Уклоны <graph-slopes>`."
+
 msgid "Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of width ``step``: Voronoi cells (``geometry_type=None``), cells clipped to residual-radius buffers or streets (``\"radius\"``, ``\"ways\"``) or independent buffers (``\"separate\"``)."
 msgstr "Ступенчатое покрытие помечает каждый узел стоимостью пути до ближайшего сервиса и строит по одному поясу на интервал стоимости шириной ``step``: ячейки Вороного (``geometry_type=None``), ячейки, обрезанные по буферам остаточного расстояния или по улицам (``\"radius\"``, ``\"ways\"``), или независимые буферы (``\"separate\"``)."
 

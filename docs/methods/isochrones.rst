@@ -57,6 +57,24 @@ residual-radius buffers or to the buffered streets, and ``"separate"`` builds in
 With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest
 origin. The column ``dist`` contains the upper bound of the interval.
 
+.. _graph-slopes:
+
+Slopes
+------
+
+Isochrones, coverage zones, provision and every other method on a graph take the travel times of the graph, so hills
+matter as soon as the graph knows them. IduEdu adds heights to the nodes and slopes to the edges
+(``add_elevation``: a GeoTIFF, points or contour lines with heights, or a function) and changes the times by a speed
+model (``apply_grade_speed``: ``"tobler"`` for walking, ``"cycling"``, or a function):
+
+.. code-block:: python
+
+   hilly = graph.add_elevation("terrain.tif").apply_grade_speed("tobler", edge_types=["walk"])
+   isochrones = get_graph_isochrones(hilly, gdf_origins=points, weight_value_cutoff=15)
+
+An edge that serves both directions, as the streets of a walking graph do, gets the mean time of the way up and the way
+down. To tell them apart the graph needs one edge per direction. ``weight_type="length_meter"`` ignores slopes.
+
 Outputs
 -------
 

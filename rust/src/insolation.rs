@@ -42,6 +42,16 @@ impl Terrain {
         Some(v)
     }
 
+    /// Ground height at `(x, y)`, outside the grid that of its nearest edge. The grid has no missing data.
+    pub fn nearest(&self, x: f64, y: f64) -> f64 {
+        let (x1, y1) = (
+            self.x0 + (self.nx - 1) as f64 * self.sx,
+            self.y0 + (self.ny - 1) as f64 * self.sy,
+        );
+        self.at(x.clamp(self.x0, x1), y.clamp(self.y0, y1))
+            .unwrap_or(0.0)
+    }
+
     fn max(&self) -> f64 {
         self.z
             .iter()

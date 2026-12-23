@@ -17,7 +17,14 @@ from objectnat.methods.noise.noise_reduce import (
     vegetation_db_per_m,
 )
 from objectnat.methods.utils.raster import grid_attrs, grid_zones, resolve_output
-from objectnat.methods.utils.scene import _building_heights
+from objectnat.methods.utils.scene import (
+    TerrainInput,
+    _building_heights,
+    complete_terrain,
+    sample_terrain,
+    terrain_context,
+    warn_outside_terrain,
+)
 from objectnat.methods.visibility._native import geometries_to_segments
 
 logger = config.logger
@@ -64,6 +71,9 @@ def simulate_noise_grid(
     storeys_column: str | None = None,
     storey_height: float = 3.0,
     default_height: float | None = None,
+    terrain: TerrainInput | None = None,
+    terrain_height_column: str = "height",
+    terrain_cell: float = 5.0,
     source_height: float = 0.5,
     receiver_height: float = 1.5,
     ground_absorption: float | None = None,
@@ -76,8 +86,8 @@ def simulate_noise_grid(
     """
     Simulate noise from point, line and polygon sources on a regular grid of receivers.
 
-    An alternative to :func:`simulate_noise` built on the receiver-grid approach used by engineering
-    noise models. Every receiver collects sound energy from every source along:
+    The model follows the receiver-grid approach of engineering noise models. Every receiver collects sound energy
+    from every source along:
 
     * the direct path, when no obstacle blocks it;
     * reflections from obstacle walls (image-source method), up to ``reflection_n`` on one way;
@@ -86,17 +96,20 @@ def simulate_noise_grid(
     * the way over the roofs, for the direct and the reflected sound, when the heights of the obstacles are given
       (``height_column``, ``storeys_column`` or ``default_height``).
 
+    With ``terrain`` sources, receivers and buildings stand on the ground, and hills are in the way of the sound like
+    roofs are: for the direct sound, for reflections and around corners.
+
     Each path loses ``20 lg r`` (geometric spreading, ``r`` in metres), air absorption ``k r`` (``k`` from
-    temperature and frequency, as in :func:`simulate_noise`), a reflection loss ``-10 lg(1 - a)`` per
-    reflection (``a`` = absorption ratio of the wall) and, through vegetation, the foliage rate of
-    :func:`simulate_noise` times the length crossed. A path around corners or over roofs also loses the barrier
+    temperature and frequency), a reflection loss ``-10 lg(1 - a)`` per
+    reflection (``a`` = absorption ratio of the wall) and, through vegetation, a rate that grows
+    with the frequency times the length crossed. A path around corners or over roofs also loses the barrier
     attenuation of ISO 9613-2 without the ground term, ``10 lg(3 + 40 C3 δ / λ)``: ``δ`` is how much longer than
     the straight line the path is, ``λ`` the wavelength, ``C3 = 1`` for one edge (Maekawa's formula) and
     ``(1 + (5 λ / e)²) / (1/3 + (5 λ / e)²)`` for several, the first and the last ``e`` metres apart. The
     attenuation is at most 20 dB for one edge and 25 dB for several. With ``ground_absorption`` the sound the
     ground reflects is added. Paths and sources add up as
     energies, so two equal sources give +3 dB. Receivers inside obstacles are skipped. The levels are then
-    grouped into bands of ``db_sim_step`` dB and returned as polygons, like :func:`simulate_noise`.
+    grouped into bands of ``db_sim_step`` dB and returned as polygons.
 
     The computation runs in parallel in ObjectNat's Rust extension.
 
@@ -147,10 +160,14 @@ def simulate_noise_grid(
             Height of one storey, m.
         default_height:
             Height of obstacles without a value, m. Without it nothing gets over them.
+        terrain, terrain_height_column, terrain_cell:
+            Ground heights, as in :func:`get_insolation`; without terrain the ground is flat. Use heights of the bare
+            ground, without buildings and trees: every bump that rises above the line of sight attenuates the sound.
+            Places outside the terrain get the nearest known height.
         source_height:
-            Height of the sources above the ground, m (default 0.5, road traffic). Used with heights.
+            Height of the sources above the ground, m (default 0.5, road traffic). Used with heights or terrain.
         receiver_height:
-            Height of the receivers above the ground, m (default 1.5, a person). Used with heights.
+            Height of the receivers above the ground, m (default 1.5, a person). Used with heights or terrain.
         ground_absorption:
             How soft the ground is, from 0 (asphalt, paving, water) to 1 (grass, soil). The sound reflected by the
             ground adds ``3 (1 - ground_absorption)`` dB, and as much again behind roofs, where the ground reflects
@@ -165,8 +182,7 @@ def simulate_noise_grid(
             than about ``source_spacing`` the individual samples show. Samples of different lines closer than half
             of it are joined into one.
         source_position_buffer_r:
-            Radius in metres cut out of an obstacle or tree that contains a source, as in
-            :func:`simulate_noise`.
+            Radius in metres cut out of an obstacle or tree that contains a source.
         output:
             ``"zones"`` (default) for the level bands, ``"receivers"`` for the receiver points with their exact
             levels only (no band polygons are built), ``"both"`` for the tuple ``(bands, receivers)``.
@@ -174,16 +190,16 @@ def simulate_noise_grid(
             Maximum number of threads (``None`` uses all cores).
 
     Returns:
-        GeoDataFrame with columns ``noise_level`` (upper bound of each ``db_sim_step`` band, dB, like
-        :func:`simulate_noise`) and ``geometry`` (one polygon per band), in the CRS of ``source_points``.
-        With ``output="receivers"`` the receivers, with ``output="both"`` a tuple ``(bands, receivers)``. The
-        receivers have the exact ``noise_level`` of every receiver that hears at least ``target_noise_db``;
-        their ``attrs`` record the grid, so :func:`rasterize` turns ``noise_level`` into a :class:`Raster`.
+        GeoDataFrame with columns ``noise_level`` (upper bound of each ``db_sim_step`` band, dB) and ``geometry`` (one
+        polygon per band), in the CRS of ``source_points``. With ``output="receivers"`` the receivers, with
+        ``output="both"`` a tuple ``(bands, receivers)``. The receivers have the exact ``noise_level`` of every
+        receiver that hears at least ``target_noise_db``; their ``attrs`` record the grid, so :func:`rasterize` turns
+        ``noise_level`` into a :class:`Raster`.
 
     Notes:
         For levels behind buildings give the heights and ``ground_absorption``: without heights the inner courtyards
         and the second row of buildings get reflected sound only. Sound that came over a roof is reflected by the walls
-        of the yard as well. Not modelled: terrain, wind and temperature gradients, paths around three or more corners
+        of the yard as well. Not modelled: wind and temperature gradients, paths around three or more corners
         in plan, and ways that are both reflected and bent around a corner in plan.
     """
     output = resolve_output(output, "receivers")
@@ -205,7 +221,10 @@ def simulate_noise_grid(
     freqs = source_values(source_points, "geometric_mean_freq_hz", geometric_mean_freq_hz)
 
     original_crs = source_points.crs
-    local_crs = (obstacles if obstacles is not None and len(obstacles) else source_points).estimate_utm_crs()
+    has_obstacles = obstacles is not None and len(obstacles) > 0
+    local_crs, terrain_grid = terrain_context(
+        obstacles if has_obstacles else source_points, source_points, terrain, terrain_height_column, terrain_cell
+    )
     sources = source_points.to_crs(local_crs)
     spacing = float(source_spacing) if source_spacing is not None else 5.0
     if spacing <= 0:
@@ -262,7 +281,9 @@ def simulate_noise_grid(
         )
     area = shapely.box(x0 - grid_step, y0 - grid_step, x1 + grid_step, y1 + grid_step)
 
-    tops = None  # heights of the walls, for sound over the roofs
+    if terrain_grid is not None:
+        terrain_grid = complete_terrain(terrain_grid)
+    tops = None if terrain_grid is None else np.empty(0)  # tops of the walls, for sound over roofs and hills
     # obstacles -> walls with reflection losses
     if obstacles is not None and len(obstacles):
         obstacles = obstacles.to_crs(local_crs)
@@ -279,6 +300,11 @@ def simulate_noise_grid(
         if height_column is not None or storeys_column is not None or default_height is not None:
             heights = _building_heights(obstacles, height_column, storeys_column, storey_height, default_height)
             tops = np.where(np.isnan(heights), np.inf, heights)[owner]  # of unknown height: nothing gets over it
+        elif terrain_grid is not None:
+            tops = np.full(len(segments), np.inf)
+        if terrain_grid is not None:  # buildings stand on the ground at a point inside them, as in the other methods
+            at = shapely.get_coordinates(shapely.point_on_surface(obstacles.geometry.values))
+            tops = tops + sample_terrain(terrain_grid, at, clamp=True)[owner]
         obstacle_union = shapely.union_all(obstacle_geoms)
         # corners of the merged outlines: where buildings touch, their facades run on without an edge
         merged = shapely.get_parts(obstacle_union)
@@ -318,6 +344,10 @@ def simulate_noise_grid(
     if len(shifted_trees):
         shifted_trees[:, :2] -= shift
         shifted_trees[:, 2:] -= shift
+    ground = {}
+    if terrain_grid is not None:
+        z, tx0, ty0, sx, sy = terrain_grid
+        ground = {"terrain": z, "terrain_grid": (float(tx0 - x0), float(ty0 - y0), float(sx), float(sy))}
     speed_of_sound = 331.3 + 0.606 * air_temperature  # m/s
     energy = noise_grid_energy(
         np.ascontiguousarray(xy - shift),
@@ -344,6 +374,7 @@ def simulate_noise_grid(
         source_height=float(source_height),
         receiver_height=float(receiver_height),
         ground_gain=float(10 ** (ground_db / 10)),
+        **ground,
     ).ravel()
 
     with np.errstate(divide="ignore"):
@@ -351,6 +382,8 @@ def simulate_noise_grid(
     heard = np.flatnonzero(level >= target_noise_db)
     level = level[heard]
     xy_heard = np.column_stack([gx[heard % nx], gy[heard // nx]])
+    if terrain_grid is not None:
+        warn_outside_terrain(terrain_grid, xy_heard)
     if output != "receivers":
         bands = _level_bands(xy_heard, level, target_noise_db, db_sim_step, grid_step, obstacle_union)
         bands = gpd.GeoDataFrame(bands, geometry="geometry", crs=local_crs).to_crs(original_crs)

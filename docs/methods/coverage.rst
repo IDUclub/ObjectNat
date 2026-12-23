@@ -38,6 +38,8 @@ Method
 On walk and intermodal graphs only pedestrian (``type == "walk"``) edges shape ``"ways"``, and only their end nodes
 shape any geometry, as for isochrones.
 
+Hills lengthen the travel times when the graph has slopes, see :ref:`Slopes <graph-slopes>`.
+
 Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of
 width ``step``: Voronoi cells (``geometry_type=None``), cells clipped to residual-radius buffers or streets
 (``"radius"``, ``"ways"``) or independent buffers (``"separate"``).

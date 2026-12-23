@@ -107,8 +107,8 @@ objectnat/
     provision/       — get_service_provision, recalculate_links, clip_provision, ProvisionResult
                        (provision_calculating.py + provision_result.py + exceptions; _matrix.py reads
                        dense or pandas-sparse OD matrices without densifying them)
-    noise/           — simulate_noise_grid (Rust receiver grid), simulate_noise, calculate_simplified_noise_frame,
-                       noise_reduce helpers
+    noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), calculate_simplified_noise_frame,
+                       noise_reduce helpers; simulate_noise is a deprecated name of simulate_noise_grid
     insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades);
                        building details, trees and terrain; NOAA sun position for single days or periods
       _points.py     — native point-in-polygon filters with GEOS fallback for uncertain results

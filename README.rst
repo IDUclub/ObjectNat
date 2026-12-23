@@ -114,10 +114,9 @@ eye (by default 1.6 m above the ground or a roof) to the cell passes above every
 **Noise** (`docs <https://iduclub.github.io/ObjectNat/methods/noise.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/noise.html>`__). ``simulate_noise_grid``
 computes sound levels on a receiver grid from point, line and polygon sources: direct paths and
 reflections with geometric spreading, air absorption, wall absorption and vegetation attenuation, and diffraction
-around building corners into their shadows, summed as energies. ``simulate_noise`` is a wave-front model for point
-sources with multiple reflections, and ``calculate_simplified_noise_frame`` a fast estimate from visibility masks and
-distance decay. With building heights the sound also goes over the roofs into yards, and ``ground_absorption``
-adds the reflection from the ground. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
+around building corners into their shadows, summed as energies. With building heights the sound also goes over the
+roofs into yards, with ``terrain`` hills cast sound shadows, and ``ground_absorption`` adds the reflection from the
+ground. ``calculate_simplified_noise_frame`` is a fast estimate from visibility masks and distance decay. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :align: center
