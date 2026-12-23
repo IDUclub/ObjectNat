@@ -26,11 +26,8 @@ msgstr "Открыть в Colab"
 msgid "ObjectNat has three noise models with the same inputs (source level `source_noise_db` in dB at 1 m and characteristic frequency `geometric_mean_freq_hz` in Hz, per source or as arguments):"
 msgstr "В ObjectNat три модели шума с одинаковыми входными данными (уровень источника `source_noise_db` в дБ на расстоянии 1 м и характерная частота `geometric_mean_freq_hz` в Гц, для каждого источника или как аргументы):"
 
-# | msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths,
-# | first-order reflections and diffraction around building corners, energy
-# | summation; point, line and polygon sources;"
-msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths, first-order reflections and diffraction around building corners and over roofs, energy summation; point, line and polygon sources;"
-msgstr "`simulate_noise_grid`: уровни на сетке приёмников, прямые пути, отражения первого порядка и дифракция у углов зданий и через крыши, энергетическое суммирование; точечные, линейные и площадные источники;"
+msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths, reflections and diffraction around building corners and over roofs, energy summation; point, line and polygon sources;"
+msgstr "`simulate_noise_grid`: уровни на сетке приёмников, прямые пути, отражения и дифракция у углов зданий и через крыши, энергетическое суммирование; точечные, линейные и площадные источники;"
 
 msgid "`simulate_noise`: wave-front model for point sources with multiple reflections and vegetation;"
 msgstr "`simulate_noise`: модель волнового фронта для точечных источников с многократными отражениями и растительностью;"
@@ -74,15 +71,9 @@ msgstr "3\\. Упрощённый шумовой каркас"
 msgid "`calculate_simplified_noise_frame` accepts point, line and polygon sources and needs no propagation simulation; obstacles act only as line-of-sight masks."
 msgstr "`calculate_simplified_noise_frame` принимает точечные, линейные и площадные источники и не требует моделирования распространения; препятствия служат только масками прямой видимости."
 
-# | msgid "The models differ: `simulate_noise_grid` and `simulate_noise`
 # include
-# | reflections, the simplified frame does not; `simulate_noise` and the
-# | simplified frame combine sources by the band maximum,
 # `simulate_noise_grid`
-# | by energy summation. Only `simulate_noise_grid` includes diffraction
 # around
-# | building corners; none of them models ground effect. See the [noise
-# | page](../noise.rst)."
 msgid "The models differ: `simulate_noise_grid` and `simulate_noise` include reflections, the simplified frame does not; `simulate_noise` and the simplified frame combine sources by the band maximum, `simulate_noise_grid` by energy summation. Only `simulate_noise_grid` includes diffraction around building corners and over roofs, and the ground. See the [noise page](../noise.rst)."
 msgstr "Модели различаются: `simulate_noise_grid` и `simulate_noise` учитывают отражения, упрощённый каркас — нет; `simulate_noise` и упрощённый каркас объединяют источники по максимуму полосы, `simulate_noise_grid` — энергетическим суммированием. Дифракцию у углов зданий и через крыши, а также землю учитывает только `simulate_noise_grid`. См. [страницу шума](../noise.rst)."
 

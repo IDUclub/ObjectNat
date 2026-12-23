@@ -21,7 +21,7 @@ model and in computation time:
      - Model
    * - :func:`objectnat.simulate_noise_grid`
      - points, lines, polygons
-     - Levels on a regular grid of **receivers**: direct path, first-order reflections and diffraction around
+     - Levels on a regular grid of **receivers**: direct path, reflections and diffraction around
        building corners, energy summation (Rust)
    * - :func:`objectnat.simulate_noise`
      - points
@@ -44,16 +44,18 @@ Method
 metres). Receivers inside obstacles are skipped. For each source and receiver it sums, as energies,
 
 - the **direct path**, when no obstacle blocks the line between source and receiver;
-- **first-order reflections** from obstacle walls within ``reflection_max_dist`` metres of the source (default 50
-  m), found with the image-source method; each reflection loses ``-10 lg(1 - a)`` dB, where ``a`` is the
-  absorption ratio of the wall (``absorb_ratio_column`` or ``standard_absorb_ratio``, default 0.05);
+- **reflections** from obstacle walls, up to ``reflection_n`` on one way (default 2), found with the image-source
+  method. A wall reflects when it is within ``reflection_max_dist`` metres (default 50) of the source or of the
+  receiver, and each reflection loses ``-10 lg(1 - a)`` dB, where ``a`` is the absorption ratio of the wall
+  (``absorb_ratio_column`` or ``standard_absorb_ratio``, default 0.05);
 - **diffraction around vertical edges** (``diffraction=True``): a corner that the source sees at the edge of an
   obstacle acts as a secondary source for the receivers that are hidden from the source but seen from the corner.
   Sound also travels along the shadowed side of the obstacle's convex hull to the next corner and bends around it;
   this path reaches the receivers right behind a building;
 - **the way over the roofs**, when the obstacles have heights (``height_column``, ``storeys_column`` or
   ``default_height``): the shortest way over everything that stands between the source and a receiver hidden from
-  it, for the direct and for the reflected sound. Without heights every obstacle is too high for the sound to pass.
+  it, for the direct and for the reflected sound. A wall reflects such a way only when the way meets it below its top.
+  Without heights every obstacle is too high for the sound to pass.
 
 A path around corners or over roofs loses the geometric spreading and the air absorption of its own length (over the
 roofs, of the straight line) and, in addition, the barrier attenuation of ISO 9613-2 without the ground term,
@@ -86,7 +88,8 @@ Levels below ``target_noise_db`` are dropped, and the rest are grouped into band
 ``output="both"`` it returns both.
 
 Computation time is proportional to the number of receivers times the number of point sources and line samples
-within reach. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in
+within reach. Every further reflection makes the calculation longer. Sound over the roofs
+takes about two to three times as long; samples of roads that a receiver sees in
 almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``grid_step`` or ``source_spacing``, or
 :func:`objectnat.calculate_simplified_noise_frame` for a first estimate.
 
@@ -98,9 +101,11 @@ Each band covers ``db_sim_step`` dB; the receivers (``output="receivers"``) have
 **Reading the result.** The model is energetic: it returns the time-averaged sound level, the quantity that noise
 maps and norms use, rather than the instantaneous sound pressure. Phase, wave fronts and interference are therefore
 not computed, and the level falls smoothly with distance. The direct sound and the reflections travel along
-straight rays, so they pass through the gaps between buildings as straight beams; a first-order reflection is the
-field of a mirror image of the source behind the wall, limited to the rays that pass through the wall. Where the
-direct sound already arrives, a reflection with a 5 % absorption ratio adds at most 3 dB. Diffraction fills the
+straight rays, so they pass through the gaps between buildings as straight beams; a reflection is the
+field of a mirror image of the source behind the wall, limited to the rays that pass through the wall, and the next
+wall mirrors that image again. Where the direct sound already arrives, one reflection with a 5 % absorption ratio adds
+at most 3 dB. In yards that the street reaches only over the roofs, the walls of the yard reflect that sound, and
+``reflection_n`` matters most there. Diffraction fills the
 shadows. At the shadow boundary the level drops by 4.8 dB, and it falls further as the detour grows; the 20 dB
 limit is reached at a detour of 2.4 wavelengths, 0.4 m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper
 at high frequencies than at low ones. Right behind a building the sound bends around two corners and arrives up to
@@ -113,7 +118,7 @@ roofs, so give the heights of the buildings when their level matters; without he
        roads, buildings, 75, 1000, storeys_column="storeys_count", ground_absorption=0, output="receivers"
    )
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png
    :alt: Sound levels without building heights and with sound over the roofs
    :align: center
    :width: 100%
@@ -122,7 +127,7 @@ roofs, so give the heights of the buildings when their level matters; without he
    heights the yards are silent. Right: ``storeys_column="storeys_count"``, ``default_height=6`` and
    ``ground_absorption=0``.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v3.png
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :alt: Continuous receiver levels and the levels added by reflections and by diffraction
    :align: center
    :width: 100%
@@ -189,9 +194,10 @@ reflections and vegetation are not modelled.
 Limitations
 -----------
 
-- None of the models includes terrain or meteorological refraction. :func:`objectnat.simulate_noise_grid` includes
-  reflections of the first order, so it underestimates narrow yards, where sound is reflected many times, and
-  diffraction around one or two vertical edges in plan. The ways over the roofs and the ground reflection are
+- None of the models includes terrain or meteorological refraction. :func:`objectnat.simulate_noise_grid` follows
+  up to ``reflection_n`` reflections, so it underestimates narrow yards, where sound is reflected many times, and
+  diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner in
+  plan. The ways over the roofs and the ground reflection are
   computed only when heights and ``ground_absorption`` are given.
   :func:`objectnat.simulate_noise` and :func:`objectnat.calculate_simplified_noise_frame` include no diffraction.
 - Each source is described by one level and one characteristic frequency; spectra are not modelled, and the results

@@ -54,7 +54,7 @@ Object-oriented Network Analysis Tools
 **Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): пять
 методов для каждого жилого дома одного квартала.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v2.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v3.png
    :align: center
    :width: 100%
    :alt: Школы в пределах доступности, места в школах, шум транспорта, солнце на фасадах и открытость вокруг жилых домов
@@ -117,14 +117,14 @@ Object-oriented Network Analysis Tools
 
 **Шум** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/noise.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/noise.html>`__).
 ``simulate_noise_grid`` рассчитывает уровни звука в узлах сетки приёмников от точечных, линейных и площадных
-источников: прямой путь и отражения первого порядка с учётом геометрического расхождения, поглощения в воздухе,
+источников: прямой путь и отражения с учётом геометрического расхождения, поглощения в воздухе,
 поглощения стенами и ослабления растительностью, а также дифракцию в тень за углами зданий, с энергетическим
 суммированием. ``simulate_noise`` — волновая модель для точечных источников с многократными отражениями,
 ``calculate_simplified_noise_frame`` — быстрая оценка по маскам видимости и затуханию с расстоянием. Если
 указать высоты зданий, звук проходит и через крыши во дворы, а ``ground_absorption`` добавляет отражение от земли.
 Подробнее: `вики <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v3.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :align: center
    :width: 100%
    :alt: Уровни шума на сетке приёмников и прибавка от отражений и от дифракции
