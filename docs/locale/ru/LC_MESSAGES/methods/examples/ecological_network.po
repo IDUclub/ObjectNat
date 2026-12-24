@@ -86,8 +86,13 @@ msgstr "Любой размер можно изменить. При `massif_ha=2
 msgid "3. Greenery in view against noise"
 msgstr "3. Видимое озеленение и шум"
 
-msgid "The field compares two things at every place: how much greenery a person sees within 150 m over the buildings, and how loud the traffic is. It runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and quiet)."
-msgstr "Для каждой точки поле сопоставляет два показателя: сколько озеленения человек видит в радиусе 150 м с учётом зданий и насколько громко шумит транспорт. Оценка меняется от -1 (красный цвет: озеленения не видно, шумно) через 0 до 1 (много озеленения, тихо)."
+# | msgid "The field compares two things at every place: how much greenery a
+# | person sees within 150 m over the buildings, and how loud the traffic is.
+# It
+# | runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and
+# | quiet)."
+msgid "The field compares two things at every place: how much greenery a person sees within 150 m over the buildings, the nearer the more it counts, and how loud the traffic is. It runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and quiet)."
+msgstr "Для каждой точки поле сопоставляет два показателя: сколько озеленения человек видит в радиусе 150 м с учётом зданий (чем оно ближе, тем больше вес) и насколько громко шумит транспорт. Оценка меняется от -1 (красный цвет: озеленения не видно, шумно) через 0 до 1 (много озеленения, тихо)."
 
 msgid "4. Homes in poor surroundings"
 msgstr "4. Жилые дома в плохом окружении"

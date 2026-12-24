@@ -28,8 +28,8 @@ EYE = 1.6
 KINDS = {"tree": (6.0, 1.0), "park": (1.0, 0.5), "lawn": (0.5, 0.3)}
 SINGLE_TREE = (6.0, 0.004)  # crown height and crown area, hectares
 RADII = (25, 50, 75, 100, 125, 150)
-HALF = 50  # metres over which the weight of greenery in view halves
-ENOUGH = 0.02  # weighted hectares in view that make a quiet place neutral: about three crowns nearby
+NEAR = 25  # metres within which greenery counts in full; farther its weight falls with the square of the distance
+ENOUGH = 0.05  # weighted hectares in view that make a quiet place neutral: about a dozen crowns nearby
 STOREYS = 4
 QUIET_DB, LOUD_DB, FLOOR_DB = 55, 75, 50  # noise load 0 and 1; the lowest level simulated
 ROAD_DB = {
@@ -329,8 +329,9 @@ def _green_points(data, land_cover, area, crs) -> tuple[gpd.GeoDataFrame, np.nda
 
 
 def _ring_weights() -> np.ndarray:
-    """Weight of each nested view distance so that their sum halves every ``HALF`` metres by steps."""
-    k = np.exp2(-np.r_[0, RADII[:-1]] / HALF)
+    """Weight of each nested view distance; their sums fall as the size of a crown in view, by the distance squared."""
+    middle = (np.r_[0, RADII[:-1]] + np.array(RADII)) / 2
+    k = np.minimum(1, (NEAR / middle) ** 2)
     return np.r_[k[:-1] - k[1:], k[-1]]
 
 

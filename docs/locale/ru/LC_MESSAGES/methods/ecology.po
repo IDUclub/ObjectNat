@@ -347,8 +347,13 @@ msgstr "Регион — тихие и охраняемые территории
 msgid "Environment at street level"
 msgstr "Среда на уровне улицы"
 
-msgid "**Greenery in view.** From every place the greenery within 150 m is counted that a person at eye height sees over the buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without tree cover and lawns, and the weight halves every 50 m. About three crowns nearby make a quiet place neutral."
-msgstr "**Видимое озеленение.** Для каждой точки учитывается озеленение в радиусе 150 м, которое видно с высоты глаз с учётом зданий (:doc:`visibility`, метод 2,5D). Деревья дают больший вклад, чем парки без деревьев и газоны. Вес уменьшается вдвое с каждыми 50 м. Примерно трёх крон поблизости достаточно, чтобы тихое место получило нейтральную оценку."
+# | msgid "**Greenery in view.** From every place the greenery within 150 m is
+# | counted that a person at eye height sees over the buildings
+# | (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without
+# | tree cover and lawns, and the weight halves every 50 m. About three crowns
+# | nearby make a quiet place neutral."
+msgid "**Greenery in view.** From every place the greenery within 150 m is counted that a person at eye height sees over the buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without tree cover and lawns, and the weight falls as the size of a tree in view does: twice as far, a quarter of the weight, in full up to 25 m. About a dozen crowns nearby make a quiet place neutral."
+msgstr "**Видимое озеленение.** Для каждой точки учитывается озеленение в радиусе 150 м, которое видно с высоты глаз с учётом зданий (:doc:`visibility`, метод 2,5D). Деревья дают больший вклад, чем парки без деревьев и газоны. До 25 м озеленение учитывается полностью, дальше его вес падает так же, как видимый размер дерева: вдвое дальше – вчетверо меньше. Примерно двенадцати крон поблизости достаточно, чтобы тихое место получило нейтральную оценку."
 
 msgid "**Noise.** Streets, by their class, and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB."
 msgstr "**Шум.** Для :func:`objectnat.simulate_noise_grid` источниками шума служат улицы с учётом их класса и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Отражения исключены. Шумовая нагрузка равна 0 при 55 дБ и 1 при 75 дБ."

@@ -115,7 +115,8 @@ Environment at street level
 
 **Greenery in view.** From every place the greenery within 150 m is counted that a person at eye height sees over the
 buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without tree cover and lawns, and the
-weight halves every 50 m. About three crowns nearby make a quiet place neutral.
+weight falls as the size of a tree in view does: twice as far, a quarter of the weight, in full up to 25 m. About a
+dozen crowns nearby make a quiet place neutral.
 
 **Noise.** Streets, by their class, and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with
 diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB.

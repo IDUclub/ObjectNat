@@ -77,7 +77,7 @@ def environment():
 def housing_scene():
     transform = (10, 0, X0, 0, -10, Y0 + 100)
     scores = np.repeat([-0.8, -0.1, -1.0, 0.8], 12)
-    green_view = np.repeat([0.003, 0.023, 0.0, 0.08], 12)
+    green_view = np.repeat([0.003, 0.055, 0.0, 0.2], 12)
     noise = np.repeat([0.0, 0.8, 0.9, 0.0], 12)
     field = EnvironmentField(
         *(Raster(np.tile(row, (10, 1)), transform, CRS_UTM) for row in (scores, green_view, noise, np.ones(48)))
