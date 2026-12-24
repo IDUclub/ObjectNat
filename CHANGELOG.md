@@ -2,6 +2,34 @@
 
 <!-- version list -->
 
+## v3.7.0 (2026-12-24)
+
+### Documentation
+
+- District passport in the colours of the method notebooks, a residential neighbourhood
+  ([#37](https://github.com/IDUclub/ObjectNat/pull/37),
+  [`08caa92`](https://github.com/IDUclub/ObjectNat/commit/08caa92d73c8a66ed86d7aeaf6ac7f3608eb3483))
+
+The figure uses the colour scales of the provision, insolation and visibility notebooks, red to
+  green for noise and four separate colours for the criteria met. The area is mostly residential now
+  and includes the buildings that its edge cuts.
+
+### Features
+
+- **ecology**: Ecological network, environment field and problem areas; faster noise grid
+  ([#38](https://github.com/IDUclub/ObjectNat/pull/38),
+  [`0f50419`](https://github.com/IDUclub/ObjectNat/commit/0f50419693f5fd6d2a37a0dfc8b82f20c836a992))
+
+get_ecological_network finds green cores of a region, city or district, joins them by corridors
+  along water, streets and greenery and shows where the corridors are weak or broken.
+  get_environment_field compares greenery in view with traffic noise at street level: greenery
+  counts in full up to 25 m, then its weight falls with the square of the distance.
+  get_housing_environment and get_problem_areas find housing in poor surroundings and the cause.
+
+simulate_noise_grid gives the same levels about 2-4 times faster. IduEdu 3.8 is the lowest supported
+  version.
+
+
 ## v3.6.0 (2026-12-23)
 
 ### Chores
