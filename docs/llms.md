@@ -34,6 +34,9 @@ Notes for writing code:
 | Fast rough noise estimate | `calculate_simplified_noise_frame` |
 | Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
 | Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
+| Ecological network of a region, city or district: green cores, corridors and their breaks | `get_ecological_network`, `EcologicalNetwork`, `NetworkScale` |
+| Greenery in view against traffic noise at street level | `get_environment_field`, `EnvironmentField` |
+| Housing in poor surroundings, by home and by district, with the cause | `get_housing_environment`, `get_problem_areas` |
 | Sample data to try any function: buildings, schools, trees, a street and transit graph | `load_example` |
 | Grid result to GeoTIFF, matplotlib or a web map | `rasterize`, `Raster` |
 | Centre lines and widths of street polygons, hipped roofs | `get_straight_skeleton` |

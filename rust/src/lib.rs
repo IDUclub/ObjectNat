@@ -7,6 +7,7 @@ mod grid;
 pub mod insolation;
 pub mod noise;
 pub mod provision;
+mod raster;
 pub mod roofs;
 mod skeleton;
 mod straight_skeleton;
@@ -395,6 +396,44 @@ fn in_pool<T: Send>(n_threads: Option<usize>, f: impl FnOnce() -> T + Send) -> T
     }
 }
 
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn audible_cells<'py>(
+    py: Python<'py>,
+    xy: PyReadonlyArray2<'py, f64>,
+    levels: PyReadonlyArray1<'py, f64>,
+    air: PyReadonlyArray1<'py, f64>,
+    lower: PyReadonlyArray2<'py, f64>,
+    upper: PyReadonlyArray2<'py, f64>,
+    needed: f64,
+    n_threads: Option<usize>,
+) -> PyResult<Bound<'py, PyArray1<u8>>> {
+    let (xy, levels, air) = (xy.as_array(), levels.as_array(), air.as_array());
+    let (lower, upper) = (lower.as_array(), upper.as_array());
+    if xy.dim() != (levels.len(), 2)
+        || levels.len() != air.len()
+        || lower.ncols() != 2
+        || lower.dim() != upper.dim()
+    {
+        return Err(PyValueError::new_err("Incompatible audible extent arrays"));
+    }
+    let points = |a: numpy::ndarray::ArrayView2<'_, f64>| {
+        a.rows()
+            .into_iter()
+            .map(|r| [r[0], r[1]])
+            .collect::<Vec<_>>()
+    };
+    let (xy, lower, upper) = (points(xy), points(lower), points(upper));
+    let levels = levels.to_vec();
+    let air = air.to_vec();
+    let state = py.detach(|| {
+        in_pool(n_threads, || {
+            noise::audible_cells(&xy, &levels, &air, &lower, &upper, needed)
+        })
+    });
+    Ok(state.into_pyarray(py))
+}
+
 /// Batch visibility polygons.
 ///
 /// Args:
@@ -536,6 +575,118 @@ fn visibility_count_grid<'py>(
         .transpose()
         .map_err(|e| PyValueError::new_err(e.to_string()))?;
     Ok((counts.into_pyarray(py), sums.map(|a| a.into_pyarray(py))))
+}
+
+/// Paths between sets of cells with a price on turns, one after another: a cell already taken by an earlier path
+/// costs `shared` of its price, so that later ones join it. Sets are flattened; windows are `(x0, y0, x1, y1)`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn directed_paths<'py>(
+    py: Python<'py>,
+    cost: PyReadonlyArray2<'py, f32>,
+    starts: Vec<PyReadonlyArray1<'py, i64>>,
+    ends: Vec<PyReadonlyArray1<'py, i64>>,
+    windows: PyReadonlyArray2<'py, i64>,
+    turn: f64,
+    shared: f32,
+) -> PyResult<Vec<Option<Bound<'py, PyArray1<i64>>>>> {
+    let cost = cost.as_array();
+    let (ny, nx) = cost.dim();
+    let mut cost: Vec<f32> = cost.iter().copied().collect();
+    let lists = |sets: Vec<PyReadonlyArray1<'py, i64>>| -> Vec<Vec<i64>> {
+        sets.iter().map(|s| s.as_array().to_vec()).collect()
+    };
+    let (starts, ends) = (lists(starts), lists(ends));
+    let windows: Vec<[i64; 4]> = windows
+        .as_array()
+        .rows()
+        .into_iter()
+        .map(|r| [r[0], r[1], r[2], r[3]])
+        .collect();
+    let size = cost.len() as i64;
+    let inside = |c: &i64| (0..size).contains(c);
+    let fits = |w: &[i64; 4]| {
+        0 <= w[0]
+            && w[0] < w[2]
+            && w[2] <= nx as i64
+            && 0 <= w[1]
+            && w[1] < w[3]
+            && w[3] <= ny as i64
+    };
+    if starts.len() != ends.len()
+        || starts.len() != windows.len()
+        || !windows.iter().all(fits)
+        || !starts.iter().chain(&ends).flatten().all(inside)
+    {
+        return Err(PyValueError::new_err("Paths do not fit the raster"));
+    }
+    let found: Vec<Option<Vec<i64>>> = py.detach(|| {
+        let mut taken = vec![false; cost.len()];
+        (0..starts.len())
+            .map(|k| {
+                let w = windows[k].map(|v| v as usize);
+                let window = (w[0], w[1], w[2], w[3]);
+                let path = raster::directed_path(&cost, nx, window, &starts[k], &ends[k], turn);
+                for &c in path.iter().flatten() {
+                    if !std::mem::replace(&mut taken[c as usize], true) {
+                        cost[c as usize] *= shared;
+                    }
+                }
+                path
+            })
+            .collect()
+    });
+    Ok(found
+        .into_iter()
+        .map(|p| p.map(|p| p.into_pyarray(py)))
+        .collect())
+}
+
+/// Vertices to keep of paths over a cost raster so that they run straight; paths are flattened cells.
+#[pyfunction]
+fn straighten_paths<'py>(
+    py: Python<'py>,
+    cost: PyReadonlyArray2<'py, f32>,
+    cells: PyReadonlyArray1<'py, i64>,
+    offsets: PyReadonlyArray1<'py, i64>,
+    turn: f64,
+    reach: usize,
+) -> PyResult<Bound<'py, PyArray1<bool>>> {
+    let cost = cost.as_array();
+    let (size, nx) = (cost.len() as i64, cost.dim().1);
+    let cost: Vec<f32> = cost.iter().copied().collect();
+    let (cells, offsets) = (cells.as_array().to_vec(), offsets.as_array().to_vec());
+    let ordered = offsets.first() == Some(&0)
+        && offsets.windows(2).all(|w| w[0] <= w[1])
+        && offsets.last() == Some(&(cells.len() as i64));
+    if !ordered || cells.iter().any(|c| !(0..size).contains(c)) {
+        return Err(PyValueError::new_err("Paths do not fit the raster"));
+    }
+    let kept: Vec<Vec<bool>> = py.detach(|| {
+        offsets
+            .par_windows(2)
+            .map(|w| {
+                raster::straighten(&cost, nx, &cells[w[0] as usize..w[1] as usize], turn, reach)
+            })
+            .collect()
+    });
+    Ok(kept.concat().into_pyarray(py))
+}
+
+/// Cells at most ``sqrt(limit)`` cells away from a marked cell, centre to centre.
+#[pyfunction]
+fn cells_within<'py>(
+    py: Python<'py>,
+    mask: PyReadonlyArray2<'py, bool>,
+    limit: u64,
+) -> PyResult<Bound<'py, PyArray2<bool>>> {
+    let arr = mask.as_array();
+    let dim = arr.dim();
+    let flat: Vec<bool> = arr.iter().copied().collect();
+    let found = py.detach(|| raster::cells_within(&flat, dim.1, limit));
+    let found = numpy::ndarray::Array2::from_shape_vec(dim, found)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok(found.into_pyarray(py))
 }
 
 /// Outlines of the 4-connected regions of every non-zero label of a grid.
@@ -1721,9 +1872,13 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(viewshed_cells, m)?)?;
     m.add_function(wrap_pyfunction!(viewshed_count_grid, m)?)?;
     m.add_function(wrap_pyfunction!(noise_grid_energy, m)?)?;
+    m.add_function(wrap_pyfunction!(audible_cells, m)?)?;
     m.add_function(wrap_pyfunction!(visibility_polygons, m)?)?;
     m.add_function(wrap_pyfunction!(visibility_count_grid, m)?)?;
     m.add_function(wrap_pyfunction!(label_rings, m)?)?;
+    m.add_function(wrap_pyfunction!(cells_within, m)?)?;
+    m.add_function(wrap_pyfunction!(straighten_paths, m)?)?;
+    m.add_function(wrap_pyfunction!(directed_paths, m)?)?;
     m.add_function(wrap_pyfunction!(provision_allocate, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())

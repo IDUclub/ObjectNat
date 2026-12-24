@@ -8,13 +8,12 @@ import pandas as pd
 import shapely
 
 from objectnat import config
-from objectnat._rust import noise_grid_energy  # pylint: disable=no-name-in-module
+from objectnat._rust import audible_cells, noise_grid_energy  # pylint: disable=no-name-in-module
 from objectnat.methods.insolation._points import within_pairs
 from objectnat.methods.noise.noise_reduce import (
-    decay_distance,
-    get_air_resist_ratio,
+    _absorption_rates,
+    _reaches,
     source_values,
-    vegetation_db_per_m,
 )
 from objectnat.methods.utils.raster import grid_attrs, grid_zones, resolve_output
 from objectnat.methods.utils.scene import (
@@ -235,8 +234,7 @@ def simulate_noise_grid(
     xy, levels, freqs = samples["xy"], samples["level"], samples["freq"]
     source_geoms = shapely.points(xy[samples["is_point"]])
 
-    air = np.array([get_air_resist_ratio(air_temperature, f, True) for f in freqs])
-    veg = np.array([vegetation_db_per_m(f) for f in freqs])
+    air, veg = _absorption_rates(air_temperature, freqs)
     # hard ground returns as much energy as comes straight (+3 dB), soft ground none
     ground_db = 0.0 if ground_absorption is None else 3.0 * (1 - ground_absorption)
     # one source is followed to where it alone gives the target; several add up above it from further away
@@ -248,12 +246,7 @@ def simulate_noise_grid(
     echo_db = 10 * np.log10(1 + reflection_n)
     alone_db = np.where(samples["is_point"], margin_db, min(margin_db, FLOOR_MARGIN_DB))
     lowest_db = target_noise_db - ground_db - np.maximum(alone_db, echo_db)
-    reach = np.array(
-        [
-            _reach(full, lowest, k, is_point)
-            for full, lowest, k, is_point in zip(samples["full_level"], lowest_db, air, samples["is_point"])
-        ]
-    )
+    reach = _reaches(samples["full_level"], lowest_db, air, samples["is_point"])
     # ways with reflections and around corners are followed, each on its own, down to the quietest that counts
     n_points = int(samples["is_point"].sum())
     floor_margin_db = max(
@@ -261,12 +254,12 @@ def simulate_noise_grid(
         FLOOR_MARGIN_DB if n_points == len(xy) else LINE_FLOOR_MARGIN_DB,
     )
     floor_db = target_noise_db - ground_db - floor_margin_db
-    reflection_reach = np.array([_reach(level, floor_db, k, True) for level, k in zip(levels, air)])
+    reflection_reach = _reaches(levels, floor_db, air, True)
 
     # receiver grid over the reach of the sources; obstacles and trees outside it cannot matter
     low, high = xy.min(axis=0) - reach.max(), xy.max(axis=0) + reach.max()
     if count > 1:
-        low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db - echo_db)
+        low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db - echo_db, max_workers)
     x0, y0 = np.floor(low / grid_step) * grid_step
     x1, y1 = high
     nx = int(np.floor((x1 - x0) / grid_step)) + 1
@@ -554,29 +547,38 @@ def _join_samples(samples: dict, cell: float) -> dict:
     return {name: np.concatenate([values[~line], joined[name]]) for name, values in samples.items()}
 
 
-def _reach(level: float, target: float, air: float, is_point: bool) -> float:
-    """Distance at which a point (or line) source drops to ``target``."""
-    return decay_distance(level, target, air, line=not is_point) if level > target else 0.0
-
-
-def _audible_extent(low, high, xy, levels, air, target: float, cells: int = 64) -> tuple[np.ndarray, np.ndarray]:
+def _audible_extent(
+    low, high, xy, levels, air, target: float, max_workers: int | None
+) -> tuple[np.ndarray, np.ndarray]:
     """Bounds within ``low``-``high`` outside which all sources together stay below ``target`` in the open."""
+    cells = 64
     size = (high - low) / cells
     if not (size > 0).all():
         return low, high
     row, col = np.divmod(np.arange(cells * cells), cells)
     corner = low + np.column_stack([col, row]) * size
+    upper = corner + size
+    needed = 10 ** (target / 10)
+    state = audible_cells(xy, levels, air, corner, upper, needed, max_workers)
+    heard = state == 1
+    uncertain = state == 2
+    if uncertain.any():
+        heard[uncertain] = _extent_energy(corner[uncertain], upper[uncertain], xy, levels, air) >= needed
+    if not heard.any():
+        return low, high
+    return corner[heard].min(axis=0), corner[heard].max(axis=0) + size
+
+
+def _extent_energy(corner, upper, xy, levels, air):
+    # Keep the original summation for cells too close to the threshold.
     energy = np.zeros(len(corner))
     for start in range(0, len(xy), 256):
         part = slice(start, start + 256)
         # the distance from every source to the nearest point of the cell
-        gap = np.clip(xy[None, part], corner[:, None], corner[:, None] + size) - xy[None, part]
+        gap = np.clip(xy[None, part], corner[:, None], upper[:, None]) - xy[None, part]
         distance = np.maximum(np.hypot(gap[..., 0], gap[..., 1]), 1.0)
         energy += (10 ** ((levels[part] - air[part] * distance) / 10) / distance**2).sum(axis=1)
-    heard = energy >= 10 ** (target / 10)
-    if not heard.any():
-        return low, high
-    return corner[heard].min(axis=0), corner[heard].max(axis=0) + size
+    return energy
 
 
 def _level_bands(

@@ -9,6 +9,15 @@ from .methods.accessibility import (
     get_stepped_graph_coverage,
     get_stepped_graph_isochrones,
 )
+from .methods.ecology import (
+    EcologicalNetwork,
+    EnvironmentField,
+    NetworkScale,
+    get_ecological_network,
+    get_environment_field,
+    get_housing_environment,
+    get_problem_areas,
+)
 from .methods.insolation import get_facade_insolation, get_insolation
 from .methods.noise import calculate_simplified_noise_frame, simulate_noise, simulate_noise_grid
 from .methods.provision import (

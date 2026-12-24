@@ -38,6 +38,8 @@ extract, which can be large.
      - Receiver-grid noise simulation, wave-front simulation and simplified noise frame
    * - :doc:`insolation`
      - Ground sun hours for a day and a period, terrain, facade insolation per floor with a norm check
+   * - :doc:`ecological_network`
+     - Ecological network of a district, greenery in view against noise, housing in poor surroundings
 
 .. _example-data:
 
@@ -72,3 +74,4 @@ The notebooks load ready data for one district, Vasilyevsky Island in Saint Pete
    viewshed
    noise
    insolation
+   ecological_network

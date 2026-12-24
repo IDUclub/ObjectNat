@@ -1,0 +1,105 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-24 16:21+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Ecological network of a district"
+msgstr "Экологический каркас района"
+
+msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/ecological_network.ipynb)"
+msgstr "[![Открыть в Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/ecological_network.ipynb)"
+
+msgid "Open in Colab"
+msgstr "Открыть в Colab"
+
+msgid "This notebook answers three questions about Vasilyevsky Island in Saint Petersburg:"
+msgstr "В этом ноутбуке разбираются три вопроса о Васильевском острове в Санкт-Петербурге:"
+
+msgid "Which parks hold the ecological network, how are they connected and where do the connections break?"
+msgstr "Какие парки образуют экологический каркас, как они связаны и где связи прерываются?"
+
+msgid "Where is it green and quiet at street level, and where is it not?"
+msgstr "На каких улицах видно озеленение и тихо, а на каких нет?"
+
+msgid "How much housing stands in poor surroundings, and why?"
+msgstr "Сколько жилья находится в плохом окружении и почему?"
+
+msgid "Question"
+msgstr "Вопрос"
+
+msgid "Function"
+msgstr "Функция"
+
+msgid "Cores, nodes, corridors and breaks"
+msgstr "Ядра, узлы, коридоры и разрывы"
+
+msgid "`get_ecological_network`"
+msgstr "`get_ecological_network`"
+
+msgid "Greenery in view against traffic noise"
+msgstr "Видимое озеленение и транспортный шум"
+
+msgid "`get_environment_field`"
+msgstr "`get_environment_field`"
+
+msgid "Surroundings of every home and the cause"
+msgstr "Окружение каждого жилого дома и причина плохой оценки"
+
+msgid "`get_housing_environment`"
+msgstr "`get_housing_environment`"
+
+msgid "Places with the most such homes"
+msgstr "Места, где больше всего жилых домов в плохом окружении"
+
+msgid "`get_problem_areas`"
+msgstr "`get_problem_areas`"
+
+msgid "1. Layers"
+msgstr "1. Слои"
+
+msgid "Both methods read OpenStreetMap tags, so the layers are simple selections. `iduedu.get_osm_features` returns the same kind of table for any other place. The satellite land cover adds trees and lawns that nobody has mapped."
+msgstr "Оба метода читают теги OpenStreetMap, поэтому слои можно получить простой выборкой. `iduedu.get_osm_features` возвращает таблицу такого же вида для любой другой территории. Карта покрова земли по спутниковым данным добавляет деревья и газоны, которых нет в OpenStreetMap."
+
+msgid "2. Cores, corridors and breaks"
+msgstr "2. Ядра, коридоры и разрывы"
+
+msgid "At the district level a core is a park of 4 ha or more. Smaller parks become nodes where many people live far from every core. Corridors join them along streets and embankments, never through courtyards unless there is no other way, and with as few turns as possible."
+msgstr "На уровне района ядром становится парк площадью от 4 га. Парки меньшей площади становятся узлами там, где много жителей и до всех ядер далеко. Коридоры соединяют их вдоль улиц и набережных с минимумом поворотов. Через дворы они проходят, только если другого пути нет."
+
+msgid "The state of a corridor is the share of greenery in a band 60 m wide, buildings and water left out: at least half **holds**, at least a fifth is **weak**, less is **broken**."
+msgstr "Состояние коридора зависит от доли озеленения в полосе шириной 60 м без учёта зданий и воды. При доле от половины коридор **держится**, при доле от одной пятой до половины — **ослаблен**, при меньшей доле — **разорван**."
+
+msgid "Every size can be changed. With `massif_ha=2` smaller parks are cores as well, so the network gets denser. A whole city or a region is built in the same way with `scale=\"city\"` or `scale=\"region\"`; pass the result as `parent` to the level below, and the lower network continues the upper one."
+msgstr "Любой размер можно изменить. При `massif_ha=2` ядрами становятся и парки меньшей площади, поэтому каркас получается плотнее. Каркас города или региона строится так же с `scale=\"city\"` или `scale=\"region\"`. Передайте результат в `parent` на уровне ниже, и нижний каркас продолжит верхний."
+
+msgid "3. Greenery in view against noise"
+msgstr "3. Видимое озеленение и шум"
+
+# | msgid "The field compares two things at every place: how much greenery a
+# | person sees within 150 m over the buildings, and how loud the traffic is.
+# It
+# | runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and
+# | quiet)."
+msgid "The field compares two things at every place: how much greenery a person sees within 150 m over the buildings, the nearer the more it counts, and how loud the traffic is. It runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and quiet)."
+msgstr "Для каждой точки поле сопоставляет два показателя: сколько озеленения человек видит в радиусе 150 м с учётом зданий (чем оно ближе, тем больше вес) и насколько громко шумит транспорт. Оценка меняется от -1 (красный цвет: озеленения не видно, шумно) через 0 до 1 (много озеленения, тихо)."
+
+msgid "4. Homes in poor surroundings"
+msgstr "4. Жилые дома в плохом окружении"
+
+msgid "The mean colour of a district says little: a large park hides the bare blocks beside it. So the field is read around every home, and what is summed up is the floor area of the homes where it is negative. The cause is the want of greenery, noise, or both."
+msgstr "Средний цвет района мало о чём говорит. Крупный парк скрывает соседние кварталы без озеленения. Поэтому поле оценивается вокруг каждого жилого дома, а затем суммируется площадь жилья с отрицательной оценкой. Причиной могут быть нехватка озеленения, шум или и то и другое."
+
+msgid "`get_problem_areas(homes, zones)` sums the same homes by your own polygons, such as districts of a city or towns of a region. Breaks of the network that cross such places are the first candidates for new planting."
+msgstr "`get_problem_areas(homes, zones)` суммирует площадь того же жилья по вашим полигонам, например по районам города или городам региона. Озеленение в первую очередь стоит добавлять там, где через такие места проходят разрывы каркаса."
+
