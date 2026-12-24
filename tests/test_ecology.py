@@ -21,7 +21,8 @@ from objectnat import (
     get_problem_areas,
     load_example,
 )
-from objectnat.methods.ecology._axes import join_water_axes
+from objectnat.methods.ecology._axes import bank_axes, join_water_axes
+from objectnat.methods.ecology._elements import massifs
 from objectnat.methods.ecology._routes import LinkNetwork, _axis_end, end_links
 
 CRS_UTM = CRS.from_epsg(32636)
@@ -563,3 +564,45 @@ def test_ecology_examples():
     assert {10, 50, 80} <= set(np.unique(land.values))
     boundary = load_example("boundary").to_crs(land.crs).union_all()
     assert box(*land.bounds).covers(boundary)
+
+
+def _shore_scene(dry):
+    scale = replace(NetworkScale.district(), axis_ha=1, side_ha=1)
+    axes = bank_axes(~dry, np.ones(dry.shape, dtype=bool), dry.astype(float), scale)
+    return [np.divmod(axis, dry.shape[1]) for axis in axes]
+
+
+def test_river_has_an_axis_on_each_bank():
+    dry = np.ones((90, 120), dtype=bool)
+    dry[30:60] = False
+    axes = _shore_scene(dry)
+    assert len(axes) == 2
+    assert sorted(int(np.median(y)) < 45 for y, _ in axes) == [False, True]
+    for y, x in axes:
+        inner = (x >= 10) & (x < 110)  # at the edge of the raster the outline of the water is cut
+        assert dry[y[inner], x[inner]].all()
+        assert np.ptp(x) >= 110
+
+
+def test_shore_of_island_is_a_ring_of_two_axes():
+    dry = np.zeros((120, 120), dtype=bool)
+    dry[30:90, 30:90] = True
+    axes = _shore_scene(dry)
+    assert len(axes) == 2
+    first, second = (set(zip(y.tolist(), x.tolist())) for y, x in axes)
+    assert len(first & second) < 0.2 * min(len(first), len(second))
+    y, x = np.array(sorted(first | second)).T
+    for side in (y < 45, y >= 75, x < 45, x >= 75):  # no side of the island is left without an axis
+        assert max(np.ptp(y[side]), np.ptp(x[side])) >= 40
+
+
+@pytest.mark.parametrize("road,cores", [(False, 1), (True, 2)])
+def test_giant_forest_is_cut_along_a_road(road, cores):
+    scale = replace(NetworkScale.region(), massif_ha=500, massif_width=500, split_ha=5_000, calm_ha=500)
+    forest, none = np.ones((200, 200), dtype=bool), np.zeros((200, 200), dtype=bool)
+    roads = none.copy()
+    roads[:, 100] = road
+    label, ha = massifs({"wild": forest, "inside": forest, "built": none}, none, none, roads, scale, 50)
+    assert len(ha) == label.max() == cores
+    assert (label[:, 100] == 0).all() == road
+    assert (ha <= scale.split_ha).all() == road
