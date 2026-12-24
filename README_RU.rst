@@ -144,6 +144,12 @@ Object-oriented Network Analysis Tools
    :width: 520
    :alt: Тени жилого района 21 июня, кадры через 15 минут
 
+**Экологический каркас** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/ecology.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/ecological_network.html>`__).
+``get_ecological_network`` находит зелёные ядра области, города или района, соединяет их коридорами вдоль воды, улиц и
+озеленения и показывает, где коридоры ослаблены или разорваны. ``get_environment_field`` сопоставляет видимое
+озеленение с шумом транспорта на уровне улицы, а ``get_housing_environment`` и ``get_problem_areas`` находят жильё в
+плохом окружении и причину.
+
 **Растры.** Результаты на регулярной сетке (приёмники инсоляции и шума, ячейки охвата видимости, поля изовист из
 ``get_isovist_grid``) превращаются в растры функцией ``rasterize``: ``Raster`` можно нарисовать в matplotlib,
 записать в GeoTIFF или показать на веб-карте folium методом ``explore``.
@@ -170,7 +176,7 @@ Object-oriented Network Analysis Tools
     isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # минуты
     isochrones.explore()
 
-ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
+ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
 компилятор для ``pip`` не нужен. Установка из исходного кода (``pip install .``) собирает расширение и требует
 инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF нужен необязательный пакет
 ``rasterio``.

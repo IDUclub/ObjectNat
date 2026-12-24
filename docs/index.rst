@@ -13,6 +13,7 @@
     methods/visibility
     methods/noise
     methods/insolation
+    methods/ecology
     methods/rasters
     methods/skeleton
     methods/examples/index
@@ -95,6 +96,11 @@ computed, the algorithm, the parameters and outputs with units, an example figur
    * - :doc:`methods/insolation`
      - Direct sun hours on the ground and on facades per floor, for a day or a period
      - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`
+   * - :doc:`methods/ecology`
+     - Green cores, corridors and their breaks for a region, city or district; greenery in view against noise; housing
+       in poor surroundings
+     - :func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`,
+       :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`
    * - :doc:`methods/rasters`
      - Grid results as rasters: matplotlib plots, GeoTIFF files, folium web-map overlays
      - :func:`~objectnat.rasterize`, :class:`~objectnat.Raster`
@@ -127,7 +133,7 @@ Installation
 
    pip install objectnat
 
-ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6
+ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8
 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
 a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
 optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`,

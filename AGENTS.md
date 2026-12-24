@@ -113,6 +113,12 @@ objectnat/
                        building details, trees and terrain; NOAA sun position for single days or periods
       _points.py     — native point-in-polygon filters with GEOS fallback for uncertain results
       _trees.py      — expands OSM tree features and prepares crowns with seasonal light attenuation
+    ecology/         — get_ecological_network (green cores, corridors and their breaks; region, city, district),
+                       get_environment_field, get_housing_environment, get_problem_areas
+      scales.py      — NetworkScale: sizes of the three levels
+      network.py     — land cover masks, resistance, assembly of the network
+      _elements.py, _axes.py, _routes.py, _grid.py — cores and nodes, axes along water, corridors, raster helpers
+      environment.py — greenery in view against noise in 5 km tiles, homes and problem areas
     visibility/      — get_visibility (exact visibility polygons, isovist metrics), get_isovist_grid
                        (isovist metrics on a grid), get_viewshed / get_viewshed_catchment (2.5D: lines of sight
                        over building heights and terrain), visibility catchment
@@ -133,6 +139,7 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/straight_skeleton/ — vendored straight skeleton (MIT)
   src/skeleton.rs    — straight skeletons of many polygons in parallel, flattened for numpy (rayon)
   src/grid.rs        — classifies points against polygons and flags uncertain results for GEOS
+  src/raster.rs      — distance masks and straight paths with a price of turns for the ecological network
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
   src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
                        (Maekawa / ISO 9613-2), energy sum (rayon)

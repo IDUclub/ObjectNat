@@ -711,6 +711,9 @@ impl Obstacles {
         sc.local.clear();
         sc.local_ids.clear();
         let r2 = r * r;
+        // Entire segments inside the inscribed circle need no clipping.
+        let apothem = r * (std::f64::consts::PI / disc_rel.len() as f64).cos() * (1.0 - 1e-10);
+        let inner2 = apothem * apothem;
         for &id in &sc.cand {
             let s = &self.segs[id as usize];
             if self.one_sided[id as usize] && cross(sub(s.b, s.a), sub(o, s.a)) > 0.0 {
@@ -723,7 +726,18 @@ impl Obstacles {
                 a: sub(s.a, o),
                 b: sub(s.b, o),
             };
-            if let Some(c) = clip_to_convex(&rel, &disc_rel) {
+            let clipped =
+                if r2.is_normal() && dot(rel.a, rel.a) < inner2 && dot(rel.b, rel.b) < inner2 {
+                    let d = sub(rel.b, rel.a);
+                    // Match the endpoint arithmetic of the unclipped case.
+                    Some(Seg {
+                        a: [rel.a[0] + 0.0 * d[0], rel.a[1] + 0.0 * d[1]],
+                        b: [rel.a[0] + d[0], rel.a[1] + d[1]],
+                    })
+                } else {
+                    clip_to_convex(&rel, &disc_rel)
+                };
+            if let Some(c) = clipped {
                 if c.a != c.b {
                     sc.local.push(c);
                     sc.local_ids.push(id);
@@ -790,9 +804,16 @@ impl Obstacles {
         let origin = [0.0, 0.0];
         let m = dirs.len();
         let mut spans: Vec<(usize, Pt, Pt)> = Vec::with_capacity(m);
+        let normalized = |d: Pt| {
+            let n = norm(d);
+            [d[0] / n, d[1] / n]
+        };
+        let mut ub = dirs.first().map_or([0.0; 2], |&(_, d)| normalized(d));
         for k in 0..m {
-            let (ang_a, da) = dirs[k];
+            let ang_a = dirs[k].0;
             let (ang_b_raw, db) = dirs[(k + 1) % m];
+            let ua = ub;
+            ub = normalized(db);
             let ang_b = if k + 1 == m {
                 ang_b_raw + 2.0 * std::f64::consts::PI
             } else {
@@ -801,8 +822,6 @@ impl Obstacles {
             if ang_b - ang_a <= 0.0 {
                 continue;
             }
-            let ua = [da[0] / norm(da), da[1] / norm(da)];
-            let ub = [db[0] / norm(db), db[1] / norm(db)];
             let mut dm = [ua[0] + ub[0], ua[1] + ub[1]];
             if norm(dm) < 1e-6 || ang_b - ang_a >= std::f64::consts::PI {
                 let mid_angle = 0.5 * (ang_a + ang_b);

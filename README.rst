@@ -137,6 +137,12 @@ With ``building_details=True``, both methods use OSM roof shapes, building parts
    :width: 520
    :alt: Ground shadows of a residential district on 21 June, 15-minute frames
 
+**Ecological network** (`docs <https://iduclub.github.io/ObjectNat/methods/ecology.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html>`__).
+``get_ecological_network`` finds the green cores of a region, city or district, joins them by corridors along water,
+streets and greenery, and shows where the corridors are weak or broken. ``get_environment_field`` compares the greenery
+in view with traffic noise at street level; ``get_housing_environment`` and ``get_problem_areas`` find the housing in poor
+surroundings and the cause.
+
 **Rasters.** Grid results (insolation and noise receivers, catchment cells, isovist fields from
 ``get_isovist_grid``) are converted to rasters with ``rasterize``; a ``Raster`` can be drawn with matplotlib,
 written to a GeoTIFF file or shown on a folium web map with ``explore``.
@@ -163,7 +169,7 @@ Try it on ready data of one district (``pip install "objectnat[examples]"``)::
     isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
     isochrones.explore()
 
-ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6
+ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8
 or newer. Wheels include the compiled extension ``objectnat._rust``, so ``pip`` needs no compiler. Installing from a
 source checkout (``pip install .``) builds the extension and requires a Rust toolchain
 (`rustup <https://rustup.rs>`__). GeoTIFF terrain requires the optional ``rasterio`` package.

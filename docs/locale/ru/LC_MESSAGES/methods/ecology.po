@@ -1,0 +1,487 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-24 16:21+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Ecological network and green, quiet surroundings of a city in Python"
+msgstr "Экологический каркас города, озеленение и тишина на Python"
+
+msgid "Build the ecological network of a region, city or district from OpenStreetMap and land cover: green cores, corridors and their breaks. Map greenery in view against traffic noise and find housing in poor surroundings."
+msgstr "Постройте экологический каркас региона, города или района по данным OpenStreetMap и карте покрова земли. Найдите зелёные ядра, коридоры и их разрывы, нанесите на карту видимое озеленение и транспортный шум и определите, какое жильё находится в плохом окружении."
+
+msgid "Ecological network"
+msgstr "Экологический каркас"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "Parks and woods support a city better when they are connected. :func:`objectnat.get_ecological_network` finds the green **cores** of a territory, joins them by **corridors** along water, streets and existing greenery, and shows where the corridors are weak or broken. It works at three levels that nest in each other: region, city and district."
+msgstr "Парки и леса приносят городу больше пользы, если связаны между собой. :func:`objectnat.get_ecological_network` находит зелёные **ядра** территории и соединяет их **коридорами** вдоль водоёмов, улиц и участков с озеленением. Результат показывает, где коридоры ослаблены или разорваны. Каркас строится на трёх вложенных уровнях: регион, город и район."
+
+msgid ":func:`objectnat.get_environment_field` looks at the same territory from the ground: how much greenery is in view and how loud the traffic is. :func:`objectnat.get_housing_environment` and :func:`objectnat.get_problem_areas` turn this field into the share of housing that stands in poor surroundings."
+msgstr ":func:`objectnat.get_environment_field` оценивает ту же территорию на уровне улицы: сколько озеленения видно и насколько громко шумит транспорт. По этому полю :func:`objectnat.get_housing_environment` и :func:`objectnat.get_problem_areas` определяют долю жилья в плохом окружении."
+
+msgid "All functions take GeoPandas layers with OpenStreetMap tags, as ``iduedu.get_osm_features`` returns them, and, optionally, a land cover raster with the classes of ESA WorldCover. Nothing is specific to one country or climate."
+msgstr "Все функции принимают слои GeoPandas с тегами OpenStreetMap в том же виде, в каком их возвращает ``iduedu.get_osm_features``. Дополнительно можно передать растровую карту покрова земли с классами ESA WorldCover. Методы подходят для разных стран и климатических зон."
+
+msgid "Network"
+msgstr "Каркас"
+
+msgid "**Greenery.** Green polygons and the tree, shrub and grass classes of the land cover are drawn on one grid; buildings and water are cut out. The land cover finds woods that nobody has mapped, and seas, which OpenStreetMap has only as a coastline."
+msgstr "**Озеленение.** Полигоны озеленения и ячейки карты покрова земли с деревьями, кустарниками и травой сводятся к одной сетке. Здания и вода из неё вырезаются. Карта покрова земли помогает найти леса, которых нет в OpenStreetMap, и моря, для которых там есть только береговая линия."
+
+msgid "**Trees.** Single trees and tree rows passed as ``trees`` are drawn as crowns of 40 m². They draw corridors to green streets and count in the state of a corridor, but a row of trees is no park and makes no cores or nodes."
+msgstr "**Деревья.** Отдельные деревья и аллеи из ``trees`` рисуются кронами по 40 м². Они притягивают коридоры к озеленённым улицам и учитываются в состоянии коридора. Ряд деревьев не считается парком, поэтому ядер и узлов из него не получается."
+
+msgid "**Cores** are woods, parks and protected nature at least ``massif_ha`` large and ``massif_width`` wide. Land among houses, private gardens and allotments are not cores."
+msgstr "**Ядра** — леса, парки и охраняемые природные территории площадью не менее ``massif_ha`` и шириной не менее ``massif_width``. Участки между домами, частные сады и садоводства в ядра не входят."
+
+msgid "**Nodes** are smaller parks. A park becomes a node only where many people live farther than ``node_reach`` from every core, so the map keeps the parks that matter and leaves out the rest."
+msgstr "**Узлы** — парки поменьше. Парк становится узлом, только если рядом с ним много жителей, а до ближайшего ядра им дальше, чем ``node_reach``. Так в каркас попадают парки, которые нужны жителям вдали от ядер."
+
+msgid "**Courtyards** are green land among houses that lies away from public streets, public parks and banks. They are never nodes, and corridors pay a high price for crossing them."
+msgstr "**Дворы** — зелёные территории между домами вдали от общедоступных улиц, парков и берегов. Дворы не становятся узлами, а прокладка коридоров через них обходится дорого."
+
+msgid "**Axes** are the banks of wide water, both shores of an island included, and the course of long rivers and canals. In a city or district the corridors of the level above are axes too."
+msgstr "**Оси** проходят по берегам широких водоёмов, в том числе по обоим берегам островов, и по руслам длинных рек и каналов. В городе или районе осями также служат коридоры уровня выше."
+
+msgid "**Corridors** join cores, nodes and axes by the cheapest tree of paths over a resistance raster: greenery and banks are cheap, bare ground costs more, and buildings, large roads and railways are dear. Second routes are added where the way round along the network is more than 2.5 times longer than the direct one, and cross links where dense housing is left aside. Ends of axes do not hang loose: each is led to the nearest park or line within ``loop_max``. The course of a river may still end at the border of the territory, because it goes on behind it. Every turn has a price (``turn``), so corridors run straight; the turns that remain are rounded."
+msgstr "**Коридоры** соединяют ядра, узлы и оси деревом путей с наименьшей стоимостью по растру сопротивления. По озеленённым участкам и берегам идти дешевле, по открытой земле без растительности — дороже, а здания, крупные дороги и железнодорожные пути дают высокое сопротивление. Вторые пути добавляются там, где дорога в обход по каркасу более чем в 2,5 раза длиннее прямой. Поперечные связи проводят через плотную жилую застройку, оставшуюся в стороне от каркаса. Концы осей не остаются висячими: каждый ведёт к ближайшему парку или линии в пределах ``loop_max``. Русло реки может закончиться на границе территории, потому что за ней оно продолжается. Стоимость поворота (``turn``) помогает спрямить коридоры. Оставшиеся повороты скругляются."
+
+msgid "**State.** The share of greenery in the band of a corridor, buildings and water left out, decides its state along the way:"
+msgstr "**Состояние.** Состояние каждого участка коридора определяется долей озеленения в его полосе без учёта зданий и воды:"
+
+msgid "``holds``: at least a half;"
+msgstr "``holds`` — не менее половины"
+
+msgid "``weak``: at least a fifth;"
+msgstr "``weak`` — не менее одной пятой"
+
+msgid "``broken``: less than a fifth."
+msgstr "``broken`` — меньше одной пятой."
+
+msgid "Levels"
+msgstr "Уровни"
+
+msgid "What matters depends on the scale of the map, so each level has sizes of its own:"
+msgstr "Для каждого масштаба карты заданы свои размеры:"
+
+msgid "``\"region\"``"
+msgstr "``\"region\"``"
+
+msgid "``\"city\"``"
+msgstr "``\"city\"``"
+
+msgid "``\"district\"``"
+msgstr "``\"district\"``"
+
+msgid "Smallest core"
+msgstr "Минимальная площадь ядра"
+
+msgid "1000 ha"
+msgstr "1000 га"
+
+msgid "50 ha"
+msgstr "50 га"
+
+msgid "4 ha"
+msgstr "4 га"
+
+msgid "Smallest node"
+msgstr "Минимальная площадь узла"
+
+msgid "300 ha"
+msgstr "300 га"
+
+msgid "5 ha"
+msgstr "5 га"
+
+msgid "0.7 ha"
+msgstr "0,7 га"
+
+msgid "Width of a corridor"
+msgstr "Ширина коридора"
+
+msgid "1 km"
+msgstr "1 км"
+
+msgid "300 m"
+msgstr "300 м"
+
+msgid "60 m"
+msgstr "60 м"
+
+msgid "Cell of the land cover grid"
+msgstr "Размер ячейки карты покрова земли"
+
+msgid "100 m"
+msgstr "100 м"
+
+msgid "10 m"
+msgstr "10 м"
+
+msgid "5 m"
+msgstr "5 м"
+
+msgid "Pass the network of the region as ``parent`` of the city, and that of the city as ``parent`` of its district: what holds the level above then holds the lower one too, and the ``level`` column tells which level an element belongs to."
+msgstr "Передайте каркас региона в ``parent`` для города, а каркас города — в ``parent`` для района. Нижний уровень продолжит каркас верхнего. Столбец ``level`` показывает, к какому уровню относится элемент."
+
+msgid "Build the ecological network of a region, a city or a district: green cores, corridors between them along water and existing greenery, and the places where the corridors are weak or broken."
+msgstr "Построить экологический каркас региона, города или района. Результат показывает зелёные ядра, коридоры между ними вдоль воды и существующего озеленения, а также участки, где коридоры ослаблены или разорваны."
+
+msgid "Cores are wide pieces of woods, parks and protected nature. Where many people live far from every core, the largest park nearby becomes a node. Banks of wide water and the course of long rivers are axes. All of them are joined by the cheapest tree of corridors over a resistance raster, where greenery and banks are cheap and buildings, roads and railways are dear; loops are added where the tree makes a long way round, and cross links where dense housing is left aside. Every corridor is cut into parts by the share of greenery in its band."
+msgstr "Ядра — широкие участки лесов, парков и охраняемых природных территорий. Там, где много жителей и до всех ядер далеко, крупнейший парк поблизости становится узлом. Оси проходят по берегам широких водоёмов и руслам длинных рек. Все элементы соединяет дерево коридоров с наименьшей стоимостью по растру сопротивления. Озеленение и берега дают низкую стоимость, здания, дороги и железнодорожные пути — высокую. Вторые пути добавляются там, где по дереву пришлось бы делать большой крюк. Поперечные связи проводят через плотную жилую застройку, оставшуюся в стороне от каркаса. Каждый коридор делится на участки по доле озеленения в его полосе."
+
+msgid "Levels nest: pass the network of the region as ``parent`` of a city and that of the city as ``parent`` of its district. What holds the level above then holds this one too."
+msgstr "Уровни вложены друг в друга. Передайте каркас региона в ``parent`` для города, а каркас города — в ``parent`` для района. Нижний уровень продолжит каркас верхнего."
+
+msgid "Layers may be in any CRS and carry OpenStreetMap tags as columns, as ``iduedu.get_osm_features`` returns them; a missing column is treated as empty. They should reach 500 m beyond the territory, 1 km for a region."
+msgstr "Слои могут быть в любой системе координат. Теги OpenStreetMap передаются как столбцы, как в результате ``iduedu.get_osm_features``. Отсутствующий столбец считается пустым. Слои должны выходить за границу территории на 500 м, а для региона — на 1 км."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Polygons of the territory."
+msgstr "Полигоны территории."
+
+msgid "Green polygons. ``natural=wood``, ``landuse=forest`` and ``leisure=park|garden`` count as woods, ``landuse=allotments`` as private gardens, everything else as open land."
+msgstr "Полигоны озеленения. ``natural=wood``, ``landuse=forest`` и ``leisure=park|garden`` считаются лесом, ``landuse=allotments`` — садоводствами. Остальные участки считаются открытой местностью."
+
+msgid "Land cover with the class codes of ESA WorldCover, in any CRS: finds greenery that is not mapped. Required for the region, where it also gives built-up land and water."
+msgstr "Карта покрова земли с кодами классов ESA WorldCover в любой системе координат. По ней определяются участки озеленения, которых нет в OpenStreetMap. Для региона карта обязательна, так как по ней также определяются застроенные участки и вода."
+
+msgid "Building polygons; ``building`` and ``building:levels`` tell homes and their floor area."
+msgstr "Полигоны зданий. По ``building`` и ``building:levels`` определяются жилые дома и площадь жилья."
+
+msgid "Water polygons; seas and lakes missing in them come from ``land_cover``. ``None`` takes all water from it."
+msgstr "Полигоны водоёмов. Моря и озёра, которых нет в этом слое, берутся из ``land_cover``. При ``None`` оттуда берутся все водоёмы."
+
+msgid "Lines of rivers, canals and streams with ``waterway``, ``name`` and ``tunnel``."
+msgstr "Линии рек, каналов и ручьёв с тегами ``waterway``, ``name`` и ``tunnel``."
+
+msgid "Street lines with ``highway``; those in tunnels are left out."
+msgstr "Линии улиц с тегом ``highway``. Участки в тоннелях пропускаются."
+
+msgid "Railway lines."
+msgstr "Линии железных дорог."
+
+msgid "Industrial land; used in a district, where a bank inside it is no axis."
+msgstr "Промышленные территории. Учитываются на уровне района. В их пределах берег не становится осью."
+
+msgid "Single trees as points and tree rows as lines. They draw corridors to green streets and count in the state of a corridor, but make no cores or nodes."
+msgstr "Отдельные деревья точками и аллеи линиями. Они притягивают коридоры к озеленённым улицам и учитываются в состоянии коридора, но не образуют ядер и узлов."
+
+msgid "Protected nature, a core whatever grows there. With ``protect_class`` only classes of nature are taken."
+msgstr "Охраняемые природные территории считаются ядрами независимо от растительности. Если есть ``protect_class``, учитываются только природоохранные классы."
+
+msgid "``\"region\"``, ``\"city\"``, ``\"district\"`` or own sizes. Defaults to ``\"city\"``."
+msgstr "``\"region\"``, ``\"city\"``, ``\"district\"`` или свои размеры. По умолчанию — ``\"city\"``."
+
+msgid "Network of the level above."
+msgstr "Каркас уровня выше."
+
+msgid "Part of the territory whose homes the network serves, when the territory includes surroundings. Defaults to the whole territory."
+msgstr "Часть территории, жилые дома которой должен обслуживать каркас, если в границы расчёта включены окрестности. По умолчанию берётся вся территория."
+
+msgid "Column of ``buildings`` with the floor area of homes, m2, instead of the tags."
+msgstr "Столбец ``buildings`` с площадью жилья в м². Используется вместо тегов."
+
+msgid "Storeys of homes without ``building:levels``."
+msgstr "Этажность жилых домов без ``building:levels``."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "Elements, corridors, background and a summary in the CRS of ``territory``."
+msgstr "Элементы каркаса, коридоры, фоновые объекты и сводка в системе координат ``territory``."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If ``territory`` is empty, ``scale`` is unknown, the region has no ``land_cover`` or the grid     is too large for the scale."
+msgstr "Если ``territory`` пуста, значение ``scale`` неизвестно, для региона отсутствует ``land_cover`` или сетка слишком велика для выбранного уровня."
+
+msgid "Result of :func:`get_ecological_network`."
+msgstr "Результат :func:`get_ecological_network`."
+
+msgid "Polygons of the cores (``kind=\"core\"``) and of the parks that serve homes far from them (``kind=\"node\"``) with ``area_ha`` and ``level``, the level of the network that needs them most."
+msgstr "Полигоны ядер (``kind=\"core\"``) и парков, которые обслуживают жилые дома вдали от ядер (``kind=\"node\"``). Столбец ``area_ha`` содержит площадь, а ``level`` — уровень каркаса, для которого элемент важнее всего."
+
+msgid "Lines cut where their state changes. ``kind`` is ``axis`` (a river, its bank or a corridor of the level above), ``corridor`` (joins two elements) or ``cross`` (runs through housing far from the network); ``state`` is ``holds``, ``weak`` or ``broken`` by the share of greenery in the band (``green``, ``green_min``); parts of one corridor share ``link``; ``start`` and ``end`` are indexes of ``elements``, -1 at an axis or another corridor; ``loop`` marks second routes; ``water``, ``along_water`` and ``built`` are shares of the way over water, beside it and through buildings."
+msgstr "Линии разделены в местах, где меняется состояние. В ``kind`` записывается ``axis`` для реки, берега или коридора уровня выше, ``corridor`` для связи двух элементов или ``cross`` для поперечной связи через жильё вдали от каркаса. В ``state`` записывается ``holds``, ``weak`` или ``broken`` в зависимости от доли озеленения в полосе (``green``, ``green_min``). Части одного коридора имеют общий ``link``. В ``start`` и ``end`` хранятся индексы ``elements`` или -1 для оси и для другого коридора. ``loop`` отмечает вторые пути. ``water``, ``along_water`` и ``built`` — доли пути по воде, вдоль воды и через застройку."
+
+msgid "Polygons that explain the map: ``open_land`` (steppe, meadows) and, in a region, ``forest``."
+msgstr "Полигоны для чтения карты — ``open_land`` (степи и луга) и ``forest`` на уровне региона."
+
+msgid "Counts, core area, kilometres by state and shares of homes near the network."
+msgstr "Количество элементов, площадь ядер, протяжённость в километрах по каждому состоянию и доли площади жилья рядом с каркасом."
+
+msgid "The sizes used."
+msgstr "Размеры, использованные при расчёте."
+
+msgid "Sizes that decide what counts as an element of the ecological network, in metres and hectares."
+msgstr "Пороговые размеры элементов экологического каркаса в метрах и гектарах."
+
+msgid "Take a level with :meth:`region`, :meth:`city` or :meth:`district` and change single sizes with ``dataclasses.replace``: ``replace(NetworkScale.city(), massif_ha=20)``. The defaults are those of a city."
+msgstr "Выберите уровень с помощью :meth:`region`, :meth:`city` или :meth:`district`. Отдельные размеры можно задать через ``dataclasses.replace``, например ``replace(NetworkScale.city(), massif_ha=20)``. По умолчанию используются размеры для города."
+
+msgid "Name of the level, written to the ``level`` column of the result."
+msgstr "Название уровня. Записывается в столбец ``level`` результата."
+
+msgid "Cell of the land cover raster; corridors are routed on cells three times larger."
+msgstr "Размер ячейки растровой карты покрова земли. Коридоры прокладываются по ячейкам втрое крупнее."
+
+msgid "Smallest area of a core."
+msgstr "Минимальная площадь ядра."
+
+msgid "Smallest width of a core."
+msgstr "Минимальная ширина ядра."
+
+msgid "Smallest area of a node, a park for homes far from every core."
+msgstr "Минимальная площадь узла, то есть парка для жилых домов вдали от всех ядер."
+
+msgid "Smallest width of a node."
+msgstr "Минимальная ширина узла."
+
+msgid "Distance within which homes are served by a core or a node."
+msgstr "Расстояние, в пределах которого ядро или узел обслуживает жилые дома."
+
+msgid "Floor area of homes, m2, that a node must bring within ``node_reach``."
+msgstr "Площадь жилья в м², которую должен охватить узел в пределах ``node_reach``."
+
+msgid "Width of a corridor; its state is the share of greenery in this band."
+msgstr "Ширина коридора. Его состояние зависит от доли озеленения в этой полосе."
+
+msgid "Smallest area of water whose banks are axes."
+msgstr "Минимальная площадь водоёма, берега которого становятся осями."
+
+msgid "Width of such a bank."
+msgstr "Ширина полосы вдоль такого берега."
+
+msgid "Smallest area of land on one side of the water that gets an axis of its own."
+msgstr "Минимальная площадь суши по одну сторону водоёма, при которой у берега появляется своя ось."
+
+msgid "Maximum length in metres of a shortcut or a new link from an axis end or park."
+msgstr "Максимальная длина в метрах второго пути и новой связи от конца оси или от парка."
+
+msgid "Distance from the network beyond which dense housing gets a cross link."
+msgstr "Расстояние от каркаса, за пределами которого плотная жилая застройка получает поперечную связь."
+
+msgid "Floor area of homes, m2, that a cross link must serve."
+msgstr "Площадь жилья в м², которую должна обслуживать поперечная связь."
+
+msgid "Window in which the density of buildings is judged."
+msgstr "Размер окна для оценки плотности застройки."
+
+msgid "Shortest river or canal that is an axis whatever its name; 0 to use ``rivers``."
+msgstr "Минимальная длина реки или канала, которые становятся осью независимо от названия. Значение 0 включает порог ``rivers``."
+
+msgid "Shortest named river or canal that is an axis."
+msgstr "Минимальная длина реки или канала с названием, при которой они становятся осью."
+
+msgid "Narrowest water whose banks are axes."
+msgstr "Минимальная ширина водоёма, берега которого становятся осями."
+
+msgid "Protected nature is a core even without trees."
+msgstr "Охраняемая природная территория становится ядром даже без деревьев."
+
+msgid "Protected places from this area are cores whatever their width; 0 to treat them as others."
+msgstr "Охраняемые территории начиная с этой площади становятся ядрами при любой ширине. При 0 для них действуют общие правила."
+
+msgid "Distance from water within which open green land makes cores as woods do."
+msgstr "Расстояние от воды, в пределах которого открытые зелёные территории могут образовывать ядра наравне с лесами."
+
+msgid "``False`` to take built-up land from the land cover instead of buildings."
+msgstr "Задайте ``False``, чтобы брать застроенные участки из карты покрова земли вместо слоя зданий."
+
+msgid "A core larger than this is cut along roads and settlements."
+msgstr "Ядра большей площади делятся по дорогам и населённым пунктам."
+
+msgid "Smallest quiet part left of such a core."
+msgstr "Минимальный размер тихого участка после разделения такого ядра."
+
+msgid "ESA WorldCover classes a core may consist of."
+msgstr "Классы ESA WorldCover, из которых может состоять ядро."
+
+msgid "Extra resistance of railway land to a corridor."
+msgstr "Дополнительное сопротивление прокладке коридора по территории железной дороги."
+
+msgid "Extra resistance of courtyards: land among houses that is neither a street, a public park nor a bank. Courtyards are never nodes."
+msgstr "Дополнительное сопротивление во дворах. Это участки между жилыми домами за пределами улиц, общедоступных парков и берегов. Дворы не становятся узлами."
+
+msgid "What a turn by 90 degrees costs a corridor, in widths of its band times resistance: the larger, the straighter."
+msgstr "Стоимость поворота коридора на 90 градусов. Измеряется в ширинах его полосы, умноженных на сопротивление. Чем выше стоимость, тем прямее коридор."
+
+msgid "Longest stretch of a bank inside industry that does not break an axis."
+msgstr "Максимальная длина участка берега в пределах промышленной территории, при которой ось сохраняется."
+
+msgid "Corridors follow streets; their band is judged without the buildings."
+msgstr "Коридоры идут вдоль улиц. При оценке их полосы здания исключаются."
+
+msgid "A whole city: large parks and woods, rivers, corridors 300 m wide."
+msgstr "Город целиком — крупные парки и леса, реки и коридоры шириной 300 м."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.ecology.scales.NetworkScale\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.ecology.scales.NetworkScale\\``"
+
+msgid "A city district: parks and squares joined along streets and canals, corridors 60 m wide."
+msgstr "Район города — парки и скверы, связанные вдоль улиц и каналов коридорами шириной 60 м."
+
+msgid "A region: its quiet and protected land, large rivers, corridors 1 km wide."
+msgstr "Регион — тихие и охраняемые территории, крупные реки и коридоры шириной 1 км."
+
+msgid "Environment at street level"
+msgstr "Среда на уровне улицы"
+
+msgid "**Greenery in view.** From every place the greenery within 150 m is counted that a person at eye height sees over the buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without tree cover and lawns, and the weight halves every 50 m. About three crowns nearby make a quiet place neutral."
+msgstr "**Видимое озеленение.** Для каждой точки учитывается озеленение в радиусе 150 м, которое видно с высоты глаз с учётом зданий (:doc:`visibility`, метод 2,5D). Деревья дают больший вклад, чем парки без деревьев и газоны. Вес уменьшается вдвое с каждыми 50 м. Примерно трёх крон поблизости достаточно, чтобы тихое место получило нейтральную оценку."
+
+msgid "**Noise.** Streets, by their class, and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB."
+msgstr "**Шум.** Для :func:`objectnat.simulate_noise_grid` источниками шума служат улицы с учётом их класса и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Отражения исключены. Шумовая нагрузка равна 0 при 55 дБ и 1 при 75 дБ."
+
+msgid "**Score.** The two are joined into one number from -1 (nothing green in view, loud) through 0 (neutral) to 1 (green and quiet). Noise lowers the score the more, the less greenery there is."
+msgstr "**Оценка.** Оба показателя сводятся к одному числу от -1 (озеленения не видно, шумно) через 0 (нейтрально) до 1 (много озеленения, тихо). Чем меньше озеленения, тем сильнее шум снижает оценку."
+
+msgid "Compute how green and how quiet every place of a city is at street level."
+msgstr "Оценить видимое озеленение и шум в каждой точке города на уровне улицы."
+
+msgid "Greenery in view is counted over buildings of known height within 150 m, nearer greenery weighing more; traffic noise comes from streets and tram lines with diffraction around buildings. A place is good when much greenery is seen, and noise pulls it down the more, the less greenery there is. Large territories are computed in tiles of 5 km, so memory does not grow with them."
+msgstr "Видимое озеленение оценивается в радиусе 150 м с учётом высот зданий. Ближнее озеленение даёт больший вклад. Источники транспортного шума — улицы и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Чем больше озеленения видно, тем выше оценка. Там, где его мало, шум сильнее снижает оценку. Большие территории рассчитываются по участкам размером 5 км, что ограничивает расход памяти."
+
+msgid "Layers may be in any CRS and carry OpenStreetMap tags as columns, as for :func:`get_ecological_network`. They should reach 500 m beyond the territory."
+msgstr "Слои могут быть в любой системе координат. Теги OpenStreetMap передаются как столбцы, как и для :func:`get_ecological_network`. Слои должны выходить за границу территории на 500 м."
+
+msgid "Green polygons."
+msgstr "Полигоны озеленения."
+
+msgid "Building polygons; ``building:levels`` gives their height, 4 storeys where it is missing."
+msgstr "Полигоны зданий. Высота определяется по ``building:levels``. Если тега нет, берутся 4 этажа."
+
+msgid "Street lines; ``highway`` gives their noise."
+msgstr "Линии улиц. Уровень их шума определяется по ``highway``."
+
+msgid "Land cover with the class codes of ESA WorldCover, in any CRS: trees and lawns that are not mapped."
+msgstr "Карта покрова земли с кодами классов ESA WorldCover в любой системе координат. Она дополняет данные деревьями и газонами, которых нет в OpenStreetMap."
+
+msgid "Water polygons, cut out of the greenery."
+msgstr "Полигоны водоёмов. Вырезаются из слоя озеленения."
+
+msgid "Railway lines; those with ``railway=tram`` make noise."
+msgstr "Линии железных дорог. В расчёт шума входят линии с ``railway=tram``."
+
+msgid "Single trees as points and tree rows as lines."
+msgstr "Отдельные деревья в виде точек и ряды деревьев в виде линий."
+
+msgid "Fewest buildings in a full tile; sparser tiles are left empty, a smaller tile needs its share of them."
+msgstr "Минимальное число зданий на участке полного размера. Участки с меньшим числом зданий не рассчитываются. Для участков меньшего размера порог снижается пропорционально площади."
+
+msgid "Number of threads; ``None`` uses all."
+msgstr "Число потоков. При ``None`` используются все."
+
+msgid "Rasters in the local UTM CRS."
+msgstr "Растры в местной системе координат UTM."
+
+msgid "If ``territory`` is empty."
+msgstr "Если ``territory`` пуста."
+
+msgid "Result of :func:`get_environment_field`: rasters of 10 m cells, ``NaN`` where nothing was computed."
+msgstr "Результат :func:`get_environment_field`. Растры с ячейками 10 м. В ячейках, где расчёт не выполнялся, стоит ``NaN``."
+
+msgid "From -1 (no greenery in view, loud) through 0 (neutral) to 1 (green and quiet); ``NaN`` on the sea and on lakes that only the land cover shows."
+msgstr "От -1 (озеленения не видно, шумно) через 0 (нейтрально) до 1 (много озеленения, тихо). На морях и озёрах, которые есть только на карте покрова земли, стоит ``NaN``."
+
+msgid "Greenery in view at eye height, hectares weighted by kind and distance."
+msgstr "Видимое озеленение с высоты глаз в гектарах с учётом типа растительности и расстояния до неё."
+
+msgid "Load of traffic noise from 0 (55 dB and less) to 1 (75 dB and more)."
+msgstr "Нагрузка от транспортного шума от 0 (55 дБ и ниже) до 1 (75 дБ и выше)."
+
+msgid "Share of the cell outside buildings."
+msgstr "Доля ячейки вне контуров зданий."
+
+msgid "Housing in poor surroundings"
+msgstr "Жильё в плохом окружении"
+
+msgid "The field must not be averaged over a district: a large park would hide the bare blocks beside it. Instead, :func:`objectnat.get_housing_environment` reads the field within 35 m of every home and tells why its surroundings are poor: ``green`` (little greenery), ``noise`` or ``both``. :func:`objectnat.get_problem_areas` sums up the floor area of such homes by hexagons or by your own zones. These sums can be passed from districts up to the city and the region."
+msgstr "Усреднять поле по всему району нельзя. Крупный парк скроет соседние кварталы без озеленения. :func:`objectnat.get_housing_environment` оценивает поле в пределах 35 м от каждого жилого дома и показывает, почему окружение плохое: ``green`` (мало озеленения), ``noise`` (шум) или ``both`` (обе причины). :func:`objectnat.get_problem_areas` суммирует площадь такого жилья по шестиугольникам или по заданным зонам. Эти суммы можно передавать с уровня района на уровень города и региона."
+
+msgid "Judge the surroundings of every home by the environment field and tell why they are poor."
+msgstr "Оценить окружение каждого жилого дома по полю среды и определить причину его плохой оценки."
+
+msgid "Result of :func:`get_environment_field`."
+msgstr "Результат :func:`get_environment_field`."
+
+msgid "Points of homes in the CRS of ``buildings``: ``floor_area``, ``score`` within 35 m,     ``noise`` on the loudest side and ``cause``: ``green`` (little greenery in view), ``noise``, ``both`` or     an empty string where the surroundings are not poor."
+msgstr "Точки жилых домов в системе координат ``buildings``. Поля ``floor_area``, ``score`` в пределах 35 м, ``noise`` с самой шумной стороны и ``cause`` со значениями ``green`` (мало видимого озеленения), ``noise``, ``both`` или пустой строкой, если окружение не получило плохую оценку."
+
+msgid "Points of homes in the CRS of ``buildings``: ``floor_area``, ``score`` within 35 m,"
+msgstr "Точки жилых домов в системе координат ``buildings``. Поля ``floor_area``, ``score`` в пределах 35 м,"
+
+msgid "``noise`` on the loudest side and ``cause``: ``green`` (little greenery in view), ``noise``, ``both`` or an empty string where the surroundings are not poor."
+msgstr "``noise`` с самой шумной стороны и ``cause`` со значениями ``green`` (мало видимого озеленения), ``noise``, ``both`` или пустой строкой, если окружение не получило плохую оценку."
+
+msgid "Sum up homes with poor surroundings by hexagons or by given zones, such as districts or towns."
+msgstr "Суммировать площадь жилья в плохом окружении по шестиугольникам или заданным зонам, например по районам или городам."
+
+msgid "The environment field itself must not be averaged over a district: parks hide the poor blocks between them. What is passed up is the share of housing that stands in poor surroundings."
+msgstr "Усреднять само поле среды по району нельзя. Парки скроют кварталы с плохим окружением между ними. На уровень выше передаётся доля жилья в плохом окружении."
+
+msgid "Result of :func:`get_housing_environment`."
+msgstr "Результат :func:`get_housing_environment`."
+
+msgid "Polygons to sum by; ``None`` makes hexagons."
+msgstr "Полигоны для суммирования. При ``None`` строятся шестиугольники."
+
+msgid "Side in metres of a square of the same area as a hexagon."
+msgstr "Длина стороны квадрата, равного шестиугольнику по площади, в метрах."
+
+msgid "Zones with less floor area of homes, m2, are left out."
+msgstr "Зоны, где площадь жилья в м² меньше этого значения, исключаются."
+
+msgid "Zones with ``floor_area``, ``poor_area``, ``poor_share``, the parts of the poor area by     cause (``green_area``, ``noise_area``, ``both_area``) and the main ``cause``, the worst first."
+msgstr "Зоны со столбцами ``floor_area``, ``poor_area``, ``poor_share``, площадью жилья в плохом окружении по каждой причине (``green_area``, ``noise_area``, ``both_area``) и основной причиной ``cause``. Первыми идут зоны с наибольшей площадью жилья в плохом окружении."
+
+msgid "Zones with ``floor_area``, ``poor_area``, ``poor_share``, the parts of the poor area by"
+msgstr "Зоны со столбцами ``floor_area``, ``poor_area``, ``poor_share``, площадью жилья в плохом окружении по каждой"
+
+msgid "cause (``green_area``, ``noise_area``, ``both_area``) and the main ``cause``, the worst first."
+msgstr "причине (``green_area``, ``noise_area``, ``both_area``) и основной причиной ``cause``. Первыми идут зоны с наибольшей площадью жилья в плохом окружении."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "The network shows where greenery is connected on the map. It does not model single species, and it does not tell where trees can be planted: pipes, cables and land ownership are not taken into account."
+msgstr "Каркас показывает, как озеленённые территории связаны на карте. Модель не учитывает отдельные виды и не определяет, где можно посадить деревья. Для этого нужны данные о трубах, кабелях и собственности на землю."
+
+msgid "Protected areas are used only when they are passed as ``reserves``."
+msgstr "Охраняемые территории учитываются, только если переданы в ``reserves``."
+
+msgid "Noise levels follow from street classes, not from traffic counts, so they compare places and are no measurement."
+msgstr "Уровни шума рассчитываются по классам улиц без данных о числе проезжающих машин. Эти оценки позволяют сравнивать места. Фактический шум определяют измерениями."
+
+msgid "Homes and their floor area come from ``building`` and ``building:levels`` or from ``floor_area_column``. Where these tags are missing, the default number of storeys makes the result rough."
+msgstr "Жилые дома и площадь жилья определяются по ``building`` и ``building:levels`` или по ``floor_area_column``. Если тегов нет, заданная по умолчанию этажность даёт приблизительный результат."
+
+msgid "The land cover has cells of 10 m, so single trees in streets are seen mainly when they are passed as ``trees``."
+msgstr "Размер ячейки карты покрова земли — 10 м, поэтому отдельные уличные деревья учитываются в основном при передаче слоя ``trees``."
+
+msgid "Example notebook"
+msgstr "Пример в ноутбуке"
+
+msgid ":doc:`examples/ecological_network`"
+msgstr ":doc:`examples/ecological_network`"
+

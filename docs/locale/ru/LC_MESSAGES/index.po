@@ -131,6 +131,20 @@ msgstr "Часы прямого солнца на земле и на фасад�
 msgid ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`"
 msgstr ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`"
 
+# | msgid ":doc:`methods/skeleton`"
+msgid ":doc:`methods/ecology`"
+msgstr ":doc:`methods/ecology`"
+
+msgid "Green cores, corridors and their breaks for a region, city or district; greenery in view against noise; housing in poor surroundings"
+msgstr "Зелёные ядра, коридоры и их разрывы в регионе, городе или районе. Видимое озеленение и транспортный шум. Жильё в плохом окружении"
+
+# | msgid ":func:`~objectnat.get_visibility`,
+# | :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`,
+# | :func:`~objectnat.get_visibility_catchment`,
+# | :func:`~objectnat.get_viewshed_catchment`"
+msgid ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
+msgstr ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
+
 msgid ":doc:`methods/rasters`"
 msgstr ":doc:`methods/rasters`"
 
@@ -184,8 +198,8 @@ msgstr "Установка"
 # | insolation and viewsheds requires the optional ``rasterio`` package.
 # Changes
 # | for code written for 2.x are listed in :doc:`upgrading`."
-msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.6 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
-msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.6 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
+msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
+msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
 
 msgid "Quickstart"
 msgstr "Быстрый старт"
