@@ -427,6 +427,7 @@ def get_slope_aspect(terrain):
     gradient = np.hypot(east, north)
     valid = np.isfinite(values)
     slope = np.where(valid, np.degrees(np.arctan(gradient)), np.nan)
-    aspect = np.where(valid & (gradient > 0), np.degrees(np.arctan2(-east, -north)) % 360, np.nan)
+    # reprojected flat ground differs by rounding errors only
+    aspect = np.where(valid & (gradient > 1e-10), np.degrees(np.arctan2(-east, -north)) % 360, np.nan)
     aspect[aspect == 360] = 0
     return Raster(slope, raster.transform, raster.crs), Raster(aspect, raster.transform, raster.crs)

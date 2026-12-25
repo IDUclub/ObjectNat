@@ -302,3 +302,9 @@ def test_slope_aspect_terrain_forms(form, tmp_path):
     assert np.isfinite(slope.values).any()
     assert_allclose(slope.values[np.isfinite(slope.values)], 0, atol=1e-10)
     assert np.isnan(aspect.values).all()
+
+
+def test_rounding_errors_are_not_a_slope():
+    noise = 100 + np.random.default_rng(1).integers(-2, 3, (9, 9)) * np.spacing(100.0)
+    _, aspect = get_slope_aspect((noise, (10, 0, 0, 0, -10, 90), 32636))
+    assert np.isnan(aspect.values).all()
