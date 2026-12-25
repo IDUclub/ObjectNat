@@ -9,6 +9,7 @@ from .methods.accessibility import (
     get_stepped_graph_coverage,
     get_stepped_graph_isochrones,
 )
+from .methods.air import AirPollution, get_road_emissions, simulate_air_pollution
 from .methods.ecology import (
     EcologicalNetwork,
     EnvironmentField,
@@ -32,6 +33,7 @@ from .methods.provision import (
 from .methods.utils.examples import load_example
 from .methods.utils.raster import Raster, rasterize
 from .methods.utils.skeleton import get_straight_skeleton
+from .methods.utils.vectorize import get_class_polygons, get_isolines, get_isopolygons, get_slope_aspect
 from .methods.visibility import (
     get_isovist_grid,
     get_observer_points,
@@ -40,3 +42,4 @@ from .methods.visibility import (
     get_visibility,
     get_visibility_catchment,
 )
+from .methods.water import OpenWaterSpill, SpillResult, WaterNetwork, get_water_network, simulate_spill

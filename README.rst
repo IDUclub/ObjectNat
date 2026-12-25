@@ -143,9 +143,21 @@ streets and greenery, and shows where the corridors are weak or broken. ``get_en
 in view with traffic noise at street level; ``get_housing_environment`` and ``get_problem_areas`` find the housing in poor
 surroundings and the cause.
 
+**Water network and spills** (`docs <https://iduclub.github.io/ObjectNat/methods/water.html>`__).
+``get_water_network`` estimates river discharge from mapped waterways and runoff. ``simulate_spill`` maps arrival times
+and peak concentrations in rivers, lakes and coastal waters.
+
+**Air pollution** (`docs <https://iduclub.github.io/ObjectNat/methods/air.html>`__).
+``get_road_emissions`` estimates exhaust from traffic. ``simulate_air_pollution`` maps its mean concentration with hourly
+weather and streets between buildings, and ``to_no2`` splits nitrogen oxides into NO2 and NO.
+
 **Rasters.** Grid results (insolation and noise receivers, catchment cells, isovist fields from
 ``get_isovist_grid``) are converted to rasters with ``rasterize``; a ``Raster`` can be drawn with matplotlib,
 written to a GeoTIFF file or shown on a folium web map with ``explore``.
+
+**Raster vectorization and terrain** (`docs <https://iduclub.github.io/ObjectNat/methods/vectorize.html>`__).
+``get_isolines`` traces contour lines, ``get_isopolygons`` makes value bands and ``get_class_polygons`` follows the cell
+edges of raster classes. ``get_slope_aspect`` calculates slope and downhill direction from an elevation raster.
 
 **Straight skeleton** (`docs <https://iduclub.github.io/ObjectNat/methods/skeleton.html>`__).
 ``get_straight_skeleton`` returns the centre lines of polygons with the distance to the boundary (half the local

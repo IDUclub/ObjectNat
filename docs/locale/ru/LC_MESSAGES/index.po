@@ -145,6 +145,37 @@ msgstr "Зелёные ядра, коридоры и их разрывы в ре
 msgid ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
 msgstr ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
 
+# | msgid ":doc:`methods/rasters`"
+msgid ":doc:`methods/water`"
+msgstr ":doc:`methods/water`"
+
+msgid "River discharge, spill arrival times and peak concentrations in rivers, lakes and coastal waters"
+msgstr "Расход рек, время подхода загрязнения и максимальные концентрации в реках, озёрах и прибрежных водах"
+
+# | msgid ":func:`~objectnat.get_graph_isochrones`,
+# | :func:`~objectnat.get_stepped_graph_isochrones`"
+# | msgid ":func:`~objectnat.get_isochrone_profile`,
+# | :func:`~objectnat.get_cumulative_opportunities`"
+msgid ":func:`~objectnat.get_water_network`, :func:`~objectnat.simulate_spill`"
+msgstr ":func:`~objectnat.get_water_network`, :func:`~objectnat.simulate_spill`"
+
+# | msgid ":doc:`methods/rasters`"
+# | msgid ":doc:`methods/water`"
+msgid ":doc:`methods/air`"
+msgstr ":doc:`methods/air`"
+
+msgid "Mean air pollution from traffic and chimneys, with weather, street canyons and NO2 chemistry"
+msgstr "Среднее загрязнение воздуха от транспорта и труб с погодой, улицами между домами и превращением NO в NO2"
+
+# | msgid ":func:`~objectnat.get_graph_isochrones`,
+# | :func:`~objectnat.get_stepped_graph_isochrones`"
+# | msgid ":func:`~objectnat.get_isochrone_profile`,
+# | :func:`~objectnat.get_cumulative_opportunities`"
+# | msgid ":func:`~objectnat.get_water_network`,
+# | :func:`~objectnat.simulate_spill`"
+msgid ":func:`~objectnat.get_road_emissions`, :func:`~objectnat.simulate_air_pollution`"
+msgstr ":func:`~objectnat.get_road_emissions`, :func:`~objectnat.simulate_air_pollution`"
+
 msgid ":doc:`methods/rasters`"
 msgstr ":doc:`methods/rasters`"
 
@@ -153,6 +184,24 @@ msgstr "Результаты на сетке в виде растров: рис�
 
 msgid ":func:`~objectnat.rasterize`, :class:`~objectnat.Raster`"
 msgstr ":func:`~objectnat.rasterize`, :class:`~objectnat.Raster`"
+
+# | msgid ":doc:`methods/noise`"
+msgid ":doc:`methods/vectorize`"
+msgstr ":doc:`methods/vectorize`"
+
+msgid "Contour lines, value bands, class outlines, slope and aspect"
+msgstr "Изолинии, полосы значений, контуры классов, крутизна и экспозиция склонов"
+
+# | msgid ":func:`~objectnat.get_visibility`,
+# | :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`,
+# | :func:`~objectnat.get_visibility_catchment`,
+# | :func:`~objectnat.get_viewshed_catchment`"
+# | msgid ":func:`~objectnat.get_ecological_network`,
+# | :func:`~objectnat.get_environment_field`,
+# | :func:`~objectnat.get_housing_environment`,
+# | :func:`~objectnat.get_problem_areas`"
+msgid ":func:`~objectnat.get_isolines`, :func:`~objectnat.get_isopolygons`, :func:`~objectnat.get_class_polygons`, :func:`~objectnat.get_slope_aspect`"
+msgstr ":func:`~objectnat.get_isolines`, :func:`~objectnat.get_isopolygons`, :func:`~objectnat.get_class_polygons`, :func:`~objectnat.get_slope_aspect`"
 
 msgid ":doc:`methods/skeleton`"
 msgstr ":doc:`methods/skeleton`"

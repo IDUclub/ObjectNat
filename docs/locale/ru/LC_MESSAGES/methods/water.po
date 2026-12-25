@@ -1,0 +1,260 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-25 02:34+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "River discharge and spill simulation in rivers, lakes and coastal waters in Python"
+msgstr "Расход рек и моделирование разливов в реках, озёрах и прибрежных водах на Python"
+
+msgid "Estimate river discharge from OpenStreetMap and runoff. Simulate a spill in rivers, lakes and coastal waters, and map arrival times and peak concentrations."
+msgstr "Оцените расход рек по OpenStreetMap и величине стока. Смоделируйте разлив в реках, озёрах и прибрежных водах и нанесите на карту время подхода загрязнения и максимальные концентрации."
+
+msgid "Water network and spills"
+msgstr "Водная сеть и разливы"
+
+msgid "Where could a spill travel, when could it arrive, and how high could concentrations get? :func:`objectnat.get_water_network` estimates river flow from mapped waterways and water polygons. :func:`objectnat.simulate_spill` takes one or more release points and returns arrival times, peak concentrations and a mass balance. It can also save concentration maps at selected times."
+msgstr "Куда может попасть загрязнение, когда оно туда дойдёт и какой концентрации достигнет? :func:`objectnat.get_water_network` оценивает характеристики течения по линиям водотоков и полигонам водоёмов. :func:`objectnat.simulate_spill` принимает одну или несколько точек выброса и возвращает время подхода загрязнения, максимальные концентрации и баланс массы. Можно также сохранить карты концентрации на выбранные моменты времени."
+
+msgid "Example"
+msgstr "Пример"
+
+msgid "This example releases 100 kg into a synthetic river with a mean discharge of 12 m³/s."
+msgstr "В примере в условную реку со средним расходом 12 м³/с попадает 100 кг вещества."
+
+msgid "How it works"
+msgstr "Как работает модель"
+
+msgid "**Discharge.** Each reach receives runoff from the land grid cells nearest to it, up to 6 km away. Their total area times the runoff rate gives the local inflow. A network of hydraulic resistances sends water towards the outlets, favouring the direction of OpenStreetMap lines. Optional gauge readings correct the flow in input order."
+msgstr "**Расход.** Каждый участок русла получает сток с ближайших к нему ячеек суши на расстоянии до 6 км. Объём притока в единицу времени равен их суммарной площади, умноженной на удельный сток. В сети гидравлических сопротивлений вода направляется к выходам преимущественно по направлению линий OpenStreetMap. Если заданы измерения на гидропостах, модель уточняет расходы в порядке строк входной таблицы."
+
+msgid "**River hydraulics.** The model measures width across water polygons where possible, then uses width tags or an estimate if no mapped width is available. It estimates the lowland slope from discharge, derives depth from Manning's equation with empirical lower bounds, and divides discharge by cross-sectional area to obtain speed. Longitudinal dispersion follows Fischer et al. (1979) [Fischer1979]_. Published comparisons indicate that estimates from this formula can differ from measurements by a factor of 4 to 6."
+msgstr "**Гидравлика рек.** Ширину русла измеряют поперёк полигонов водной поверхности. Если измерить её по полигонам нельзя, используют теги ширины или расчётную оценку. Уклон равнинного русла оценивают по расходу, глубину определяют по формуле Маннинга с эмпирическими нижними пределами, а скорость получают делением расхода на площадь поперечного сечения. Продольную дисперсию рассчитывают по Фишеру и соавт. (1979) [Fischer1979]_. По опубликованным сравнениям оценка по этой формуле может отличаться от измеренной величины в 4–6 раз."
+
+#, python-brace-format
+msgid "K = \\frac{0.011 U^2 W^2}{H u_*}"
+msgstr "K = \\frac{0.011 U^2 W^2}{H u_*}"
+
+msgid "Here \\ :math:`K` is dispersion in m²/s, \\ :math:`U` is mean flow speed, \\ :math:`W` is width, \\ :math:`H` is depth and \\ :math:`u_*` is shear velocity."
+msgstr "Здесь \\ :math:`K` — коэффициент дисперсии в м²/с, \\ :math:`U` — средняя скорость потока, \\ :math:`W` — ширина, \\ :math:`H` — глубина, \\ :math:`u_*` — динамическая скорость."
+
+msgid "**Open water.** Wind, tributary inflows and the Earth's rotation drive steady, depth-averaged currents. Horizontal mixing follows Lawrence et al. (1995) [Lawrence1995]_."
+msgstr "**Открытая вода.** Ветер, приток из рек и вращение Земли определяют стационарные течения, осреднённые по глубине. Горизонтальное перемешивание рассчитывают по Лоуренсу и соавт. (1995) [Lawrence1995]_."
+
+#, python-brace-format
+msgid "K = 0.00032\\,\\ell^{1.1}"
+msgstr "K = 0.00032\\,\\ell^{1.1}"
+
+#, python-format
+msgid "Here \\ :math:`\\ell` is the mixing length in metres, set to ten times the open-water cell width. A floating film also drifts downwind at 3% of the wind speed."
+msgstr "Здесь \\ :math:`\\ell` — масштаб перемешивания в метрах, равный десяти ширинам ячейки открытой воды. Плёнка на поверхности дополнительно дрейфует по ветру со скоростью 3 % от скорости ветра."
+
+msgid "**Transport.** Rivers and open water share one transport scheme of second order in space and time. The mass balance closes to numerical precision. The released mass is the sum of what remains in the model, what has decayed and what has left the domain."
+msgstr "**Перенос.** В реках и на открытой воде действует одна схема переноса второго порядка по пространству и времени. Баланс массы сходится с точностью вычислений. Масса выброса равна сумме массы вещества, оставшегося в расчётной области, распавшегося и ушедшего за её пределы."
+
+msgid "Checks"
+msgstr "Проверки"
+
+#, python-format
+msgid "Against exact solutions, the error was about 0.5% for transport in an idealized Neva-like river with 250 m cells and 0.2% for a wind-driven gyre in a long basin. In a separate check against seven known mean discharges in Leningrad Oblast, estimates made without gauges were 11% lower on average; the largest difference was 21%."
+msgstr "При сравнении с точными решениями ошибка составила около 0,5 % для переноса в условной реке, похожей на Неву, при ячейках длиной 250 м и 0,2 % для ветрового круговорота в вытянутом водоёме. При отдельной проверке по семи известным средним расходам в Ленинградской области оценки без данных гидропостов оказались в среднем на 11 % ниже известных значений, наибольшее расхождение — 21 %."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "Flow represents the annual mean. Floods, ice, tides, locks and dams are excluded."
+msgstr "Расчёт ведётся для среднегодового расхода. Паводки, ледовые явления, приливы, шлюзы и плотины не учитываются."
+
+msgid "The same wind applies everywhere for the whole simulation. Open water has a mixed upper layer with no stratification. Lake depth is a rough estimate based on area if ``mean_depth`` is missing."
+msgstr "Ветер одинаков на всей территории и в течение всего расчёта. В открытой воде учитывается верхний перемешанный слой без расслоения по глубине. Если параметр ``mean_depth`` не задан, глубина озера грубо оценивается по его площади."
+
+msgid "Map the whole catchment, including parts outside administrative boundaries. Coastlines must reach the edge of the territory."
+msgstr "Наносите на карту весь водосбор, включая участки за административными границами. Береговая линия должна доходить до границы расчётной территории."
+
+msgid "The model smooths concentration peaks in small streams. It does not model oil evaporation, sinking or chemical reactions beyond decay specified by a half-life."
+msgstr "Модель сглаживает пики концентрации в малых водотоках. Она не учитывает испарение нефти, оседание загрязнения и химические реакции. Убыль вещества можно задать периодом полураспада."
+
+msgid "A canal across a watershed can take water from one river to another, depending on small details of the map: check such rivers and give them a gauge."
+msgstr "Канал через водораздел может отдавать воду одной реки другой, и это зависит от мелочей карты: проверьте такие реки и задайте для них расход."
+
+msgid "Emergency decisions require calibration against local measurements."
+msgstr "Для принятия решений при авариях требуется калибровка по местным измерениям."
+
+msgid "API"
+msgstr "API"
+
+msgid "Build a water network from mapped waterways and water polygons."
+msgstr "Построить водную сеть по линиям водотоков и полигонам воды."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Lines drawn downstream, with optional ``name`` and ``width`` (m)."
+msgstr "Линии, направленные по течению, с необязательными столбцами ``name`` и ``width`` (м)."
+
+msgid "Water polygons with optional ``mean_depth`` (m)."
+msgstr "Полигоны воды с необязательным столбцом ``mean_depth`` (м)."
+
+msgid "Analysis polygon. A bare geometry uses the waterways CRS. The default is the waterways' convex hull buffered by 3 km, or the water polygons' hull when there are no waterways."
+msgstr "Полигон расчётной территории. Для геометрии без CRS используется система координат водотоков. По умолчанию берётся выпуклая оболочка водотоков с буфером 3 км. Если водотоков нет, используется оболочка полигонов воды с таким же буфером."
+
+msgid "Directed coastline lines with land on the left."
+msgstr "Направленные линии берега, суша слева."
+
+msgid "Runoff in litres per second per square kilometre."
+msgstr "Удельный сток в литрах в секунду с квадратного километра."
+
+msgid "Points with known ``discharge`` (m³/s). Corrections are applied in row order."
+msgstr "Точки с известным расходом ``discharge`` (м³/с). Поправки применяются в порядке строк."
+
+msgid "Minimum width of a wide inland water body (m)."
+msgstr "Минимальная ширина широкого внутреннего водоёма (м)."
+
+msgid "Width (m) where polygons and tags give none. If omitted, hydraulic width comes from discharge and the flow solver assumes a width of 6 m."
+msgstr "Ширина (м) для участков, где её нельзя определить по полигонам или тегам. Если параметр не задан, для расчёта глубины и скорости ширину оценивают по расходу, а при распределении расходов принимают её равной 6 м."
+
+msgid "Minimum area of a wide inland water body (m²)."
+msgstr "Минимальная площадь широкого внутреннего водоёма (м²)."
+
+msgid "Maximum spacing between vertices added before connecting reaches (m)."
+msgstr "Максимальное расстояние между вершинами, добавляемыми перед соединением участков (м)."
+
+msgid "Base distance used when connecting gaps and river mouths (m)."
+msgstr "Базовое расстояние для соединения разрывов русла и привязки устьев (м)."
+
+msgid "Spacing of the land grid used to estimate runoff (m)."
+msgstr "Шаг сетки суши для оценки стока (м)."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "Hydraulics and geometries in the estimated UTM CRS."
+msgstr "Гидравлические характеристики и геометрия в подобранной системе координат UTM."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid "Waterways and open water in a shared UTM CRS."
+msgstr "Водотоки и открытая вода в общей системе координат UTM."
+
+msgid "Flow-oriented lines with upstream and downstream node indices and their length (m), width and depth (m), velocity (m/s), discharge (m³/s) and dispersion (m²/s). The ``kind`` is mapped, lake or gap, and ``mapped_width`` marks widths from polygons or tags."
+msgstr "Линии по направлению течения с индексами верхнего и нижнего узлов, длиной (м), шириной и глубиной (м), скоростью (м/с), расходом (м³/с) и коэффициентом дисперсии (м²/с). Столбец ``kind`` различает участки карты, озёрные соединения и соединения через разрывы (mapped, lake, gap). Столбец ``mapped_width`` отмечает ширину, определённую по полигонам или тегам."
+
+msgid "Indexed points. The ``body`` column is the open water index, or -1 for river nodes."
+msgstr "Точки с индексами. Столбец ``body`` содержит индекс водоёма открытой воды или −1 для речных узлов."
+
+msgid "Lake and sea polygons with ``sea`` and ``mean_depth`` (m) columns."
+msgstr "Полигоны озёр и морей со столбцами ``sea`` и ``mean_depth`` (м)."
+
+msgid "Domain used to close the sea and find border outlets."
+msgstr "Расчётная территория для замыкания морских полигонов и поиска выходов на её границе."
+
+msgid "Simulate advection, mixing and decay after one or more releases in water."
+msgstr "Рассчитать перенос течением, перемешивание и распад вещества после одного или нескольких выбросов в воду."
+
+msgid "Water network with reaches oriented along the flow."
+msgstr "Водная сеть с участками, направленными по течению."
+
+msgid "Points with ``mass`` (kg) and optional ``start`` and ``release_duration`` (hours). The default is an instantaneous release at hour zero."
+msgstr "Точки с массой ``mass`` (кг) и необязательными временем начала ``start`` и длительностью выброса ``release_duration`` (ч). По умолчанию выброс происходит мгновенно в начале расчёта."
+
+msgid "Simulation duration (hours)."
+msgstr "Продолжительность расчёта (ч)."
+
+msgid "Wind speed (m/s)."
+msgstr "Скорость ветра (м/с)."
+
+msgid "Direction the wind blows from (degrees clockwise from north)."
+msgstr "Направление, откуда дует ветер (градусы по часовой стрелке от севера)."
+
+msgid "Add surface drift at 3 percent of wind speed."
+msgstr "Добавить поверхностный дрейф со скоростью 3 % от скорости ветра."
+
+msgid "Exponential decay half-life (hours). Omit for conservative transport."
+msgstr "Период полураспада при экспоненциальном убывании (ч). Если параметр не задан, вещество переносится без распада."
+
+msgid "Concentration used to measure arrival (mg/L)."
+msgstr "Порог концентрации для определения времени подхода (мг/л)."
+
+msgid "Hours to save, rounded to the nearest simulated time step."
+msgstr "Моменты сохранения концентраций (ч), округляемые до ближайшего шага по времени."
+
+msgid "Target minimum length of full river cells (m)."
+msgstr "Целевая минимальная длина полных речных ячеек (м)."
+
+msgid "Override basin cell width (m). By default, use 100, 250 or 500 m depending on the basin area."
+msgstr "Заменить ширину ячейки открытой воды (м). По умолчанию используется 100, 250 или 500 м в зависимости от площади водоёма."
+
+msgid "Maximum thickness of the modeled water column (m)."
+msgstr "Максимальная толщина расчётного слоя воды (м)."
+
+msgid "Maximum distance from mapped water for a spill point (m)."
+msgstr "Максимальное расстояние от точки выброса до воды на карте (м)."
+
+msgid "River cells, basin rasters, optional snapshots and the mass balance."
+msgstr "Речные ячейки, растры водоёмов, при запросе — карты на выбранные моменты времени, и баланс массы."
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If the model parameters are invalid or no spill can be placed on water."
+msgstr "Если параметры модели недопустимы или ни одну точку выброса нельзя привязать к воде."
+
+msgid "River and basin results in the network CRS."
+msgstr "Результаты для рек и водоёмов в системе координат сети."
+
+msgid "River cells reached by the spill, with peak concentration (mg/L), time of peak and arrival (hours), and dose (mg/L × hours)."
+msgstr "Речные ячейки, до которых дошло загрязнение, с максимальной концентрацией (мг/л), временем её достижения и временем подхода загрязнения (ч), а также дозой (мг/л × ч)."
+
+msgid "Rasters keyed by the open water index in the network."
+msgstr "Растры по индексам водоёмов открытой воды в сети."
+
+msgid "Concentrations by requested hour, as pairs of arrays for river cells and dictionaries of basin rasters."
+msgstr "Концентрации на запрошенные моменты времени. Для каждого момента хранятся массив значений в речных ячейках и словарь растров водоёмов."
+
+msgid "Released, remaining, decayed and exported mass (kg)."
+msgstr "Масса выброса, остаток в области расчёта, масса распавшегося вещества и масса, ушедшая за пределы области (кг)."
+
+msgid "Time step (seconds), number of steps, and total and river cell counts."
+msgstr "Шаг по времени (с), число шагов, общее число ячеек и число речных ячеек."
+
+msgid "Return river concentrations and basin rasters (mg/L) for a requested hour."
+msgstr "Вернуть концентрации в речных ячейках и растры концентраций в водоёмах (мг/л) на запрошенный момент времени."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`dict\\`\\\\ \\\\\\[\\:py\\:class\\:\\`int\\`\\, \\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\]\\]`"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`dict\\`\\\\ \\\\\\[\\:py\\:class\\:\\`int\\`\\, \\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\]\\]`"
+
+msgid "Spill rasters for one open water body."
+msgstr "Растры разлива для одного водоёма открытой воды."
+
+msgid "Peak concentration (mg/L)."
+msgstr "Максимальная концентрация (мг/л)."
+
+msgid "First threshold crossing (hours), with NaN where it was never reached."
+msgstr "Время первого достижения порога (ч). Если порог не достигнут, значение равно NaN."
+
+msgid "Depth-averaged eastward current (m/s)."
+msgstr "Восточная составляющая скорости течения, осреднённая по глубине (м/с)."
+
+msgid "Depth-averaged northward current (m/s)."
+msgstr "Северная составляющая скорости течения, осреднённая по глубине (м/с)."
+
+msgid "References"
+msgstr "Литература"
+
+msgid "Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J., and Brooks, N. H. (1979). `Mixing in Inland and Coastal Waters <https://doi.org/10.1016/C2009-0-22051-4>`__. Academic Press."
+msgstr "Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J., and Brooks, N. H. (1979). `Mixing in Inland and Coastal Waters <https://doi.org/10.1016/C2009-0-22051-4>`__. Academic Press."
+
+msgid "Lawrence, G. A., Ashley, K. I., Yonemitsu, N., and Ellis, J. R. (1995). `Natural dispersion in a small lake <https://doi.org/10.4319/lo.1995.40.8.1519>`__. Limnology and Oceanography, 40(8), 1519–1526."
+msgstr "Lawrence, G. A., Ashley, K. I., Yonemitsu, N., and Ellis, J. R. (1995). `Natural dispersion in a small lake <https://doi.org/10.4319/lo.1995.40.8.1519>`__. Limnology and Oceanography, 40(8), 1519–1526."
+

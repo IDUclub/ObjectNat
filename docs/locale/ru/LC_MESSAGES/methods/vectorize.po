@@ -1,0 +1,145 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-25 10:05+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Raster contours, bands, class polygons, slope and aspect in Python"
+msgstr "Изолинии, полосы значений, полигоны классов, уклон и экспозиция склонов в Python"
+
+msgid "Trace isolines and value bands from a raster or scattered points, turn raster classes into exact cell outlines, and calculate terrain slope and downhill aspect."
+msgstr "Построение изолиний и полос значений по растру или отдельным точкам, выделение классов по контурам ячеек и расчёт крутизны и экспозиции склонов."
+
+msgid "Raster vectorization and terrain"
+msgstr "Векторизация растров и анализ рельефа"
+
+msgid "Use :func:`~objectnat.get_isolines` for lines of equal elevation, noise level or another continuous value. Use :func:`~objectnat.get_isopolygons` to map ranges of the same values as filled bands. Use :func:`~objectnat.get_class_polygons` for cell outlines of classes such as land cover. :func:`~objectnat.get_slope_aspect` gives the steepness and downhill direction of terrain."
+msgstr "Функция :func:`~objectnat.get_isolines` строит линии равной высоты, уровня шума или другого непрерывного показателя. Функция :func:`~objectnat.get_isopolygons` отображает интервалы значений в виде полигонов. Функция :func:`~objectnat.get_class_polygons` обводит ячейки каждого класса, например типа земного покрова. Функция :func:`~objectnat.get_slope_aspect` определяет крутизну склона и направление спуска."
+
+msgid "Example"
+msgstr "Пример"
+
+msgid "How it works"
+msgstr "Как это работает"
+
+msgid "Values sit at cell centres. Marching squares interpolates each crossing along an edge between centres. In a saddle, the mean of the four values decides which corners the lines separate. At the raster edge, values extend half a cell. Next to missing cells, interpolation is limited to the footprint of valid cells. Boundary edges close polygons and are omitted from isolines."
+msgstr "Значения заданы в центрах ячеек. Алгоритм марширующих квадратов интерполирует положения точек пересечения на отрезках между центрами. В седловых конфигурациях среднее из четырёх значений определяет, какие углы разделяют линии. По краю растра значения продлеваются на половину ячейки. Рядом с пропусками интерполяция ограничена границами ячеек с данными. Рёбра по границе области замыкают полигоны, а в изолинии не включаются."
+
+msgid "A band covers values greater than or equal to its lower bound and below its upper bound. Each band is the area at or above the lower bound minus the area at or above the upper bound. With explicit levels, the first and last bands extend to negative and positive infinity. With a step, the bounds follow ``base + k * step`` and span the range of the data. A constant surface belongs to one band and has no isolines."
+msgstr "В полосу входят значения от нижней границы включительно до верхней границы исключительно. Полоса получается вычитанием области на уровне верхней границы и выше из области на уровне нижней границы и выше. При явном задании уровней первая полоса начинается на минус бесконечности, а последняя заканчивается на плюс бесконечности. При задании шага границы имеют вид ``base + k * step`` и охватывают весь диапазон данных. Растр с постоянным значением образует одну полосу без изолиний."
+
+msgid "Class polygons follow the cell edges. The cells of one class can form several separate polygons. Missing cells leave holes or gaps. A polygon mask can clip any vector result. The minimum length or area applies to each remaining part."
+msgstr "Полигоны классов проходят по границам ячеек. Ячейки одного класса могут образовывать несколько отдельных полигонов. Пропущенные ячейки оставляют отверстия или разрывы. Полигональной маской можно обрезать любой векторный результат. Минимальная длина или площадь применяется к каждой оставшейся части."
+
+msgid "Slope and aspect use Horn's 3×3 weighted differences with one-sided differences where needed. Weights are adjusted for missing neighbours. Elevations are in metres, slope is measured from horizontal and aspect is clockwise from grid north. Flat cells have no aspect."
+msgstr "Крутизна и экспозиция рассчитываются по взвешенным разностям Хорна в окне 3×3. При необходимости используются односторонние разности. При пропусках веса соседних ячеек пересчитываются. Высоты заданы в метрах. Крутизна отсчитывается от горизонтали, а экспозиция — по часовой стрелке от севера координатной сетки. На ровных участках экспозиция не определена."
+
+msgid "Inputs and limitations"
+msgstr "Входные данные и ограничения"
+
+msgid "Raster cells can be rectangular and the transform must have no rotation or shear."
+msgstr "Ячейки растра могут быть прямоугольными. Поворот и перекос координатной сетки не поддерживаются."
+
+msgid "Point GeoDataFrames with grid metadata are passed through :func:`~objectnat.rasterize`. For scattered points, contours and bands are interpolated on Delaunay triangles over the convex hull of finite observations. Class polygons need a regular grid."
+msgstr "Для точечного GeoDataFrame с метаданными сетки используется :func:`~objectnat.rasterize`. Для нерегулярно расположенных точек изолинии и полосы интерполируются по треугольникам Делоне внутри выпуклой оболочки точек с конечными значениями. Для полигонов классов нужна регулярная сетка."
+
+msgid "Gaussian smoothing changes the raster values before tracing and keeps missing cells missing. It is available only on a regular grid."
+msgstr "Гауссово сглаживание применяется к значениям перед построением геометрии. Ячейки с пропусками остаются пустыми. Сглаживание доступно для регулярной сетки."
+
+msgid "Vector results use the CRS of the input. Length and area thresholds use its units. For slope and aspect, use a projected CRS."
+msgstr "Векторные результаты возвращаются в системе координат исходных данных. Пороги длины и площади задаются в единицах этой системы. Для крутизны и экспозиции нужна проекционная система координат."
+
+msgid "API"
+msgstr "API"
+
+msgid "Trace lines of equal value from a raster or scattered points."
+msgstr "Строит линии равных значений по растру или нерегулярно расположенным точкам."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Raster, ``(values, transform, crs)`` tuple or point GeoDataFrame."
+msgstr "Растр, кортеж ``(values, transform, crs)`` или точечный GeoDataFrame."
+
+msgid "Numeric value column for point input."
+msgstr "Имя числового столбца для точечных данных."
+
+msgid "Finite values to trace. Pass either ``levels`` or ``step``."
+msgstr "Конечные значения, по которым строятся линии. Укажите либо ``levels``, либо ``step``."
+
+msgid "Positive interval between levels of the form ``base + k * step``."
+msgstr "Положительный шаг между уровнями вида ``base + k * step``."
+
+msgid "Reference value for equally spaced levels."
+msgstr "Начальное значение для задания уровней с равным шагом."
+
+msgid "Gaussian sigma in cells for raster values. Zero skips smoothing."
+msgstr "Стандартное отклонение гауссова фильтра в ячейках растра. Ноль отключает сглаживание."
+
+msgid "Minimum length of each line after clipping, in CRS units."
+msgstr "Минимальная длина каждой линии после обрезки в единицах системы координат."
+
+msgid "Polygon GeoDataFrame or GeoSeries to clip the lines to."
+msgstr "Полигональный GeoDataFrame или GeoSeries для обрезки линий."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "GeoDataFrame with ``level`` and ``geometry``, one line or multiline per non-empty level."
+msgstr "GeoDataFrame со столбцами ``level`` и ``geometry``. Для каждого непустого уровня возвращается линия или мультилиния."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Make polygon bands for intervals of a continuous surface."
+msgstr "Строит полигоны для интервалов значений непрерывной поверхности."
+
+msgid "Finite band boundaries. Outer bands extend to infinity."
+msgstr "Конечные границы полос. Крайние полосы простираются до бесконечности."
+
+msgid "Positive band width. Pass either ``levels`` or ``step``."
+msgstr "Положительная ширина полосы. Укажите либо ``levels``, либо ``step``."
+
+msgid "Reference value for boundaries of the form ``base + k * step``."
+msgstr "Начальное значение для границ вида ``base + k * step``."
+
+msgid "Minimum area of each polygon after clipping, in squared CRS units."
+msgstr "Минимальная площадь каждого полигона после обрезки в квадратных единицах системы координат."
+
+msgid "Polygon GeoDataFrame or GeoSeries to clip the polygons to."
+msgstr "Полигональный GeoDataFrame или GeoSeries для обрезки полигонов."
+
+msgid "GeoDataFrame with ``lower``, ``upper`` and ``geometry``, one polygon or multipolygon per non-empty band. Each band includes its lower value and excludes its upper value."
+msgstr "GeoDataFrame со столбцами ``lower``, ``upper`` и ``geometry``. Для каждой непустой полосы возвращается полигон или мультиполигон. Нижняя граница полосы включается, верхняя исключается."
+
+msgid "Trace the exact cell outlines of raster classes."
+msgstr "Обводит классы растра точно по границам ячеек."
+
+msgid "Raster, ``(values, transform, crs)`` tuple or point GeoDataFrame with grid metadata."
+msgstr "Растр, кортеж ``(values, transform, crs)`` или точечный GeoDataFrame с метаданными сетки."
+
+msgid "Class column for point input. Missing classes are skipped."
+msgstr "Имя столбца классов для точечных данных. Пропуски в классах исключаются."
+
+msgid "GeoDataFrame with ``value`` and ``geometry``, one polygon or multipolygon per class."
+msgstr "GeoDataFrame со столбцами ``value`` и ``geometry``. Для каждого класса возвращается полигон или мультиполигон."
+
+msgid "Calculate terrain slope and downhill aspect in degrees."
+msgstr "Вычисляет крутизну склона и направление спуска в градусах."
+
+msgid "Raster or ``(values, transform, crs)`` tuple with elevations in metres and a projected CRS."
+msgstr "Растр или ``(values, transform, crs)`` с высотами в метрах и проекционной системой координат."
+
+msgid "Two rasters with the input grid. Slope is measured from horizontal. Aspect is clockwise from grid north and is NaN on flat ground. Both outputs are NaN where elevation is missing."
+msgstr "Два растра на исходной сетке. Крутизна отсчитывается от горизонтали, экспозиция — по часовой стрелке от севера координатной сетки. Для ровных ячеек экспозиция равна NaN. В ячейках без высоты оба результата равны NaN."
+

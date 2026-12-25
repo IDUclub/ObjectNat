@@ -150,9 +150,21 @@ Object-oriented Network Analysis Tools
 озеленение с шумом транспорта на уровне улицы, а ``get_housing_environment`` и ``get_problem_areas`` находят жильё в
 плохом окружении и причину.
 
+**Водная сеть и разливы** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/water.html>`__).
+``get_water_network`` оценивает расход рек по карте водотоков и величине стока. ``simulate_spill`` показывает время
+подхода загрязнения и максимальные концентрации в реках, озёрах и прибрежных водах.
+
+**Загрязнение воздуха** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/air.html>`__).
+``get_road_emissions`` оценивает выхлоп по трафику. ``simulate_air_pollution`` строит карту его средней концентрации по
+почасовой погоде с учётом улиц между домами, а ``to_no2`` делит оксиды азота на NO2 и NO.
+
 **Растры.** Результаты на регулярной сетке (приёмники инсоляции и шума, ячейки охвата видимости, поля изовист из
 ``get_isovist_grid``) превращаются в растры функцией ``rasterize``: ``Raster`` можно нарисовать в matplotlib,
 записать в GeoTIFF или показать на веб-карте folium методом ``explore``.
+
+**Векторизация растров и анализ рельефа** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/vectorize.html>`__).
+``get_isolines`` строит изолинии, ``get_isopolygons`` выделяет полосы значений, а ``get_class_polygons`` обводит
+классы по границам ячеек. ``get_slope_aspect`` вычисляет крутизну и направление склона по растру высот.
 
 **Прямой скелет** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/skeleton.html>`__).
 ``get_straight_skeleton`` строит осевые линии полигонов с расстоянием до границы (половиной местной ширины полигона

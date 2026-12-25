@@ -14,7 +14,10 @@
     methods/noise
     methods/insolation
     methods/ecology
+    methods/water
+    methods/air
     methods/rasters
+    methods/vectorize
     methods/skeleton
     methods/examples/index
     upgrading
@@ -101,9 +104,19 @@ computed, the algorithm, the parameters and outputs with units, an example figur
        in poor surroundings
      - :func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`,
        :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`
+   * - :doc:`methods/water`
+     - River discharge, spill arrival times and peak concentrations in rivers, lakes and coastal waters
+     - :func:`~objectnat.get_water_network`, :func:`~objectnat.simulate_spill`
+   * - :doc:`methods/air`
+     - Mean air pollution from traffic and chimneys, with weather, street canyons and NO2 chemistry
+     - :func:`~objectnat.get_road_emissions`, :func:`~objectnat.simulate_air_pollution`
    * - :doc:`methods/rasters`
      - Grid results as rasters: matplotlib plots, GeoTIFF files, folium web-map overlays
      - :func:`~objectnat.rasterize`, :class:`~objectnat.Raster`
+   * - :doc:`methods/vectorize`
+     - Contour lines, value bands, class outlines, slope and aspect
+     - :func:`~objectnat.get_isolines`, :func:`~objectnat.get_isopolygons`, :func:`~objectnat.get_class_polygons`,
+       :func:`~objectnat.get_slope_aspect`
    * - :doc:`methods/skeleton`
      - Straight skeleton of polygons: centre lines with the local width, faces of hipped roofs
      - :func:`~objectnat.get_straight_skeleton`

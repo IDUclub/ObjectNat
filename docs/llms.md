@@ -37,8 +37,16 @@ Notes for writing code:
 | Ecological network of a region, city or district: green cores, corridors and their breaks | `get_ecological_network`, `EcologicalNetwork`, `NetworkScale` |
 | Greenery in view against traffic noise at street level | `get_environment_field`, `EnvironmentField` |
 | Housing in poor surroundings, by home and by district, with the cause | `get_housing_environment`, `get_problem_areas` |
+| River discharge, width, depth and speed from mapped waterways, runoff and optional gauges | `get_water_network`, `WaterNetwork` |
+| Spill arrival times, peak concentrations and mass balance in rivers, lakes and coastal waters | `simulate_spill`, `SpillResult`, `OpenWaterSpill` |
+| Emissions of roads from traffic counts or OpenStreetMap road classes | `get_road_emissions` |
+| Mean air pollution (NO2, NOx or any emitted substance) from roads and chimneys, with street canyons | `simulate_air_pollution`, `AirPollution` |
 | Sample data to try any function: buildings, schools, trees, a street and transit graph | `load_example` |
 | Grid result to GeoTIFF, matplotlib or a web map | `rasterize`, `Raster` |
+| Contour lines of a raster or scattered measurements | `get_isolines` |
+| Filled bands of raster or scattered values | `get_isopolygons` |
+| Exact cell outlines by raster class | `get_class_polygons` |
+| Terrain slope and downhill aspect | `get_slope_aspect` |
 | Centre lines and widths of street polygons, hipped roofs | `get_straight_skeleton` |
 
 ## Methods

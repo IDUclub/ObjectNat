@@ -119,6 +119,12 @@ objectnat/
       network.py     — land cover masks, resistance, assembly of the network
       _elements.py, _axes.py, _routes.py, _grid.py — cores and nodes, axes along water, corridors, raster helpers
       environment.py — greenery in view against noise in 5 km tiles, homes and problem areas
+    water/           — get_water_network (river discharge and hydraulics), simulate_spill (rivers and open water)
+      network.py     — WaterNetwork from mapped waterways, polygons, runoff and optional gauges
+      spill.py       — SpillResult and OpenWaterSpill: concentrations, arrival times, snapshots and mass balance
+    air/             — get_road_emissions (traffic to exhaust), simulate_air_pollution (mean concentration on a grid)
+      pollution.py   — AirPollution, sources on two grids, extra concentration in streets between buildings
+      _weather.py, _dispersion.py, _chemistry.py — hourly turbulence, mean plume by direction and distance, NO2
     visibility/      — get_visibility (exact visibility polygons, isovist metrics), get_isovist_grid
                        (isovist metrics on a grid), get_viewshed / get_viewshed_catchment (2.5D: lines of sight
                        over building heights and terrain), visibility catchment
@@ -131,6 +137,7 @@ objectnat/
       raster.py      — Raster (values, transform, crs) and rasterize: grid points of insolation, noise, catchment
                        and isovist grids to rasters (matplotlib, GeoTIFF, folium); grid methods record their grid
                        in attrs; noise takes output="zones" | "receivers" | "both"
+      vectorize.py   — isolines, value bands, class polygons and Horn slope and aspect
 rust/                — Rust crate compiled by maturin into the extension `objectnat._rust` (PyO3, abi3)
   src/visibility.rs  — exact batch visibility polygons (grid index, critical directions, rayon)
   src/provision.rs   — gravity-probabilistic provision allocation on sparse OD entries (rayon)
@@ -139,11 +146,14 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/straight_skeleton/ — vendored straight skeleton (MIT)
   src/skeleton.rs    — straight skeletons of many polygons in parallel, flattened for numpy (rayon)
   src/grid.rs        — classifies points against polygons and flags uncertain results for GEOS
+  src/contours.rs    — marching squares and triangles, with contour and ring tracing (rayon)
   src/raster.rs      — distance masks and straight paths with a price of turns for the ecological network
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
   src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
                        (Maekawa / ISO 9613-2), energy sum (rayon)
   src/echoes.rs      — reflections for noise.rs: chains of up to `reflection_n` walls near the source or the receiver
+  src/water.rs       — river width measurements, open-water currents and conservative spill transport
+  src/air.rs         — vertical spread of plumes, kernels around a source, buildings along streets
   src/buffers.rs     — point buffers that lie inside a bigger neighbour's polygon (k-d tree), dropped before unions
   src/lib.rs         — Python bindings (`visibility_polygons`, `provision_allocate`, `noise_grid_energy`)
 ```

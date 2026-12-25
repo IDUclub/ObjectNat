@@ -1,0 +1,263 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-25 10:07+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Air pollution map of a city from traffic and weather in Python"
+msgstr "Карта загрязнения воздуха города по трафику и погоде на Python"
+
+msgid "Map annual mean NO2 and other pollutants from road traffic and chimneys with GeoPandas: hourly weather, street canyons between buildings, ozone chemistry."
+msgstr "Карты среднегодового NO2 и других веществ от автомобилей и труб с GeoPandas: почасовая погода, улицы между домами, реакции с озоном."
+
+msgid "Air pollution"
+msgstr "Загрязнение воздуха"
+
+msgid "How much of the exhaust of roads and chimneys do people breathe, on average over a year? :func:`objectnat.get_road_emissions` turns traffic into emissions. :func:`objectnat.simulate_air_pollution` spreads them with hourly weather and adds what stays between buildings. The result gives rasters of the concentration, and :meth:`objectnat.AirPollution.to_no2` splits nitrogen oxides into NO2 and NO."
+msgstr "Сколько выхлопа дорог и труб достаётся людям в среднем за год? :func:`objectnat.get_road_emissions` переводит трафик в выбросы. :func:`objectnat.simulate_air_pollution` рассеивает их по почасовой погоде и добавляет то, что застаивается между домами. Результат содержит растры концентрации, а :meth:`objectnat.AirPollution.to_no2` делит оксиды азота на NO2 и NO."
+
+msgid "Example"
+msgstr "Пример"
+
+msgid "One street with buildings on both sides and two days of made-up weather. Take a whole year for real maps."
+msgstr "Одна улица с домами по обеим сторонам и двое суток придуманной погоды. Для настоящих карт берите целый год."
+
+msgid "How it works"
+msgstr "Как это работает"
+
+msgid "**Emissions.** Vehicles a day times what a light and a heavy vehicle emit per kilometre. If there are no counts, typical traffic of the OpenStreetMap road class is taken. Any other substance works too: put its emission in the ``emission`` column."
+msgstr "**Выбросы.** Число машин в сутки умножается на то, что легковая и тяжёлая машина выбрасывают на километр. Если подсчётов нет, берётся типичный трафик класса дороги OpenStreetMap. Подойдёт и любое другое вещество: укажите его выброс в столбце ``emission``."
+
+#, python-format
+msgid "**Weather.** Wind, sunlight, clouds and temperature give the friction velocity \\ :math:`u_*` and the Obukhov length \\ :math:`L` of every hour [Holtslag1983]_. The wind is carried from open country to 60 m and back down to the rough surface of the city. Cities cool little at night, so the calm layer over them is weaker: the night cooling is taken as 10% of that in open country, which fits hourly measurements in Berlin."
+msgstr "**Погода.** По ветру, солнцу, облакам и температуре для каждого часа находятся динамическая скорость \\ :math:`u_*` и масштаб Обухова \\ :math:`L` [Holtslag1983]_. Ветер пересчитывается с открытой местности на высоту 60 м и обратно вниз, к шероховатой поверхности города. Города ночью остывают слабо, поэтому застойный слой над ними слабее: ночное охлаждение принято равным 10% от охлаждения на открытой местности, это согласуется с почасовыми измерениями в Берлине."
+
+msgid "**Spread.** The spread with height is solved numerically for each class of stability and mixing height:"
+msgstr "**Рассеивание.** Распространение по высоте решается численно для каждого класса устойчивости и высоты слоя перемешивания:"
+
+#, python-brace-format
+msgid "u(z) \\frac{\\partial C}{\\partial x} = \\frac{\\partial}{\\partial z} \\left( K(z) \\frac{\\partial C}{\\partial z} \\right)"
+msgstr "u(z) \\frac{\\partial C}{\\partial x} = \\frac{\\partial}{\\partial z} \\left( K(z) \\frac{\\partial C}{\\partial z} \\right)"
+
+msgid "Here \\ :math:`u(z)` is the wind profile and \\ :math:`K(z)` the diffusivity, which falls to zero at the mixing height. Exhaust starts mixed up to 5 m. Sideways the plume widens with gusts and convection, and in a weak wind it meanders in all directions. All hours are averaged into one map around a source, and that map is applied to every source."
+msgstr "Здесь \\ :math:`u(z)` – профиль ветра, а \\ :math:`K(z)` – коэффициент турбулентной диффузии, который падает до нуля на высоте слоя перемешивания. Выхлоп с самого начала перемешан до 5 м. Вбок струя расширяется от порывов и конвекции, а при слабом ветре блуждает во все стороны. Все часы усредняются в одну карту вокруг источника, и эта карта применяется к каждому источнику."
+
+msgid "**Streets.** Where buildings stand on both sides within 40 m of a road, the exhaust of the street leaves only through the roof level, as in the SIRANE model [Soulhac2011]_, and with the wind along the street to the next crossing:"
+msgstr "**Улицы.** Там, где дома стоят с обеих сторон не дальше 40 м от дороги, выхлоп уходит с улицы только через уровень крыш, как в модели SIRANE [Soulhac2011]_, и с ветром вдоль улицы до ближайшего перекрёстка:"
+
+#, python-brace-format
+msgid "\\Delta C = \\frac{q}{W \\left( 0.29\\,u_* + 1.28\\,u_* H / 100 \\right)}"
+msgstr "\\Delta C = \\frac{q}{W \\left( 0.29\\,u_* + 1.28\\,u_* H / 100 \\right)}"
+
+# | msgid "Here \\ :math:`q` is the emission per metre of all roads between
+# the
+# | buildings, \\ :math:`W` is the street width and \\ :math:`H` is the mean
+# | height of the buildings, in metres. Where a side has gaps, the result is
+# | multiplied by its built share."
+# | multiplied by its built share. Where a side has gaps, the result is
+# | msgid "Here \\ :math:`q` is the emission per metre of all roads between
+# the
+msgid "Here \\ :math:`q` is the emission per metre of all roads between the buildings, \\ :math:`W` is the street width and \\ :math:`H` is the mean height of the buildings, in metres. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share."
+msgstr "Здесь \\ :math:`q` – выброс всех дорог между домами на метр улицы, \\ :math:`W` – ширина улицы, \\ :math:`H` – средняя высота домов, в метрах. Если на одной стороне есть разрывы, результат умножается на долю её застройки."
+
+msgid "**NO2.** Exhaust is mostly NO. It turns into NO2 with ozone, and sunlight reverses it. The reaction gets the mean time since the exhaust was emitted [During2011]_ and the ozone, sunlight and dilution of every hour, because calm hours use up the ozone. The photolysis rate follows [Trebs2009]_."
+msgstr "**NO2.** Выхлоп состоит в основном из NO. С озоном он превращается в NO2, а солнечный свет идёт в обратную сторону. В расчёт реакции входят среднее время с момента выброса [During2011]_ и озон, солнце и разбавление каждого часа, потому что в тихие часы озон заканчивается. Скорость фотолиза взята из [Trebs2009]_."
+
+msgid "Checks"
+msgstr "Проверки"
+
+#, python-format
+msgid "In the Prairie Grass field experiment of 1956 [Barad1958]_ the calculated concentrations are 3.5% lower on average, and 93% of them are within a factor of two. One constant, the turbulent Schmidt number of 0.8, was chosen on these data."
+msgstr "В полевом опыте Prairie Grass 1956 года [Barad1958]_ расчётные концентрации в среднем на 3,5% ниже измеренных, и 93% из них отличаются не больше чем в два раза. По этим данным выбрана одна постоянная – турбулентное число Шмидта 0,8."
+
+msgid "In Berlin in 2023, with counted traffic and 18 stations, NO2 differs from the measured annual mean by 4.2 µg/m³ (root mean square) with a correlation of 0.89. It is 12% too low on average. The night cooling and the street formula were chosen with these stations, so this is not an independent check."
+msgstr "В Берлине в 2023 году, с подсчитанным трафиком и 18 станциями, NO2 отличается от измеренного среднегодового на 4,2 мкг/м³ (среднеквадратично), корреляция 0,89. В среднем он занижен на 12%. Ночное охлаждение и формула для улиц выбраны по этим же станциям, поэтому это не независимая проверка."
+
+msgid "In Saint Petersburg in 2020, with traffic by road class scaled to official totals, the correlation over 23 stations is 0.76, but the level of NO2 is 38% too low. NO is more than four times too low."
+msgstr "В Санкт-Петербурге в 2020 году, с трафиком по классам дорог, приведённым к официальным суммам, корреляция по 23 станциям 0,76, но уровень NO2 занижен на 38%. NO занижен более чем в четыре раза."
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "Emissions are the largest source of error. Traffic by road class shows where the busy roads are, not the level: compare the total with an inventory. Heating, railways, ships and building sites are missing unless you add them as sources."
+msgstr "Главный источник ошибок – выбросы. Трафик по классу дороги показывает, где дороги загружены, но не уровень: сравните сумму с официальными данными. Отопления, железных дорог, судов и строек нет, пока вы не добавите их как источники."
+
+msgid "The result is the mean of the whole period. Short peaks, single days and accidents need other models."
+msgstr "Результат – среднее за весь период. Для коротких пиков, отдельных дней и аварий нужны другие модели."
+
+msgid "The ground is flat and buildings do not steer the wind. Yards get the concentration of the surroundings."
+msgstr "Земля считается плоской, дома не направляют ветер. Во дворах концентрация такая же, как вокруг квартала."
+
+msgid "Particles of tyres, brakes and road dust are not in the emission factors."
+msgstr "Частиц от шин, тормозов и дорожной пыли в коэффициентах выбросов нет."
+
+msgid "Next to a road the result depends on the cell: a 20 m cell blurs the first 40 m."
+msgstr "У самой дороги результат зависит от ячейки: ячейка 20 м размывает первые 40 м."
+
+msgid "This is not a regulatory calculation and does not replace one."
+msgstr "Это не нормативный расчёт, и он его не заменяет."
+
+msgid "API"
+msgstr "API"
+
+msgid "Estimate the emission of every road from its traffic."
+msgstr "Оценить выбросы каждой дороги по трафику."
+
+msgid "The emission is the number of vehicles a day times what one vehicle emits per kilometre. Give counted or modelled traffic in ``vehicles_column``. Without it, typical traffic of the OpenStreetMap road class is assumed: it shows where the busy roads are, but the level may be wrong by a factor of 2-3 (in Berlin the sum came out 2.7 times too high), so scale the result to a known total of the city if there is one."
+msgstr "Выброс равен числу машин в сутки, умноженному на выброс одной машины на километр. Подсчитанный или смоделированный трафик передайте в ``vehicles_column``. Без него берётся типичный трафик класса дороги OpenStreetMap: он показывает, где дороги загружены, но уровень может отличаться в 2-3 раза (в Берлине сумма вышла завышенной в 2,7 раза), поэтому приведите результат к известной сумме по городу, если она есть."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Road lines."
+msgstr "Линии дорог."
+
+msgid "Column with vehicles a day (all of them), in the direction or directions the line stands for. Roads without a value get the typical traffic of their class."
+msgstr "Столбец с числом всех машин в сутки в том направлении или направлениях, которые обозначает линия. Дороги без значения получают типичный трафик своего класса."
+
+#, python-format
+msgid "Column with heavy vehicles (over 3.5 t, buses) a day. Default: 12% on motorways, 10% on trunk roads, 5% on others."
+msgstr "Столбец с числом тяжёлых машин (тяжелее 3,5 т, автобусы) в сутки. По умолчанию: 12% на автомагистралях, 10% на дорогах класса trunk, 5% на остальных."
+
+msgid "Column with the OpenStreetMap ``highway`` class."
+msgstr "Столбец с классом ``highway`` из OpenStreetMap."
+
+msgid "Vehicles a day by road class, instead of the built-in values. Classes it does not have get none."
+msgstr "Число машин в сутки по классам дорог вместо встроенных значений. Классы, которых в нём нет, остаются без машин."
+
+msgid "Emission of one light and one heavy vehicle, g/km. Defaults are round values of nitrogen oxides (as NO2) for a European fleet of the early 2020s."
+msgstr "Выброс одной лёгкой и одной тяжёлой машины, г/км. По умолчанию – округлённые значения оксидов азота (в пересчёте на NO2) для европейского парка начала 2020-х годов."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+
+msgid "Returns"
+msgstr "Результат"
+
+msgid "Copy of ``roads`` with the columns ``vehicles`` (a day) and ``emission`` (kg per km of road a day). Roads in tunnels (column ``tunnel``) emit nothing: their exhaust leaves at the portals."
+msgstr "Копия ``roads`` со столбцами ``vehicles`` (в сутки) и ``emission`` (кг на км дороги в сутки). Дороги в тоннелях (столбец ``tunnel``) ничего не выбрасывают: их выхлоп выходит у порталов."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Mean concentration of an emitted substance near the ground, for example nitrogen oxides from traffic in a year."
+msgstr "Средняя концентрация выброшенного вещества у земли, например оксидов азота от транспорта за год."
+
+msgid "Every hour of the weather gives the turbulence over the city (friction velocity, stability, mixing height). The spread of the pollution with height follows from the wind and diffusivity profiles of that hour, solved numerically; sideways the plume widens with gusts, and in a weak wind it spreads in all directions. The hours add up to one map around a source, which is applied to all sources. Between buildings the exhaust stays longer: the street gets an extra concentration that depends on its width, the heights of the buildings and the emission."
+msgstr "Каждый час погоды даёт турбулентность над городом (динамическую скорость, устойчивость, высоту слоя перемешивания). Распространение загрязнения по высоте следует из профилей ветра и диффузии этого часа и решается численно; вбок струя расширяется от порывов, а при слабом ветре расходится во все стороны. Часы складываются в одну карту вокруг источника, которая применяется ко всем источникам. Между домами выхлоп держится дольше: улица получает добавку, которая зависит от её ширины, высоты домов и выброса."
+
+msgid "Roads (lines) and other sources (points, polygons) with their emission."
+msgstr "Дороги (линии) и другие источники (точки, полигоны) с их выбросами."
+
+msgid "Hourly weather, usually of a whole year, with a ``DatetimeIndex`` (UTC if it has no time zone) and the columns ``wind_speed`` (m/s at 10 m over open country), ``wind_direction`` (degrees, where it blows from), ``temperature`` (°C), ``radiation`` (solar, W/m²), ``cloud_cover`` (%) and ``mixing_height`` (m). Weather reanalyses such as ERA5 have all of them."
+msgstr "Почасовая погода, обычно за целый год, с ``DatetimeIndex`` (UTC, если часовой пояс не указан) и столбцами ``wind_speed`` (м/с на высоте 10 м над открытой местностью), ``wind_direction`` (градусы, откуда дует), ``temperature`` (°C), ``radiation`` (солнечная, Вт/м²), ``cloud_cover`` (%) и ``mixing_height`` (м). Всё это есть в реанализах погоды, например ERA5."
+
+msgid "Building polygons. With them the pollution trapped in streets is added."
+msgstr "Полигоны зданий. С ними добавляется загрязнение, застрявшее на улицах."
+
+msgid "Where to calculate. Default: the bounding box of the sources. Include the sources around the territory too, up to ``radius``."
+msgstr "Где считать. По умолчанию – прямоугольник вокруг источников. Передавайте и источники вокруг территории, до расстояния ``radius``."
+
+msgid "Column with the emission: kg per km of line a day for lines, kg a day for points and polygons."
+msgstr "Столбец с выбросом: кг на км линии в сутки для линий, кг в сутки для точек и полигонов."
+
+msgid "Column with the height of points and polygons at which the pollution is released, m, with the rise of the hot plume. Without it, and for lines, it is mixed up to 5 m."
+msgstr "Столбец с высотой, на которой точки и полигоны выпускают загрязнение, м, вместе с подъёмом горячей струи. Без него, как и у линий, выброс перемешан до 5 м."
+
+msgid "Concentration outside the city, µg/m³, added everywhere."
+msgstr "Концентрация за городом, мкг/м³, добавляется везде."
+
+msgid "Cell of the result, m. Use 5-10 m for streets, 20-50 m for a whole city."
+msgstr "Ячейка результата, м. Для улиц берите 5-10 м, для целого города 20-50 м."
+
+msgid "Sources farther than this from a place do not count, m."
+msgstr "Источники дальше этого расстояния от места не учитываются, м."
+
+msgid "24 numbers, the relative emission of lines by hour of local solar time, or ``\"constant\"``. Default: typical city traffic. Points and polygons always emit evenly."
+msgstr "24 числа – относительный выброс линий по часам местного солнечного времени, или ``\"constant\"``. По умолчанию – обычный городской трафик. Точки и полигоны всегда выбрасывают равномерно."
+
+msgid "Heights of buildings, as in :func:`simulate_noise_grid`. Without any heights 12 m is taken."
+msgstr "Высоты зданий, как в :func:`simulate_noise_grid`. Если высот нет совсем, берётся 12 м."
+
+msgid "Roughness of the city, m: about 0.5 for low housing, 1 for a city, 2 for high-rise districts."
+msgstr "Шероховатость города, м: около 0,5 для низкой застройки, 1 для города, 2 для высотных районов."
+
+msgid "Height above the ground, m."
+msgstr "Высота над землёй, м."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.air.pollution.AirPollution\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.air.pollution.AirPollution\\``"
+
+msgid ":class:`AirPollution`. Its rasters are in a local metric CRS."
+msgstr ":class:`AirPollution`. Его растры – в местной метрической системе координат."
+
+msgid "Notes"
+msgstr "Примечания"
+
+msgid "The buildings do not steer the wind, yards are as polluted as the air around the block, and the ground is flat. The result is a mean of the whole period, not a peak. Check the emissions first: they are usually the largest source of error."
+msgstr "Дома не направляют ветер, дворы загрязнены так же, как воздух вокруг квартала, земля плоская. Результат – среднее за весь период, а не пик. Сначала проверьте выбросы: обычно ошибка больше всего из-за них."
+
+msgid "Mean air pollution of the period covered by the weather."
+msgstr "Среднее загрязнение воздуха за период, который охватывает погода."
+
+msgid "Mean concentration with the background, µg/m³, near the ground."
+msgstr "Средняя концентрация вместе с фоном у земли, мкг/м³."
+
+msgid "Mean time since the local pollution was emitted, seconds; ``NaN`` where there is none."
+msgstr "Среднее время с момента выброса местного загрязнения, секунды; ``NaN`` там, где его нет."
+
+msgid "Road pieces between buildings, with ``width`` (m) between the buildings, their mean ``height`` (m) and ``added``, the concentration that builds up in the street on top of the surroundings, µg/m³."
+msgstr "Отрезки дорог между домами: ``width`` (м) – расстояние между домами, ``height`` (м) – их средняя высота, ``added`` – концентрация, которая накапливается на улице сверх окружающей, мкг/м³."
+
+msgid "Background concentration, µg/m³."
+msgstr "Фоновая концентрация, мкг/м³."
+
+msgid "Split nitrogen oxides into NO2 and NO."
+msgstr "Разделить оксиды азота на NO2 и NO."
+
+msgid "Use it when the emissions and the background are nitrogen oxides expressed as NO2. Exhaust is mostly NO, which turns into NO2 as it meets ozone; sunlight turns some of it back. The reaction gets the time in ``age`` and every hour its own dilution, so NO remains near the roads and in calm hours. The background is taken as NO2 only."
+msgstr "Подходит, когда выбросы и фон – это оксиды азота в пересчёте на NO2. Выхлоп состоит в основном из NO, который при встрече с озоном превращается в NO2; солнечный свет возвращает часть обратно. На реакцию отводится время из ``age``, а у каждого часа своё разбавление, поэтому NO остаётся у дорог и в тихие часы. Фон считается состоящим только из NO2."
+
+msgid "Ozone outside the city, µg/m³: a mean or, better, an hourly series with the index of the weather."
+msgstr "Озон за городом, мкг/м³: среднее или, лучше, почасовой ряд с индексом погоды."
+
+msgid "Share of NO2 in the exhaust."
+msgstr "Доля NO2 в выхлопе."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\, \\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\]`"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\, \\:py\\:class\\:\\`\\~objectnat.methods.utils.raster.Raster\\`\\]`"
+
+msgid "Rasters of mean NO2 and NO, µg/m³."
+msgstr "Растры средних NO2 и NO, мкг/м³."
+
+msgid "References"
+msgstr "Литература"
+
+msgid "Barad, M. L. (ed.) (1958). Project Prairie Grass, a field program in diffusion. Geophysical Research Papers 59. `Data and discussion <https://www.harmo.org/jsirwin/PrairieGrassDiscussion.html>`__."
+msgstr "Barad, M. L. (ed.) (1958). Project Prairie Grass, a field program in diffusion. Geophysical Research Papers 59. `Data and discussion <https://www.harmo.org/jsirwin/PrairieGrassDiscussion.html>`__."
+
+msgid "Düring, I., Bächlin, W., Ketzel, M., Baum, A., Friedrich, U., and Wurzler, S. (2011). `A new simplified NO/NO2 conversion model under consideration of direct NO2-emissions <https://doi.org/10.1127/0941-2948/2011/0491>`__. Meteorologische Zeitschrift, 20(1), 67–73."
+msgstr "Düring, I., Bächlin, W., Ketzel, M., Baum, A., Friedrich, U., and Wurzler, S. (2011). `A new simplified NO/NO2 conversion model under consideration of direct NO2-emissions <https://doi.org/10.1127/0941-2948/2011/0491>`__. Meteorologische Zeitschrift, 20(1), 67–73."
+
+msgid "Holtslag, A. A. M., and van Ulden, A. P. (1983). A simple scheme for daytime estimates of the surface fluxes from routine weather data. Journal of Climate and Applied Meteorology, 22(4), 517–529."
+msgstr "Holtslag, A. A. M., and van Ulden, A. P. (1983). A simple scheme for daytime estimates of the surface fluxes from routine weather data. Journal of Climate and Applied Meteorology, 22(4), 517–529."
+
+msgid "Soulhac, L., Salizzoni, P., Cierco, F.-X., and Perkins, R. (2011). `The model SIRANE for atmospheric urban pollutant dispersion; part I, presentation of the model <https://doi.org/10.1016/j.atmosenv.2011.07.008>`__. Atmospheric Environment, 45(39), 7379–7395."
+msgstr "Soulhac, L., Salizzoni, P., Cierco, F.-X., and Perkins, R. (2011). `The model SIRANE for atmospheric urban pollutant dispersion; part I, presentation of the model <https://doi.org/10.1016/j.atmosenv.2011.07.008>`__. Atmospheric Environment, 45(39), 7379–7395."
+
+msgid "Trebs, I., et al. (2009). `Relationship between the NO2 photolysis frequency and the solar global irradiance <https://doi.org/10.5194/amt-2-725-2009>`__. Atmospheric Measurement Techniques, 2, 725–739."
+msgstr "Trebs, I., et al. (2009). `Relationship between the NO2 photolysis frequency and the solar global irradiance <https://doi.org/10.5194/amt-2-725-2009>`__. Atmospheric Measurement Techniques, 2, 725–739."
+
