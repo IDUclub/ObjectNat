@@ -52,10 +52,10 @@ several route nodes can share one stop location.
 Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2·step), …`` that contains its
 cost, up to ``weight_value_cutoff`` (by default the cost of the farthest reachable node), and build one band per
 interval:
-``geometry_type=None`` uses Voronoi cells around the nodes, ``"radius"`` and ``"ways"`` clip these cells to the
+``geometry_type="voronoi"`` uses Voronoi cells around the nodes, ``"radius"`` and ``"ways"`` clip these cells to the
 residual-radius buffers or to the buffered streets, and ``"separate"`` builds independent buffers per interval.
 With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest
-origin. The column ``dist`` contains the upper bound of the interval.
+origin. The column ``time_min`` or ``length_meter`` contains the upper bound of the interval.
 
 .. _graph-slopes:
 
@@ -70,7 +70,7 @@ model (``apply_grade_speed``: ``"tobler"`` for walking, ``"cycling"``, or a func
 .. code-block:: python
 
    hilly = graph.add_elevation("terrain.tif").apply_grade_speed("tobler", edge_types=["walk"])
-   isochrones = get_graph_isochrones(hilly, gdf_origins=points, weight_value_cutoff=15)
+   isochrones = get_graph_isochrones(hilly, origins=points, weight_value_cutoff=15)
 
 An edge that serves both directions, as the streets of a walking graph do, gets the mean time of the way up and the way
 down. To tell them apart the graph needs one edge per direction. ``weight_type="length_meter"`` ignores slopes.
@@ -80,7 +80,7 @@ Outputs
 
 GeoDataFrames in the CRS of the input origins. :func:`objectnat.get_graph_isochrones` has one row per origin with
 ``source_node`` and the input attributes; :func:`objectnat.get_stepped_graph_isochrones` has one row per band
-and the column ``dist`` (minutes or metres).
+and the column ``time_min`` or ``length_meter``, whichever ``weight_type`` is.
 
 .. autofunction:: objectnat.get_graph_isochrones
 
@@ -103,7 +103,7 @@ Figures
    :width: 100%
 
    Stepped isochrones up to 15 minutes in bands of 3 minutes, ``geometry_type="ways"``, ``"radius"`` and
-   ``"separate"``; ``dist`` is the upper bound of the band. Background: pedestrian streets of the graph and the district boundary.
+   ``"separate"``; ``time_min`` is the upper bound of the band. Background: pedestrian streets of the graph and the district boundary.
 
 Limitations
 -----------
@@ -113,7 +113,8 @@ Limitations
 - The polygon outside the network is an interpolation. ``"radius"`` assumes straight-line movement for at most
   ``off_network_distance`` from the streets; ``"separate"`` assumes it for the whole residual budget and therefore
   overestimates reach across blocks without paths.
-- Origins are snapped to the nearest graph node; the access distance from the origin to that node is not added.
+- Origins are snapped to the nearest graph node; the access distance from the origin to that node is not added. The log
+  warns about origins farther than 500 m from the network.
 
 Example notebook
 ----------------

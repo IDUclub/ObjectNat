@@ -3,7 +3,7 @@ name=ObjectNat
 description=Isochrones, service provision, visibility, noise maps and sunlight hours for cities
 about=Tools of the open-source Python library ObjectNat in the Processing toolbox: isochrones and coverage zones on foot, by car and by public transport, provision of buildings with services of limited capacity, isovists and viewsheds, noise maps, sunlight hours on the ground and on facades, centre lines of polygons.
 	Before the first use run the tool "Install or update ObjectNat": it downloads ObjectNat and its packages from PyPI into a separate folder of the QGIS profile. Packages of QGIS and of other plugins are not changed. Street networks are downloaded from OpenStreetMap.
-version=0.2.0
+version=0.3.0
 qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 author=IDU, ITMO University
@@ -14,7 +14,8 @@ tracker=https://github.com/IDUclub/ObjectNat/issues
 category=Analysis
 icon=icon.svg
 license=GPL-2.0-or-later
-changelog=0.2.0 QGIS 4 (Qt 6).
+changelog=0.3.0 ObjectNat 4: heights may be text with units, such as 15 m.
+	0.2.0 QGIS 4 (Qt 6).
 	0.1.0 First version: accessibility, provision, sunlight, noise, visibility and centre lines.
 tags=accessibility,isochrones,service area,provision,visibility,isovist,viewshed,noise,insolation,sunlight,shadow,urban planning,openstreetmap,public transport
 hasProcessingProvider=yes

@@ -29,8 +29,10 @@ msgstr "Сколько выхлопа дорог и труб достаётся 
 msgid "Example"
 msgstr "Пример"
 
-msgid "One street with buildings on both sides and two days of made-up weather. Take a whole year for real maps."
-msgstr "Одна улица с домами по обеим сторонам и двое суток придуманной погоды. Для настоящих карт берите целый год."
+# | msgid "One street with buildings on both sides and two days of made-up
+# | weather. Take a whole year for real maps."
+msgid "One street with buildings on both sides and two days of made-up weather. Take a whole year for real maps: :ref:`Weather <weather>` shows where to get it."
+msgstr "Одна улица с домами по обеим сторонам и двое суток придуманной погоды. Для настоящих карт берите целый год: где его взять, показано в разделе :ref:`Погода <weather>`."
 
 msgid "How it works"
 msgstr "Как это работает"
@@ -65,9 +67,7 @@ msgstr "\\Delta C = \\frac{q}{W \\left( 0.29\\,u_* + 1.28\\,u_* H / 100 \\right)
 # | height of the buildings, in metres. Where a side has gaps, the result is
 # | multiplied by its built share."
 # | multiplied by its built share. Where a side has gaps, the result is
-# | msgid "Here \\ :math:`q` is the emission per metre of all roads between
-# the
-msgid "Here \\ :math:`q` is the emission per metre of all roads between the buildings, \\ :math:`W` is the street width and \\ :math:`H` is the mean height of the buildings, in metres. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share. Where a side has gaps, the result is multiplied by its built share."
+msgid "Here \\ :math:`q` is the emission per metre of all roads between the buildings, \\ :math:`W` is the street width and \\ :math:`H` is the mean height of the buildings, in metres. Where a side has gaps, the result is multiplied by its built share."
 msgstr "Здесь \\ :math:`q` – выброс всех дорог между домами на метр улицы, \\ :math:`W` – ширина улицы, \\ :math:`H` – средняя высота домов, в метрах. Если на одной стороне есть разрывы, результат умножается на долю её застройки."
 
 msgid "**NO2.** Exhaust is mostly NO. It turns into NO2 with ozone, and sunlight reverses it. The reaction gets the mean time since the exhaust was emitted [During2011]_ and the ozone, sunlight and dilution of every hour, because calm hours use up the ozone. The photolysis rate follows [Trebs2009]_."
@@ -168,8 +168,8 @@ msgstr "Почасовая погода, обычно за целый год, с
 msgid "Building polygons. With them the pollution trapped in streets is added."
 msgstr "Полигоны зданий. С ними добавляется загрязнение, застрявшее на улицах."
 
-msgid "Where to calculate. Default: the bounding box of the sources. Include the sources around the territory too, up to ``radius``."
-msgstr "Где считать. По умолчанию – прямоугольник вокруг источников. Передавайте и источники вокруг территории, до расстояния ``radius``."
+msgid "GeoDataFrame, GeoSeries or geometry in the CRS of sources. The grid covers the bounding box of the territory, including cells outside its polygon. Defaults to the bounds of the sources. Include sources around the territory up to ``radius``."
+msgstr "GeoDataFrame, GeoSeries или геометрия в системе координат источников. Сетка покрывает охватывающий прямоугольник территории, включая ячейки за пределами полигона. По умолчанию берутся границы источников. Добавляйте источники вокруг территории на расстоянии до ``radius``."
 
 msgid "Column with the emission: kg per km of line a day for lines, kg a day for points and polygons."
 msgstr "Столбец с выбросом: кг на км линии в сутки для линий, кг в сутки для точек и полигонов."
@@ -177,8 +177,8 @@ msgstr "Столбец с выбросом: кг на км линии в сут�
 msgid "Column with the height of points and polygons at which the pollution is released, m, with the rise of the hot plume. Without it, and for lines, it is mixed up to 5 m."
 msgstr "Столбец с высотой, на которой точки и полигоны выпускают загрязнение, м, вместе с подъёмом горячей струи. Без него, как и у линий, выброс перемешан до 5 м."
 
-msgid "Concentration outside the city, µg/m³, added everywhere."
-msgstr "Концентрация за городом, мкг/м³, добавляется везде."
+msgid "Concentration outside the city in µg/m³, added everywhere. For NO2 outside a large city, 5–15 µg/m³ is a typical order of magnitude."
+msgstr "Концентрация за городом, мкг/м³, прибавляется везде. Для NO2 за пределами крупного города типичный порядок величины — 5–15 мкг/м³."
 
 msgid "Cell of the result, m. Use 5-10 m for streets, 20-50 m for a whole city."
 msgstr "Ячейка результата, м. Для улиц берите 5-10 м, для целого города 20-50 м."
@@ -189,14 +189,17 @@ msgstr "Источники дальше этого расстояния от м�
 msgid "24 numbers, the relative emission of lines by hour of local solar time, or ``\"constant\"``. Default: typical city traffic. Points and polygons always emit evenly."
 msgstr "24 числа – относительный выброс линий по часам местного солнечного времени, или ``\"constant\"``. По умолчанию – обычный городской трафик. Точки и полигоны всегда выбрасывают равномерно."
 
-msgid "Heights of buildings, as in :func:`simulate_noise_grid`. Without any heights 12 m is taken."
-msgstr "Высоты зданий, как в :func:`simulate_noise_grid`. Если высот нет совсем, берётся 12 м."
+msgid "Height in metres where neither ``height`` nor ``building:levels`` is known. Defaults to 9 m. Set to ``None`` to leave those buildings out."
+msgstr "Высота в метрах там, где неизвестны и ``height``, и ``building:levels``. По умолчанию 9 м. ``None`` исключает такие здания."
 
 msgid "Roughness of the city, m: about 0.5 for low housing, 1 for a city, 2 for high-rise districts."
 msgstr "Шероховатость города, м: около 0,5 для низкой застройки, 1 для города, 2 для высотных районов."
 
 msgid "Height above the ground, m."
 msgstr "Высота над землёй, м."
+
+msgid "Number of threads. ``None`` uses all cores."
+msgstr "Число потоков. ``None`` — все ядра."
 
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.air.pollution.AirPollution\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.air.pollution.AirPollution\\``"
@@ -231,8 +234,10 @@ msgstr "Разделить оксиды азота на NO2 и NO."
 msgid "Use it when the emissions and the background are nitrogen oxides expressed as NO2. Exhaust is mostly NO, which turns into NO2 as it meets ozone; sunlight turns some of it back. The reaction gets the time in ``age`` and every hour its own dilution, so NO remains near the roads and in calm hours. The background is taken as NO2 only."
 msgstr "Подходит, когда выбросы и фон – это оксиды азота в пересчёте на NO2. Выхлоп состоит в основном из NO, который при встрече с озоном превращается в NO2; солнечный свет возвращает часть обратно. На реакцию отводится время из ``age``, а у каждого часа своё разбавление, поэтому NO остаётся у дорог и в тихие часы. Фон считается состоящим только из NO2."
 
-msgid "Ozone outside the city, µg/m³: a mean or, better, an hourly series with the index of the weather."
-msgstr "Озон за городом, мкг/м³: среднее или, лучше, почасовой ряд с индексом погоды."
+# | msgid "Ozone outside the city, µg/m³: a mean or, better, an hourly series
+# | with the index of the weather."
+msgid "Ozone outside the city in µg/m³, as a mean or an hourly series with the index of the weather. A yearly mean of 40–60 µg/m³ is typical of middle latitudes, as an order of magnitude."
+msgstr "Озон за городом, мкг/м³: среднее или почасовой ряд с индексом погоды. Для средних широт типичен порядок величины 40–60 мкг/м³ в среднем за год."
 
 msgid "Share of NO2 in the exhaust."
 msgstr "Доля NO2 в выхлопе."

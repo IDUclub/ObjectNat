@@ -11,7 +11,7 @@ from geopandas.testing import assert_geodataframe_equal
 from pyproj import Transformer
 from shapely import MultiPolygon, Polygon, box
 
-from objectnat import _rust, get_facade_insolation, get_insolation
+from objectnat import _rust, get_facade_insolation, get_insolation, get_straight_skeleton
 from objectnat.methods.insolation.insolation import _detailed_facade_points
 from objectnat.methods.utils._building_details import (
     _boundary_pieces,
@@ -20,10 +20,10 @@ from objectnat.methods.utils._building_details import (
     _grid_north_azimuths,
     _heights,
     _volume_rows,
-    osm_direction,
-    osm_number,
+    osm_directions,
     polygon_arrays,
 )
+from objectnat.methods.utils.buildings import osm_numbers
 from objectnat.methods.utils.scene import Scene, grid_north_azimuth, kernel_scene, prepare_scene
 
 CRS = 32636
@@ -42,10 +42,6 @@ def _scene(buildings, **kwargs):
         buildings=buildings,
         area=None,
         terrain=None,
-        terrain_height_column="height",
-        terrain_cell=5,
-        height_column="height",
-        storeys_column=None,
         storey_height=3,
         default_height=None,
         building_details=True,
@@ -58,30 +54,29 @@ def _scene(buildings, **kwargs):
     "value,expected", [("12", 12), ("12 m", 12), ("12,5", 12.5), ("3;4", 3), (" -2.5m ", -2.5), (3.2, 3.2), (".5", 0.5)]
 )
 def test_pure_python_osm_numbers(value, expected):
-    assert osm_number(value) == expected
+    assert osm_numbers([value])[0] == expected
 
 
 @pytest.mark.parametrize("value", [None, pd.NA, np.nan, "garbage", "abc12", "inf", ""])
 def test_pure_python_missing_numbers(value):
-    assert np.isnan(osm_number(value))
+    assert np.isnan(osm_numbers([value])[0])
 
 
 @pytest.mark.parametrize(
     "value,expected", [("N", 0), (" nne ", 22.5), ("SW", 225), ("NNW", 337.5), ("180", 180), ("90,5", 90.5)]
 )
 def test_pure_python_cardinal_bearings(value, expected):
-    assert osm_direction(value) == expected
+    assert osm_directions([value])[0] == expected
 
 
 def test_pure_python_parts_parents_and_inherited_heights():
     blds = _buildings(
         {
             "building:part": [None, "yes", "yes", "yes"],
-            "height": ["18 m", None, "9", None],
+            "height": ["18 m", None, "9", "12"],
             "building:levels": [None] * 4,
             "min_height": ["8", None, None, "3"],
             "roof:height": ["5", None, None, None],
-            "custom": [None, "7", None, "12"],
         },
         [
             box(X0, Y0, X0 + 30, Y0 + 30),
@@ -94,16 +89,16 @@ def test_pure_python_parts_parents_and_inherited_heights():
     rows = _volume_rows(blds)
     assert rows.index.tolist() == ["inherited", "own", "isolated", "outline"]
     assert rows["parent"].tolist() == ["outline", "outline", "isolated", "outline"]
-    bottom, eave, top, _ = _heights(rows, "custom", None, 3, None, 30)
+    bottom, eave, top, _ = _heights(rows, 3, None, 30)
     np.testing.assert_array_equal(top, [18, 9, 12, 18])
     np.testing.assert_array_equal(eave, top)  # neither roof nor min_height is inherited
     np.testing.assert_array_equal(bottom, [0, 0, 3, 8])
     blds.loc["outline", ["height", "building:levels"]] = [None, "4"]
     rows = _volume_rows(blds)
-    assert _heights(rows, "custom", None, 3, None, 30)[2].tolist() == [12, 9, 12, 12]
+    assert _heights(rows, 3, None, 30)[2].tolist() == [12, 9, 12, 12]
     # Own levels take priority over the outline's height; own roof tags still apply.
     blds.loc["inherited", ["building:levels", "roof:height"]] = ["2", "3"]
-    assert _heights(_volume_rows(blds), "custom", None, 3, None, 30)[2][0] == 9
+    assert _heights(_volume_rows(blds), 3, None, 30)[2][0] == 9
 
 
 def test_pure_python_levels_roof_levels_angle_and_clamping():
@@ -117,20 +112,20 @@ def test_pure_python_levels_roof_levels_angle_and_clamping():
         },
         [box(X0, Y0, X0 + 20, Y0 + 10)] * 4,
     )
-    bottom, eave, top, codes = _heights(rows, "height", None, 3, None, 30)
+    bottom, eave, top, codes = _heights(rows, 3, None, 30)
     np.testing.assert_array_equal(bottom, [3] * 4)
     np.testing.assert_array_equal(eave, [9] * 4)
     np.testing.assert_allclose(top, [13.5, 19, 14, 9])
     assert codes.tolist() == [2, 1, 2, 0]
     rows["height"] = "10"
     rows["roof:height"] = "50"
-    bottom, eave, top, _ = _heights(rows, "height", None, 3, None, 30)
+    bottom, eave, top, _ = _heights(rows, 3, None, 30)
     np.testing.assert_array_equal(eave, bottom)
     np.testing.assert_array_equal(top, [10] * 4)
     rows["roof:height"] = None
     rows["roof:levels"] = None
     rows["roof:angle"] = None
-    assert _heights(rows, "height", None, 3, None, 30)[1][0] == pytest.approx(10 - 5 / np.sqrt(3))
+    assert _heights(rows, 3, None, 30)[1][0] == pytest.approx(10 - 5 / np.sqrt(3))
 
 
 @pytest.mark.parametrize("gap,expected_rows", [(10, 2), (0.2, 1), (0, 1)])
@@ -159,10 +154,10 @@ def test_outline_remainders(gap, expected_rows):
         assert remainder.parent.tolist() == ["outline"]
         assert remainder.parent_geometry.iloc[0].equals(outline)
         assert remainder.filter(like="roof:").isna().all().all()
-        bottom, eave, top, shapes = _heights(remainder, "height", None, 3, None, 30)
+        bottom, eave, top, shapes = _heights(remainder, 3, None, 30)
         assert (bottom[0], eave[0], top[0], shapes[0]) == (0, 12, 12, 0)
         ground = get_insolation(
-            blds, "2026-06-21", area=outline.buffer(5), building_details=True, grid_step=2, time_step_min=60
+            blds, "2026-06-21", territory=outline.buffer(5), building_details=True, cell_size=2, time_step_min=60
         )
         # Receivers exactly on a wall line (including the shared part/remainder edge) are kept, as before.
         assert len(ground)
@@ -194,20 +189,20 @@ def test_pure_python_nested_outlines_and_tuple_labels():
     rows = _volume_rows(frame)
     assert rows.index.tolist() == [("part", 1), ("outline", 1), ("outline", 2)]
     assert rows.parent.tolist() == [("outline", 2), ("outline", 1), ("outline", 2)]
-    assert _heights(rows, "height", None, 3, None, 30)[2].tolist() == [12, 24, 12]
+    assert _heights(rows, 3, None, 30)[2].tolist() == [12, 24, 12]
 
 
 def test_pure_python_height_fallbacks_and_unknown_shapes():
     frame = _buildings(
         {
-            "custom_height": ["15 m", None, None],
-            "storeys": ["2", "4;5", None],
+            "height": ["15 m", "12", None],
+            "building:levels": ["2", "4;5", None],
             "roof:shape": ["alien", "many", None],
             "roof:height": [3, 2, None],
         },
         [box(0, 0, 20, 10)] * 3,
     )
-    bottom, eave, top, codes = _heights(frame, "custom_height", "storeys", 3, 9, 30)
+    bottom, eave, top, codes = _heights(frame, 3, 9, 30)
     np.testing.assert_array_equal(bottom, [0, 0, 0])
     np.testing.assert_array_equal(eave, [12, 10, 9])
     np.testing.assert_array_equal(top, [15, 12, 9])
@@ -333,9 +328,9 @@ def test_arch_underside_and_ground_receivers():
     # A low ray escapes below the walls; a steep ray crosses the underside before any wall.
     result = _kernel_suns(scene, xyz, [[1, 0, 0.1], [1, 0, 2.0]])
     np.testing.assert_array_equal(result, [[True, False], [True, False]])
-    low = get_insolation(blds, "2026-06-21", building_details=True, grid_step=2, time_step_min=60)
+    low = get_insolation(blds, "2026-06-21", building_details=True, cell_size=2, time_step_min=60)
     assert low.within(blds.geometry.iloc[0]).any()
-    high = get_insolation(blds, "2026-06-21", building_details=True, receiver_height=5, grid_step=2, time_step_min=60)
+    high = get_insolation(blds, "2026-06-21", building_details=True, receiver_height=5, cell_size=2, time_step_min=60)
     assert not high.within(blds.geometry.iloc[0]).any()
 
 
@@ -415,7 +410,7 @@ def test_details_false_is_exactly_legacy(facades):
     method = get_facade_insolation if facades else get_insolation
     kwargs = {"time_step_min": 60, "building_details": False}
     if not facades:
-        kwargs["area"] = blds.geometry.iloc[0].buffer(10)
+        kwargs["territory"] = blds.geometry.iloc[0].buffer(10)
     actual, expected = method(blds, "2026-06-21", **kwargs), method(dropped, "2026-06-21", **kwargs)
     assert_geodataframe_equal(actual, expected)
     pd.testing.assert_frame_equal(
@@ -430,7 +425,7 @@ def _example_subset():
     frame = gpd.read_parquet(DATA)
     chosen = []
     # Deterministic diversity, including parts, raised parts, holes and every available roof shape.
-    groups = [frame[frame["building:part"].notna()], frame[frame["min_height"].map(osm_number) > 0]]
+    groups = [frame[frame["building:part"].notna()], frame[osm_numbers(frame["min_height"]) > 0]]
     groups.extend(group for _, group in frame.groupby("roof:shape", sort=True))
     for group in groups:
         chosen.extend(group.index[:2])
@@ -610,7 +605,7 @@ def test_pure_python_vectorized_widths_and_grid_bearings():
     geometries = [shapely.affinity.rotate(box(X0, Y0, X0 + 20, Y0 + 10), angle) for angle in [0, 13, 47, 90]]
     geometries.extend([Polygon([(0, 0), (1, 0), (2, 0)]), Polygon()])
     rows = _buildings({"height": [100] * 6, "roof:shape": ["gabled"] * 6, "roof:angle": [45] * 6}, geometries)
-    _, eave, _, _ = _heights(rows, "height", None, 3, None, 30)
+    _, eave, _, _ = _heights(rows, 3, None, 30)
     widths = []
     for polygon in geometries:
         rectangle = polygon.minimum_rotated_rectangle
@@ -685,15 +680,6 @@ def test_stacked_parts_pruned_undersides_match_all_undersides():
     bearing = rng.uniform(0, 2 * np.pi, 40)
     suns = np.column_stack([np.cos(bearing), np.sin(bearing), rng.uniform(0.03, 5, 40)])
     np.testing.assert_array_equal(_kernel_suns(scene, xyz, suns), _kernel_suns(all_scene, xyz, suns))
-    targets = np.roll(xyz, 1, axis=0)
-    for eyes, ends in [(xyz, targets), (targets, xyz), (xyz, xyz + [0, 0, 30])]:
-        results = []
-        for candidate in (scene, all_scene):
-            segments, tops, kwargs = kernel_scene(candidate, np.zeros(2))
-            results.append(
-                _rust.line_of_sight(eyes, ends, np.arange(len(eyes), dtype=np.int64), segments, tops, **kwargs)
-            )
-        np.testing.assert_array_equal(*results)
 
 
 def test_osm_example_triangle_oracle():
@@ -730,9 +716,25 @@ def test_osm_example_triangle_oracle():
 def test_osm_example_api_smoke():
     blds = _example_subset()
     area = blds.geometry.iloc[0].buffer(20)
-    kwargs = dict(area=area, building_details=True, default_height=12, time_step_min=60)
-    ground = get_insolation(blds, "2026-06-21", grid_step=5, **kwargs)
+    kwargs = dict(territory=area, building_details=True, default_height=12, time_step_min=60)
+    ground = get_insolation(blds, "2026-06-21", cell_size=5, **kwargs)
     facade = get_facade_insolation(blds, "2026-06-21", spacing=5, **kwargs)
     assert len(ground) and len(facade)
     assert "part" in facade and ground.crs == facade.crs == blds.crs
     assert (ground.sun_hours >= 0).all() and (facade.sun_hours >= 0).all()
+
+
+def test_skeleton_inputs_and_legacy_name():
+    polygons = _buildings({}, [box(X0, Y0, X0 + 20, Y0 + 10)] * 2, ["same", "same"])
+    polygons = polygons.rename_geometry("footprint")
+    expected = get_straight_skeleton(polygons=polygons)
+    with pytest.warns(FutureWarning, match="polygons"):
+        legacy = get_straight_skeleton(gdf=polygons)
+    assert_geodataframe_equal(legacy, expected)
+    assert len(expected) == 10 and set(expected.index) == {"same"}
+    assert expected.crs == polygons.crs
+    empty = get_straight_skeleton(polygons.geometry.iloc[:0])
+    assert empty.empty and empty.crs == polygons.crs
+    assert list(empty.columns) == list(expected.columns)
+    with pytest.raises(ValueError, match="polygons.*CRS"):
+        get_straight_skeleton(gpd.GeoSeries([polygons.geometry.iloc[0]]))

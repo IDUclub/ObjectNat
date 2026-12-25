@@ -107,8 +107,8 @@ objectnat/
     provision/       — get_service_provision, recalculate_links, clip_provision, ProvisionResult
                        (provision_calculating.py + provision_result.py + exceptions; _matrix.py reads
                        dense or pandas-sparse OD matrices without densifying them)
-    noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), calculate_simplified_noise_frame,
-                       noise_reduce helpers; simulate_noise is a deprecated name of simulate_noise_grid
+    noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), get_road_noise (levels of
+                       streets by OSM class), noise_reduce helpers
     insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades);
                        building details, trees and terrain; NOAA sun position for single days or periods
       _points.py     — native point-in-polygon filters with GEOS fallback for uncertain results
@@ -129,6 +129,9 @@ objectnat/
                        (isovist metrics on a grid), get_viewshed / get_viewshed_catchment (2.5D: lines of sight
                        over building heights and terrain), visibility catchment
     utils/
+      inputs.py      — read_layer, read_area: checks of all input tables; legacy_arguments: old argument names with a warning
+      buildings.py   — get_building_heights and the one rule for heights and storeys
+      trees.py       — TreeSettings: sizes and light of trees without tags
       geom_utils.py  — geometry helpers shared across methods
       examples.py    — load_example: example data of the docs, downloaded once and checked by SHA-256
       scene.py       — 2.5D scene for insolation and viewsheds: building heights, terrain, local CRS
@@ -151,7 +154,7 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
   src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
                        (Maekawa / ISO 9613-2), energy sum (rayon)
-  src/echoes.rs      — reflections for noise.rs: chains of up to `reflection_n` walls near the source or the receiver
+  src/echoes.rs      — reflections for noise.rs: chains of up to `reflections` walls near the source or the receiver
   src/water.rs       — river width measurements, open-water currents and conservative spill transport
   src/air.rs         — vertical spread of plumes, kernels around a source, buildings along streets
   src/buffers.rs     — point buffers that lie inside a bigger neighbour's polygon (k-d tree), dropped before unions
@@ -174,15 +177,24 @@ It runs `worker.py` in a separate process with its own packages, because QGIS sh
 
 ### Public accessibility API (all keyword-only after the graph)
 
-- `get_graph_isochrones(urban_graph, *, weight_value_cutoff, gdf_origins=..., geometry_type="radius"|"ways"|"separate", ...)`
-- `get_stepped_graph_isochrones(urban_graph, *, geometry_type=None|"radius"|"ways"|"separate", step=..., ...)`
-- `get_graph_coverage(urban_graph, *, gdf_destinations=..., geometry_type=None|"radius"|"ways", ...)`
-- `get_stepped_graph_coverage(urban_graph, *, geometry_type=None|"radius"|"ways"|"separate", step=..., ...)`
+- `get_graph_isochrones(urban_graph, *, weight_value_cutoff, origins=..., geometry_type="radius"|"ways"|"separate", ...)`
+- `get_stepped_graph_isochrones(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
+- `get_graph_coverage(urban_graph, *, destinations=..., geometry_type="voronoi"|"radius"|"ways", ...)`
+- `get_stepped_graph_coverage(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
 
 Coverage runs the search **reversed** (from destinations); isochrones run **outward** from origins. On
 intermodal/walk graphs only pedestrian (`type == "walk"`) edges shape `geometry_type="ways"`, and only their end
 nodes shape any geometry (`select_geometry_nodes` in `_utils.py`): transit route nodes carry the search but their
 distance includes the boarding wait, and several of them can share one stop location.
+
+### Inputs of public functions
+
+The same thing has the same name everywhere: `territory` (where to calculate), `mask` (cuts the result), `cell_size`,
+`observers`, `sources`, `origins`, `destinations`, `buildings`; no `gdf` in names. Read tables with `read_layer` and areas
+with `read_area`, heights with `building_heights` (`height`, else `building:levels`, else `default_height`), terrain with
+`terrain_context` or `read_terrain`. Data problems go to `config.logger.warning`, not to `warnings`. A renamed argument of a
+released function stays accepted through `@legacy_arguments` until the next major version and gets a row in
+`docs/upgrading.rst`. Tables come back in the CRS of the main input, rasters in the local metric CRS.
 
 ### Coding conventions
 

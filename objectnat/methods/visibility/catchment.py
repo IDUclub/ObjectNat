@@ -8,20 +8,21 @@ from iduedu import UrbanGraph
 from objectnat import config
 from objectnat._rust import visibility_count_grid  # pylint: disable=no-name-in-module
 from objectnat.methods.accessibility._utils import geometry_edges
+from objectnat.methods.utils.inputs import check_positive, read_layer
 from objectnat.methods.utils.raster import grid_attrs
 from objectnat.methods.visibility._native import DEFAULT_QUAD_SEGS, geometries_to_segments
+from objectnat.methods.visibility.visibility_analysis import observer_values, read_observers
 
 logger = config.logger
 
 MAX_GRID_CELLS = 200_000_000
-OBSTACLE_GEOM_TYPES = ("Polygon", "MultiPolygon", "LineString", "MultiLineString")
 
 
 def get_visibility_catchment(
     observers: gpd.GeoDataFrame,
     obstacles: gpd.GeoDataFrame | None,
-    *,
     view_distance: float | None = None,
+    *,
     cell_size: float = 5.0,
     weight_column: str | None = None,
     max_workers: int | None = None,
@@ -42,8 +43,7 @@ def get_visibility_catchment(
             Obstacle geometries (Polygon, MultiPolygon, LineString, MultiLineString) in any CRS. ``None`` or an
             empty frame means no occlusion.
         view_distance (float | None, optional):
-            View distance of every observer, in metres. Used when ``observers`` has no
-            ``"visibility_distance"`` column; one of the two is required.
+            Fallback view distance in metres for observers without a value in the ``view_distance`` column.
         cell_size (float, optional):
             Cell side in metres. Halving it gives four times as many cells, and memory and time grow with them.
         weight_column (str | None, optional):
@@ -62,51 +62,32 @@ def get_visibility_catchment(
 
     Raises:
         TypeError: If ``observers`` is not a GeoDataFrame.
-        ValueError: If ``observers`` is empty or has no CRS, if no view distance is given, if ``cell_size`` is
+        ValueError: If ``observers`` has no CRS, if no view distance is given, if ``cell_size`` is
             invalid, if ``weight_column`` is missing or contains negative values, or if the grid would exceed
             200 million cells.
 
     Notes:
         Visibility is symmetric, so the value of a cell is also the number of observers visible *from* it.
     """
-    if not isinstance(observers, gpd.GeoDataFrame):
-        raise TypeError("observers must be a GeoDataFrame with point geometries")
-    if observers.empty:
-        raise ValueError("GeoDataFrame 'observers' is empty.")
-    if observers.crs is None:
-        raise ValueError("GeoDataFrame 'observers' must have a CRS.")
-    if not np.isfinite(cell_size) or cell_size <= 0:
-        raise ValueError(f"cell_size must be a positive number; got {cell_size!r}")
-    original_crs = observers.crs
-    local_crs = observers.estimate_utm_crs()
-    points_local = observers.to_crs(local_crs)
-    points_local = points_local[points_local.geom_type == "Point"]
-    if points_local.empty:
-        raise ValueError("observers must contain point geometries")
-
-    if "visibility_distance" in points_local.columns:
-        radii = points_local["visibility_distance"].to_numpy(dtype="float64")
-    elif view_distance is None:
-        raise ValueError(
-            "Either provide parameter view_distance or add column 'visibility_distance' to observers GeoDataFrame."
-        )
-    else:
-        radii = np.full(len(points_local), float(view_distance))
+    check_positive(cell_size=cell_size)
+    points = read_observers(observers)
+    original_crs = points.crs
+    local_crs = original_crs if points.empty else points.estimate_utm_crs()
+    points_local = points.to_crs(local_crs)
+    radii = observer_values(points_local, "view_distance", view_distance)
+    if obstacles is not None and not (isinstance(obstacles, (gpd.GeoDataFrame, gpd.GeoSeries)) and obstacles.empty):
+        obstacles = read_layer(obstacles, "obstacles", crs=local_crs, kinds=("Polygon", "LineString"))
 
     weights = None
     if weight_column is not None:
         if weight_column not in points_local.columns:
             raise ValueError(f"weight_column {weight_column!r} is not a column of observers")
-        weights = points_local[weight_column].to_numpy(dtype="float64")
+        weights = points_local[weight_column].to_numpy(dtype=float, na_value=np.nan)
         if (weights < 0).any():
             raise ValueError(f"weight_column {weight_column!r} must not hold negative values")
         weights = np.nan_to_num(weights, nan=0.0)
 
     coords = shapely.get_coordinates(points_local.geometry.values)
-    usable = np.isfinite(radii) & (radii > 0)
-    coords, radii = coords[usable], radii[usable]
-    if weights is not None:
-        weights = weights[usable]
     value_name = "count" if weights is None else "weight"
     if len(coords) == 0:
         return empty_cells(value_name, original_crs)
@@ -121,7 +102,7 @@ def get_visibility_catchment(
             f"The grid would have {nx * ny:,} cells (limit {MAX_GRID_CELLS:,}); increase cell_size or split the area."
         )
 
-    segments, one_sided = _obstacle_segments(obstacles, local_crs, (x0, y0, x0 + nx * cell_size, y0 + ny * cell_size))
+    segments, one_sided = _obstacle_segments(obstacles, (x0, y0, x0 + nx * cell_size, y0 + ny * cell_size))
     logger.info(f"Counting visibility of {nx * ny:,} cells from {len(coords):,} observers")
     counts, weight_sums = visibility_count_grid(
         coords,
@@ -157,18 +138,16 @@ def get_observer_points(urban_graph: UrbanGraph, *, spacing: float = 15.0) -> gp
             Points in the CRS of ``urban_graph``, ready for :func:`get_visibility_catchment`.
 
     Raises:
-        ValueError: If ``spacing`` is not positive or the graph has no edge geometries.
+        ValueError: If ``spacing`` is not positive or the graph has no CRS.
     """
-    if not np.isfinite(spacing) or spacing <= 0:
-        raise ValueError(f"spacing must be a positive number; got {spacing!r}")
-    edges = geometry_edges(urban_graph)
-    edges = edges[edges.geometry.notna() & ~edges.geometry.is_empty]
-    if edges.empty:
-        raise ValueError("urban_graph has no edge geometries")
+    check_positive(spacing=spacing)
+    if not isinstance(urban_graph, UrbanGraph):
+        raise TypeError("urban_graph must be an UrbanGraph")
+    edges = read_layer(geometry_edges(urban_graph), "urban_graph", kinds=("LineString",))
     crs = edges.crs
-    local = (
-        edges.geometry if crs is not None and not crs.is_geographic else edges.geometry.to_crs(edges.estimate_utm_crs())
-    )
+    if edges.empty:
+        return gpd.GeoDataFrame(geometry=[], crs=crs)
+    local = edges.geometry.to_crs(edges.estimate_utm_crs()) if crs.is_geographic else edges.geometry
     lines = shapely.normalize(shapely.line_merge(local.values))
     _, unique = np.unique(shapely.to_wkb(lines), return_index=True)
     lines = lines[np.sort(unique)]
@@ -179,15 +158,13 @@ def get_observer_points(urban_graph: UrbanGraph, *, spacing: float = 15.0) -> gp
     position = (np.arange(len(owner)) - first + 0.5) / pieces[owner]
     points = shapely.line_interpolate_point(lines[owner], position, normalized=True)
     result = gpd.GeoDataFrame(geometry=points, crs=local.crs)
-    return result.to_crs(crs) if crs is not None and result.crs != crs else result
+    return result.to_crs(crs)
 
 
-def _obstacle_segments(obstacles, local_crs, bbox) -> tuple[np.ndarray, np.ndarray]:
-    if obstacles is None or len(obstacles) == 0:
+def _obstacle_segments(obstacles, bbox) -> tuple[np.ndarray, np.ndarray]:
+    if obstacles is None or obstacles.empty:
         return geometries_to_segments([])
-    obstacles_local = obstacles.to_crs(local_crs)
-    obstacles_local = obstacles_local[obstacles_local.geom_type.isin(OBSTACLE_GEOM_TYPES)]
-    obstacles_local = obstacles_local.cx[bbox[0] : bbox[2], bbox[1] : bbox[3]]
+    obstacles_local = obstacles.cx[bbox[0] : bbox[2], bbox[1] : bbox[3]]
     return geometries_to_segments(obstacles_local.geometry.values)
 
 

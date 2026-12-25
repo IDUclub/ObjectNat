@@ -190,6 +190,7 @@ def write_llms(app, out: Path, pages: list[str]) -> None:
     intro = (source / "llms.md").read_text(encoding="utf-8")
     public = {n for n in vars(objectnat) if n not in ("config", "methods") and not n.startswith("_")}
     public = {n for n in public if inspect.isclass(getattr(objectnat, n)) or callable(getattr(objectnat, n))}
+    public = {n for n in public if not (inspect.isclass(v := getattr(objectnat, n)) and issubclass(v, Exception))}
     table = intro.split("## Tasks and functions")[1].split("\n## ")[0]
     named = set(re.findall(r"`(\w+)`", table))
     if named != public:

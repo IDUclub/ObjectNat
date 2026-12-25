@@ -9,6 +9,7 @@ import shapely
 from objectnat import config
 from objectnat._rust import straight_skeletons  # pylint: disable=no-name-in-module
 from objectnat.methods.utils._building_details import polygon_arrays
+from objectnat.methods.utils.inputs import legacy_arguments, read_layer
 
 logger = config.logger
 
@@ -24,8 +25,9 @@ _REJECTED = {
 }
 
 
+@legacy_arguments(renamed={"gdf": "polygons"})
 def get_straight_skeleton(
-    gdf: gpd.GeoDataFrame | gpd.GeoSeries,
+    polygons: gpd.GeoDataFrame | gpd.GeoSeries,
     *,
     output: Literal["arcs", "faces"] = "arcs",
     include_bisectors: bool = True,
@@ -42,7 +44,7 @@ def get_straight_skeleton(
     hipped roof over a building outline. Polygons are processed in parallel by the compiled extension.
 
     Args:
-        gdf (gpd.GeoDataFrame | gpd.GeoSeries):
+        polygons (gpd.GeoDataFrame | gpd.GeoSeries):
             Polygons or MultiPolygons, in any CRS. Every part of a MultiPolygon gets its own skeleton; rows of other
             geometry types and empty geometries are skipped.
 
@@ -69,15 +71,14 @@ def get_straight_skeleton(
         gpd.GeoDataFrame:
             Skeleton arcs or faces with the column ``part`` (the part of a MultiPolygon, 0 for a Polygon) and the
             columns described in ``output``. The index repeats the index of the source row. Returned in the CRS of
-            ``gdf``; distances are in the units of a projected CRS, and in metres for a geographic CRS, which is
+            ``polygons``; distances are in the units of a projected CRS, and in metres for a geographic CRS, which is
             projected to its UTM zone for the calculation.
 
     Raises:
-        ValueError: If ``output``, ``roof_angle`` or ``max_workers`` is invalid.
+        ValueError: If polygons have no CRS, or an option is invalid.
 
     Notes:
-        - Polygons with crossing or touching edges, zero-area rings or holes outside the exterior have no straight
-          skeleton; they are skipped with a warning that counts them by reason.
+        - Invalid polygons are repaired. Parts rejected by the skeleton calculation are skipped with a warning.
         - The centre line of a strip stops half its width before the strip ends, where the corner arcs meet.
     """
     if output not in {"arcs", "faces"}:
@@ -87,23 +88,17 @@ def get_straight_skeleton(
     if max_workers is not None and max_workers < 1:
         raise ValueError(f"max_workers must be >= 1, got {max_workers}")
 
-    geometry = gdf.geometry if isinstance(gdf, gpd.GeoDataFrame) else gdf
+    geometry = read_layer(polygons, "polygons", kinds=("Polygon",)).geometry
     original_crs = geometry.crs
-    local_crs = geometry.estimate_utm_crs() if original_crs is not None and original_crs.is_geographic else original_crs
+    columns = ["part", "dist_start", "dist_end"] if output == "arcs" else ["part", "ring", "edge"]
+    if geometry.empty:
+        return gpd.GeoDataFrame(columns=columns, geometry=[], crs=original_crs)
+
+    local_crs = geometry.estimate_utm_crs() if original_crs.is_geographic else original_crs
     if local_crs != original_crs:
         geometry = geometry.to_crs(local_crs)
-
     parts, source = shapely.get_parts(geometry.to_numpy(), return_index=True)
     part = np.arange(len(source)) - np.searchsorted(source, source)
-    polygonal = (shapely.get_type_id(parts) == shapely.GeometryType.POLYGON) & ~shapely.is_empty(parts)
-    skipped = int(np.count_nonzero(~polygonal))
-    if skipped:
-        logger.warning(f"{skipped} non-polygon or empty geometries are skipped")
-    parts, source, part = parts[polygonal], source[polygonal], part[polygonal]
-
-    columns = ["part", "dist_start", "dist_end"] if output == "arcs" else ["part", "ring", "edge"]
-    if len(parts) == 0:
-        return gpd.GeoDataFrame(columns=columns, geometry=[], crs=original_crs)
 
     bounds = shapely.total_bounds(parts)
     shift = np.array([(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2])

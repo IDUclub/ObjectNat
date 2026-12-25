@@ -6,8 +6,9 @@ import pandas as pd
 import shapely
 
 from objectnat import config
+from objectnat.methods.utils.inputs import legacy_arguments, read_layer
 
-from ._matrix import _lookup_distances
+from ._matrix import _lookup_distances, _to_coo
 
 logger = config.logger
 
@@ -75,8 +76,9 @@ def _drop_overwritten_columns(df: gpd.GeoDataFrame | pd.DataFrame, columns_to_jo
     return df.drop(columns=overwritten_columns)
 
 
+@legacy_arguments(renamed={"buildings_gdf": "buildings"})
 def get_provision_buildings(
-    buildings_gdf: gpd.GeoDataFrame | pd.DataFrame,
+    buildings: gpd.GeoDataFrame | pd.DataFrame,
     provision_result: ProvisionResult,
 ) -> gpd.GeoDataFrame | pd.DataFrame:
     """
@@ -84,19 +86,23 @@ def get_provision_buildings(
 
     Existing columns with the same names as provision metrics are dropped and
     replaced. The returned object preserves the input type and index.
+
+    Args:
+        buildings: Input rows indexed by building id. Geometry is optional.
+        provision_result: Allocation with metrics to join by id.
     """
-    if not isinstance(buildings_gdf, (pd.DataFrame, gpd.GeoDataFrame)):
-        raise TypeError(f"buildings_gdf must be DataFrame or GeoDataFrame, got {type(buildings_gdf).__name__}")
+    if isinstance(buildings, (gpd.GeoDataFrame, gpd.GeoSeries)):
+        buildings = read_layer(buildings, "buildings")
+    elif not isinstance(buildings, pd.DataFrame):
+        raise TypeError(f"buildings must be DataFrame or GeoDataFrame, got {type(buildings).__name__}")
     _validate_provision_result(provision_result)
-    if buildings_gdf.index.has_duplicates:
-        raise ValueError("buildings_gdf.index must be unique")
-
-    buildings_gdf = _drop_overwritten_columns(buildings_gdf, provision_result.demand_rows.columns, "buildings_gdf")
-    return buildings_gdf.join(provision_result.demand_rows, how="left")
+    buildings = _drop_overwritten_columns(buildings, provision_result.demand_rows.columns, "buildings")
+    return buildings.join(provision_result.demand_rows, how="left")
 
 
+@legacy_arguments(renamed={"services_gdf": "services"})
 def get_provision_services(
-    services_gdf: gpd.GeoDataFrame | pd.DataFrame,
+    services: gpd.GeoDataFrame | pd.DataFrame,
     provision_result: ProvisionResult,
 ) -> gpd.GeoDataFrame | pd.DataFrame:
     """
@@ -104,55 +110,54 @@ def get_provision_services(
 
     Existing columns with the same names as provision metrics are dropped and
     replaced. The returned object preserves the input type and index.
+
+    Args:
+        services: Input rows indexed by service id. Geometry is optional.
+        provision_result: Allocation with metrics to join by id.
     """
-    if not isinstance(services_gdf, (pd.DataFrame, gpd.GeoDataFrame)):
-        raise TypeError(f"services_gdf must be DataFrame or GeoDataFrame, got {type(services_gdf).__name__}")
+    if isinstance(services, (gpd.GeoDataFrame, gpd.GeoSeries)):
+        services = read_layer(services, "services")
+    elif not isinstance(services, pd.DataFrame):
+        raise TypeError(f"services must be DataFrame or GeoDataFrame, got {type(services).__name__}")
     _validate_provision_result(provision_result)
-    if services_gdf.index.has_duplicates:
-        raise ValueError("services_gdf.index must be unique")
-
-    services_gdf = _drop_overwritten_columns(services_gdf, provision_result.capacity_rows.columns, "services_gdf")
-    return services_gdf.join(provision_result.capacity_rows, how="left")
+    services = _drop_overwritten_columns(services, provision_result.capacity_rows.columns, "services")
+    return services.join(provision_result.capacity_rows, how="left")
 
 
+@legacy_arguments(renamed={"buildings_gdf": "buildings", "services_gdf": "services"})
 def get_provision_links(
-    buildings_gdf: gpd.GeoDataFrame,
-    services_gdf: gpd.GeoDataFrame,
+    buildings: gpd.GeoDataFrame,
+    services: gpd.GeoDataFrame,
     provision_result: ProvisionResult,
 ) -> gpd.GeoDataFrame:
     """
     Build building-service link geometries from non-zero provision flows.
 
-    Services are reprojected to the buildings CRS when both CRS values are set
-    and differ. Empty flows return an empty ``GeoDataFrame``. Links whose
-    building or service ids are absent from the supplied GeoDataFrames are
-    filtered out.
+    Args:
+        buildings: Building geometries indexed by the building ids of the provision result.
+        services: Service geometries indexed by service id, in any CRS.
+        provision_result: Allocation with building-to-service flows.
+
+    Returns:
+        Links in the buildings CRS. Pairs missing from either input table are omitted.
     """
-    if not isinstance(buildings_gdf, gpd.GeoDataFrame):
-        raise TypeError(f"buildings_gdf must be GeoDataFrame, got {type(buildings_gdf).__name__}")
-    if not isinstance(services_gdf, gpd.GeoDataFrame):
-        raise TypeError(f"services_gdf must be GeoDataFrame, got {type(services_gdf).__name__}")
+    buildings = read_layer(buildings, "buildings")
+    services = read_layer(services, "services", crs=buildings.crs)
     _validate_provision_result(provision_result)
 
-    if buildings_gdf.index.has_duplicates:
-        raise ValueError("buildings_gdf.index must be unique")
-    if services_gdf.index.has_duplicates:
-        raise ValueError("services_gdf.index must be unique")
+    if buildings.index.has_duplicates:
+        raise ValueError("buildings.index must be unique")
+    if services.index.has_duplicates:
+        raise ValueError("services.index must be unique")
 
-    flow_coo = provision_result.flow.sparse.to_coo()
+    flow_coo = _to_coo(provision_result.flow)
     if flow_coo.nnz == 0:
         logger.warning(
             "Unable to create provision links - no demand could be matched with service locations. "
             "This is likely because either demand or capacity is zero, or no services are reachable."
         )
-        return gpd.GeoDataFrame()
-
-    services_for_links = services_gdf
-    if buildings_gdf.crs is not None and services_gdf.crs is not None and buildings_gdf.crs != services_gdf.crs:
-        services_for_links = services_gdf.to_crs(buildings_gdf.crs)
-
-    building_points = buildings_gdf.representative_point()
-    service_points = services_for_links.representative_point()
+    building_points = buildings.representative_point()
+    service_points = services.representative_point()
     building_labels = provision_result.flow.index.to_numpy()[flow_coo.row]
     service_labels = provision_result.flow.columns.to_numpy()[flow_coo.col]
     distance_values = _lookup_distances(provision_result.distance_matrix, flow_coo.row, flow_coo.col)
@@ -165,13 +170,8 @@ def get_provision_links(
             "distance": distance_values.round(2),
         }
     )
-    links = links[
-        (links["building_index"].isin(buildings_gdf.index)) & (links["service_index"].isin(services_gdf.index))
-    ]
-    if links.empty:
-        return gpd.GeoDataFrame()
-
+    links = links[(links["building_index"].isin(buildings.index)) & (links["service_index"].isin(services.index))]
     start = shapely.get_coordinates(building_points.loc[links["building_index"]].values)
     end = shapely.get_coordinates(service_points.loc[links["service_index"]].values)
     links["geometry"] = shapely.linestrings(np.stack([start, end], axis=1))
-    return gpd.GeoDataFrame(links, geometry="geometry", crs=buildings_gdf.crs)
+    return gpd.GeoDataFrame(links, geometry="geometry", crs=buildings.crs)

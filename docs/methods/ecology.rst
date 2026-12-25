@@ -118,7 +118,8 @@ buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks with
 weight falls as the size of a tree in view does: twice as far, a quarter of the weight, in full up to 25 m. About a
 dozen crowns nearby make a quiet place neutral.
 
-**Noise.** Streets, by their class, and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with
+**Noise.** Streets, by their class (:func:`objectnat.get_road_noise`), and tram lines are the sources of
+:func:`objectnat.simulate_noise_grid`, with
 diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB.
 
 **Score.** The two are joined into one number from -1 (nothing green in view, loud) through 0 (neutral) to 1 (green
@@ -148,7 +149,7 @@ Limitations
   not tell where trees can be planted: pipes, cables and land ownership are not taken into account.
 - Protected areas are used only when they are passed as ``reserves``.
 - Noise levels follow from street classes, not from traffic counts, so they compare places and are no measurement.
-- Homes and their floor area come from ``building`` and ``building:levels`` or from ``floor_area_column``. Where these
+- Homes and their floor area come from ``building``, ``building:levels`` and ``height`` or from ``floor_area_column``. Where these
   tags are missing, the default number of storeys makes the result rough.
 - The land cover has cells of 10 m, so single trees in streets are seen mainly when they are passed as ``trees``.
 

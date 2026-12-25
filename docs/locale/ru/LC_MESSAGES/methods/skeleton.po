@@ -109,8 +109,14 @@ msgstr "Число потоков. По умолчанию — все ядра."
 msgid "Returns"
 msgstr "Возвращает"
 
-msgid "Skeleton arcs or faces with the column ``part`` (the part of a MultiPolygon, 0 for a Polygon) and the columns described in ``output``. The index repeats the index of the source row. Returned in the CRS of ``gdf``; distances are in the units of a projected CRS, and in metres for a geographic CRS, which is projected to its UTM zone for the calculation."
-msgstr "Дуги или грани скелета со столбцом ``part`` (номер части MultiPolygon, 0 для Polygon) и столбцами, описанными в ``output``. Индекс повторяет индекс исходной строки. Возвращаются в системе координат ``gdf``; расстояния — в единицах проекционной системы координат, а для географической — в метрах: на время расчёта она проецируется в свою зону UTM."
+# | msgid "Skeleton arcs or faces with the column ``part`` (the part of a
+# | MultiPolygon, 0 for a Polygon) and the columns described in ``output``.
+# The
+# | index repeats the index of the source row. Returned in the CRS of ``gdf``;
+# | distances are in the units of a projected CRS, and in metres for a
+# | geographic CRS, which is projected to its UTM zone for the calculation."
+msgid "Skeleton arcs or faces with the column ``part`` (the part of a MultiPolygon, 0 for a Polygon) and the columns described in ``output``. The index repeats the index of the source row. Returned in the CRS of ``polygons``; distances are in the units of a projected CRS, and in metres for a geographic CRS, which is projected to its UTM zone for the calculation."
+msgstr "Дуги или грани скелета со столбцом ``part`` (номер части MultiPolygon, 0 для Polygon) и столбцами, описанными в ``output``. Индекс повторяет индекс исходной строки. Возвращаются в системе координат ``polygons``; расстояния — в единицах проекционной системы координат, а для географической — в метрах: на время расчёта она проецируется в свою зону UTM."
 
 msgid "Return type"
 msgstr "Тип возвращаемого значения"
@@ -118,14 +124,14 @@ msgstr "Тип возвращаемого значения"
 msgid "Raises"
 msgstr "Исключения"
 
-msgid "If ``output``, ``roof_angle`` or ``max_workers`` is invalid."
-msgstr "Если ``output``, ``roof_angle`` или ``max_workers`` заданы неверно."
+msgid "If polygons have no CRS, or an option is invalid."
+msgstr "Если у полигонов нет системы координат или параметр некорректен."
 
 msgid "Notes"
 msgstr "Примечания"
 
-msgid "Polygons with crossing or touching edges, zero-area rings or holes outside the exterior have no straight skeleton; they are skipped with a warning that counts them by reason."
-msgstr "У полигонов с пересекающимися или касающимися рёбрами, кольцами нулевой площади или дырами вне внешнего кольца прямого скелета нет; они пропускаются с предупреждением, в котором они посчитаны по причинам."
+msgid "Invalid polygons are repaired. Parts rejected by the skeleton calculation are skipped with a warning."
+msgstr "Неправильные полигоны исправляются. Части, для которых скелет построить не удалось, пропускаются с предупреждением."
 
 msgid "The centre line of a strip stops half its width before the strip ends, where the corner arcs meet."
 msgstr "Осевая линия полосы обрывается за половину её ширины до конца полосы, там, где сходятся угловые дуги."

@@ -15,11 +15,306 @@ msgstr ""
 "Generated-By: Babel 2.18.0\n"
 
 # | msgid "Upgrading to 3.0"
-msgid "Upgrading to ObjectNat 3.0"
-msgstr "Переход на ObjectNat 3.0"
+# | msgid "Upgrading to ObjectNat 3.0"
+msgid "Upgrading to ObjectNat 4.0 and 3.0"
+msgstr "Переход на ObjectNat 4.0 и 3.0"
 
-msgid "What changes for code written for ObjectNat 2.x: removed parameters, new shape of radius isochrones, Rust engine, and the methods added in 3.0."
-msgstr "Что меняется для кода, написанного под ObjectNat 2.x: удалённые параметры, новая форма радиусных изохрон, движок на Rust и методы, добавленные в 3.0."
+msgid "New names of arguments in ObjectNat 4.0, one rule for building heights, removed noise functions, changed defaults and results, and what changed between 2.x and 3.0."
+msgstr "Новые имена аргументов в ObjectNat 4.0, одно правило для высот зданий, удалённые функции шума, другие значения по умолчанию и результаты, а также изменения между 2.x и 3.0."
+
+# | msgid "Upgrading to 3.0"
+msgid "Upgrading"
+msgstr "Переход на новые версии"
+
+# | msgid "Upgrading to 3.0"
+msgid "Upgrading to 4.0"
+msgstr "Переход на 4.0"
+
+msgid "In ObjectNat 4.0 the same thing has the same name in every function, and tables are read by one set of rules (:doc:`methods/inputs`). Old argument names still work with a ``FutureWarning`` that tells the new one; they stop working in 5.0. Changed results and columns give no warning, so check the second table first."
+msgstr "В ObjectNat 4.0 одно и то же называется одинаково во всех функциях, а таблицы читаются по одним правилам (:doc:`methods/inputs`). Старые имена аргументов ещё работают, но выдают ``FutureWarning`` с новым именем; в 5.0 они перестанут работать. О других результатах и столбцах предупреждений нет, поэтому сначала посмотрите вторую таблицу."
+
+# | msgid "Change"
+msgid "Changed names"
+msgstr "Новые имена"
+
+msgid "In 3.x"
+msgstr "В 3.x"
+
+msgid "In 4.0"
+msgstr "В 4.0"
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid "``gdf_origins``, ``gdf_from``"
+msgstr "``gdf_origins``, ``gdf_from``"
+
+msgid "``origins``"
+msgstr "``origins``"
+
+msgid "isochrones, :func:`~objectnat.get_cumulative_opportunities`"
+msgstr "изохроны, :func:`~objectnat.get_cumulative_opportunities`"
+
+msgid "``gdf_destinations``, ``gdf_from``"
+msgstr "``gdf_destinations``, ``gdf_from``"
+
+msgid "``destinations``"
+msgstr "``destinations``"
+
+msgid "coverage, :func:`~objectnat.get_radius_coverage`"
+msgstr "зоны покрытия, :func:`~objectnat.get_radius_coverage`"
+
+msgid "``gdf_opportunities``"
+msgstr "``gdf_opportunities``"
+
+msgid "``opportunities``"
+msgstr "``opportunities``"
+
+msgid ":func:`~objectnat.get_cumulative_opportunities`"
+msgstr ":func:`~objectnat.get_cumulative_opportunities`"
+
+msgid "``zone``, ``selection_zone``"
+msgstr "``zone``, ``selection_zone``"
+
+msgid "``mask``"
+msgstr "``mask``"
+
+msgid "isochrones, coverage, :func:`~objectnat.clip_provision`"
+msgstr "изохроны, зоны покрытия, :func:`~objectnat.clip_provision`"
+
+msgid "``area``"
+msgstr "``area``"
+
+msgid "``territory``"
+msgstr "``territory``"
+
+msgid "insolation, :func:`~objectnat.get_isovist_grid`"
+msgstr "инсоляция, :func:`~objectnat.get_isovist_grid`"
+
+msgid "``grid_step``"
+msgstr "``grid_step``"
+
+msgid "``cell_size``"
+msgstr "``cell_size``"
+
+msgid ":func:`~objectnat.get_insolation`, :func:`~objectnat.simulate_noise_grid`"
+msgstr ":func:`~objectnat.get_insolation`, :func:`~objectnat.simulate_noise_grid`"
+
+msgid "``point_from``"
+msgstr "``point_from``"
+
+msgid "``observers``"
+msgstr "``observers``"
+
+# | msgid ":func:`~objectnat.get_visibility` has one exact method"
+msgid ":func:`~objectnat.get_visibility`, :func:`~objectnat.get_viewshed`"
+msgstr ":func:`~objectnat.get_visibility`, :func:`~objectnat.get_viewshed`"
+
+msgid "column ``visibility_distance``"
+msgstr "столбец ``visibility_distance``"
+
+msgid "column ``view_distance``"
+msgstr "столбец ``view_distance``"
+
+msgid "visibility and viewsheds"
+msgstr "видимость и области видимости"
+
+msgid "``source_points``, ``source_position_buffer_r``, ``standard_absorb_ratio``, ``reflection_n``"
+msgstr "``source_points``, ``source_position_buffer_r``, ``standard_absorb_ratio``, ``reflection_n``"
+
+msgid "``sources``, ``source_clearance``, ``default_absorb_ratio``, ``reflections``"
+msgstr "``sources``, ``source_clearance``, ``default_absorb_ratio``, ``reflections``"
+
+msgid ":func:`~objectnat.simulate_noise_grid`"
+msgstr ":func:`~objectnat.simulate_noise_grid`"
+
+msgid "``height_column``, ``storeys_column``, ``storey_height``"
+msgstr "``height_column``, ``storeys_column``, ``storey_height``"
+
+msgid "``buildings=get_building_heights(buildings, ...)``"
+msgstr "``buildings=get_building_heights(buildings, ...)``"
+
+msgid "insolation, viewsheds, noise"
+msgstr "инсоляция, области видимости, шум"
+
+msgid "``terrain_height_column``, ``terrain_cell``"
+msgstr "``terrain_height_column``, ``terrain_cell``"
+
+msgid "``terrain=Raster.from_polygons(terrain, column, cell_size=...)``"
+msgstr "``terrain=Raster.from_polygons(terrain, column, cell_size=...)``"
+
+msgid "``tree_height``, ``tree_crown_diameter``, ``leaf_on``, ``sunlit_threshold`` and other tree arguments"
+msgstr "``tree_height``, ``tree_crown_diameter``, ``leaf_on``, ``sunlit_threshold`` и другие аргументы деревьев"
+
+msgid "``tree_settings=TreeSettings(...)``"
+msgstr "``tree_settings=TreeSettings(...)``"
+
+# | msgid "Installation"
+msgid "insolation"
+msgstr "инсоляция"
+
+msgid "``buildings_gdf``, ``services_gdf``"
+msgstr "``buildings_gdf``, ``services_gdf``"
+
+msgid "``buildings``, ``services``"
+msgstr "``buildings``, ``services``"
+
+msgid "tables of provision"
+msgstr "таблицы обеспеченности"
+
+msgid "``buildings_demand_column``, ``services_capacity_column``"
+msgstr "``buildings_demand_column``, ``services_capacity_column``"
+
+msgid "``demand_column``, ``capacity_column``"
+msgstr "``demand_column``, ``capacity_column``"
+
+msgid ":func:`~objectnat.get_service_provision`"
+msgstr ":func:`~objectnat.get_service_provision`"
+
+msgid "``new_max_dist``"
+msgstr "``new_max_dist``"
+
+msgid "``threshold``"
+msgstr "``threshold``"
+
+msgid ":func:`~objectnat.recalculate_links`"
+msgstr ":func:`~objectnat.recalculate_links`"
+
+msgid "``gdf``"
+msgstr "``gdf``"
+
+msgid "``polygons``"
+msgstr "``polygons``"
+
+msgid ":func:`~objectnat.get_straight_skeleton`"
+msgstr ":func:`~objectnat.get_straight_skeleton`"
+
+msgid "``geometry_type=None``"
+msgstr "``geometry_type=None``"
+
+msgid "``geometry_type=\"voronoi\"``"
+msgstr "``geometry_type=\"voronoi\"``"
+
+msgid "coverage and stepped isochrones"
+msgstr "зоны покрытия и ступенчатые изохроны"
+
+msgid "Changed results"
+msgstr "Другие результаты"
+
+msgid "Change"
+msgstr "Изменение"
+
+msgid "Effect"
+msgstr "Следствие"
+
+msgid "To keep the result of 3.x"
+msgstr "Как получить результат 3.x"
+
+msgid "One rule for building heights"
+msgstr "Одно правило для высот зданий"
+
+msgid "Buildings without ``height`` and ``building:levels`` are 9 m high; they were left out of sunlight and viewsheds. Storeys from ``building:levels`` and text such as ``\"15 m\"`` count"
+msgstr "Здания без ``height`` и ``building:levels`` имеют высоту 9 м; раньше инсоляция и области видимости их пропускали. Учитываются этажи из ``building:levels`` и текст вроде ``\"15 m\"``"
+
+msgid "``default_height=None``"
+msgstr "``default_height=None``"
+
+msgid "Noise reads building heights"
+msgstr "Шум читает высоты зданий"
+
+msgid "Sound goes over the roofs of all buildings; before, heights acted only when their column was named"
+msgstr "Звук проходит через крыши всех зданий; раньше высоты действовали, только если был указан их столбец"
+
+msgid "``default_height=None`` and no height columns"
+msgstr "``default_height=None`` и таблица без столбцов высоты"
+
+msgid "Trees in noise"
+msgstr "Деревья в шуме"
+
+msgid "Points and lines attenuate sound; they were ignored"
+msgstr "Точки и линии ослабляют звук; раньше они не учитывались"
+
+msgid "Pass only polygons as ``trees``"
+msgstr "Передавайте в ``trees`` только полигоны"
+
+msgid "Column of travel cost"
+msgstr "Столбец стоимости пути"
+
+msgid "``dist`` is called ``time_min`` or ``length_meter``, like the weight"
+msgstr "``dist`` называется ``time_min`` или ``length_meter``, как и вес"
+
+msgid "Rename the column"
+msgstr "Переименуйте столбец"
+
+msgid ":func:`~objectnat.get_stepped_graph_coverage`"
+msgstr ":func:`~objectnat.get_stepped_graph_coverage`"
+
+msgid "Voronoi cells by default, as in :func:`~objectnat.get_graph_coverage`"
+msgstr "По умолчанию ячейки Вороного, как в :func:`~objectnat.get_graph_coverage`"
+
+msgid "``geometry_type=\"radius\"``"
+msgstr "``geometry_type=\"radius\"``"
+
+# | msgid ":func:`~objectnat.get_visibility` has one exact method"
+msgid ":func:`~objectnat.get_environment_field`"
+msgstr ":func:`~objectnat.get_environment_field`"
+
+msgid "Buildings without storeys have 3 of them, not 4"
+msgstr "У зданий без этажности 3 этажа, а не 4"
+
+msgid "``default_storeys=4``"
+msgstr "``default_storeys=4``"
+
+msgid "``simulate_noise``, ``calculate_simplified_noise_frame``"
+msgstr "``simulate_noise``, ``calculate_simplified_noise_frame``"
+
+msgid "Removed. The simplified frame took a road for a row of separate points and made it far too quiet"
+msgstr "Удалены. Упрощённый расчёт принимал дорогу за ряд отдельных точек и сильно занижал её шум"
+
+msgid ":func:`~objectnat.simulate_noise_grid`; ``reflections=0, diffraction=False`` makes it fast"
+msgstr ":func:`~objectnat.simulate_noise_grid`; с ``reflections=0, diffraction=False`` считает быстро"
+
+msgid "Empty tables"
+msgstr "Пустые таблицы"
+
+msgid "Insolation, visibility and viewsheds return an empty table with all columns and the CRS; they raised ``ValueError``"
+msgstr "Инсоляция, видимость и области видимости возвращают пустую таблицу со всеми столбцами и системой координат; раньше возникал ``ValueError``"
+
+msgid "Check ``result.empty``"
+msgstr "Проверяйте ``result.empty``"
+
+msgid "``buffer_factor`` of :func:`~objectnat.get_graph_coverage`"
+msgstr "``buffer_factor`` в :func:`~objectnat.get_graph_coverage`"
+
+msgid "Had no effect; a warning until 5.0"
+msgstr "Ни на что не влиял; до 5.0 выдаёт предупреждение"
+
+msgid "Remove the argument"
+msgstr "Уберите аргумент"
+
+msgid "What is new"
+msgstr "Что нового"
+
+msgid ":doc:`methods/water`: discharge of rivers from the map (:func:`~objectnat.get_water_network`) and spills in rivers, lakes and coastal waters (:func:`~objectnat.simulate_spill`)."
+msgstr ":doc:`methods/water`: расходы рек по карте (:func:`~objectnat.get_water_network`) и разливы в реках, озёрах и прибрежных водах (:func:`~objectnat.simulate_spill`)."
+
+msgid ":doc:`methods/air`: exhaust of roads (:func:`~objectnat.get_road_emissions`) and its mean concentration between buildings (:func:`~objectnat.simulate_air_pollution`)."
+msgstr ":doc:`methods/air`: выбросы дорог (:func:`~objectnat.get_road_emissions`) и их средняя концентрация между зданиями (:func:`~objectnat.simulate_air_pollution`)."
+
+msgid ":doc:`methods/vectorize`: contour lines, value bands, outlines of classes, slope and aspect."
+msgstr ":doc:`methods/vectorize`: изолинии, полосы значений, контуры классов, крутизна и экспозиция склонов."
+
+msgid ":doc:`methods/inputs`: :func:`~objectnat.get_building_heights`, ``Raster.from_file``, noise of streets by their class (:func:`~objectnat.get_road_noise`), where to get weather and typical values of arguments."
+msgstr ":doc:`methods/inputs`: :func:`~objectnat.get_building_heights`, ``Raster.from_file``, шум улиц по их классу (:func:`~objectnat.get_road_noise`), где взять погоду и типичные значения аргументов."
+
+msgid ":func:`~objectnat.simulate_noise_grid` calculates a ``territory`` instead of everything within reach of the sources."
+msgstr ":func:`~objectnat.simulate_noise_grid` рассчитывает заданную ``territory``, а не всё в пределах досягаемости источников."
+
+msgid "Any polygon argument takes a GeoDataFrame, a GeoSeries or a shapely geometry; terrain may be in degrees."
+msgstr "Любой полигональный аргумент принимает GeoDataFrame, GeoSeries или геометрию shapely; рельеф может быть в градусах."
+
+msgid "The log warns about places farther than 500 m from the network, which used to be moved to it in silence."
+msgstr "Журнал предупреждает о местах дальше 500 м от сети; раньше они молча переносились на неё."
 
 msgid "Upgrading to 3.0"
 msgstr "Переход на 3.0"
@@ -27,14 +322,9 @@ msgstr "Переход на 3.0"
 msgid "ObjectNat 3.0 runs its computationally intensive parts in a compiled Rust engine, ``objectnat._rust``, and adds 2.5D and grid methods on top of it. No function is removed or renamed, but the parameters of the former Python implementations are removed, some results differ and installing from source needs a Rust toolchain. Release 2.2.0 already has the new engine and still accepts the removed parameters with a warning, so this page applies to upgrades from any 2.x release."
 msgstr "ObjectNat 3.0 выполняет ресурсоёмкие расчёты в скомпилированном движке на Rust, ``objectnat._rust``, и добавляет на его основе методы 2.5D и расчёты на сетке. Ни одна функция не удалена и не переименована, но параметры прежних реализаций на Python удалены, часть результатов изменилась, а установка из исходного кода требует инструментов Rust. Версия 2.2.0 уже содержит новый движок и ещё принимает удалённые параметры с предупреждением, поэтому эта страница относится к переходу с любой версии 2.x."
 
-msgid "What changes for existing code"
-msgstr "Что меняется для существующего кода"
-
-msgid "Change"
-msgstr "Изменение"
-
-msgid "Effect"
-msgstr "Следствие"
+# | msgid "What changes for existing code"
+msgid "What changes for code of 2.x"
+msgstr "Что меняется для кода 2.x"
 
 msgid "What to do"
 msgstr "Что сделать"
@@ -57,15 +347,6 @@ msgstr "``method``, ``resolution`` и ``parallel`` удалены: видимо�
 msgid "Remove these arguments; ``get_visibility(points, obstacles, 100)`` replaces ``get_visibility(points, obstacles, 100, \"simple\")``"
 msgstr "Уберите эти аргументы; ``get_visibility(points, obstacles, 100)`` заменяет ``get_visibility(points, obstacles, 100, \"simple\")``"
 
-msgid ":func:`~objectnat.calculate_simplified_noise_frame` always runs the visibility in parallel threads"
-msgstr ":func:`~objectnat.calculate_simplified_noise_frame` всегда считает видимость в параллельных потоках"
-
-msgid "``visibility_parallel`` is removed"
-msgstr "``visibility_parallel`` удалён"
-
-msgid "Remove the argument; ``visibility_max_workers`` limits the threads"
-msgstr "Уберите аргумент; ``visibility_max_workers`` ограничивает число потоков"
-
 msgid "Provision allocation runs in Rust"
 msgstr "Распределение обеспеченности выполняется на Rust"
 
@@ -78,8 +359,9 @@ msgstr "Ничего: модель и сигнатура не изменилис
 msgid "Noise reflections are deterministic"
 msgstr "Отражения шума детерминированы"
 
-msgid "``simulate_noise`` gives the same result on every run"
-msgstr "``simulate_noise`` даёт одинаковый результат при каждом запуске"
+# | msgid "``simulate_noise`` gives the same result on every run"
+msgid "Noise simulation gives the same result on every run"
+msgstr "Расчёт шума даёт одинаковый результат при каждом запуске"
 
 msgid "None needed"
 msgstr "Ничего"
@@ -93,8 +375,9 @@ msgstr "Колёса (wheels) содержат скомпилированное 
 msgid "``pip install -U objectnat`` installs a wheel, no compiler needed"
 msgstr "``pip install -U objectnat`` устанавливает колесо, компилятор не нужен"
 
-msgid "What is new"
-msgstr "Что нового"
+# | msgid "What is new"
+msgid "What was new in 3.0"
+msgstr "Что было нового в 3.0"
 
 msgid ":doc:`methods/insolation`: direct sun hours on the ground (:func:`~objectnat.get_insolation`) and on facades floor by floor (:func:`~objectnat.get_facade_insolation`), among buildings and terrain, for a day or a period."
 msgstr ":doc:`methods/insolation`: часы прямого солнца на земле (:func:`~objectnat.get_insolation`) и на фасадах по этажам (:func:`~objectnat.get_facade_insolation`) среди зданий и рельефа, за день или период."

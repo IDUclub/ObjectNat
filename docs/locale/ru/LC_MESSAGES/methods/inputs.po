@@ -1,0 +1,220 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-25 13:54+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Input data for ObjectNat: buildings, heights, terrain, trees, weather"
+msgstr "Входные данные ObjectNat: здания, высоты, рельеф, деревья, погода"
+
+msgid "What the tables of ObjectNat need and where to get them: building heights from OpenStreetMap tags, terrain from a GeoTIFF, trees, road noise and emissions, hourly weather, typical values."
+msgstr "Что нужно в таблицах ObjectNat и где это взять: высоты зданий из тегов OpenStreetMap, рельеф из GeoTIFF, деревья, шум и выбросы дорог, почасовая погода, типичные значения."
+
+msgid "Input data"
+msgstr "Входные данные"
+
+msgid "The same rules hold for all methods."
+msgstr "Для всех методов действуют одни и те же правила."
+
+msgid "Tables"
+msgstr "Таблицы"
+
+msgid "Inputs are GeoDataFrames with a CRS. The layers of one call may have different CRS; ObjectNat brings them to metres itself and returns tables in the CRS of the main input. Rows without a geometry are left out and invalid polygons are repaired, both with a warning in the log. Input tables are never changed."
+msgstr "На вход подаются GeoDataFrame с системой координат. У слоёв одного вызова системы координат могут быть разными: ObjectNat сам переводит их в метры и возвращает таблицы в системе координат основного входного слоя. Строки без геометрии пропускаются, а неправильные полигоны исправляются; о том и другом предупреждает журнал. Входные таблицы никогда не меняются."
+
+msgid "``territory`` is where a method calculates. ``mask`` is a polygon that cuts the finished result. Both take a GeoDataFrame, a GeoSeries or a shapely geometry; the latter is in the CRS of the main table."
+msgstr "``territory`` — где вести расчёт. ``mask`` — полигон, по которому обрезается готовый результат. Оба принимают GeoDataFrame, GeoSeries или геометрию shapely; последняя считается заданной в системе координат основной таблицы."
+
+msgid "``cell_size`` is the side of a grid cell in metres."
+msgstr "``cell_size`` — сторона ячейки сетки в метрах."
+
+msgid "``max_workers`` limits the threads; by default all cores work."
+msgstr "``max_workers`` ограничивает число потоков; по умолчанию работают все ядра."
+
+msgid "``iduedu.get_osm_features`` downloads layers with OpenStreetMap tags, and :func:`objectnat.load_example` loads ready data to try the methods."
+msgstr "``iduedu.get_osm_features`` скачивает слои с тегами OpenStreetMap, а :func:`objectnat.load_example` загружает готовые данные, чтобы попробовать методы."
+
+msgid "Building heights"
+msgstr "Высоты зданий"
+
+msgid "Sunlight, viewsheds, noise and air pollution read the height of a building from"
+msgstr "Инсоляция, области видимости, шум и загрязнение воздуха берут высоту здания"
+
+msgid "``height`` in metres;"
+msgstr "из ``height`` в метрах;"
+
+msgid "``building:levels``, the number of storeys, three metres each;"
+msgstr "из ``building:levels`` — числа этажей, по три метра каждый;"
+
+msgid "``default_height`` of the method, 9 m unless you change it. The log tells how many buildings got it."
+msgstr "из ``default_height`` метода — 9 м, если не задать другое. Журнал сообщает, скольким зданиям она досталась."
+
+msgid "Numbers may be text as in OpenStreetMap: ``\"15 m\"``, ``\"9,5\"``. Zero means \"unknown\". With ``default_height=None`` buildings of unknown height are left out, and in :func:`objectnat.simulate_noise_grid` no sound gets over them."
+msgstr "Числа могут быть текстом, как в OpenStreetMap: ``\"15 m\"``, ``\"9,5\"``. Ноль означает «неизвестно». При ``default_height=None`` здания неизвестной высоты не участвуют, а в :func:`objectnat.simulate_noise_grid` звук через них не проходит."
+
+msgid "If the columns are called differently or storeys are higher, prepare the table once:"
+msgstr "Если столбцы называются иначе или этажи выше, один раз подготовьте таблицу:"
+
+msgid "Bring the heights of buildings to the form that all methods read: ``height`` in metres and ``building:levels``."
+msgstr "Приводит высоты зданий к виду, который читают все методы: ``height`` в метрах и ``building:levels``."
+
+msgid "Methods with building heights (sunlight, viewsheds, noise, air) take ``height`` of a building, else three metres for each of its ``building:levels``, else their ``default_height``. Tables with these two columns, such as buildings from OpenStreetMap, need no preparation. Use this function when the columns are called differently, storeys are higher or lower, or you want to see which buildings have no height."
+msgstr "Методы, которым нужна высота зданий (инсоляция, области видимости, шум, воздух), берут ``height``, иначе по три метра на каждый из ``building:levels``, иначе свою ``default_height``. Таблицы с этими двумя столбцами, например здания из OpenStreetMap, готовить не нужно. Функция пригодится, если столбцы называются иначе, этажи выше или ниже либо нужно увидеть, у каких зданий высоты нет."
+
+msgid "Numbers may be text with a unit or a decimal comma, such as ``\"15 m\"`` or ``\"9,5\"``. Zero and negative numbers mean \"unknown\"."
+msgstr "Числа могут быть текстом с единицей измерения или десятичной запятой, например ``\"15 m\"`` или ``\"9,5\"``. Ноль и отрицательные числа означают «неизвестно»."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Buildings; other columns stay as they are."
+msgstr "Здания; остальные столбцы остаются как есть."
+
+msgid "Column with the height in metres; ``None`` if there is none to trust."
+msgstr "Столбец с высотой в метрах; ``None``, если надёжного столбца нет."
+
+msgid "Column with the number of storeys, used where the height is unknown."
+msgstr "Столбец с числом этажей, используется там, где высота неизвестна."
+
+msgid "Height of one storey in metres."
+msgstr "Высота одного этажа в метрах."
+
+msgid "Height of buildings with neither, in metres. ``None`` leaves them empty: the methods then use their own ``default_height`` and tell for how many buildings."
+msgstr "Высота в метрах для зданий без того и другого. ``None`` оставляет её пустой: тогда методы берут свою ``default_height`` и сообщают, для скольких зданий."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "A copy with the numeric columns ``height`` and ``building:levels`` and ``height_source``:     ``\"height\"``, ``\"storeys\"``, ``\"default\"`` or ``None``."
+msgstr "A copy with the numeric columns ``height`` and ``building:levels`` and ``height_source``:     ``\"height\"``, ``\"storeys\"``, ``\"default\"`` or ``None``."
+
+msgid "A copy with the numeric columns ``height`` and ``building:levels`` and ``height_source``:"
+msgstr "Копия с числовыми столбцами ``height`` и ``building:levels`` и столбцом ``height_source``:"
+
+msgid "``\"height\"``, ``\"storeys\"``, ``\"default\"`` or ``None``."
+msgstr "``\"height\"``, ``\"storeys\"``, ``\"default\"`` или ``None``."
+
+msgid "Return type"
+msgstr "Тип результата"
+
+msgid "Raises"
+msgstr "Исключения"
+
+msgid "If a named column does not exist or a height is not positive."
+msgstr "Если указанного столбца нет или высота не положительна."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Terrain"
+msgstr "Рельеф"
+
+msgid "``terrain`` takes"
+msgstr "``terrain`` принимает"
+
+msgid "a :class:`objectnat.Raster` or the tuple ``(heights, transform, crs)``;"
+msgstr ":class:`objectnat.Raster` или кортеж ``(heights, transform, crs)``;"
+
+msgid "the path of a GeoTIFF, for example from Copernicus DEM or SRTM (requires ``rasterio``);"
+msgstr "путь к GeoTIFF, например из Copernicus DEM или SRTM (нужен ``rasterio``);"
+
+msgid "polygons with the column ``height``, such as elevation zones, drawn with 5 m cells."
+msgstr "полигоны со столбцом ``height``, например высотные зоны; они переводятся в ячейки по 5 м."
+
+msgid "Terrain in degrees is interpolated to metres. For other columns, other cells or a part of a large file make the raster yourself:"
+msgstr "Рельеф в градусах интерполируется в метры. Если нужны другой столбец, другие ячейки или часть большого файла, создайте растр сами:"
+
+msgid "Use heights of the bare ground. In a surface model the roofs and trees would count twice."
+msgstr "Берите высоты голой земли. В модели поверхности крыши и деревья учтутся дважды."
+
+msgid "Land cover"
+msgstr "Земной покров"
+
+msgid ":func:`objectnat.get_ecological_network` and :func:`objectnat.get_environment_field` take a land cover raster with the classes of `ESA WorldCover <https://esa-worldcover.org/>`__. Its tiles are GeoTIFF files:"
+msgstr ":func:`objectnat.get_ecological_network` и :func:`objectnat.get_environment_field` принимают растр земного покрова с классами `ESA WorldCover <https://esa-worldcover.org/>`__. Его листы — файлы GeoTIFF:"
+
+msgid "Roads as sources"
+msgstr "Дороги как источники"
+
+msgid "Traffic counts are rarely at hand. Two functions estimate the sources from the road classes of OpenStreetMap and use counts where you have them:"
+msgstr "Замеры движения редко бывают под рукой. Две функции оценивают источники по классам дорог OpenStreetMap и используют замеры там, где они есть:"
+
+msgid "Such sources show where it is loud or polluted, not the exact level."
+msgstr "Такие источники показывают, где шумно или грязно, но не точный уровень."
+
+msgid "Weather"
+msgstr "Погода"
+
+msgid ":func:`objectnat.simulate_air_pollution` needs a table with one row per hour, best for a whole year. The ERA5 reanalysis has all the columns. This example takes them from the `Open-Meteo <https://open-meteo.com/>`__ archive, which is free for non-commercial use:"
+msgstr "Для :func:`objectnat.simulate_air_pollution` нужна таблица, где одна строка — один час, лучше за целый год. Все столбцы есть в реанализе ERA5. В этом примере они берутся из архива `Open-Meteo <https://open-meteo.com/>`__, бесплатного для некоммерческого использования:"
+
+msgid "Typical values"
+msgstr "Типичные значения"
+
+msgid "Rough numbers for a first run. Replace them with local data when the level of the result matters."
+msgstr "Приблизительные числа для первого запуска. Замените их местными данными, если важен сам уровень результата."
+
+msgid "Argument"
+msgstr "Аргумент"
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "``source_noise_db``, dB at 1 m"
+msgstr "``source_noise_db``, дБ в 1 м"
+
+msgid ":func:`objectnat.simulate_noise_grid`"
+msgstr ":func:`objectnat.simulate_noise_grid`"
+
+msgid "residential street 55, main street 70-75, motorway 77"
+msgstr "жилая улица 55, главная улица 70–75, автомагистраль 77"
+
+msgid "``background``, µg/m³ of NO2"
+msgstr "``background``, мкг/м³ NO2"
+
+msgid ":func:`objectnat.simulate_air_pollution`"
+msgstr ":func:`objectnat.simulate_air_pollution`"
+
+msgid "5-15 outside a large city"
+msgstr "5–15 за пределами крупного города"
+
+msgid "``ozone``, µg/m³"
+msgstr "``ozone``, µg/m³"
+
+msgid ":meth:`objectnat.AirPollution.to_no2`"
+msgstr ":meth:`objectnat.AirPollution.to_no2`"
+
+msgid "40-60, yearly mean in middle latitudes"
+msgstr "40–60, среднее за год в средних широтах"
+
+msgid "``runoff``, l/s per km²"
+msgstr "``runoff``, л/с с км²"
+
+msgid ":func:`objectnat.get_water_network`"
+msgstr ":func:`objectnat.get_water_network`"
+
+msgid "2-4 in dry steppe, 6-10 on wooded plains, 15-40 in mountains and on rainy coasts"
+msgstr "2–4 в сухой степи, 6–10 на лесных равнинах, 15–40 в горах и на дождливых побережьях"
+
+msgid "``ground_absorption``"
+msgstr "``ground_absorption``"
+
+msgid "0 for asphalt and water, 1 for grass"
+msgstr "0 для асфальта и воды, 1 для травы"
+
+msgid "Messages"
+msgstr "Сообщения"
+
+msgid "Notes about the data go to the log of ObjectNat. ``objectnat.config.change_logger_lvl(\"ERROR\")`` hides them."
+msgstr "Замечания о данных попадают в журнал ObjectNat. ``objectnat.config.change_logger_lvl(\"ERROR\")`` скрывает их."
+

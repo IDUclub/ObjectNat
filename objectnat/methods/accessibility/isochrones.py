@@ -5,27 +5,31 @@ import numpy as np
 import pandas as pd
 from iduedu import UrbanGraph, dijkstra_parallel, single_source_dijkstra
 from shapely.geometry import GeometryCollection
+from shapely.geometry.base import BaseGeometry
 
 from objectnat.methods.accessibility._geometry import buffer_unions
 from objectnat.methods.accessibility._utils import (
     ReachedEdgeSpeeds,
     SteppedGeometryType,
     check_buffer_args,
+    check_cutoff,
     node_points,
     radius_buffer_group,
+    routing_table,
     select_geometry_nodes,
     separated_buffer_groups,
     stepped_accessibility,
     timetable_kwargs,
     ways_road_buffer_group,
 )
+from objectnat.methods.utils.inputs import legacy_arguments, read_area
 
 
 def _reachable_per_origin(
     urban_graph: UrbanGraph,
     *,
     origin_nodes,
-    gdf_origins,
+    origins,
     graph_node_column: str,
     weight_type: str,
     cutoff: float,
@@ -47,7 +51,7 @@ def _reachable_per_origin(
         path_lengths = dijkstra_parallel(
             urban_graph,
             source_nodes=origin_nodes,
-            gdf_sources=gdf_origins,
+            gdf_sources=origins,
             graph_node_column=graph_node_column,
             weight=weight_type,
             cutoff=cutoff,
@@ -61,10 +65,10 @@ def _reachable_per_origin(
     origin_nodes_s = resolve_graph_nodes_input(
         urban_graph=urban_graph,
         nodes=origin_nodes,
-        gdf=gdf_origins,
+        gdf=origins,
         graph_node_column=graph_node_column,
         nodes_name="origin_nodes",
-        gdf_name="gdf_origins",
+        gdf_name="origins",
     )
     rows = (
         (
@@ -78,16 +82,17 @@ def _reachable_per_origin(
     return origin_nodes_s, rows
 
 
+@legacy_arguments(renamed={"gdf_origins": "origins", "zone": "mask"})
 def get_graph_isochrones(
     urban_graph: UrbanGraph,
     *,
     weight_value_cutoff: float,
-    gdf_origins: gpd.GeoDataFrame | None = None,
+    origins: pd.DataFrame | gpd.GeoSeries | None = None,
     origin_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight_type: Literal["time_min", "length_meter"] = "time_min",
     geometry_type: Literal["radius", "ways", "separate"] = "radius",
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
+    mask: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
@@ -109,7 +114,7 @@ def get_graph_isochrones(
     2. Runs one Dijkstra search per origin in parallel.
     3. Builds a reachability polygon for each origin with the selected
        ``geometry_type``.
-    4. Optionally clips each isochrone to ``zone``.
+    4. Optionally clips each isochrone to ``mask``.
 
     Args:
         urban_graph:
@@ -119,16 +124,16 @@ def get_graph_isochrones(
             Maximum travel time (minutes) or distance (metres) defining the
             isochrone extent.
 
-        gdf_origins (gpd.GeoDataFrame, optional):
+        origins (GeoDataFrame, GeoSeries or DataFrame, optional):
             Origin objects. If the table contains ``graph_node_column`` those ids
             are used; otherwise geometries are snapped to nearest nodes. Pass
             either this or ``origin_nodes``.
 
         origin_nodes (Iterable, optional):
-            Ready-made origin node ids, used instead of ``gdf_origins``.
+            Ready-made origin node ids, used instead of ``origins``.
 
         graph_node_column:
-            Name of the graph node id column in ``gdf_origins``.
+            Name of the graph node id column in ``origins``.
 
         weight_type:
             Type of edge weight used for path calculation:
@@ -146,8 +151,9 @@ def get_graph_isochrones(
             - ``"separate"``: buffers of ``buffer_factor`` × residual distance around the reachable nodes,
               merged into one polygon
 
-        zone (gpd.GeoDataFrame | gpd.GeoSeries, optional):
-            Boundary polygon to clip the resulting isochrones.
+        mask (GeoDataFrame | GeoSeries | shapely geometry, optional):
+            Boundary polygon to clip the resulting isochrones. Bare geometries use the CRS of origins,
+            or the graph CRS for node ids.
 
         buffer_factor:
             Buffer multiplier used by ``geometry_type="separate"`` (default 0.7).
@@ -162,7 +168,7 @@ def get_graph_isochrones(
             around the start. ``None`` buffers by the whole remaining budget. Defaults to 150.
 
         max_workers (int, optional):
-            Number of parallel Numba threads. Defaults to the Numba runtime.
+            Number of workers for polygon construction and batched routing. None uses all cores.
         departure_time (str | tuple, optional):
             Departure time on a graph with a timetable (IduEdu 3.6+): ``"HH:MM"``, or a window
             ``(start, end)`` / ``(start, end, step_min)`` of departures summarised by ``stat``.
@@ -179,8 +185,8 @@ def get_graph_isochrones(
     Returns:
         gpd.GeoDataFrame:
             One isochrone polygon per origin with a ``source_node`` column and
-            ``geometry``, returned in the CRS of ``gdf_origins`` (or the graph
-            CRS). The index matches ``gdf_origins`` / ``origin_nodes``.
+            ``geometry``, returned in the CRS of ``origins`` (or the graph
+            CRS). The index matches ``origins`` / ``origin_nodes``.
 
     Notes:
         - For ``geometry_type="ways"`` the search budget is slightly extended so
@@ -193,11 +199,11 @@ def get_graph_isochrones(
 
     if geometry_type not in {"radius", "ways", "separate"}:
         raise ValueError(f"Unsupported geometry_type={geometry_type!r}")
-    if weight_value_cutoff < 0:
-        raise ValueError(f"weight_value_cutoff must be >= 0, got {weight_value_cutoff}")
+    check_cutoff(weight_value_cutoff)
     check_buffer_args(buffer_factor, road_buffer_size, off_network_distance)
-    original_crs = gdf_origins.crs if gdf_origins is not None else urban_graph.nodes_gdf.crs
     local_crs = urban_graph.nodes_gdf.crs
+    origins, original_crs = routing_table(urban_graph, origins, "origins", graph_node_column, node_ids=origin_nodes)
+    mask_geom = read_area(mask, "mask", shapely_crs=original_crs, crs=local_crs) if mask is not None else None
 
     calculation_cutoff = float(weight_value_cutoff)
     if geometry_type == "ways":
@@ -206,7 +212,7 @@ def get_graph_isochrones(
     origin_nodes_s, reachable_per_origin = _reachable_per_origin(
         urban_graph,
         origin_nodes=origin_nodes,
-        gdf_origins=gdf_origins,
+        origins=origins,
         graph_node_column=graph_node_column,
         weight_type=weight_type,
         cutoff=calculation_cutoff,
@@ -219,8 +225,10 @@ def get_graph_isochrones(
         ),
     )
 
+    if weight_value_cutoff == 0:
+        return gpd.GeoDataFrame({"source_node": []}, geometry=[], crs=original_crs, index=origin_nodes_s.index[:0])
+
     edge_speeds = ReachedEdgeSpeeds(urban_graph) if weight_type == "time_min" else None
-    zone_geom = zone.to_crs(local_crs).union_all() if zone is not None else None
     source_nodes = origin_nodes_s.to_numpy()
 
     prepared = []
@@ -264,14 +272,14 @@ def get_graph_isochrones(
         group_index = len(groups) - 1 if len(groups) > first_group else None
         prepared.append((source_index, source_nodes[row_i], group_index))
 
-    merged = buffer_unions(groups, road_masks=road_masks, max_workers=max_workers or None)
+    merged = buffer_unions(groups, road_masks=road_masks, max_workers=max_workers)
     geometries = []
     result_index = []
     result_source_nodes = []
     for source_index, source_node, group_index in prepared:
         geom = merged[group_index] if group_index is not None else GeometryCollection()
-        if zone_geom is not None:
-            geom = geom.intersection(zone_geom)
+        if mask_geom is not None:
+            geom = geom.intersection(mask_geom)
         geometries.append(geom)
         result_index.append(source_index)
         result_source_nodes.append(source_node)
@@ -286,16 +294,17 @@ def get_graph_isochrones(
     return result.to_crs(original_crs)
 
 
+@legacy_arguments(renamed={"gdf_origins": "origins", "zone": "mask"}, voronoi=True)
 def get_stepped_graph_isochrones(
     urban_graph: UrbanGraph,
     *,
-    gdf_origins: gpd.GeoDataFrame | None = None,
+    origins: pd.DataFrame | gpd.GeoSeries | None = None,
     origin_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight_type: Literal["time_min", "length_meter"] = "time_min",
     geometry_type: SteppedGeometryType = "radius",
     weight_value_cutoff: float | None = None,
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
+    mask: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     step: float | None = None,
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
@@ -304,6 +313,7 @@ def get_stepped_graph_isochrones(
     stat: Literal["mean", "median", "min", "max"] | float | None = None,
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
+    max_workers: int | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate stepped accessibility isochrones from origin objects over an urban
@@ -317,22 +327,22 @@ def get_stepped_graph_isochrones(
     2. Runs a multi-source Dijkstra search outward from the origins.
     3. Buckets reachable nodes into steps and builds banded geometry with the
        selected ``geometry_type``.
-    4. Optionally clips the bands to ``zone``.
+    4. Optionally clips the bands to ``mask``.
 
     Args:
         urban_graph:
             City graph with node and edge tables.
 
-        gdf_origins (gpd.GeoDataFrame, optional):
+        origins (GeoDataFrame, GeoSeries or DataFrame, optional):
             Origin objects. If the table contains ``graph_node_column`` those ids
             are used; otherwise geometries are snapped to nearest nodes. Pass
             either this or ``origin_nodes``.
 
         origin_nodes (Iterable, optional):
-            Ready-made origin node ids, used instead of ``gdf_origins``.
+            Ready-made origin node ids, used instead of ``origins``.
 
         graph_node_column:
-            Name of the graph node id column in ``gdf_origins``.
+            Name of the graph node id column in ``origins``.
 
         weight_type:
             Type of edge weight used for path calculation:
@@ -343,8 +353,8 @@ def get_stepped_graph_isochrones(
         geometry_type:
             Method used to build each step's geometry:
 
-            - ``None``: Voronoi cells around graph nodes
-            - ``"radius"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``)
+            - ``"voronoi"``: Voronoi cells clipped to the mask or the convex hull
+            - ``"radius"`` (default): Voronoi cells clipped to the radius buffers (see ``off_network_distance``)
             - ``"ways"``: Voronoi cells clipped to buffered road geometry
               (walk edges only on intermodal/walk graphs)
             - ``"separate"``: independent circular buffers per step
@@ -353,8 +363,9 @@ def get_stepped_graph_isochrones(
             Maximum travel time or distance. If ``None``, the isochrone is built
             out to the farthest reachable node.
 
-        zone (gpd.GeoDataFrame | gpd.GeoSeries, optional):
-            Boundary polygon to clip the resulting stepped isochrones.
+        mask (GeoDataFrame | GeoSeries | shapely geometry, optional):
+            Boundary polygon to clip the resulting stepped isochrones. Bare geometries use the CRS of origins,
+            or the graph CRS for node ids.
 
         step (float, optional):
             Width of each step, in units of ``weight_type``. Defaults to
@@ -383,12 +394,14 @@ def get_stepped_graph_isochrones(
             Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
         min_transfer_min (float, optional):
             Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
+        max_workers (int, optional):
+            Number of workers for polygon construction. None uses all cores.
 
     Returns:
         gpd.GeoDataFrame:
-            Stepped isochrone polygons with a ``dist`` column (the upper bound of
-            each step, in units of ``weight_type``) and ``geometry``, returned in
-            the CRS of ``gdf_origins`` (or the graph CRS).
+            Stepped isochrone polygons with a ``time_min`` or ``length_meter`` column (the upper bound of
+            each step) and ``geometry``, returned in
+            the CRS of ``origins`` (or the graph CRS).
 
     Notes:
         - Multiple origins are processed together: the bands describe the
@@ -403,13 +416,13 @@ def get_stepped_graph_isochrones(
     return stepped_accessibility(
         urban_graph,
         source_nodes=origin_nodes,
-        gdf_sources=gdf_origins,
+        sources=origins,
         graph_node_column=graph_node_column,
         weight_type=weight_type,
         weight_value_cutoff=weight_value_cutoff,
         step=step,
         geometry_type=geometry_type,
-        zone=zone,
+        mask=mask,
         buffer_factor=buffer_factor,
         road_buffer_size=road_buffer_size,
         off_network_distance=off_network_distance,
@@ -417,4 +430,5 @@ def get_stepped_graph_isochrones(
             departure_time=departure_time, stat=stat, max_transfers=max_transfers, min_transfer_min=min_transfer_min
         ),
         reverse=False,
+        max_workers=max_workers,
     )

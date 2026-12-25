@@ -37,11 +37,15 @@ msgstr ":func:`objectnat.get_service_provision` рассчитывает рас�
 msgid "Inputs"
 msgstr "Входные данные"
 
-msgid "``buildings``: GeoDataFrame with a numeric demand column (``buildings_demand_column``, default ``\"demand\"``);"
-msgstr "``buildings``: GeoDataFrame с числовым столбцом спроса (``buildings_demand_column``, по умолчанию ``\"demand\"``);"
+# | msgid "``buildings``: GeoDataFrame with a numeric demand column
+# | (``buildings_demand_column``, default ``\"demand\"``);"
+msgid "``buildings``: GeoDataFrame with a numeric demand column (``demand_column``, default ``\"demand\"``);"
+msgstr "``buildings``: GeoDataFrame с числовым столбцом спроса (``demand_column``, по умолчанию ``\"demand\"``);"
 
-msgid "``services``: GeoDataFrame with a numeric capacity column (``services_capacity_column``, default ``\"capacity\"``);"
-msgstr "``services``: GeoDataFrame с числовым столбцом вместимости (``services_capacity_column``, по умолчанию ``\"capacity\"``);"
+# | msgid "``services``: GeoDataFrame with a numeric capacity column
+# | (``services_capacity_column``, default ``\"capacity\"``);"
+msgid "``services``: GeoDataFrame with a numeric capacity column (``capacity_column``, default ``\"capacity\"``);"
+msgstr "``services``: GeoDataFrame с числовым столбцом вместимости (``capacity_column``, по умолчанию ``\"capacity\"``);"
 
 msgid "``distance_matrix``: costs with rows ``buildings.index`` and columns ``services.index``, in the units of ``threshold``. It may be a dense DataFrame (``inf`` or ``NaN`` for unreachable pairs) or a pandas sparse DataFrame (``SparseDtype`` with ``NaN`` or ``inf`` as fill value) that stores only reachable pairs. Sparse matrices are read entry by entry without densifying, so large areas fit in memory. IduEdu's ``od_matrix`` returns such a sparse matrix (see :doc:`examples/calculate_od_matrix`)."
 msgstr "``distance_matrix``: стоимости со строками ``buildings.index`` и столбцами ``services.index`` в единицах ``threshold``. Это может быть плотный DataFrame (``inf`` или ``NaN`` для недостижимых пар) или разреженный DataFrame pandas (``SparseDtype`` с ``NaN`` или ``inf`` в качестве заполнителя), который хранит только достижимые пары. Разреженные матрицы читаются поэлементно без уплотнения, поэтому большие территории помещаются в памяти. Такую разреженную матрицу возвращает ``od_matrix`` из IduEdu (см. :doc:`examples/calculate_od_matrix`)."
@@ -101,14 +105,18 @@ msgstr "Функция реализует **гравитационную мод�
 msgid "Parameters"
 msgstr "Параметры"
 
-msgid "GeoDataFrame of demand locations. Must include a numeric demand column."
-msgstr "GeoDataFrame точек спроса. Должен содержать числовой столбец спроса."
+# | msgid "GeoDataFrame of demand locations. Must include a numeric demand
+# | column."
+msgid "Table of demand locations with a unique index. Must include a numeric demand column."
+msgstr "Таблица мест спроса с уникальным индексом. Должна содержать числовой столбец спроса."
 
 msgid "OD cost matrix where rows are ``buildings.index`` and columns are ``services.index``. Units must match ``threshold``. Either a dense DataFrame (``inf``/``NaN`` = unreachable) or, for large areas, a pandas sparse DataFrame (``SparseDtype`` with a ``NaN`` or ``inf`` fill value) that stores only the reachable pairs."
 msgstr "Матрица стоимостей OD, строки которой — ``buildings.index``, а столбцы — ``services.index``. Единицы должны совпадать с ``threshold``. Плотный DataFrame (``inf``/``NaN`` — недостижимо) или, для больших территорий, разреженный DataFrame pandas (``SparseDtype`` с заполнителем ``NaN`` или ``inf``), который хранит только достижимые пары."
 
-msgid "GeoDataFrame of service facilities. Must include a numeric capacity column."
-msgstr "GeoDataFrame объектов обслуживания. Должен содержать числовой столбец вместимости."
+# | msgid "GeoDataFrame of service facilities. Must include a numeric capacity
+# | column."
+msgid "Table of service facilities with a unique index. Must include a numeric capacity column."
+msgstr "Таблица объектов обслуживания с уникальным индексом. Должна содержать числовой столбец вместимости."
 
 msgid "Normative cost threshold. Units are the same as in ``distance_matrix``."
 msgstr "Нормативный порог стоимости. Единицы те же, что в ``distance_matrix``."
@@ -125,14 +133,21 @@ msgstr "Начальное значение генератора случайн�
 msgid "Number of allocations to average, with the seeds ``seed``, ``seed + 1``, ... One allocation is one possible distribution of people, and the provision of a single building changes from draw to draw; the mean of 20 or more shows what is expected. Flows and people then have fractions. Default is ``1``."
 msgstr "Число усредняемых распределений с seed, равными ``seed``, ``seed + 1``, ... Одно распределение — это один из возможных вариантов, и обеспеченность отдельного здания меняется от розыгрыша к розыгрышу; среднее по 20 и более показывает ожидаемое значение. Потоки и число людей тогда получаются дробными. По умолчанию ``1``."
 
+msgid "Number of worker threads in the allocation. None uses all cores."
+msgstr "Число потоков при распределении. None — все ядра."
+
+msgid "Return type"
+msgstr "Тип возвращаемого значения"
+
+# | msgid "Example notebooks"
+msgid "Examples"
+msgstr "Примеры"
+
 msgid "Returns"
 msgstr "Возвращает"
 
 msgid "Dataclass with a sparse building-service flow matrix, building metrics, service metrics, the aligned distance matrix, and the provision threshold."
 msgstr "Dataclass с разреженной матрицей потоков здание–сервис, показателями зданий и сервисов, согласованной матрицей расстояний и нормативным порогом."
-
-msgid "Return type"
-msgstr "Тип возвращаемого значения"
 
 msgid "Result of a service provision calculation."
 msgstr "Результат расчёта обеспеченности сервисами."
@@ -158,20 +173,38 @@ msgstr "Присоединяет к зданиям показатели спро
 msgid "Existing columns with the same names as provision metrics are dropped and replaced. The returned object preserves the input type and index."
 msgstr "Существующие столбцы с теми же именами, что у показателей, удаляются и заменяются. Возвращаемый объект сохраняет тип и индекс входных данных."
 
+msgid "Input rows indexed by building id. Geometry is optional."
+msgstr "Входные строки с индексом зданий. Геометрия не обязательна."
+
+msgid "Allocation with metrics to join by id."
+msgstr "Распределение с показателями, которые присоединяются по идентификатору."
+
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\` \\| \\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\` \\| \\:py\\:class\\:\\`\\~pandas.DataFrame\\``"
 
 msgid "Join provision capacity metrics to services."
 msgstr "Присоединяет к сервисам показатели вместимости из расчёта обеспеченности."
 
+msgid "Input rows indexed by service id. Geometry is optional."
+msgstr "Входные строки с индексом сервисов. Геометрия не обязательна."
+
 msgid "Build building-service link geometries from non-zero provision flows."
 msgstr "Строит геометрию связей здание–сервис по ненулевым потокам."
 
-msgid "Services are reprojected to the buildings CRS when both CRS values are set and differ. Empty flows return an empty ``GeoDataFrame``. Links whose building or service ids are absent from the supplied GeoDataFrames are filtered out."
-msgstr "Сервисы перепроецируются в систему координат зданий, если у обоих наборов задана система координат и они различаются. Для пустых потоков возвращается пустой ``GeoDataFrame``. Связи, идентификаторов здания или сервиса которых нет в переданных GeoDataFrame, отбрасываются."
+msgid "Building geometries indexed by the building ids of the provision result."
+msgstr "Геометрии зданий с индексом — идентификаторами зданий из результата обеспеченности."
+
+msgid "Service geometries indexed by service id, in any CRS."
+msgstr "Геометрии сервисов с индексом сервисов, в любой системе координат."
+
+msgid "Allocation with building-to-service flows."
+msgstr "Распределение с потоками от зданий к сервисам."
 
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+
+msgid "Links in the buildings CRS. Pairs missing from either input table are omitted."
+msgstr "Связи в системе координат зданий. Пары, которых нет в одной из входных таблиц, пропускаются."
 
 msgid "Provision value of residential buildings"
 msgstr "Показатель обеспеченности жилых зданий"
@@ -188,29 +221,55 @@ msgstr "Тот же результат с :func:`objectnat.get_provision_links`:
 msgid "Recalculation and clipping"
 msgstr "Пересчёт и обрезка"
 
-msgid ":func:`objectnat.recalculate_links` removes the flows whose cost exceeds ``new_max_dist`` and rebuilds the aggregate metrics without a new allocation. The removed demand is not redistributed to other services; run :func:`objectnat.get_service_provision` again for a full reallocation."
-msgstr ":func:`objectnat.recalculate_links` удаляет потоки со стоимостью больше ``new_max_dist`` и пересчитывает сводные показатели без нового распределения. Удалённый спрос не перераспределяется на другие сервисы; для полного перераспределения снова запустите :func:`objectnat.get_service_provision`."
+# | msgid ":func:`objectnat.recalculate_links` removes the flows whose cost
+# | exceeds ``new_max_dist`` and rebuilds the aggregate metrics without a new
+# | allocation. The removed demand is not redistributed to other services; run
+# | :func:`objectnat.get_service_provision` again for a full reallocation."
+msgid ":func:`objectnat.recalculate_links` removes the flows whose cost exceeds ``threshold`` and rebuilds the aggregate metrics without a new allocation. The removed demand is not redistributed to other services; run :func:`objectnat.get_service_provision` again for a full reallocation."
+msgstr ":func:`objectnat.recalculate_links` удаляет потоки со стоимостью больше ``threshold`` и пересчитывает сводные показатели без нового распределения. Удалённый спрос не перераспределяется на другие сервисы; для полного перераспределения снова запустите :func:`objectnat.get_service_provision`."
 
-msgid ":func:`objectnat.clip_provision` keeps the buildings that intersect ``selection_zone``, the links of these buildings and the services the links refer to. All four inputs must share one CRS."
-msgstr ":func:`objectnat.clip_provision` оставляет здания, пересекающие ``selection_zone``, связи этих зданий и сервисы, на которые ссылаются эти связи. Все четыре входных набора должны быть в одной системе координат."
+# | msgid ":func:`objectnat.clip_provision` keeps the buildings that intersect
+# | ``selection_zone``, the links of these buildings and the services the
+# links
+# | refer to. All four inputs must share one CRS."
+msgid ":func:`objectnat.clip_provision` keeps the buildings that intersect ``mask``, the links of these buildings and the services the links refer to."
+msgstr ":func:`objectnat.clip_provision` оставляет здания, пересекающие ``mask``, связи этих зданий и сервисы, на которые ссылаются эти связи."
 
-msgid "Recalculate a provision result with a shorter maximum link cost."
-msgstr "Пересчитывает результат расчёта обеспеченности с меньшей максимальной стоимостью связи."
+msgid "Remove links with costs above a stricter limit and recompute the aggregates without redistributing demand."
+msgstr "Удаляет связи со стоимостью выше более строгого предела и пересчитывает сводные показатели без перераспределения спроса."
 
-msgid "Flows whose cost exceeds ``new_max_dist`` are removed, and building/service aggregates are recomputed without redistributing removed demand."
-msgstr "Потоки со стоимостью больше ``new_max_dist`` удаляются, а сводные показатели зданий и сервисов пересчитываются без перераспределения удалённого спроса."
+# | msgid "Service Provision"
+msgid "Existing service provision."
+msgstr "Рассчитанная обеспеченность сервисами."
+
+msgid "Maximum cost of the links to keep, in the units of the distance matrix."
+msgstr "Наибольшая стоимость сохраняемых связей в единицах матрицы расстояний."
 
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.provision.provision\\_result.ProvisionResult\\``"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.provision.provision\\_result.ProvisionResult\\``"
 
-msgid "Clip service provision outputs to a specific geographic boundary."
-msgstr "Обрезает результаты расчёта обеспеченности по заданной границе."
+# | msgid "Keeps only buildings that intersect ``selection_zone``, links that
+# | connect to the kept buildings, and services referenced by those links."
+msgid "Keep buildings intersecting the mask, their provision links, and the services referenced by those links."
+msgstr "Оставляет здания, пересекающие маску, их связи и сервисы, на которые ссылаются эти связи."
 
-msgid "Keeps only buildings that intersect ``selection_zone``, links that connect to the kept buildings, and services referenced by those links."
-msgstr "Оставляет только здания, пересекающие ``selection_zone``, связи этих зданий и сервисы, на которые ссылаются эти связи."
+msgid "Buildings, indexed by building id."
+msgstr "Здания с индексом — идентификатором здания."
+
+msgid "Services, indexed by service id."
+msgstr "Сервисы с индексом — идентификатором сервиса."
+
+msgid "Links with building_index and service_index columns."
+msgstr "Связи со столбцами building_index и service_index."
+
+msgid "Polygon in any CRS. Bare shapely geometries use the CRS of buildings."
+msgstr "Полигон в любой системе координат. Геометрия shapely считается заданной в системе координат зданий."
 
 msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\]`"
 msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`tuple\\`\\\\ \\\\\\[\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\, \\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\`\\]`"
+
+msgid "The selected buildings, services and links, each in its input CRS."
+msgstr "Отобранные здания, сервисы и связи, каждая таблица в своей исходной системе координат."
 
 msgid "Provision after recalculate_links"
 msgstr "Обеспеченность после recalculate_links"

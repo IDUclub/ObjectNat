@@ -26,41 +26,11 @@ msgstr "Моделирование шума"
 msgid "Overview"
 msgstr "Обзор"
 
-# polygons
-msgid "The noise functions estimate sound levels around **sources** among **obstacles** (buildings, walls) and vegetation and return them as polygons of level bands (``noise_level``, dB). The two functions differ in the propagation model and in computation time:"
-msgstr "Функции шума оценивают уровни звука вокруг **источников** среди **препятствий** (зданий, стен) и растительности и возвращают их полигонами полос уровня (``noise_level``, дБ). Две функции различаются моделью распространения и временем расчёта:"
+msgid ":func:`objectnat.simulate_noise_grid` estimates sound levels around **sources** (points, lines and polygons) among **obstacles** (buildings, walls) and vegetation. It calculates them on a regular grid of **receivers** and returns polygons of level bands or the receivers themselves (``noise_level``, dB)."
+msgstr ":func:`objectnat.simulate_noise_grid` оценивает уровни звука вокруг **источников** (точек, линий и полигонов) среди **препятствий** (зданий, стен) и растительности. Функция рассчитывает их на регулярной сетке **приёмников** и возвращает полигоны полос уровня или сами приёмники (``noise_level``, дБ)."
 
-msgid "Function"
-msgstr "Функция"
-
-msgid "Sources"
-msgstr "Источники"
-
-msgid "Model"
-msgstr "Модель"
-
-msgid ":func:`objectnat.simulate_noise_grid`"
-msgstr ":func:`objectnat.simulate_noise_grid`"
-
-msgid "points, lines, polygons"
-msgstr "точки, линии, полигоны"
-
-msgid "Levels on a regular grid of **receivers**: direct path, reflections, diffraction around building corners, sound over roofs and hills, energy summation (Rust)"
-msgstr "Уровни на регулярной сетке **приёмников**: прямой путь, отражения, дифракция у углов зданий, звук через крыши и холмы, энергетическое суммирование (Rust)"
-
-msgid ":func:`objectnat.calculate_simplified_noise_frame`"
-msgstr ":func:`objectnat.calculate_simplified_noise_frame`"
-
-msgid "Visibility masks and distance decay, without reflections or absorption"
-msgstr "Маски видимости и затухание с расстоянием, без отражений и поглощения"
-
-# (Hz)
-# (°C),
-msgid "Both take the source level ``source_noise_db`` (dB at 1 m from the source) and the characteristic frequency ``geometric_mean_freq_hz`` (Hz) either as arguments or as per-source columns, and the air temperature (°C), which sets the air absorption."
-msgstr "Обе функции принимают уровень источника ``source_noise_db`` (дБ на расстоянии 1 м от источника) и характерную частоту ``geometric_mean_freq_hz`` (Гц) либо как аргументы, либо как столбцы для каждого источника, а также температуру воздуха (°C), от которой зависит поглощение в воздухе."
-
-msgid "The former wave-front function ``simulate_noise`` is deprecated. It passes its call on to :func:`objectnat.simulate_noise_grid` and will be removed in ObjectNat 4.0."
-msgstr "Прежняя волновая функция ``simulate_noise`` устарела. Она передаёт вызов в :func:`objectnat.simulate_noise_grid` и будет удалена в ObjectNat 4.0."
+msgid "A source has a level ``source_noise_db`` (dB at 1 m) and a characteristic frequency ``geometric_mean_freq_hz`` (1000 Hz by default, where traffic is loudest to the ear), both as arguments or as columns. For streets without measurements :func:`objectnat.get_road_noise` takes the level from the road class of OpenStreetMap:"
+msgstr "У источника есть уровень ``source_noise_db`` (дБ в 1 м) и характерная частота ``geometric_mean_freq_hz`` (по умолчанию 1000 Гц, где движение громче всего для слуха); оба задаются аргументами или столбцами. Для улиц без измерений :func:`objectnat.get_road_noise` берёт уровень по классу дороги из OpenStreetMap:"
 
 msgid "Receiver-grid simulation"
 msgstr "Расчёт на сетке приёмников"
@@ -68,16 +38,27 @@ msgstr "Расчёт на сетке приёмников"
 msgid "Method"
 msgstr "Метод"
 
-msgid ":func:`objectnat.simulate_noise_grid` computes the level at every receiver of a regular grid (``grid_step`` metres). Receivers inside obstacles are skipped. For each source and receiver it sums, as energies,"
-msgstr ":func:`objectnat.simulate_noise_grid` вычисляет уровень в каждом приёмнике регулярной сетки (шаг ``grid_step`` метров). Приёмники внутри препятствий пропускаются. Для каждой пары источника и приёмника функция энергетически суммирует"
+# | msgid ":func:`objectnat.simulate_noise_grid` computes the level at every
+# | receiver of a regular grid (``grid_step`` metres). Receivers inside
+# | obstacles are skipped. For each source and receiver it sums, as energies,"
+msgid ":func:`objectnat.simulate_noise_grid` computes the level at every receiver of a regular grid (``cell_size`` metres). Receivers inside obstacles are skipped. With ``territory`` only the receivers in it are calculated, while sources and buildings around it still count. For each source and receiver it sums, as energies,"
+msgstr ":func:`objectnat.simulate_noise_grid` вычисляет уровень в каждом приёмнике регулярной сетки (шаг ``cell_size`` метров). Приёмники внутри препятствий пропускаются. Если задана ``territory``, рассчитываются только приёмники внутри неё, а источники и здания вокруг всё равно учитываются. Для каждой пары источника и приёмника функция энергетически суммирует"
 
 msgid "the **direct path**, when no obstacle blocks the line between source and receiver;"
 msgstr "**прямой путь**, если линию между источником и приёмником не перекрывает ни одно препятствие;"
 
 # the
 # ``a``
-msgid "**reflections** from obstacle walls, up to ``reflection_n`` on one way (default 2), found with the image-source method. A wall reflects when it is within ``reflection_max_dist`` metres (default 50) of the source or of the receiver, and each reflection loses ``-10 lg(1 - a)`` dB, where ``a`` is the absorption ratio of the wall (``absorb_ratio_column`` or ``standard_absorb_ratio``, default 0.05);"
-msgstr "**отражения** от стен препятствий, до ``reflection_n`` на одном пути (по умолчанию 2), найденные методом мнимых источников. Стена отражает, если она не дальше ``reflection_max_dist`` метров (по умолчанию 50) от источника или от приёмника; каждое отражение теряет ``-10 lg(1 - a)`` дБ, где ``a`` — коэффициент поглощения стены (``absorb_ratio_column`` или ``standard_absorb_ratio``, по умолчанию 0.05);"
+# | msgid "**reflections** from obstacle walls, up to ``reflection_n`` on one
+# | way (default 2), found with the image-source method. A wall reflects when
+# it
+# | is within ``reflection_max_dist`` metres (default 50) of the source or of
+# | the receiver, and each reflection loses ``-10 lg(1 - a)`` dB, where ``a``
+# is
+# | the absorption ratio of the wall (``absorb_ratio_column`` or
+# | ``standard_absorb_ratio``, default 0.05);"
+msgid "**reflections** from obstacle walls, up to ``reflections`` on one way (default 2), found with the image-source method. A wall reflects when it is within ``reflection_max_dist`` metres (default 50) of the source or of the receiver, and each reflection loses ``-10 lg(1 - a)`` dB, where ``a`` is the absorption ratio of the wall (``absorb_ratio_column`` or ``default_absorb_ratio``, default 0.05);"
+msgstr "**отражения** от стен препятствий, до ``reflections`` на одном пути (по умолчанию 2), найденные методом мнимых источников. Стена отражает, если она не дальше ``reflection_max_dist`` метров (по умолчанию 50) от источника или от приёмника; каждое отражение теряет ``-10 lg(1 - a)`` дБ, где ``a`` — коэффициент поглощения стены (``absorb_ratio_column`` или ``default_absorb_ratio``, по умолчанию 0,05);"
 
 # convex
 # receivers
@@ -85,8 +66,16 @@ msgid "**diffraction around vertical edges** (``diffraction=True``): a corner th
 msgstr "**дифракцию на вертикальных рёбрах** (``diffraction=True``): угол, который источник видит на краю препятствия, служит вторичным источником для приёмников, скрытых от источника, но видимых из угла. Звук также проходит вдоль затенённой стороны выпуклой оболочки препятствия до следующего угла и огибает его; этот путь доходит до приёмников сразу за зданием;"
 
 # shortest
-msgid "**the way over the roofs**, when the obstacles have heights (``height_column``, ``storeys_column`` or ``default_height``): the shortest way over everything that stands between the source and a receiver hidden from it, for the direct and for the reflected sound. A wall reflects such a way only when the way meets it below its top. Without heights every obstacle is too high for the sound to pass."
-msgstr "**путь через крыши**, если у препятствий есть высоты (``height_column``, ``storeys_column`` или ``default_height``): кратчайший путь поверх всего, что стоит между источником и скрытым от него приёмником, для прямого и для отражённого звука. Стена отражает такой путь, только если он встречает её ниже верхнего края. Без высот каждое препятствие считается непреодолимо высоким."
+# | msgid "**the way over the roofs**, when the obstacles have heights
+# | (``height_column``, ``storeys_column`` or ``default_height``): the
+# | way over everything that stands between the source and a receiver hidden
+# | from it, for the direct and for the reflected sound. A wall reflects such
+# a
+# | way only when the way meets it below its top. Without heights every
+# obstacle
+# | is too high for the sound to pass."
+msgid "**the way over the roofs** (heights: :ref:`Building heights <building-heights>`): the shortest way over everything that stands between the source and a receiver hidden from it, for the direct and for the reflected sound. A wall reflects such a way only when the way meets it below its top. With ``default_height=None`` nothing gets over obstacles of unknown height."
+msgstr "**путь через крыши** (высоты: :ref:`Высоты зданий <building-heights>`): кратчайший путь поверх всего, что стоит между источником и скрытым от него приёмником, для прямого и для отражённого звука. Стена отражает такой путь, только если он встречает её ниже верхнего края. При ``default_height=None`` через препятствия неизвестной высоты звук не проходит."
 
 # =
 # convex
@@ -94,14 +83,39 @@ msgstr "**путь через крыши**, если у препятствий �
 msgid "A path around corners or over roofs loses the geometric spreading and the air absorption of its own length (over the roofs, of the straight line) and, in addition, the barrier attenuation of ISO 9613-2 without the ground term, ``10 lg(3 + 40 C3 δ / λ)``. Here ``δ`` is the path difference, how much longer the path is than the straight line ``d``, and ``λ = c / f`` is the wavelength at the characteristic frequency (``c = 331.3 + 0.606 T`` m/s, ``T`` in °C). Around one corner ``C3 = 1``, which is Maekawa's formula ``10 lg(3 + 20 N)`` with the Fresnel number ``N = 2 δ / λ``; for several edges, the first and the last ``e`` metres apart, ``C3 = (1 + (5 λ / e)²) / (1/3 + (5 λ / e)²)``. The attenuation is 4.8 dB at the shadow boundary and at most 20 dB for one edge and 25 dB for several. Corners are the convex vertices of the merged obstacle outlines simplified by 0.5 m (buildings that touch form one outline) and the ends of wall lines."
 msgstr "Путь вокруг углов или через крыши теряет уровень на геометрическое расхождение и поглощение в воздухе на всей своей длине (через крыши — на длине прямой) и, кроме того, на затухание на экране по ISO 9613-2 без учёта земли, ``10 lg(3 + 40 C3 δ / λ)``. Здесь ``δ`` — разность хода, то есть насколько путь длиннее прямой ``d``, а ``λ = c / f`` — длина волны на характерной частоте (``c = 331.3 + 0.606 T`` м/с, ``T`` в °C). Для одного угла ``C3 = 1``, что даёт формулу Маэкавы ``10 lg(3 + 20 N)`` с числом Френеля ``N = 2 δ / λ``; для нескольких рёбер, если между первым и последним ``e`` метров, ``C3 = (1 + (5 λ / e)²) / (1/3 + (5 λ / e)²)``. Затухание равно 4,8 дБ на границе тени и не превышает 20 дБ для одного ребра и 25 дБ для нескольких. Углы — выпуклые вершины объединённых контуров препятствий, упрощённых на 0,5 м (соприкасающиеся здания образуют один контур), и концы линий стен."
 
-msgid "Every path of length ``r`` (m) loses ``20 lg r`` dB to geometric spreading and ``k r`` dB to air absorption, with ``k`` derived from the temperature and the frequency; a path through vegetation (``trees``) also loses a frequency-dependent rate per metre of foliage crossed. Line sources (roads, railways) and polygon outlines (industrial sites, noisy buildings) are sampled every ``source_spacing`` metres (default 5 m); each sample gets ``source_noise_db - 10 lg(π / s)`` so that a long line follows the line-source law ``L - 10 lg d - k d`` (3 dB less per doubling of distance). Because energies add, two equal sources give +3 dB."
-msgstr "Каждый путь длиной ``r`` (м) теряет ``20 lg r`` дБ на геометрическое расхождение и ``k r`` дБ на поглощение в воздухе, где ``k`` зависит от температуры и частоты; путь через растительность (``trees``) дополнительно теряет зависящую от частоты величину на каждый метр пересечённой листвы. Линейные источники (дороги, железные дороги) и контуры полигонов (промышленные площадки, шумные здания) разбиваются на точки с шагом ``source_spacing`` метров (по умолчанию 5 м); каждая точка получает ``source_noise_db - 10 lg(π / s)``, чтобы длинная линия следовала закону линейного источника ``L - 10 lg d - k d`` (на 3 дБ меньше при удвоении расстояния). Так как энергии складываются, два одинаковых источника дают +3 дБ."
+# | msgid "Every path of length ``r`` (m) loses ``20 lg r`` dB to geometric
+# | spreading and ``k r`` dB to air absorption, with ``k`` derived from the
+# | temperature and the frequency; a path through vegetation (``trees``) also
+# | loses a frequency-dependent rate per metre of foliage crossed. Line
+# sources
+# | (roads, railways) and polygon outlines (industrial sites, noisy buildings)
+# | are sampled every ``source_spacing`` metres (default 5 m); each sample
+# gets
+# | ``source_noise_db - 10 lg(π / s)`` so that a long line follows the
+# | line-source law ``L - 10 lg d - k d`` (3 dB less per doubling of
+# distance).
+# | Because energies add, two equal sources give +3 dB."
+msgid "Every path of length ``r`` (m) loses ``20 lg r`` dB to geometric spreading and ``k r`` dB to air absorption, with ``k`` derived from the temperature and the frequency; a path through vegetation (``trees``) also loses a frequency-dependent rate per metre of foliage crossed. Trees given as points are crowns of ``diameter_crown`` or 6 m, and tree rows are strips of that width. Line sources (roads, railways) and polygon outlines (industrial sites, noisy buildings) are sampled every ``source_spacing`` metres (default 5 m); each sample gets ``source_noise_db - 10 lg(π / s)`` so that a long line follows the line-source law ``L - 10 lg d - k d`` (3 dB less per doubling of distance). Because energies add, two equal sources give +3 dB."
+msgstr "Каждый путь длиной ``r`` (м) теряет ``20 lg r`` дБ на геометрическое расхождение и ``k r`` дБ на поглощение в воздухе, где ``k`` зависит от температуры и частоты; путь через растительность (``trees``) дополнительно теряет зависящую от частоты величину на каждый метр пересечённой листвы. Деревья, заданные точками, — это кроны диаметром ``diameter_crown`` или 6 м, а ряды деревьев — полосы такой же ширины. Линейные источники (дороги, железные дороги) и контуры полигонов (промышленные площадки, шумные здания) разбиваются на точки с шагом ``source_spacing`` метров (по умолчанию 5 м); каждая точка получает ``source_noise_db - 10 lg(π / s)``, чтобы длинная линия следовала закону линейного источника ``L - 10 lg d - k d`` (на 3 дБ меньше при удвоении расстояния). Так как энергии складываются, два одинаковых источника дают +3 дБ."
 
 msgid "The **ground** reflects sound as well. ``ground_absorption`` describes it from 0 (asphalt, paving, water) to 1 (grass, soil): the reflected energy adds ``3 (1 - ground_absorption)`` dB, and behind roofs twice as much, because the ground reflects on both sides of the building. By default the ground is left out."
 msgstr "**Земля** тоже отражает звук. ``ground_absorption`` описывает её от 0 (асфальт, плитка, вода) до 1 (трава, грунт): отражённая энергия добавляет ``3 (1 - ground_absorption)`` дБ, а за крышами вдвое больше, потому что земля отражает по обе стороны здания. По умолчанию земля не учитывается."
 
-msgid "With ``terrain`` (polygons with heights, a GeoTIFF or an array) sources, receivers and buildings stand on the **terrain**, and the ground itself can be in the way. It enters the vertical section of a path together with the roofs: a hill that rises above the line of sight attenuates the sound like a wall of its height, for the direct sound, for reflections and for the ways around corners. Close below the line of sight the attenuation fades out, so there is no jump at the edge of the shadow. An even slope only makes the way a little longer, and a valley takes nothing. The model needs the bare ground: in a surface model with trees and roofs every bump would be an obstacle."
-msgstr "С параметром ``terrain`` (полигоны с высотами, GeoTIFF или массив) источники, приёмники и здания стоят на **рельефе**, и сама земля может закрывать путь. Она входит в вертикальный разрез пути вместе с крышами: холм, который поднимается выше линии видимости, ослабляет звук как стена той же высоты, причём и прямой звук, и отражения, и пути вокруг углов. Чуть ниже линии видимости ослабление плавно сходит на нет, поэтому на границе тени нет скачка. Ровный уклон только немного удлиняет путь, а низина ничего не отнимает. Модели нужна голая земля: в модели поверхности с деревьями и крышами каждый бугор стал бы препятствием."
+# | msgid "With ``terrain`` (polygons with heights, a GeoTIFF or an array)
+# | sources, receivers and buildings stand on the **terrain**, and the ground
+# | itself can be in the way. It enters the vertical section of a path
+# together
+# | with the roofs: a hill that rises above the line of sight attenuates the
+# | sound like a wall of its height, for the direct sound, for reflections and
+# | for the ways around corners. Close below the line of sight the attenuation
+# | fades out, so there is no jump at the edge of the shadow. An even slope
+# only
+# | makes the way a little longer, and a valley takes nothing. The model needs
+# | the bare ground: in a surface model with trees and roofs every bump would
+# be
+# | an obstacle."
+msgid "With ``terrain`` (:ref:`Terrain <terrain>`) sources, receivers and buildings stand on the **terrain**, and the ground itself can be in the way. It enters the vertical section of a path together with the roofs: a hill that rises above the line of sight attenuates the sound like a wall of its height, for the direct sound, for reflections and for the ways around corners. Close below the line of sight the attenuation fades out, so there is no jump at the edge of the shadow. An even slope only makes the way a little longer, and a valley takes nothing. The model needs the bare ground: in a surface model with trees and roofs every bump would be an obstacle."
+msgstr "С параметром ``terrain`` (:ref:`Рельеф <terrain>`) источники, приёмники и здания стоят на **рельефе**, и сама земля может закрывать путь. Она входит в вертикальный разрез пути вместе с крышами: холм, который поднимается выше линии видимости, ослабляет звук как стена той же высоты, причём и прямой звук, и отражения, и пути вокруг углов. Чуть ниже линии видимости ослабление плавно сходит на нет, поэтому на границе тени нет скачка. Ровный уклон только немного удлиняет путь, а низина ничего не отнимает. Модели нужна голая земля: в модели поверхности с деревьями и крышами каждый бугор стал бы препятствием."
 
 msgid "A place can be loud because many sources add up there, none of which would be heard alone. Every source is therefore followed further than to its own ``target_noise_db``: all that is left out of several point sources is less than 0.4 dB."
 msgstr "Место может быть шумным потому, что там складывается много источников, каждый из которых в одиночку не был бы слышен. Поэтому каждый источник учитывается дальше, чем до его собственного ``target_noise_db``: всё, что отброшено у нескольких точечных источников, составляет меньше 0,4 дБ."
@@ -115,8 +129,18 @@ msgstr "Уровни ниже ``target_noise_db`` отбрасываются, о
 # roofs
 # reflection
 # distance
-msgid "Computation time is proportional to the number of receivers times the number of point sources and line samples within reach. Every further reflection makes the calculation longer. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``grid_step`` or ``source_spacing``, or :func:`objectnat.calculate_simplified_noise_frame` for a first estimate."
-msgstr "Время расчёта пропорционально числу приёмников, умноженному на число точечных источников и точек линий в пределах досягаемости. Каждое следующее отражение удлиняет расчёт. Со звуком через крыши расчёт идёт примерно в два-три раза дольше; точки дорог, которые приёмник видит почти в одном направлении (1°) и почти на одном расстоянии (3 %), используют один общий путь через крыши. Для больших дорожных сетей используйте более крупный ``grid_step`` или ``source_spacing`` либо :func:`objectnat.calculate_simplified_noise_frame` для первой оценки."
+# | msgid "Computation time is proportional to the number of receivers times
+# | number of point sources and line samples within reach. Every further
+# | reflection makes the calculation longer. Sound over the roofs takes about
+# | two to three times as long; samples of roads that a receiver sees in
+# almost
+# | the same direction (1°) at almost the same distance (3 %) share one way
+# over
+# | the roofs. For large road networks use a coarser ``grid_step`` or
+# | ``source_spacing``, or :func:`objectnat.calculate_simplified_noise_frame`
+# | for a first estimate."
+msgid "Computation time is proportional to the number of receivers times the number of point sources and line samples within reach. Every further reflection makes the calculation longer. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``cell_size`` or ``source_spacing``, a ``territory`` or a higher ``target_noise_db``."
+msgstr "Время расчёта пропорционально числу приёмников, умноженному на число точечных источников и точек линий в пределах досягаемости. Каждое следующее отражение удлиняет расчёт. Со звуком через крыши расчёт идёт примерно в два-три раза дольше; точки дорог, которые приёмник видит почти в одном направлении (1°) и почти на одном расстоянии (3 %), используют один общий путь через крыши. Для больших дорожных сетей используйте более крупный ``cell_size`` или ``source_spacing``, ограничьте расчёт аргументом ``territory`` или поднимите ``target_noise_db``."
 
 msgid "Simulate noise from point, line and polygon sources on a regular grid of receivers."
 msgstr "Моделирует шум от точечных, линейных и площадных источников на регулярной сетке приёмников."
@@ -127,14 +151,20 @@ msgstr "Модель построена на сетке приёмников, к
 msgid "the direct path, when no obstacle blocks it;"
 msgstr "прямой путь, если его не перекрывает препятствие;"
 
-msgid "reflections from obstacle walls (image-source method), up to ``reflection_n`` on one way;"
-msgstr "отражения от стен препятствий (метод мнимых источников), до ``reflection_n`` на одном пути;"
+# | msgid "reflections from obstacle walls (image-source method), up to
+# | ``reflection_n`` on one way;"
+msgid "reflections from obstacle walls (image-source method), up to ``reflections`` on one way;"
+msgstr "отражения от стен препятствий (метод мнимых источников), до ``reflections`` на одном пути;"
 
 msgid "diffraction around one or two corners of an obstacle (vertical building edges) into its shadow, when ``diffraction`` is True;"
 msgstr "дифракция вокруг одного или двух углов препятствия (вертикальных рёбер зданий) в его тень, если ``diffraction`` равно True;"
 
-msgid "the way over the roofs, for the direct and the reflected sound, when the heights of the obstacles are given (``height_column``, ``storeys_column`` or ``default_height``)."
-msgstr "путь через крыши для прямого и отражённого звука, если заданы высоты препятствий (``height_column``, ``storeys_column`` или ``default_height``)."
+# | msgid "the way over the roofs, for the direct and the reflected sound,
+# when
+# | the heights of the obstacles are given (``height_column``,
+# | ``storeys_column`` or ``default_height``)."
+msgid "the way over the roofs, for the direct and the reflected sound, when the obstacles have known or assumed heights."
+msgstr "путь через крыши для прямого и отражённого звука, если высоты препятствий известны или приняты по умолчанию."
 
 msgid "With ``terrain`` sources, receivers and buildings stand on the ground, and hills are in the way of the sound like roofs are: for the direct sound, for reflections and around corners."
 msgstr "С ``terrain`` источники, приёмники и здания стоят на земле, а холмы закрывают путь звуку так же, как крыши: прямому, отражённому и огибающему углы."
@@ -162,8 +192,13 @@ msgstr "Здания, стены и другие препятствия (пол�
 msgid "Level at 1 m for sources without a ``source_noise_db`` column, dB."
 msgstr "Уровень в 1 м для источников без столбца ``source_noise_db``, дБ."
 
-msgid "Characteristic frequency for sources without a ``geometric_mean_freq_hz`` column, Hz."
-msgstr "Характерная частота для источников без столбца ``geometric_mean_freq_hz``, Гц."
+# | msgid "Characteristic frequency for sources without a
+# | ``geometric_mean_freq_hz`` column, Hz."
+msgid "Characteristic frequency for sources without a ``geometric_mean_freq_hz`` column, Hz (default 1000)."
+msgstr "Характерная частота для источников без столбца ``geometric_mean_freq_hz``, Гц (по умолчанию 1000)."
+
+msgid "Polygon, GeoSeries or GeoDataFrame that limits the receivers and clips the zones. A shapely polygon is in the CRS of ``sources``. Sources, obstacles and trees outside the territory still affect the sound."
+msgstr "Полигон, GeoSeries или GeoDataFrame, который ограничивает приёмники и обрезает зоны. Полигон shapely считается заданным в системе координат ``sources``. Источники, препятствия и деревья за пределами территории всё равно влияют на звук."
 
 msgid "Column of ``obstacles`` with the sound absorption ratio of each obstacle (0-1)."
 msgstr "Столбец ``obstacles`` с коэффициентом звукопоглощения каждого препятствия (0-1)."
@@ -171,8 +206,8 @@ msgstr "Столбец ``obstacles`` с коэффициентом звукоп�
 msgid "Absorption ratio for obstacles without a value. Default 0.05 (concrete)."
 msgstr "Коэффициент поглощения для препятствий без значения. По умолчанию 0.05 (бетон)."
 
-msgid "Vegetation polygons; sound crossing them is attenuated."
-msgstr "Полигоны растительности; звук, проходящий через них, ослабевает."
+msgid "Vegetation polygons, tree points and tree rows as lines. Sound crossing vegetation is attenuated. Points and lines are buffered by half their ``diameter_crown`` in metres (default diameter 6 m)."
+msgstr "Полигоны растительности, точки деревьев и ряды деревьев линиями. Звук, проходящий через растительность, ослабляется. Вокруг точек и линий строится буфер в половину ``diameter_crown`` в метрах (диаметр по умолчанию 6 м)."
 
 msgid "Air temperature, °C."
 msgstr "Температура воздуха, °C."
@@ -183,12 +218,12 @@ msgstr "Наименьший учитываемый уровень, дБ. Ист
 msgid "Width of the output level bands, dB."
 msgstr "Ширина выходных полос уровня, дБ."
 
-msgid "Include reflections from obstacle walls."
-msgstr "Учитывать отражения от стен препятствий."
-
 # one
-msgid "Largest number of reflections on one way (default 2). The second one matters in yards and narrow streets; further ones add less, and each makes the calculation longer. 0 is the same as ``reflections=False``."
-msgstr "Наибольшее число отражений на одном пути (по умолчанию 2). Второе важно во дворах и узких улицах; следующие добавляют меньше, и с каждым расчёт идёт дольше. 0 — то же, что ``reflections=False``."
+# | msgid "Largest number of reflections on one way (default 2). The second
+# | matters in yards and narrow streets; further ones add less, and each makes
+# | the calculation longer. 0 is the same as ``reflections=False``."
+msgid "Largest number of reflections along a path (default 2). The second one matters in yards and narrow streets. Each extra reflection makes the calculation longer. ``False`` means 0 and ``True`` means 2."
+msgstr "Наибольшее число отражений на одном пути (по умолчанию 2). Второе важно во дворах и на узких улицах. С каждым следующим отражением расчёт идёт дольше. ``False`` означает 0, ``True`` — 2."
 
 # values
 msgid "Only walls closer than this to the source or to the receiver reflect, metres (default 50). Larger values are slower."
@@ -197,20 +232,11 @@ msgstr "Отражают только стены ближе этого расс�
 msgid "Bend sound around the corners of obstacles: a receiver hidden from a source but seen from a corner that the source sees at the edge of an obstacle gets the diffracted sound, and along the shadowed side of the obstacle's convex hull the sound also bends around the next corner. Corners are the convex vertices of the merged outlines simplified by 0.5 m, and the ends of lines."
 msgstr "Огибание звуком углов препятствий: приёмник, скрытый от источника, но видимый из угла, который источник видит на краю препятствия, получает дифрагированный звук, а вдоль затенённой стороны выпуклой оболочки препятствия звук огибает и следующий угол. Углы — выпуклые вершины объединённых контуров, упрощённых на 0,5 м, и концы линий."
 
-msgid "Column of ``obstacles`` with their height, m. With heights the sound also goes over the roofs into yards and behind buildings; without them (default) every obstacle is too high for that."
-msgstr "Столбец ``obstacles`` с высотой препятствий, м. С высотами звук проходит и через крыши, во дворы и за здания; без них (по умолчанию) каждое препятствие для этого слишком высокое."
+msgid "Height in metres of obstacles with neither ``height`` nor ``building:levels`` (3 m per storey). The default is 9 m. With ``None``, sound cannot pass over obstacles of unknown height."
+msgstr "Высота в метрах для препятствий без ``height`` и ``building:levels`` (3 м на этаж). По умолчанию 9 м. При ``None`` звук не проходит через препятствия неизвестной высоты."
 
-msgid "Column with the number of storeys, used where the height is missing."
-msgstr "Столбец с числом этажей, используется там, где высота не указана."
-
-msgid "Height of one storey, m."
-msgstr "Высота одного этажа, м."
-
-msgid "Height of obstacles without a value, m. Without it nothing gets over them."
-msgstr "Высота препятствий без значения, м. Если не задана, звук через них не проходит."
-
-msgid "Ground heights, as in :func:`get_insolation`; without terrain the ground is flat. Use heights of the bare ground, without buildings and trees: every bump that rises above the line of sight attenuates the sound. Places outside the terrain get the nearest known height."
-msgstr "Высоты земли, как в :func:`get_insolation`; без рельефа земля плоская. Нужны высоты голой земли, без зданий и деревьев: каждый бугор выше линии видимости ослабляет звук. Места за пределами рельефа получают ближайшую известную высоту."
+msgid "Bare ground heights as a :class:`Raster`, a (values, transform, CRS) tuple, a raster file path, or polygons with a ``height`` column. Without terrain the ground is flat. Places outside the terrain get the nearest known height."
+msgstr "Высоты голой земли: :class:`Raster`, кортеж (значения, transform, CRS), путь к растровому файлу или полигоны со столбцом ``height``. Без рельефа земля плоская. Места за пределами рельефа получают ближайшую известную высоту."
 
 msgid "Height of the sources above the ground, m (default 0.5, road traffic). Used with heights or terrain."
 msgstr "Высота источников над землёй, м (по умолчанию 0,5, автомобильное движение). Используется вместе с высотами или рельефом."
@@ -248,8 +274,16 @@ msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataf
 msgid "Returns"
 msgstr "Возвращает"
 
-msgid "GeoDataFrame with columns ``noise_level`` (upper bound of each ``db_sim_step`` band, dB) and ``geometry`` (one polygon per band), in the CRS of ``source_points``. With ``output=\"receivers\"`` the receivers, with ``output=\"both\"`` a tuple ``(bands, receivers)``. The receivers have the exact ``noise_level`` of every receiver that hears at least ``target_noise_db``; their ``attrs`` record the grid, so :func:`rasterize` turns ``noise_level`` into a :class:`Raster`."
-msgstr "GeoDataFrame со столбцами ``noise_level`` (верхняя граница каждой полосы ``db_sim_step``, дБ) и ``geometry`` (по одному полигону на полосу) в системе координат ``source_points``. При ``output=\"receivers\"`` — приёмники, при ``output=\"both\"`` — кортеж ``(bands, receivers)``. Приёмники содержат точный ``noise_level`` каждого приёмника, где уровень не ниже ``target_noise_db``; их ``attrs`` записывают сетку, поэтому :func:`rasterize` превращает ``noise_level`` в :class:`Raster`."
+# | msgid "GeoDataFrame with columns ``noise_level`` (upper bound of each
+# | ``db_sim_step`` band, dB) and ``geometry`` (one polygon per band), in the
+# | CRS of ``source_points``. With ``output=\"receivers\"`` the receivers,
+# with
+# | ``output=\"both\"`` a tuple ``(bands, receivers)``. The receivers have the
+# | exact ``noise_level`` of every receiver that hears at least
+# | ``target_noise_db``; their ``attrs`` record the grid, so :func:`rasterize`
+# | turns ``noise_level`` into a :class:`Raster`."
+msgid "GeoDataFrame with columns ``noise_level`` (upper bound of each ``db_sim_step`` band, dB) and ``geometry`` (one polygon per band), in the CRS of ``sources``. With ``output=\"receivers\"`` the receivers, with ``output=\"both\"`` a tuple ``(bands, receivers)``. The receivers have the exact ``noise_level`` of every receiver that hears at least ``target_noise_db``; their ``attrs`` record the grid, so :func:`rasterize` turns ``noise_level`` into a :class:`Raster`."
+msgstr "GeoDataFrame со столбцами ``noise_level`` (верхняя граница каждой полосы ``db_sim_step``, дБ) и ``geometry`` (по одному полигону на полосу) в системе координат ``sources``. При ``output=\"receivers\"`` — приёмники, при ``output=\"both\"`` — кортеж ``(bands, receivers)``. Приёмники содержат точный ``noise_level`` каждого приёмника, где уровень не ниже ``target_noise_db``; их ``attrs`` записывают сетку, поэтому :func:`rasterize` превращает ``noise_level`` в :class:`Raster`."
 
 msgid "Notes"
 msgstr "Примечания"
@@ -258,6 +292,30 @@ msgstr "Примечания"
 # ways
 msgid "For levels behind buildings give the heights and ``ground_absorption``: without heights the inner courtyards and the second row of buildings get reflected sound only. Sound that came over a roof is reflected by the walls of the yard as well. Not modelled: wind and temperature gradients, paths around three or more corners in plan, and ways that are both reflected and bent around a corner in plan."
 msgstr "Чтобы получить уровни за зданиями, задайте высоты и ``ground_absorption``: без высот внутренние дворы и второй ряд зданий получают только отражённый звук. Звук, пришедший через крышу, стены двора тоже отражают. Не моделируются ветер и перепады температуры, пути вокруг трёх и более углов в плане и пути, которые и отражаются, и огибают угол в плане."
+
+msgid "Estimate the line-source levels of roads and tram lines for :func:`simulate_noise_grid`."
+msgstr "Оценивает уровни линейных источников — дорог и трамвайных путей — для :func:`simulate_noise_grid`."
+
+msgid "The defaults describe typical traffic by OpenStreetMap class. Where a count and a typical count for that class are available, the level changes by ``10 lg(count / typical)`` dB. Ramp classes ending in ``_link`` use their parent class."
+msgstr "Значения по умолчанию описывают типичное движение по классам OpenStreetMap. Если известны замер и типичная интенсивность для класса, уровень меняется на ``10 lg(count / typical)`` дБ. Съезды с окончанием ``_link`` получают значения основного класса."
+
+msgid "Road or tram lines. Rows with a ``tunnel`` tag other than an empty value or ``\"no\"`` are left out."
+msgstr "Линии дорог или трамвайных путей. Строки, где тег ``tunnel`` не пуст и не равен ``\"no\"``, не участвуют."
+
+msgid "Column with the road class. Use a column containing ``\"tram\"`` for tram lines."
+msgstr "Столбец с классом дороги. Для трамвайных линий возьмите столбец со значением ``\"tram\"``."
+
+msgid "Levels in dB at 1 m, by class. These override or add to the defaults."
+msgstr "Уровни в дБ в 1 м по классам. Заменяют или дополняют значения по умолчанию."
+
+msgid "Column with vehicles per day. Counts used for the adjustment must be positive. Roads without a count or without typical traffic for their class use the class level."
+msgstr "Столбец с числом автомобилей в сутки. Поправка считается по положительным замерам. Дороги без замера или без типичной интенсивности для класса получают уровень класса."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~geopandas.geodataframe.GeoDataFrame\\``"
+
+msgid "Roads with known levels in their original CRS, with ``source_noise_db`` in dB at 1 m and ``geometric_mean_freq_hz`` set to 1000 Hz."
+msgstr "Дороги с известными уровнями в исходной системе координат, с ``source_noise_db`` в дБ в 1 м и ``geometric_mean_freq_hz``, равным 1000 Гц."
 
 msgid "Each band covers ``db_sim_step`` dB; the receivers (``output=\"receivers\"``) have the exact level, and :func:`objectnat.rasterize` turns them into a continuous map (see :doc:`rasters`)."
 msgstr "Каждая полоса охватывает ``db_sim_step`` дБ; приёмники (``output=\"receivers\"``) содержат точный уровень, а :func:`objectnat.rasterize` превращает их в непрерывную карту (см. :doc:`rasters`)."
@@ -268,14 +326,42 @@ msgstr "Каждая полоса охватывает ``db_sim_step`` дБ; п�
 # dB
 # about
 # behind
-msgid "**Reading the result.** The model is energetic: it returns the time-averaged sound level, the quantity that noise maps and norms use, rather than the instantaneous sound pressure. Phase, wave fronts and interference are therefore not computed, and the level falls smoothly with distance. The direct sound and the reflections travel along straight rays, so they pass through the gaps between buildings as straight beams; a reflection is the field of a mirror image of the source behind the wall, limited to the rays that pass through the wall, and the next wall mirrors that image again. Where the direct sound already arrives, one reflection with a 5 % absorption ratio adds at most 3 dB. In yards that the street reaches only over the roofs, the walls of the yard reflect that sound, and ``reflection_n`` matters most there. Diffraction fills the shadows. At the shadow boundary the level drops by 4.8 dB, and it falls further as the detour grows; the 20 dB limit is reached at a detour of 2.4 wavelengths, 0.4 m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper at high frequencies than at low ones. Right behind a building the sound bends around two corners and arrives up to about 25 dB below the free-field level. Inner courtyards and the second row behind a building hear the street over the roofs, so give the heights of the buildings when their level matters; without heights they receive reflected sound only."
-msgstr "**Как читать результат.** Модель энергетическая: она возвращает усреднённый по времени уровень звука, то есть величину, которую используют шумовые карты и нормативы, а не мгновенное звуковое давление. Поэтому фаза, волновые фронты и интерференция не вычисляются, и уровень плавно убывает с расстоянием. Прямой звук и отражения распространяются по прямым лучам, поэтому проходят в просветы между зданиями прямыми пучками; отражение — это поле мнимого источника за стеной, ограниченное лучами, которые проходят через стену, а следующая стена отражает уже этот мнимый источник. Там, куда уже приходит прямой звук, одно отражение с коэффициентом поглощения 5 % добавляет не больше 3 дБ. Во дворах, куда звук улицы попадает только через крыши, его отражают стены двора, и там ``reflection_n`` важнее всего. Дифракция заполняет тени. На границе тени уровень падает на 4,8 дБ и убывает дальше по мере роста обхода; предел 20 дБ достигается при обходе 2,4 длины волны, то есть 0,4 м на 2 кГц и 1,7 м на 500 Гц. Поэтому на высоких частотах тени глубже, чем на низких. Сразу за зданием звук огибает два угла и приходит с уровнем примерно до 25 дБ ниже уровня в свободном поле. Внутренние дворы и второй ряд за зданием слышат улицу через крыши, поэтому задавайте высоты зданий, если важен уровень там; без высот они получают только отражённый звук."
+# | msgid "**Reading the result.** The model is energetic: it returns the
+# | time-averaged sound level, the quantity that noise maps and norms use,
+# | rather than the instantaneous sound pressure. Phase, wave fronts and
+# | interference are therefore not computed, and the level falls smoothly with
+# | distance. The direct sound and the reflections travel along straight rays,
+# | so they pass through the gaps between buildings as straight beams; a
+# | reflection is the field of a mirror image of the source behind the wall,
+# | limited to the rays that pass through the wall, and the next wall mirrors
+# | that image again. Where the direct sound already arrives, one reflection
+# | with a 5 % absorption ratio adds at most 3 dB. In yards that the street
+# | reaches only over the roofs, the walls of the yard reflect that sound, and
+# | ``reflection_n`` matters most there. Diffraction fills the shadows. At the
+# | shadow boundary the level drops by 4.8 dB, and it falls further as the
+# | detour grows; the 20 dB limit is reached at a detour of 2.4 wavelengths,
+# 0.4
+# | m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper at high
+# | frequencies than at low ones. Right behind a building the sound bends
+# around
+# | two corners and arrives up to about 25 dB below the free-field level.
+# Inner
+# | courtyards and the second row behind a building hear the street over the
+# | roofs, so give the heights of the buildings when their level matters;
+# | without heights they receive reflected sound only."
+msgid "**Reading the result.** The model is energetic: it returns the time-averaged sound level, the quantity that noise maps and norms use, rather than the instantaneous sound pressure. Phase, wave fronts and interference are therefore not computed, and the level falls smoothly with distance. The direct sound and the reflections travel along straight rays, so they pass through the gaps between buildings as straight beams; a reflection is the field of a mirror image of the source behind the wall, limited to the rays that pass through the wall, and the next wall mirrors that image again. Where the direct sound already arrives, one reflection with a 5 % absorption ratio adds at most 3 dB. In yards that the street reaches only over the roofs, the walls of the yard reflect that sound, and ``reflections`` matter most there. Diffraction fills the shadows. At the shadow boundary the level drops by 4.8 dB, and it falls further as the detour grows; the 20 dB limit is reached at a detour of 2.4 wavelengths, 0.4 m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper at high frequencies than at low ones. Right behind a building the sound bends around two corners and arrives up to about 25 dB below the free-field level. Inner courtyards and the second row behind a building hear the street over the roofs, so give the heights of the buildings when their level matters."
+msgstr "**Как читать результат.** Модель энергетическая: она возвращает усреднённый по времени уровень звука, то есть величину, которую используют шумовые карты и нормативы, а не мгновенное звуковое давление. Поэтому фаза, волновые фронты и интерференция не вычисляются, и уровень плавно убывает с расстоянием. Прямой звук и отражения распространяются по прямым лучам, поэтому проходят в просветы между зданиями прямыми пучками; отражение — это поле мнимого источника за стеной, ограниченное лучами, которые проходят через стену, а следующая стена отражает уже этот мнимый источник. Там, куда уже приходит прямой звук, одно отражение с коэффициентом поглощения 5 % добавляет не больше 3 дБ. Во дворах, куда звук улицы попадает только через крыши, его отражают стены двора, и там ``reflections`` важнее всего. Дифракция заполняет тени. На границе тени уровень падает на 4,8 дБ и убывает дальше по мере роста обхода; предел 20 дБ достигается при обходе 2,4 длины волны, то есть 0,4 м на 2 кГц и 1,7 м на 500 Гц. Поэтому на высоких частотах тени глубже, чем на низких. Сразу за зданием звук огибает два угла и приходит с уровнем примерно до 25 дБ ниже уровня в свободном поле. Внутренние дворы и второй ряд за зданием слышат улицу через крыши, поэтому задавайте высоты зданий, если важен уровень там."
 
 msgid "Sound levels without building heights and with sound over the roofs"
 msgstr "Уровни звука без высот зданий и со звуком через крыши"
 
-msgid "The road and the two point sources of the example below, ``target_noise_db=35``, ``grid_step=3``. Left: without heights the yards are silent. Right: ``storeys_column=\"storeys_count\"``, ``default_height=6`` and ``ground_absorption=0``."
-msgstr "Дорога и два точечных источника из примера ниже, ``target_noise_db=35``, ``grid_step=3``. Слева: без высот во дворах тихо. Справа: ``storeys_column=\"storeys_count\"``, ``default_height=6`` и ``ground_absorption=0``."
+# | msgid "The road and the two point sources of the example below,
+# | ``target_noise_db=35``, ``grid_step=3``. Left: without heights the yards
+# are
+# | silent. Right: ``storeys_column=\"storeys_count\"``, ``default_height=6``
+# | and ``ground_absorption=0``."
+msgid "The road and the two point sources of the example below, ``target_noise_db=35``, ``cell_size=3``. Left: with ``default_height=None`` and no heights the yards are silent. Right: heights from the storeys and ``ground_absorption=0``."
+msgstr "Дорога и два точечных источника из примера ниже, ``target_noise_db=35``, ``cell_size=3``. Слева: с ``default_height=None`` и без высот во дворах тихо. Справа: высоты по этажности и ``ground_absorption=0``."
 
 msgid "Sound levels on flat ground and with a hill"
 msgstr "Уровни звука на ровной земле и с холмом"
@@ -286,77 +372,22 @@ msgstr "Те же источники и здания с параметром ``t
 msgid "Continuous receiver levels and the levels added by reflections and by diffraction"
 msgstr "Непрерывные уровни в приёмниках и прибавка от отражений и от дифракции"
 
-msgid ":func:`objectnat.simulate_noise_grid` for a road (line source, 80 dB at 1 m, 1 kHz) and two point sources (95 dB at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, ``grid_step=2``, receivers rasterized with :func:`objectnat.rasterize`. ``target_noise_db=30`` shows the sound that reaches the shadows. Left: continuous levels with all paths. Centre and right: the level added by reflections (``reflections=False`` for comparison) and by diffraction (``diffraction=False``); cells reached only by these paths are compared with ``target_noise_db``. Diffraction fills the shadows beside the beams and behind the buildings next to the point sources."
-msgstr ":func:`objectnat.simulate_noise_grid` для дороги (линейный источник, 80 дБ в 1 м, 1 кГц) и двух точечных источников (95 дБ на 2 кГц, 85 дБ на 500 Гц) среди зданий и растительности из примера, ``grid_step=2``, приёмники растеризованы функцией :func:`objectnat.rasterize`. ``target_noise_db=30`` показывает звук, который доходит до теней. Слева: непрерывные уровни по всем путям. В центре и справа: прибавка уровня от отражений (для сравнения ``reflections=False``) и от дифракции (``diffraction=False``); ячейки, куда звук доходит только по этим путям, сравниваются с ``target_noise_db``. Дифракция заполняет тени рядом с пучками и за зданиями возле точечных источников."
-
-msgid "Simplified noise frame"
-msgstr "Упрощённый шумовой каркас"
-
-msgid ":func:`objectnat.calculate_simplified_noise_frame` builds an envelope of possible exposure without a propagation simulation. Lines and polygons are sampled into points (``linestring_point_radius``, ``polygon_point_radius``), the visibility polygon of every sample masks the area that the sound reaches directly, and the level decreases with distance according to the source level, frequency and temperature. The frame of every source is the maximum over its samples, and the result is the maximum over sources. Obstacles act only as line-of-sight masks: absorption, reflections and vegetation are not modelled."
-msgstr ":func:`objectnat.calculate_simplified_noise_frame` строит огибающую возможного воздействия без моделирования распространения. Линии и полигоны разбиваются на точки (``linestring_point_radius``, ``polygon_point_radius``), полигон видимости каждой точки ограничивает территорию, куда звук доходит напрямую, а уровень убывает с расстоянием в зависимости от уровня источника, частоты и температуры. Каркас каждого источника — максимум по его точкам, а результат — максимум по источникам. Препятствия служат только масками прямой видимости: поглощение, отражения и растительность не моделируются."
-
-msgid "Calculates a simplified environmental noise frame using static noise source geometries without simulating full sound wave propagation or reflections."
-msgstr "Рассчитывает упрощённый шумовой каркас по статичным геометриям источников, без полного моделирования распространения звуковых волн и отражений."
-
-msgid "This function provides a fast approximation of noise dispersion from a variety of source geometries, including points (e.g., traffic noise measurement points), lines (e.g., roads or railways), and polygons (e.g., industrial zones or buildings). Instead of simulating detailed wave interactions and reflections, it constructs an envelope of potential noise exposure from the visibility polygons of points sampled on the sources and a distance decay that depends on the source level, frequency and temperature."
-msgstr "Функция даёт быструю оценку распространения шума от источников разной геометрии: точек (например, точек измерения транспортного шума), линий (дорог, железных дорог) и полигонов (промышленных зон, зданий). Вместо подробного моделирования волн и отражений она строит огибающую возможного шумового воздействия по полигонам видимости точек, расставленных на источниках, и затуханию с расстоянием, которое зависит от уровня источника, частоты и температуры."
-
-msgid "A GeoDataFrame containing geometries of noise sources (Point, LineString, or Polygon). Each feature must have the following two columns:  - 'source_noise_db': Sound level at 1 m from the source, in decibels (dB). - 'geometric_mean_freq_hz': Characteristic sound frequency (Hz) used to model distance-based attenuation.  Values in 'source_noise_db' must not exceed the physical maximum of 194 dB. Missing or NaN values in required fields will raise an error."
-msgstr "A GeoDataFrame containing geometries of noise sources (Point, LineString, or Polygon). Each feature must have the following two columns:  - 'source_noise_db': Sound level at 1 m from the source, in decibels (dB). - 'geometric_mean_freq_hz': Characteristic sound frequency (Hz) used to model distance-based attenuation.  Values in 'source_noise_db' must not exceed the physical maximum of 194 dB. Missing or NaN values in required fields will raise an error."
-
-msgid "A GeoDataFrame containing geometries of noise sources (Point, LineString, or Polygon). Each feature must have the following two columns:"
-msgstr "GeoDataFrame с геометриями источников шума (Point, LineString или Polygon). У каждого объекта должны быть два столбца:"
-
-msgid "'source_noise_db': Sound level at 1 m from the source, in decibels (dB)."
-msgstr "'source_noise_db': уровень звука в 1 м от источника, в децибелах (дБ)."
-
-msgid "'geometric_mean_freq_hz': Characteristic sound frequency (Hz) used to model distance-based attenuation."
-msgstr "'geometric_mean_freq_hz': характерная частота звука (Гц) для моделирования затухания с расстоянием."
-
-msgid "Values in 'source_noise_db' must not exceed the physical maximum of 194 dB. Missing or NaN values in required fields will raise an error."
-msgstr "Значения 'source_noise_db' не должны превышать физический максимум 194 дБ. Отсутствующие значения или NaN в обязательных полях вызывают ошибку."
-
-msgid "A GeoDataFrame representing physical obstructions in the environment (e.g., buildings, walls). These are used to build visibility masks that affect where sound can propagate. Geometry will be simplified for performance using a default tolerance of 1 unit."
-msgstr "GeoDataFrame физических препятствий (например, зданий, стен). По ним строятся маски видимости, которые определяют, куда может распространяться звук. Для скорости геометрия упрощается с допуском 1 единица."
-
-msgid "The ambient air temperature in degrees Celsius. This value influences the attenuation model of sound in the atmosphere. Temperatures significantly outside the typical 0–30°C range may lead to inaccurate results."
-msgstr "Температура окружающего воздуха в градусах Цельсия. Она влияет на модель затухания звука в атмосфере. Температуры заметно вне обычного диапазона 0–30 °C могут дать неточный результат."
-
-msgid "The minimum sound level threshold (in dB) to be modelled. Any value below this threshold is considered insignificant and will be excluded from the resulting noise frame. Default is 40 dB."
-msgstr "Минимальный моделируемый уровень звука (дБ). Значения ниже этого порога считаются несущественными и исключаются из результата. По умолчанию 40 дБ."
-
-msgid "The simulation step size (in dB) used to discretize sound levels into spatial layers. Default is 5. Smaller values produce more detailed output but increase computation time."
-msgstr "Шаг моделирования (дБ), с которым уровни звука разбиваются на пространственные слои. По умолчанию 5. Меньшие значения дают более подробный результат, но увеличивают время расчёта."
-
-msgid "The spacing radius (in metres) used when converting LineString geometries into distributed point sources for simulation. Default is 15. Reducing this value improves detail along long lines."
-msgstr "Шаг (в метрах) при разбиении геометрий LineString на точечные источники. По умолчанию 15. Меньшее значение подробнее передаёт длинные линии."
-
-msgid "The point spacing (in metres) for distributing sources within Polygon geometries. Default is 5. Points are sampled across the polygon’s surface and perimeter to represent the full sound-emitting area."
-msgstr "Шаг точек (в метрах) при размещении источников внутри геометрий Polygon. По умолчанию 5. Точки ставятся по площади и по контуру полигона, чтобы представить всю излучающую поверхность."
-
-msgid "Maximum number of threads for the visibility computation. None uses all cores."
-msgstr "Максимальное число потоков для расчёта видимости. None — все ядра."
-
-msgid "A GeoDataFrame representing simplified noise distribution areas. The output geometries are polygons where each polygon is associated with the maximum sound level (in dB) present in that area, as derived from overlapping source zones. The resulting data is dissolved by noise level and returned in the original coordinate reference system (CRS) of the input sources."
-msgstr "GeoDataFrame с территориями упрощённого распределения шума. Выходные геометрии — полигоны, каждому из которых соответствует максимальный уровень звука (дБ) на этой территории по перекрывающимся зонам источников. Данные объединяются по уровню шума и возвращаются в исходной системе координат входных источников."
-
-msgid "The function does not model reflections or diffraction. It uses straight-line visibility (line-of-sight) and a layered distance-decay approach for rapid estimation."
-msgstr "Функция не моделирует отражения и дифракцию. Для быстрой оценки она использует видимость по прямой (линии прямой видимости) и послойное затухание с расстоянием."
-
-msgid "Obstacles are used for visibility masking only, not as reflectors or absorbers."
-msgstr "Препятствия используются только как маски видимости, но не как отражатели или поглотители."
-
-msgid "Output resolution and accuracy depend heavily on the geometry type and point distribution settings."
-msgstr "Разрешение и точность результата сильно зависят от типа геометрии и настроек размещения точек."
-
-msgid "Results are useful for quick noise mapping or for generating initial noise envelopes prior to more detailed simulations."
-msgstr "Результаты подходят для быстрого картирования шума или для первичных огибающих перед более подробным моделированием."
-
-msgid "Simplified noise frame for a street and two point sources"
-msgstr "Упрощённый шумовой каркас для улицы и двух точечных источников"
-
-msgid ":func:`objectnat.calculate_simplified_noise_frame` for the street (line source, 80 dB at 1 m) and the two point sources of the same example, ``target_noise_db=40``, ``db_sim_step=5``. Without reflections and diffraction only the places in the line of sight of a source are reached."
-msgstr ":func:`objectnat.calculate_simplified_noise_frame` для улицы (линейный источник, 80 дБ на расстоянии 1 м) и двух точечных источников того же примера, ``target_noise_db=40``, ``db_sim_step=5``. Без отражений и дифракции звук доходит только до мест в прямой видимости источника."
+# | msgid ":func:`objectnat.simulate_noise_grid` for a road (line source, 80
+# dB
+# | at 1 m, 1 kHz) and two point sources (95 dB at 2 kHz, 85 dB at 500 Hz)
+# among
+# | the example buildings and vegetation, ``grid_step=2``, receivers
+# rasterized
+# | with :func:`objectnat.rasterize`. ``target_noise_db=30`` shows the sound
+# | that reaches the shadows. Left: continuous levels with all paths. Centre
+# and
+# | right: the level added by reflections (``reflections=False`` for
+# comparison)
+# | and by diffraction (``diffraction=False``); cells reached only by these
+# | paths are compared with ``target_noise_db``. Diffraction fills the shadows
+# | beside the beams and behind the buildings next to the point sources."
+msgid ":func:`objectnat.simulate_noise_grid` for a road (line source, 80 dB at 1 m, 1 kHz) and two point sources (95 dB at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, ``cell_size=2``, receivers rasterized with :func:`objectnat.rasterize`. ``target_noise_db=30`` shows the sound that reaches the shadows. Left: continuous levels with all paths. Centre and right: the level added by reflections (``reflections=0`` for comparison) and by diffraction (``diffraction=False``); cells reached only by these paths are compared with ``target_noise_db``. Diffraction fills the shadows beside the beams and behind the buildings next to the point sources."
+msgstr ":func:`objectnat.simulate_noise_grid` для дороги (линейный источник, 80 дБ в 1 м, 1 кГц) и двух точечных источников (95 дБ на 2 кГц, 85 дБ на 500 Гц) среди зданий и растительности из примера, ``cell_size=2``, приёмники растеризованы функцией :func:`objectnat.rasterize`. ``target_noise_db=30`` показывает звук, который доходит до теней. Слева: непрерывные уровни по всем путям. В центре и справа: прибавка уровня от отражений (для сравнения ``reflections=0``) и от дифракции (``diffraction=False``); ячейки, куда звук доходит только по этим путям, сравниваются с ``target_noise_db``. Дифракция заполняет тени рядом с пучками и за зданиями возле точечных источников."
 
 msgid "Limitations"
 msgstr "Ограничения"
@@ -365,20 +396,24 @@ msgstr "Ограничения"
 # diffraction."
 # and
 # no
-msgid "Wind and temperature gradients, which bend the sound, are not modelled. :func:`objectnat.simulate_noise_grid` follows up to ``reflection_n`` reflections, so it underestimates narrow yards, where sound is reflected many times, and diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner in plan. The ways over the roofs, the terrain and the ground reflection are computed only when heights, ``terrain`` and ``ground_absorption`` are given."
-msgstr "Ветер и перепады температуры, которые искривляют путь звука, не моделируются. :func:`objectnat.simulate_noise_grid` учитывает не больше ``reflection_n`` отражений, поэтому занижает уровни в узких дворах, где звук отражается многократно, и дифракцию на одном или двух вертикальных рёбрах в плане, но не пути, которые и отражаются, и огибают угол в плане. Пути через крыши, рельеф и отражение от земли рассчитываются, только если заданы высоты, ``terrain`` и ``ground_absorption``."
+# | msgid "Wind and temperature gradients, which bend the sound, are not
+# | modelled. :func:`objectnat.simulate_noise_grid` follows up to
+# | ``reflection_n`` reflections, so it underestimates narrow yards, where
+# sound
+# | is reflected many times, and diffraction around one or two vertical edges
+# in
+# | plan, but no way that is both reflected and bent around a corner in plan.
+# | The ways over the roofs, the terrain and the ground reflection are
+# computed
+# | only when heights, ``terrain`` and ``ground_absorption`` are given."
+msgid "Wind and temperature gradients, which bend the sound, are not modelled. :func:`objectnat.simulate_noise_grid` follows up to ``reflections`` reflections, so it underestimates narrow yards, where sound is reflected many times, and diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner in plan. The terrain and the ground reflection are computed only when ``terrain`` and ``ground_absorption`` are given."
+msgstr "Ветер и перепады температуры, которые искривляют путь звука, не моделируются. :func:`objectnat.simulate_noise_grid` учитывает не больше ``reflections`` отражений, поэтому занижает уровни в узких дворах, где звук отражается многократно, и дифракцию на одном или двух вертикальных рёбрах в плане, но не пути, которые и отражаются, и огибают угол в плане. Рельеф и отражение от земли учитываются, только если заданы ``terrain`` и ``ground_absorption``."
 
 msgid "Hills are followed over, not around: the sound does not bend sideways around the end of a hill."
 msgstr "Через холмы звук проходит только сверху: вбок, вокруг края холма, он не огибает."
 
-msgid ":func:`objectnat.calculate_simplified_noise_frame` includes no diffraction, and its ground is flat. For places with hills use :func:`objectnat.simulate_noise_grid`."
-msgstr ":func:`objectnat.calculate_simplified_noise_frame` не учитывает дифракцию, и земля в нём плоская. Для холмистой местности используйте :func:`objectnat.simulate_noise_grid`."
-
 msgid "Each source is described by one level and one characteristic frequency; spectra are not modelled, and the results are not equivalent to standardized calculation methods such as ISO 9613-2 or CNOSSOS-EU."
 msgstr "Каждый источник описан одним уровнем и одной характерной частотой; спектры не моделируются, и результаты не эквивалентны стандартизованным методам расчёта, таким как ISO 9613-2 или CNOSSOS-EU."
-
-msgid ":func:`objectnat.calculate_simplified_noise_frame` combines sources by the band maximum; :func:`objectnat.simulate_noise_grid` sums energies."
-msgstr ":func:`objectnat.calculate_simplified_noise_frame` объединяет источники по максимуму полосы; :func:`objectnat.simulate_noise_grid` суммирует энергии."
 
 msgid "The physics of :func:`objectnat.simulate_noise_grid` is explained step by step, with animations, on the `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page describes the current behaviour."
 msgstr "Физика :func:`objectnat.simulate_noise_grid` шаг за шагом, с анимациями, объясняется в `вики проекта <https://github.com/IDUclub/ObjectNat/wiki/Симуляция-шумового-распространения>`__; справочник API на этой странице описывает текущее поведение."

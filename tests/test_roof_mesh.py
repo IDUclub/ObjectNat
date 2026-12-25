@@ -143,16 +143,23 @@ def _raised_details():
 
 def test_raised_volume_bindings_and_sloped_top_compatibility():
     segments = np.array([[0, -5, 0, 5]], dtype=float)
-    eyes = np.array([[-10, 0, 4], [-10, 0, 6], [-10, 0, 12]], dtype=float)
-    targets = np.array([[10, 0, 4], [10, 0, 6], [10, 0, 12]], dtype=float)
-    owners = np.arange(3, dtype=np.int64)
-    args = (eyes, targets, owners, segments)
-    original = _rust.line_of_sight(*args, np.array([10.0]))
-    detailed = _rust.line_of_sight(*args, np.array([[10.0, 10.0]]))
-    np.testing.assert_array_equal(original, detailed)
-    np.testing.assert_array_equal(
-        _rust.line_of_sight(*args, np.array([[8.0, 12.0]]), bottoms=np.array([5.0])), [1, 0, 1]
-    )
+
+    def visible(tops, **kwargs):
+        return [
+            _rust.viewshed_cells(
+                np.array([[-10.0, 0.0, z]]),
+                np.array([25.0]),
+                (9.5, -0.5, 1.0, 1, 1),
+                np.array([[z]]),
+                segments,
+                tops,
+                **kwargs,
+            )[0].size
+            for z in (4.0, 6.0, 12.0)
+        ]
+
+    assert visible(np.array([10.0])) == visible(np.array([[10.0, 10.0]]))
+    assert visible(np.array([[8.0, 12.0]]), bottoms=np.array([5.0])) == [1, 0, 1]
     # An overhead underside blocks even without any wall segments.
     counts, _ = _rust.insolation_day_stats(
         np.array([[0.0, 0.0, 0.0]]),
@@ -163,15 +170,6 @@ def test_raised_volume_bindings_and_sloped_top_compatibility():
         **_raised_details(),
     )
     assert counts.tolist() == [[0]]
-    seen = _rust.line_of_sight(
-        np.array([[0.0, 0.0, 0.0]]),
-        np.array([[0.0, 0.0, 8.0]]),
-        np.array([0], dtype=np.int64),
-        np.empty((0, 4)),
-        np.empty(0),
-        **_raised_details(),
-    )
-    assert seen.tolist() == [0]
 
 
 def test_viewshed_bindings_accept_raised_volume_arrays():
@@ -194,9 +192,9 @@ def test_viewshed_bindings_accept_raised_volume_arrays():
 @pytest.mark.parametrize("bad", ["bottoms", "tops", "partial_underside", "under_z", "offsets"])
 def test_scene_array_validation(bad):
     args = {
-        "eyes": np.array([[0.0, 0.0, 0.0]]),
-        "targets": np.array([[1.0, 0.0, 8.0]]),
-        "owner": np.array([0], dtype=np.int64),
+        "receivers": np.array([[0.0, 0.0, 0.0]]),
+        "suns": np.array([[1.0, 0.0, 8.0]]),
+        "day_offsets": np.array([0, 1], dtype=np.int64),
         "segments": np.empty((0, 4)),
         "tops": np.empty(0),
     }
@@ -213,4 +211,4 @@ def test_scene_array_validation(bad):
         else:
             args["under_poly_offsets"] = np.array([0, 2], dtype=np.int64)
     with pytest.raises(ValueError):
-        _rust.line_of_sight(**args)
+        _rust.insolation_day_stats(**args)

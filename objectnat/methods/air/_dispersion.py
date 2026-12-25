@@ -34,6 +34,7 @@ def mean_plume(
     roughness: float,
     nearest: float,
     radius: float,
+    max_workers: int | None = None,
 ) -> Plume:
     """
     Average the plumes of all hours. ``direction`` is where the wind blows from (degrees), ``rate`` the relative
@@ -47,7 +48,7 @@ def mean_plume(
     lengths = 1 / np.where(INVERSE_OBUKHOV == 0, SMALL, INVERSE_OBUKHOV)
     classes = [(lengths[c // len(MIXING_HEIGHTS)], MIXING_HEIGHTS[c % len(MIXING_HEIGHTS)]) for c in codes]
     distance = np.r_[np.geomspace(nearest, radius, 70), radius * 1.5]
-    spread, speed = air_plumes(classes, roughness, source, receiver, distance.tolist())
+    spread, speed = air_plumes(classes, roughness, source, receiver, distance.tolist(), n_threads=max_workers)
 
     # directions of the plume vary within the hour: gusts, convection and slow meandering of a weak wind
     sideways = np.sqrt((1.9 * friction) ** 2 + 0.35 * convective**2 + 0.25)

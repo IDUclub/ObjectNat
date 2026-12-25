@@ -119,8 +119,10 @@ msgstr ":doc:`methods/noise`"
 msgid "Sound levels (dB) around point, line and polygon sources among obstacles and vegetation"
 msgstr "Уровни звука (дБ) вокруг точечных, линейных и площадных источников среди препятствий и растительности"
 
-msgid ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`"
-msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`"
+# | msgid ":func:`~objectnat.simulate_noise_grid`,
+# | :func:`~objectnat.calculate_simplified_noise_frame`"
+msgid ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`"
+msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`"
 
 msgid ":doc:`methods/insolation`"
 msgstr ":doc:`methods/insolation`"
@@ -247,8 +249,11 @@ msgstr "Установка"
 # | insolation and viewsheds requires the optional ``rasterio`` package.
 # Changes
 # | for code written for 2.x are listed in :doc:`upgrading`."
-msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
-msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
+# | installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so
+# | for code written for 2.x are listed in :doc:`upgrading`, replacements of
+# | functions from 0.x and 1.x in :doc:`renamed`."
+msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 3.x and 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
+msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 3.x и 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
 
 msgid "Quickstart"
 msgstr "Быстрый старт"
@@ -266,8 +271,14 @@ msgstr "Методы на графах принимают ``iduedu.UrbanGraph``.
 msgid "Without the ``with`` block the same calls query the Overpass API."
 msgstr "Без блока ``with`` те же вызовы обращаются к Overpass API."
 
-msgid "Methods without a graph take GeoDataFrames directly, for example sun hours among buildings with a storeys column:"
-msgstr "Методы без графа принимают GeoDataFrame напрямую, например часы солнца среди зданий со столбцом этажности:"
+# | msgid "Methods without a graph take GeoDataFrames directly, for example
+# sun
+# | hours among buildings with a storeys column:"
+msgid "Methods without a graph take GeoDataFrames directly, for example sun hours among buildings:"
+msgstr "Методы без графа принимают GeoDataFrame напрямую, например часы солнца среди зданий:"
+
+msgid ":doc:`methods/inputs` tells what the tables need and where to get heights, terrain and weather."
+msgstr "На странице :doc:`methods/inputs` описано, что нужно в таблицах и где взять высоты, рельеф и погоду."
 
 msgid "Configuration"
 msgstr "Настройка"

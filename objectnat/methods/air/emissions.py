@@ -4,6 +4,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
+from objectnat.methods.utils.inputs import read_layer
+
 # Vehicles a day on one OSM line of a road class. Rough: use counts where they exist.
 _VEHICLES = {
     "motorway": 45_000,
@@ -55,6 +57,7 @@ def get_road_emissions(
         >>> roads = get_road_emissions(roads, vehicles_column="aadt")
         >>> pollution = simulate_air_pollution(roads, weather, buildings=buildings)
     """
+    roads = read_layer(roads, "roads", kinds=("LineString",))
     for column in (vehicles_column, heavy_column):
         if column is not None and column not in roads.columns:
             raise ValueError(f"roads have no column {column!r}")
@@ -83,7 +86,7 @@ def get_road_emissions(
     if "tunnel" in roads.columns:
         hidden = roads["tunnel"].astype(str).str.lower().isin(_TUNNELS).to_numpy()
         emission = emission.where(~hidden, 0.0)
-    result = roads.copy()
+    result = roads
     result["vehicles"] = count.to_numpy()
     result["emission"] = emission.to_numpy()
     return result

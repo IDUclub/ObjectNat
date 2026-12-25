@@ -116,7 +116,7 @@ computes sound levels on a receiver grid from point, line and polygon sources: d
 reflections with geometric spreading, air absorption, wall absorption and vegetation attenuation, and diffraction
 around building corners into their shadows, summed as energies. With building heights the sound also goes over the
 roofs into yards, with ``terrain`` hills cast sound shadows, and ``ground_absorption`` adds the reflection from the
-ground. ``calculate_simplified_noise_frame`` is a fast estimate from visibility masks and distance decay. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
+ground. ``get_road_noise`` takes the levels of streets from their class. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :align: center
@@ -178,7 +178,7 @@ Try it on ready data of one district (``pip install "objectnat[examples]"``)::
 
     graph = load_example("graph")  # walking and public transport
     schools = load_example("services")
-    isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+    isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # minutes
     isochrones.explore()
 
 ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8

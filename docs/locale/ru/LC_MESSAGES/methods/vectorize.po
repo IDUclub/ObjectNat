@@ -56,8 +56,13 @@ msgstr "Для точечного GeoDataFrame с метаданными сет�
 msgid "Gaussian smoothing changes the raster values before tracing and keeps missing cells missing. It is available only on a regular grid."
 msgstr "Гауссово сглаживание применяется к значениям перед построением геометрии. Ячейки с пропусками остаются пустыми. Сглаживание доступно для регулярной сетки."
 
-msgid "Vector results use the CRS of the input. Length and area thresholds use its units. For slope and aspect, use a projected CRS."
-msgstr "Векторные результаты возвращаются в системе координат исходных данных. Пороги длины и площади задаются в единицах этой системы. Для крутизны и экспозиции нужна проекционная система координат."
+# | msgid "Vector results use the CRS of the input. Length and area thresholds
+# | use its units. For slope and aspect, use a projected CRS."
+msgid "Vector results use the CRS of the input. Length and area thresholds use its units."
+msgstr "Векторные результаты возвращаются в системе координат исходных данных. Пороги длины и площади задаются в единицах этой системы."
+
+msgid ":func:`~objectnat.get_slope_aspect` takes terrain in every form that other methods do (:ref:`Terrain <terrain>`) and brings terrain in degrees to metres."
+msgstr ":func:`~objectnat.get_slope_aspect` принимает рельеф во всех видах, что и другие методы (:ref:`Рельеф <terrain>`), и переводит рельеф из градусов в метры."
 
 msgid "API"
 msgstr "API"
@@ -89,8 +94,12 @@ msgstr "Стандартное отклонение гауссова фильт�
 msgid "Minimum length of each line after clipping, in CRS units."
 msgstr "Минимальная длина каждой линии после обрезки в единицах системы координат."
 
-msgid "Polygon GeoDataFrame or GeoSeries to clip the lines to."
-msgstr "Полигональный GeoDataFrame или GeoSeries для обрезки линий."
+# | msgid "Polygon GeoDataFrame or GeoSeries to clip the lines to."
+msgid "Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the lines to."
+msgstr "Полигоны для обрезки линий: GeoDataFrame, GeoSeries или геометрия в системе координат данных."
+
+msgid "Number of threads. ``None`` uses all cores."
+msgstr "Число потоков. ``None`` — все ядра."
 
 msgid "Returns"
 msgstr "Возвращает"
@@ -116,8 +125,9 @@ msgstr "Начальное значение для границ вида ``base 
 msgid "Minimum area of each polygon after clipping, in squared CRS units."
 msgstr "Минимальная площадь каждого полигона после обрезки в квадратных единицах системы координат."
 
-msgid "Polygon GeoDataFrame or GeoSeries to clip the polygons to."
-msgstr "Полигональный GeoDataFrame или GeoSeries для обрезки полигонов."
+# | msgid "Polygon GeoDataFrame or GeoSeries to clip the polygons to."
+msgid "Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the polygons to."
+msgstr "Полигоны для обрезки результата: GeoDataFrame, GeoSeries или геометрия в системе координат данных."
 
 msgid "GeoDataFrame with ``lower``, ``upper`` and ``geometry``, one polygon or multipolygon per non-empty band. Each band includes its lower value and excludes its upper value."
 msgstr "GeoDataFrame со столбцами ``lower``, ``upper`` и ``geometry``. Для каждой непустой полосы возвращается полигон или мультиполигон. Нижняя граница полосы включается, верхняя исключается."
@@ -137,9 +147,13 @@ msgstr "GeoDataFrame со столбцами ``value`` и ``geometry``. Для �
 msgid "Calculate terrain slope and downhill aspect in degrees."
 msgstr "Вычисляет крутизну склона и направление спуска в градусах."
 
-msgid "Raster or ``(values, transform, crs)`` tuple with elevations in metres and a projected CRS."
-msgstr "Растр или ``(values, transform, crs)`` с высотами в метрах и проекционной системой координат."
+msgid "Elevations in metres as a Raster, ``(values, transform, crs)`` tuple, raster path or polygons with a ``height`` column. Geographic rasters are reprojected to the local UTM zone."
+msgstr "Высоты в метрах: Raster, кортеж ``(values, transform, crs)``, путь к растру или полигоны со столбцом ``height``. Растры в градусах перепроецируются в местную зону UTM."
 
-msgid "Two rasters with the input grid. Slope is measured from horizontal. Aspect is clockwise from grid north and is NaN on flat ground. Both outputs are NaN where elevation is missing."
-msgstr "Два растра на исходной сетке. Крутизна отсчитывается от горизонтали, экспозиция — по часовой стрелке от севера координатной сетки. Для ровных ячеек экспозиция равна NaN. В ячейках без высоты оба результата равны NaN."
+# | msgid "Two rasters with the input grid. Slope is measured from horizontal.
+# | Aspect is clockwise from grid north and is NaN on flat ground. Both
+# outputs
+# | are NaN where elevation is missing."
+msgid "Two rasters on the projected terrain grid. Slope is measured from horizontal. Aspect is clockwise from grid north and is NaN on flat ground. Both outputs are NaN where elevation is missing."
+msgstr "Два растра на сетке рельефа в метрах. Крутизна отсчитывается от горизонтали, экспозиция — по часовой стрелке от севера координатной сетки; на ровном месте она равна NaN. Где высота неизвестна, оба результата равны NaN."
 

@@ -59,15 +59,18 @@ class Job:
         return self.layers[name] if name in self.layers else self.values.get(name)
 
     def buildings(self) -> gpd.GeoDataFrame:
-        """Footprints with the column ``height_m`` from the height, the storeys or the default."""
-        frame = polygons(self["BUILDINGS"])
-        height = pd.Series(np.nan, index=frame.index)
-        for column, factor in ((self["HEIGHT"], 1.0), (self["STOREYS"], STOREY)):
-            if column:
-                values = pd.to_numeric(frame[column], errors="coerce") * factor
-                height = height.fillna(values.where(values > 0))
-        print(f"{int(height.isna().sum())} of {len(frame)} buildings get the default height")
-        return frame[["geometry"]].assign(height_m=height.fillna(self["DEFAULT_HEIGHT"]))
+        """Footprints with the column ``height`` from the height, the storeys or the default."""
+        from objectnat import get_building_heights
+
+        frame = get_building_heights(
+            polygons(self["BUILDINGS"]),
+            height_column=self["HEIGHT"] or None,
+            storeys_column=self["STOREYS"] or None,
+            storey_height=STOREY,
+            default_height=self["DEFAULT_HEIGHT"],
+        )
+        print(f"{int((frame.height_source == 'default').sum())} of {len(frame)} buildings get the default height")
+        return frame[["geometry", "height"]]
 
     def area(self, layer: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         """The chosen extent or the extent of a layer."""
@@ -266,11 +269,11 @@ def isochrones(job):
     graph = load_graph(job, origins)
     print("PROGRESS 60")
     options = dict(
-        gdf_origins=origins, weight_type=job["UNIT"], weight_value_cutoff=job["CUTOFF"], geometry_type=job["SHAPE"]
+        origins=origins, weight_type=job["UNIT"], weight_value_cutoff=job["CUTOFF"], geometry_type=job["SHAPE"]
     )
     if job["STEP"]:
         result = get_stepped_graph_isochrones(graph, step=job["STEP"], **options)
-        result = result.sort_values("dist", ascending=False)
+        result = result.rename(columns={job["UNIT"]: "dist"}).sort_values("dist", ascending=False)
     else:
         result = get_graph_isochrones(graph, **options)
     job.write("OUTPUT", result)
@@ -283,9 +286,7 @@ def coverage(job):
     services = services.set_geometry(services.representative_point())
     graph = load_graph(job, services)
     print("PROGRESS 60")
-    zones = get_graph_coverage(
-        graph, gdf_destinations=services, weight_type=job["UNIT"], weight_value_cutoff=job["CUTOFF"]
-    )
+    zones = get_graph_coverage(graph, destinations=services, weight_type=job["UNIT"], weight_value_cutoff=job["CUTOFF"])
     attributes = services.drop(columns=["geometry", *zones.columns.intersection(services.columns).drop("geometry")])
     job.write("OUTPUT", zones.join(attributes))
 
@@ -344,9 +345,8 @@ def insolation(job):
     points = get_insolation(
         buildings,
         job["DATE"],
-        area=area,
-        height_column="height_m",
-        grid_step=job["CELL"],
+        territory=area,
+        cell_size=job["CELL"],
         trees=trees[["geometry"]] if trees is not None else None,
     )
     job.raster(points, "sun_hours")
@@ -359,8 +359,7 @@ def facades(job):
     points = get_facade_insolation(
         buildings,
         job["DATE"],
-        area=job.area(buildings) if job["AREA"] else None,
-        height_column="height_m",
+        territory=job.area(buildings) if job["AREA"] else None,
         spacing=job["SPACING"],
         norm_hours=job["NORM"],
     )
@@ -382,8 +381,9 @@ def noise(job):
         geometric_mean_freq_hz=job["FREQUENCY"],
         trees=trees[["geometry"]] if trees is not None else None,
         target_noise_db=job["LOWEST"],
+        default_height=None,  # the tool asks for no heights: sound goes around buildings, not over them
         db_sim_step=5,
-        grid_step=job["CELL"],
+        cell_size=job["CELL"],
         output="both",
     )
     job.raster(receivers, "noise_level")
@@ -404,7 +404,6 @@ def viewshed(job):
         job["OBSERVERS"],
         job.buildings(),
         job["DISTANCE"],
-        height_column="height_m",
         observer_height=job["EYE"],
         target_height=job["TARGET"],
         cell_size=job["CELL"],
@@ -419,7 +418,6 @@ def exposure(job):
         job["OBSERVERS"][["geometry"]],
         job.buildings(),
         view_distance=job["DISTANCE"],
-        height_column="height_m",
         target_height=job["TARGET"],
         cell_size=job["CELL"],
     )

@@ -222,10 +222,16 @@ impl Basin<'_> {
             }
             if s % every == 0 || s == most {
                 let (diff, size) = qx
-                    .par_iter()
-                    .zip(&last)
-                    .map(|(a, b)| ((a - b).abs(), a.abs()))
-                    .reduce(|| (0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
+                    .par_chunks(BLOCK)
+                    .zip(last.par_chunks(BLOCK))
+                    .map(|(a, b)| {
+                        a.iter().zip(b).fold((0.0, 0.0), |(diff, size), (a, b)| {
+                            (diff + (a - b).abs(), size + a.abs())
+                        })
+                    })
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .fold((0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
                 change = diff / size.max(still).max(f64::MIN_POSITIVE);
                 last.copy_from_slice(&qx);
                 if s > 2 * every && change < tolerance {
@@ -285,7 +291,15 @@ impl Basin<'_> {
                 qx[c] - east + qy[c] - north + self.inflow[c] / dx
             })
             .collect();
-        let dot = |a: &[f64], b: &[f64]| a.par_iter().zip(b).map(|(a, b)| a * b).sum::<f64>();
+        // Fixed blocks and an ordered sum keep convergence independent of the pool size.
+        let dot = |a: &[f64], b: &[f64]| {
+            a.par_chunks(BLOCK)
+                .zip(b.par_chunks(BLOCK))
+                .map(|(a, b)| a.iter().zip(b).map(|(a, b)| a * b).sum::<f64>())
+                .collect::<Vec<_>>()
+                .into_iter()
+                .sum::<f64>()
+        };
         let scaled = |r: &[f64]| -> Vec<f64> {
             r.par_iter()
                 .zip(&diagonal)
@@ -536,7 +550,9 @@ impl Cells {
                     *wet = top > 0.0;
                     (lost, top)
                 })
-                .reduce(|| (0.0, 0.0), |a, b| (a.0 + b.0, a.1.max(b.1)));
+                .collect::<Vec<_>>()
+                .into_iter()
+                .fold((0.0, 0.0f64), |a, b| (a.0 + b.0, a.1.max(b.1)));
             out.balance[2] += sums.0;
             out.most = out.most.max(sums.1);
             // Blocks that hold a vanishing amount wait for more: the front moves a cell a step, the matter does not.

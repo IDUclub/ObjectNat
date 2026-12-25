@@ -19,7 +19,7 @@ Example
    from objectnat import Raster, get_class_polygons, get_isolines, get_isopolygons, get_slope_aspect
 
    height = np.array([[108, 110, 112], [104, 106, 108], [100, 102, 104]])
-   terrain = Raster(height, (10, 0, 0, 0, -10, 30), "EPSG:3857")
+   terrain = Raster(height, (10, 0, 0, 0, -10, 30), "EPSG:32636")
 
    contours = get_isolines(terrain, step=2)
    bands = get_isopolygons(terrain, levels=[104, 108])
@@ -57,8 +57,9 @@ Inputs and limitations
   of finite observations. Class polygons need a regular grid.
 - Gaussian smoothing changes the raster values before tracing and keeps missing cells missing.
   It is available only on a regular grid.
-- Vector results use the CRS of the input. Length and area thresholds use its units. For slope and
-  aspect, use a projected CRS.
+- Vector results use the CRS of the input. Length and area thresholds use its units.
+- :func:`~objectnat.get_slope_aspect` takes terrain in every form that other methods do (:ref:`Terrain <terrain>`)
+  and brings terrain in degrees to metres.
 
 API
 ---

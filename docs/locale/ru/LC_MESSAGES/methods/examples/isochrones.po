@@ -71,8 +71,11 @@ msgstr "Изохрона radius (синяя) покрывает и места м
 msgid "6. Stepped isochrones, radius"
 msgstr "6\\. Ступенчатые изохроны, radius"
 
-msgid "Bands of 3 minutes up to 15 minutes; `dist` is the upper bound of the band."
-msgstr "Пояса по 3 минуты до 15 минут; `dist` — верхняя граница пояса."
+# | msgid "Bands of 3 minutes up to 15 minutes; `dist` is the upper bound of
+# the
+# | band."
+msgid "Bands of 3 minutes up to 15 minutes; `time_min` is the upper bound of the band."
+msgstr "Пояса по 3 минуты до 15 минут; `time_min` — верхняя граница пояса."
 
 msgid "7. Stepped isochrones, ways"
 msgstr "7\\. Ступенчатые изохроны, ways"
@@ -89,8 +92,11 @@ msgstr "Независимые буферы на каждый пояс по 2 м
 msgid "Parameters used"
 msgstr "Использованные параметры"
 
-msgid "`geometry_type`: `\"radius\"`, `\"ways\"` or `\"separate\"` (stepped isochrones also accept `None`, Voronoi cells);"
-msgstr "`geometry_type`: `\"radius\"`, `\"ways\"` или `\"separate\"` (ступенчатые изохроны принимают также `None` — ячейки Вороного);"
+# | msgid "`geometry_type`: `\"radius\"`, `\"ways\"` or `\"separate\"`
+# (stepped
+# | isochrones also accept `None`, Voronoi cells);"
+msgid "`geometry_type`: `\"radius\"`, `\"ways\"` or `\"separate\"` (stepped isochrones also accept `\"voronoi\"`);"
+msgstr "`geometry_type`: `\"radius\"`, `\"ways\"` или `\"separate\"` (ступенчатые изохроны принимают также `\"voronoi\"`);"
 
 msgid "`weight_type`: `\"time_min\"` (minutes) or `\"length_meter\"` (metres);"
 msgstr "`weight_type`: `\"time_min\"` (минуты) или `\"length_meter\"` (метры);"

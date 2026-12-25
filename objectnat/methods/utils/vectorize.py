@@ -13,7 +13,9 @@ from scipy.spatial import Delaunay, QhullError  # pylint: disable=no-name-in-mod
 
 from objectnat._rust import grid_contours, triangle_contours  # pylint: disable=no-name-in-module
 
+from .inputs import read_area, read_layer
 from .raster import GRID_ATTR, MAX_LABEL, Raster, label_zones, rasterize
+from .scene import read_terrain
 
 
 @dataclass
@@ -26,8 +28,10 @@ class _Surface:
 
 
 def _read_raster(data, *, categorical=False):
-    if not isinstance(data, tuple) or len(data) != 3:
-        raise ValueError("data must be a Raster, a (values, transform, crs) tuple or a point GeoDataFrame")
+    if not isinstance(data, tuple):
+        raise TypeError("data must be a Raster, a (values, transform, crs) tuple or a point GeoDataFrame")
+    if len(data) != 3:
+        raise ValueError("data tuple must contain values, transform and crs")
     values, transform, crs = data
     dtype = object if categorical and not isinstance(values, np.ndarray) else None
     values = np.asarray(values, dtype=dtype)
@@ -47,20 +51,20 @@ def _read_raster(data, *, categorical=False):
     return Raster(values, transform, CRS.from_user_input(crs))
 
 
-def _check_points(data, column):
+def _read_points(data, column):
+    data = read_layer(data, "data (points)", kinds=("Point",))
     if column is None or column not in data:
         raise ValueError("column must name a value column of the points")
-    if data.crs is None:
-        raise ValueError("points must have a CRS")
-    if data.empty or not (data.geom_type == "Point").all() or data.geometry.is_empty.any():
+    if data.empty or not (data.geom_type == "Point").all():
         raise ValueError("data must contain non-empty points")
     if not np.isfinite(shapely.get_coordinates(data.geometry.array)).all():
-        raise ValueError("point coordinates must be finite")
+        raise ValueError("data point coordinates must be finite")
+    return data
 
 
 def _surface(data, column, smooth):
     if isinstance(data, gpd.GeoDataFrame):
-        _check_points(data, column)
+        data = _read_points(data, column)
         if GRID_ATTR not in data.attrs:
             if smooth:
                 raise ValueError("smooth is only supported on a regular grid")
@@ -130,11 +134,11 @@ def _triangle_mesh(surface):
     return np.column_stack((mesh.simplices, exterior)).astype(np.uintp)
 
 
-def _trace(surface, levels, rings):
+def _trace(surface, levels, rings, max_workers):
     if surface.xy is not None:
         faces = _triangle_mesh(surface)
-        return triangle_contours(surface.xy, surface.values, faces, levels, rings)
-    return grid_contours(surface.values, levels, rings)
+        return triangle_contours(surface.xy, surface.values, faces, levels, rings, n_threads=max_workers)
+    return grid_contours(surface.values, levels, rings, n_threads=max_workers)
 
 
 def _paths(constructor, coordinates, offsets):
@@ -183,28 +187,13 @@ def _ring_geometry(coordinates, offsets):
     return shapely.multipolygons(polygons) if len(polygons) != 1 else polygons[0]
 
 
-def _band_rows(surface, bounds, finite):
+def _band_rows(surface, bounds, finite, max_workers):
     low, high = finite.min(), finite.max()
     start = bounds.searchsorted(low, side="right") - 1
     stop = bounds.searchsorted(high, side="right") + 1
     active = bounds[start:stop]
-    for lower, upper, (coords, offsets) in zip(active[:-1], active[1:], _trace(surface, active, rings=True)):
+    for lower, upper, (coords, offsets) in zip(active[:-1], active[1:], _trace(surface, active, True, max_workers)):
         yield lower, upper, _ring_geometry(coords, offsets)
-
-
-def _mask_geometry(mask, crs):
-    if mask is None:
-        return None
-    if isinstance(mask, gpd.GeoDataFrame):
-        mask = mask.geometry
-    if not isinstance(mask, gpd.GeoSeries):
-        raise ValueError("mask must be a polygon GeoDataFrame or GeoSeries")
-    mask = mask.dropna()
-    if not mask.geom_type.isin(["Polygon", "MultiPolygon"]).all():
-        raise ValueError("mask must contain only polygons")
-    if mask.crs is None:
-        raise ValueError("mask must have a CRS")
-    return shapely.union_all(shapely.make_valid(mask.to_crs(crs).array, method="structure", keep_collapsed=False))
 
 
 def _parts(geometry, kind):
@@ -234,8 +223,10 @@ def _features(rows, names, surface, mask, minimum, *, polygons):
         else:
             repaired[invalid] = shapely.make_valid(repaired[invalid])
         frame.geometry = repaired
-    cut = _mask_geometry(mask, crs)
-    if cut is not None:
+    if mask is not None:
+        cut = read_area(mask, "mask", shapely_crs=crs, crs=crs)
+        if cut.geom_type not in ("Polygon", "MultiPolygon"):
+            raise ValueError("mask must contain polygons")
         frame.geometry = shapely.intersection(frame.geometry.array, cut)
     kind, multipart = (
         (shapely.Polygon, shapely.MultiPolygon)
@@ -263,7 +254,9 @@ def _features(rows, names, surface, mask, minimum, *, polygons):
     return result
 
 
-def get_isolines(data, *, column=None, levels=None, step=None, base=0.0, smooth=0.0, min_length=0.0, mask=None):
+def get_isolines(
+    data, *, column=None, levels=None, step=None, base=0.0, smooth=0.0, min_length=0.0, mask=None, max_workers=None
+):
     """Trace lines of equal value from a raster or scattered points.
 
     Args:
@@ -274,13 +267,14 @@ def get_isolines(data, *, column=None, levels=None, step=None, base=0.0, smooth=
         base: Reference value for equally spaced levels.
         smooth: Gaussian sigma in cells for raster values. Zero skips smoothing.
         min_length: Minimum length of each line after clipping, in CRS units.
-        mask: Polygon GeoDataFrame or GeoSeries to clip the lines to.
+        mask: Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the lines to.
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         GeoDataFrame with ``level`` and ``geometry``, one line or multiline per non-empty level.
 
     Examples:
-        >>> raster = ([[0, 1], [0, 1]], (10, 0, 0, 0, -10, 20), "EPSG:3857")
+        >>> raster = ([[0, 1], [0, 1]], (10, 0, 0, 0, -10, 20), "EPSG:32636")
         >>> lines = get_isolines(raster, levels=[0.5])
     """
     _nonnegative(smooth, "smooth")
@@ -289,12 +283,14 @@ def get_isolines(data, *, column=None, levels=None, step=None, base=0.0, smooth=
     finite = surface.values[np.isfinite(surface.values)]
     bounds = _levels(levels, step, base, finite)
     active = bounds[(bounds > finite.min()) & (bounds <= finite.max())] if finite.size else bounds[:0]
-    traces = _trace(surface, active, rings=False) if len(active) or surface.xy is not None else []
+    traces = _trace(surface, active, False, max_workers) if len(active) or surface.xy is not None else []
     rows = [(level, _line_geometry(coords, offsets)) for level, (coords, offsets) in zip(active, traces) if len(coords)]
     return _features(rows, ["level"], surface, mask, min_length, polygons=False)
 
 
-def get_isopolygons(data, *, column=None, levels=None, step=None, base=0.0, smooth=0.0, min_area=0.0, mask=None):
+def get_isopolygons(
+    data, *, column=None, levels=None, step=None, base=0.0, smooth=0.0, min_area=0.0, mask=None, max_workers=None
+):
     """Make polygon bands for intervals of a continuous surface.
 
     Args:
@@ -305,14 +301,15 @@ def get_isopolygons(data, *, column=None, levels=None, step=None, base=0.0, smoo
         base: Reference value for boundaries of the form ``base + k * step``.
         smooth: Gaussian sigma in cells for raster values. Zero skips smoothing.
         min_area: Minimum area of each polygon after clipping, in squared CRS units.
-        mask: Polygon GeoDataFrame or GeoSeries to clip the polygons to.
+        mask: Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the polygons to.
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         GeoDataFrame with ``lower``, ``upper`` and ``geometry``, one polygon or multipolygon per non-empty band.
         Each band includes its lower value and excludes its upper value.
 
     Examples:
-        >>> raster = ([[0, 1], [0, 1]], (10, 0, 0, 0, -10, 20), "EPSG:3857")
+        >>> raster = ([[0, 1], [0, 1]], (10, 0, 0, 0, -10, 20), "EPSG:32636")
         >>> bands = get_isopolygons(raster, levels=[0.25, 0.75])
     """
     _nonnegative(smooth, "smooth")
@@ -322,13 +319,13 @@ def get_isopolygons(data, *, column=None, levels=None, step=None, base=0.0, smoo
     bounds = _levels(levels, step, base, finite)
     if not finite.size and surface.xy is not None:
         raise ValueError("scattered points need at least three non-collinear locations")
-    rows = _band_rows(surface, bounds, finite) if finite.size else []
+    rows = _band_rows(surface, bounds, finite, max_workers) if finite.size else []
     return _features(rows, ["lower", "upper"], surface, mask, min_area, polygons=True)
 
 
 def _class_grid(data, column):
     if isinstance(data, gpd.GeoDataFrame):
-        _check_points(data, column)
+        data = _read_points(data, column)
         if GRID_ATTR not in data.attrs:
             raise ValueError("class polygons from points require a grid record in attrs")
         codes, keys = pd.factorize(data[column], sort=True)
@@ -358,14 +355,14 @@ def get_class_polygons(data, *, column=None, mask=None, min_area=0.0):
     Args:
         data: Raster, ``(values, transform, crs)`` tuple or point GeoDataFrame with grid metadata.
         column: Class column for point input. Missing classes are skipped.
-        mask: Polygon GeoDataFrame or GeoSeries to clip the polygons to.
+        mask: Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the polygons to.
         min_area: Minimum area of each polygon after clipping, in squared CRS units.
 
     Returns:
         GeoDataFrame with ``value`` and ``geometry``, one polygon or multipolygon per class.
 
     Examples:
-        >>> raster = ([[1, 2], [1, 2]], (10, 0, 0, 0, -10, 20), "EPSG:3857")
+        >>> raster = ([[1, 2], [1, 2]], (10, 0, 0, 0, -10, 20), "EPSG:32636")
         >>> classes = get_class_polygons(raster)
     """
     _nonnegative(min_area, "min_area")
@@ -402,19 +399,27 @@ def get_slope_aspect(terrain):
     """Calculate terrain slope and downhill aspect in degrees.
 
     Args:
-        terrain: Raster or ``(values, transform, crs)`` tuple with elevations in metres and a projected CRS.
+        terrain: Elevations in metres as a Raster, ``(values, transform, crs)`` tuple, raster path or polygons
+            with a ``height`` column. Geographic rasters are reprojected to the local UTM zone.
 
     Returns:
-        Two rasters with the input grid. Slope is measured from horizontal. Aspect is clockwise from
+        Two rasters on the projected terrain grid. Slope is measured from horizontal. Aspect is clockwise from
         grid north and is NaN on flat ground. Both outputs are NaN where elevation is missing.
 
     Examples:
-        >>> terrain = ([[0, 10], [0, 10]], (10, 0, 0, 0, -10, 20), "EPSG:3857")
+        >>> terrain = ([[0, 10], [0, 10]], (10, 0, 0, 0, -10, 20), "EPSG:32636")
         >>> slope, aspect = get_slope_aspect(terrain)
     """
-    raster = _read_raster(terrain)
+    if isinstance(terrain, gpd.GeoDataFrame):
+        terrain = read_layer(terrain, "terrain", kinds=("Polygon",))
+        if "height" not in terrain:
+            raise ValueError("terrain must have a 'height' column")
+        if terrain.empty:
+            raise ValueError("terrain must contain polygons with heights")
+    raster = _read_raster(read_terrain(terrain))
     if not raster.crs.is_projected:
-        raise ValueError("slope and aspect require a projected CRS")
+        crs = gpd.GeoSeries([shapely.box(*raster.bounds)], crs=raster.crs).estimate_utm_crs()
+        raster = raster.to_crs(crs)
     values = np.asarray(raster.values, dtype=float)
     x_axis, y_axis = raster.crs.axis_info[:2]
     east = _horn(values, raster.transform[0] * x_axis.unit_conversion_factor)

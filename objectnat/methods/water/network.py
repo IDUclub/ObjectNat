@@ -1,6 +1,5 @@
 """Estimate flow and hydraulic properties of mapped rivers, lakes and seas."""
 
-import warnings
 from dataclasses import dataclass
 
 import geopandas as gpd
@@ -9,6 +8,9 @@ import pandas as pd
 import shapely as sh
 from pyproj import CRS
 from shapely.geometry.base import BaseGeometry
+
+from objectnat import config
+from objectnat.methods.utils.inputs import check_positive, read_area, read_layer
 
 from ._basins import basin_depths, dissolve_water, open_water_polygons, sea_from_coast
 from ._discharge import discharges, hydraulics, mapped_widths
@@ -39,16 +41,6 @@ class WaterNetwork:
         return self.reaches.crs
 
 
-def _project(frame, crs):
-    return frame.set_crs(crs) if frame.empty and frame.crs is None else frame.to_crs(crs)
-
-
-def _parts(frame, crs, kind):
-    projected = _project(frame, crs).explode(ignore_index=True)
-    geometry = projected.geometry
-    return projected[(geometry.geom_type == kind) & ~geometry.is_empty].reset_index(drop=True)
-
-
 def _tag_widths(lines):
     if "width" not in lines:
         return np.full(len(lines), np.nan)
@@ -58,37 +50,10 @@ def _tag_widths(lines):
     return np.where(np.isfinite(width) & (width > 0), width, np.nan)
 
 
-def _project_territory(territory, lines, bodies, source_crs):
-    if territory is None:
-        geometry = lines.union_all() if len(lines) else bodies.union_all()
-        if geometry.is_empty:
-            raise ValueError("Provide waterways, water polygons or a territory")
-        return geometry.convex_hull.buffer(3000)
-    if isinstance(territory, BaseGeometry):
-        territory = gpd.GeoSeries([territory], crs=source_crs)
-    if isinstance(territory, gpd.GeoDataFrame):
-        territory = territory.geometry
-    polygon = territory.to_crs(lines.crs).union_all()
-    if polygon.is_empty or polygon.geom_type not in ("Polygon", "MultiPolygon"):
-        raise ValueError("territory must contain a nonempty polygon")
-    return sh.make_valid(polygon)
-
-
-def _local_crs(waterways, water, territory, coastline):
-    for frame in (waterways, water, territory, coastline):
-        if isinstance(frame, (gpd.GeoDataFrame, gpd.GeoSeries)) and not frame.empty:
-            return frame.estimate_utm_crs()
-    if isinstance(territory, BaseGeometry):
-        return gpd.GeoSeries([territory], crs=waterways.crs).estimate_utm_crs()
-    raise ValueError("Provide waterways, water polygons or a territory")
-
-
 def _validate_parameters(
     runoff, open_water_width, default_width, min_open_water_area, reach_step, snap, catchment_step
 ):
-    values = np.array([open_water_width, reach_step, snap, catchment_step], dtype=float)
-    if not np.isfinite(values).all() or (values <= 0).any():
-        raise ValueError("open_water_width, reach_step, snap and catchment_step must be positive and finite")
+    check_positive(open_water_width=open_water_width, reach_step=reach_step, snap=snap, catchment_step=catchment_step)
     if not np.isfinite([runoff, min_open_water_area]).all() or min(runoff, min_open_water_area) < 0:
         raise ValueError("runoff and min_open_water_area must be nonnegative and finite")
     if default_width is not None and (not np.isfinite(default_width) or default_width <= 0):
@@ -97,17 +62,13 @@ def _validate_parameters(
 
 def _sea(coastline, domain, lines):
     """Sea polygons, with a warning when rivers lie in them: then the coastline does not close the sea."""
-    if coastline is None or coastline.empty:
+    if coastline.empty:
         return np.empty(0, dtype=object)
-    coast = coastline if isinstance(coastline, gpd.GeoSeries) else coastline.geometry
-    coast_lines = _parts(coast.to_frame(name="geometry"), lines.crs, "LineString")
-    sea = sea_from_coast(coast_lines.geometry.to_numpy(), domain)
+    sea = sea_from_coast(coastline.geometry.to_numpy(), domain)
     middle = sh.line_interpolate_point(lines.geometry.array, 0.5, normalized=True)
     drowned = np.unique(sh.STRtree(middle).query(sea, predicate="contains")[1])
     if len(drowned) > len(lines) / 2:
-        warnings.warn(
-            "Most waterways lie in the sea: the coastline does not reach the edge of the territory", stacklevel=3
-        )
+        config.logger.warning("Most waterways lie in the sea: the coastline does not reach the edge of the territory")
     return sea
 
 
@@ -118,8 +79,8 @@ def _orient(reaches, discharge):
 
 
 def get_water_network(
-    waterways: gpd.GeoDataFrame,
-    water: gpd.GeoDataFrame,
+    waterways: gpd.GeoDataFrame | None,
+    water: gpd.GeoDataFrame | None = None,
     *,
     territory: BaseGeometry | gpd.GeoSeries | gpd.GeoDataFrame | None = None,
     coastline: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
@@ -131,17 +92,20 @@ def get_water_network(
     reach_step: float = 500.0,
     snap: float = 60.0,
     catchment_step: float = 500.0,
+    max_workers: int | None = None,
 ) -> WaterNetwork:
     """Build a water network from mapped waterways and water polygons.
 
     Args:
-        waterways: Lines drawn downstream, with optional ``name`` and ``width`` (m).
+        waterways: Lines drawn downstream, with optional ``name`` and ``width`` (m). May be None if water or a
+            territory with coastline is given.
         water: Water polygons with optional ``mean_depth`` (m).
-        territory: Analysis polygon. A bare geometry uses the waterways CRS. The default
-            is the waterways' convex hull buffered by 3 km, or the water polygons' hull
-            when there are no waterways.
+        territory: Analysis polygon as a GeoDataFrame, GeoSeries or geometry. A bare geometry uses the CRS of the
+            first supplied layer of waterways, water or coastline. By default, the convex hull of the waterways
+            (or water polygons when there are no waterways) is buffered by 3 km.
         coastline: Directed coastline lines with land on the left.
-        runoff: Runoff in litres per second per square kilometre.
+        runoff: Runoff in litres per second per square kilometre. Typical values are 2–4 in dry steppe,
+            6–10 on forest-zone plains (8–10 in the Leningrad region) and 15–40 in mountains and on rainy coasts.
         gauges: Points with known ``discharge`` (m³/s). Corrections are applied in row order.
         open_water_width: Minimum width of a wide inland water body (m).
         default_width: Width (m) where polygons and tags give none. If omitted, hydraulic
@@ -150,43 +114,83 @@ def get_water_network(
         reach_step: Maximum spacing between vertices added before connecting reaches (m).
         snap: Base distance used when connecting gaps and river mouths (m).
         catchment_step: Spacing of the land grid used to estimate runoff (m).
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         WaterNetwork: Hydraulics and geometries in the estimated UTM CRS.
     """
     _validate_parameters(runoff, open_water_width, default_width, min_open_water_area, reach_step, snap, catchment_step)
-    crs = _local_crs(waterways, water, territory, coastline)
-    lines = _parts(waterways, crs, "LineString")
+    if max_workers is not None:
+        check_positive(max_workers=max_workers)
+    layers = {
+        name: (
+            None
+            if frame is None
+            or (isinstance(frame, (gpd.GeoDataFrame, gpd.GeoSeries)) and frame.empty and frame.crs is None)
+            else read_layer(frame, name, kinds=(kind,))
+        )
+        for name, frame, kind in (
+            ("waterways", waterways, "LineString"),
+            ("water", water, "Polygon"),
+            ("coastline", coastline, "LineString"),
+        )
+    }
+    main = next((frame for frame in layers.values() if frame is not None), None)
+    area = None
+    if territory is not None:
+        source_crs = main.crs if main is not None else None
+        shape = read_area(territory, "territory", shapely_crs=source_crs)
+        if shape.is_empty or shape.geom_type not in ("Polygon", "MultiPolygon"):
+            raise ValueError("territory must contain a non-empty polygon")
+        area_crs = territory.crs if isinstance(territory, (gpd.GeoDataFrame, gpd.GeoSeries)) else source_crs
+        area = gpd.GeoSeries([shape], crs=area_crs)
+    lines, polygons, coast = (layers[name] for name in ("waterways", "water", "coastline"))
+    reference = next((layer for layer in (lines, polygons) if layer is not None and not layer.empty), None)
+    if reference is None:
+        if area is None or coast is None or coast.empty:
+            raise ValueError("Provide waterways, water polygons or a territory with coastline")
+        reference = area
+    crs = reference.estimate_utm_crs()
+    lines, polygons, coast = (
+        layer.to_crs(crs).explode(ignore_index=True) if layer is not None else gpd.GeoDataFrame(geometry=[], crs=crs)
+        for layer in (lines, polygons, coast)
+    )
     lines["_width"] = _tag_widths(lines)
-    # Keep depth tags when repairing and exploding the input polygons.
-    depth_input = _project(water, crs).copy()
-    depth_input[depth_input.geometry.name] = depth_input.geometry.make_valid()
-    polygons = _parts(depth_input, crs, "Polygon")
-    domain = _project_territory(territory, lines.geometry, polygons.geometry, waterways.crs)
-    sea = _sea(coastline, domain, lines)
-    merged = dissolve_water(polygons.geometry.to_numpy())
+    if area is None:
+        geometry = lines.union_all() if len(lines) else polygons.union_all()
+        domain = geometry.convex_hull.buffer(3000)
+    else:
+        domain = area.to_crs(crs).iloc[0]
+    sea = _sea(coast, domain, lines)
+    merged = dissolve_water(polygons.geometry.to_numpy(), max_workers=max_workers)
     bodies, sea_mask = open_water_polygons(merged, sea, open_width=open_water_width, min_area=min_open_water_area)
     open_water = gpd.GeoDataFrame(
         {"sea": sea_mask, "mean_depth": basin_depths(bodies, polygons)}, geometry=bodies, crs=crs
     )
 
     border = sh.difference(sh.buffer(domain, 5000), sh.buffer(domain, -2000)) if territory is not None else None
-    all_water = dissolve_water(np.r_[polygons.geometry.to_numpy(), sea]) if len(sea) else merged
+    all_water = (
+        dissolve_water(np.r_[polygons.geometry.to_numpy(), sea], max_workers=max_workers) if len(sea) else merged
+    )
     nodes, reaches = build_graph(lines, all_water, open_water, border, step=reach_step, snap=snap)
-    measured = mapped_widths(reaches, all_water)
+    measured = mapped_widths(reaches, all_water, max_workers=max_workers)
     tagged = reaches.pop("tag_width").to_numpy()
     width = np.where(np.isfinite(measured), measured, tagged)
     reaches["mapped_width"] = np.isfinite(width)
     if default_width is not None:
         width = np.where(np.isfinite(width), width, default_width)
     solver_width = np.where(np.isfinite(width), width, 6).clip(2)
-    if gauges is not None and not gauges.empty:
-        gauges = gauges.to_crs(crs).copy()
-        gauges["discharge"] = pd.to_numeric(gauges.discharge)
-        if not np.isfinite(gauges.discharge).all() or (gauges.discharge < 0).any():
-            raise ValueError("Gauge discharge must be nonnegative and finite")
-        if not (gauges.geometry.geom_type == "Point").all() or gauges.geometry.is_empty.any():
-            raise ValueError("Gauge geometries must be nonempty points")
+    if isinstance(gauges, (gpd.GeoDataFrame, gpd.GeoSeries)) and gauges.empty:
+        gauges = None
+    if gauges is not None:
+        gauges = read_layer(gauges, "gauges", crs=crs, kinds=("Point",))
+        gauges = gauges[gauges.geom_type == "Point"]
+        if not gauges.empty:
+            if "discharge" not in gauges:
+                raise ValueError("gauges must have a 'discharge' column")
+            gauges["discharge"] = pd.to_numeric(gauges.discharge, errors="coerce")
+            if not np.isfinite(gauges.discharge).all() or (gauges.discharge < 0).any():
+                raise ValueError("gauges discharge must be nonnegative and finite")
 
     land = sh.difference(sh.simplify(sh.buffer(domain, 12000), 300), sh.union_all(bodies))
     discharge, outlets = discharges(
@@ -198,6 +202,7 @@ def get_water_network(
         widths=solver_width,
         border=border,
         catchment_step=catchment_step,
+        max_workers=max_workers,
     )
     _orient(reaches, discharge)
     reaches["discharge"] = np.abs(discharge)

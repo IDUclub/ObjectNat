@@ -8,15 +8,20 @@ import pandas as pd
 import shapely
 from scipy import ndimage
 from scipy.signal import fftconvolve
+from shapely.geometry.base import BaseGeometry
 from tqdm.auto import tqdm
 
 from objectnat import config
 from objectnat._rust import viewshed_count_grid  # pylint: disable=no-name-in-module
 from objectnat.methods.ecology._grid import Grid, cover, open_water, outline, sample, single_trees
-from objectnat.methods.ecology.network import _homes, _Layers, _tag
+from objectnat.methods.ecology.network import _homes, _Layers, _local_territory, _mixed_layer, _tag
 from objectnat.methods.noise import simulate_noise_grid
+from objectnat.methods.noise.road_noise import ROAD_NOISE_DB
+from objectnat.methods.utils.buildings import DEFAULT_STOREYS, STOREY_HEIGHT, building_storeys
+from objectnat.methods.utils.inputs import check_positive, read_layer
 from objectnat.methods.utils.raster import Raster
-from objectnat.methods.visibility.viewshed import _setup, _target_grid, get_viewshed_catchment
+from objectnat.methods.utils.scene import prepare_scene
+from objectnat.methods.visibility.viewshed import _target_grid, get_viewshed_catchment
 
 FINE = 5  # metres: cell on which views are counted
 CELL = 10  # metres: cell of the greenery, of the noise and of the result
@@ -30,13 +35,7 @@ SINGLE_TREE = (6.0, 0.004)  # crown height and crown area, hectares
 RADII = (25, 50, 75, 100, 125, 150)
 NEAR = 25  # metres within which greenery counts in full; farther its weight falls with the square of the distance
 ENOUGH = 0.05  # weighted hectares in view that make a quiet place neutral: about a dozen crowns nearby
-STOREYS = 4
 QUIET_DB, LOUD_DB, FLOOR_DB = 55, 75, 50  # noise load 0 and 1; the lowest level simulated
-ROAD_DB = {
-    "motorway": 77, "trunk": 75, "primary": 75, "secondary": 70, "tertiary": 65, "residential": 55,
-    "unclassified": 55, "living_street": 52, "service": 52,
-}  # fmt: skip
-TRAM_DB = 70
 NOISE_WEIGHT = 0.55
 BORROW = 8  # cells around a tile from which cells inside buildings borrow the noise level
 AROUND = 35  # metres around a home in which its surroundings are judged
@@ -62,7 +61,7 @@ class EnvironmentField(NamedTuple):
 
 
 def get_environment_field(
-    territory: gpd.GeoDataFrame,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry,
     greenery: gpd.GeoDataFrame,
     buildings: gpd.GeoDataFrame,
     streets: gpd.GeoDataFrame,
@@ -72,6 +71,7 @@ def get_environment_field(
     railways: gpd.GeoDataFrame | None = None,
     trees: gpd.GeoDataFrame | None = None,
     min_buildings: int = 50,
+    default_storeys: float = DEFAULT_STOREYS,
     max_workers: int | None = None,
 ) -> EnvironmentField:
     """
@@ -86,12 +86,12 @@ def get_environment_field(
     should reach 500 m beyond the territory.
 
     Args:
-        territory (gpd.GeoDataFrame):
-            Polygons of the territory.
+        territory:
+            Polygons of the territory as a GeoDataFrame, GeoSeries or geometry in the CRS of greenery.
         greenery (gpd.GeoDataFrame):
             Green polygons.
         buildings (gpd.GeoDataFrame):
-            Building polygons; ``building:levels`` gives their height, 4 storeys where it is missing.
+            Building polygons; ``building:levels`` or ``height`` gives their number of storeys.
         streets (gpd.GeoDataFrame):
             Street lines; ``highway`` gives their noise.
         land_cover (Raster | None, optional):
@@ -104,6 +104,7 @@ def get_environment_field(
             Single trees as points and tree rows as lines.
         min_buildings (int, optional):
             Fewest buildings in a full tile; sparser tiles are left empty, a smaller tile needs its share of them.
+        default_storeys: Storeys for buildings without ``building:levels`` or ``height``.
         max_workers (int | None, optional):
             Number of threads; ``None`` uses all.
 
@@ -113,28 +114,28 @@ def get_environment_field(
     Raises:
         ValueError: If ``territory`` is empty.
     """
-    if territory.empty:
-        raise ValueError("territory is empty")
-    crs = territory.estimate_utm_crs()
-    area = shapely.make_valid(territory.to_crs(crs).union_all())
+    check_positive(default_storeys=default_storeys)
+    if max_workers is not None:
+        check_positive(max_workers=max_workers)
+    greenery = _mixed_layer(greenery, "greenery", ("Polygon",))
+    crs, area = _local_territory(territory, greenery.crs)
     layers = _Layers(crs, area.buffer(2 * MARGIN + NOISE_REACH))
-    streets = layers.lines(streets)
+    streets = layers.lines(streets, "streets")
     streets = streets[_tag(streets, "tunnel").isin(["", "no"]) & _tag(streets, "location").ne("underground")]
-    level = _tag(streets, "highway").str.removesuffix("_link").map(ROAD_DB)
-    railways = layers.lines(railways)
+    level = _tag(streets, "highway").str.removesuffix("_link").map(ROAD_NOISE_DB)
+    railways = layers.lines(railways, "railways")
     tram = railways[_tag(railways, "railway").eq("tram")]
     roads = pd.concat([streets.geometry[level.notna()], tram.geometry], ignore_index=True)
-    level = np.r_[level.dropna().to_numpy(float), np.full(len(tram), float(TRAM_DB))]
-    buildings = layers.polygons(buildings)
+    level = np.r_[level.dropna().to_numpy(float), np.full(len(tram), float(ROAD_NOISE_DB["tram"]))]
+    buildings = layers.polygons(buildings, "buildings")
     buildings = buildings[_tag(buildings, "building").ne("no")]
-    storeys = _tag(buildings, "building:levels").str.replace(",", ".").str.extract(r"(\d+(?:\.\d+)?)")[0]
-    storeys = pd.to_numeric(storeys, errors="coerce")
+    heights = building_storeys(buildings, default_storeys).clip(1, 40) * STOREY_HEIGHT
     data = {
-        "greenery": layers.polygons(greenery)[["geometry"]],
-        "water": layers.polygons(water)[["geometry"]],
-        "buildings": buildings[["geometry"]].assign(storeys=storeys.where(storeys > 0, STOREYS).clip(1, 40)),
+        "greenery": layers.near(greenery)[["geometry"]],
+        "water": layers.polygons(water, "water")[["geometry"]],
+        "buildings": buildings[["geometry"]].assign(height=heights),
         "roads": gpd.GeoDataFrame({"source_noise_db": level}, geometry=roads.array, crs=crs),
-        "trees": single_trees(trees, crs),
+        "trees": single_trees(_mixed_layer(trees, "trees", ("Point", "LineString"), crs=crs), crs),
     }
     low = np.floor(np.array(area.bounds[:2]) / CELL).astype(int)
     high = np.ceil(np.array(area.bounds[2:]) / CELL).astype(int)
@@ -148,7 +149,7 @@ def get_environment_field(
         i0, j0, i1, j1 = (np.array(box.bounds) // CELL).astype(int) - np.tile(low, 2)
         whole[:, j0:j1, i0:i1] = _tile(data, land_cover, box, crs, max_workers)
     if land_cover is not None:
-        grid = Grid(float(low[0] * CELL), float(low[1] * CELL), CELL, int(nx), int(ny))
+        grid = Grid(float(low[0] * CELL), float(low[1] * CELL), CELL, int(nx), int(ny), max_workers)
         whole[0, open_water(land_cover, cover(data["water"].geometry.array, grid), grid, crs)] = np.nan
     transform = (float(CELL), 0.0, float(low[0] * CELL), 0.0, -float(CELL), float(high[1] * CELL))
     return EnvironmentField(*(Raster(values[::-1], transform, crs) for values in whole))
@@ -159,7 +160,7 @@ def get_housing_environment(
     buildings: gpd.GeoDataFrame,
     *,
     floor_area_column: str | None = None,
-    default_storeys: float = 3,
+    default_storeys: float = DEFAULT_STOREYS,
 ) -> gpd.GeoDataFrame:
     """
     Judge the surroundings of every home by the environment field and tell why they are poor.
@@ -172,7 +173,7 @@ def get_housing_environment(
         floor_area_column (str | None, optional):
             Column of ``buildings`` with the floor area of homes, m2, instead of the tags.
         default_storeys (float, optional):
-            Storeys of homes without ``building:levels``.
+            Storeys of homes without ``building:levels`` or ``height``.
 
     Returns:
         (gpd.GeoDataFrame): Points of homes in the CRS of ``buildings``: ``floor_area``, ``score`` within 35 m,
@@ -180,7 +181,9 @@ def get_housing_environment(
             an empty string where the surroundings are not poor.
     """
     crs, (_, _, west, _, _, north) = field.score.crs, field.score.transform
-    local = _Layers(crs, shapely.box(*field.score.bounds)).polygons(buildings)
+    check_positive(default_storeys=default_storeys)
+    buildings = _mixed_layer(buildings, "buildings", ("Polygon",))
+    local = _Layers(crs, shapely.box(*field.score.bounds)).near(buildings)
     xy, floor = _homes(local, shapely.box(*field.score.bounds), floor_area_column, default_storeys)
     share = np.where(np.isfinite(field.score.values), field.open_share.values, 0.0)  # the sea is no surroundings
     size = int(2 * AROUND / CELL) // 2 * 2 + 1
@@ -230,6 +233,18 @@ def get_problem_areas(
         (gpd.GeoDataFrame): Zones with ``floor_area``, ``poor_area``, ``poor_share``, the parts of the poor area by
             cause (``green_area``, ``noise_area``, ``both_area``) and the main ``cause``, the worst first.
     """
+    homes = read_layer(homes, "homes", kinds=("Point",))
+    homes = homes[homes.geom_type == "Point"]
+    for name in ("cause", "floor_area"):
+        if name not in homes:
+            raise ValueError(f"homes must have a {name!r} column")
+    if isinstance(zones, (gpd.GeoDataFrame, gpd.GeoSeries)) and zones.empty:
+        zones = None
+    if zones is not None:
+        zones = read_layer(zones, "zones", kinds=("Polygon",))
+        if zones.empty:
+            zones = None
+    check_positive(cell_size=cell_size)
     crs = homes.crs if zones is None else zones.crs
     local = homes.to_crs(homes.estimate_utm_crs()) if len(homes) else homes
     if zones is None:
@@ -354,10 +369,13 @@ def _seen_through(points, buildings, grid, max_workers) -> np.ndarray:
     if points.empty:
         return values
     points = pd.concat(
-        [points.assign(w=points.w * w, visibility_distance=float(r)) for r, w in zip(RADII, _ring_weights())],
+        [points.assign(w=points.w * w, view_distance=float(r)) for r, w in zip(RADII, _ring_weights())],
         ignore_index=True,
     )
-    scene, local, radius, eye = _setup(points, buildings, None, EYE, None, "storeys", 3.0, None, None, "height", 5.0)
+    scene = prepare_scene(buildings, points, None, None)
+    local = points.to_crs(scene.local_crs)
+    radius = local["view_distance"].to_numpy(float)
+    eye = local["observer_height"].to_numpy(float)
 
     def add(i, j, sums):
         a, b = np.maximum((i, j), 0)
@@ -367,7 +385,7 @@ def _seen_through(points, buildings, grid, max_workers) -> np.ndarray:
 
     if not scene.local_crs.equals(points.crs):  # a tile at the edge of a UTM zone
         seen = get_viewshed_catchment(
-            points, buildings, storeys_column="storeys", height_column=None, target_height=EYE, cell_size=grid.cell,
+            points, buildings, target_height=EYE, cell_size=grid.cell,
             weight_column="w", max_workers=max_workers,
         )  # fmt: skip
         i, j = ((shapely.get_coordinates(seen.geometry.array) - (grid.x0, grid.y0)) // grid.cell).astype(int).T
@@ -419,8 +437,9 @@ def _noise_load(data, land_cover, box, crs, max_workers) -> np.ndarray:
             buildings[["geometry"]],
             geometric_mean_freq_hz=500,
             trees=gpd.GeoDataFrame(geometry=crowns, crs=crs) if crowns else None,
-            reflections=False,
-            grid_step=CELL,
+            reflections=0,
+            cell_size=CELL,
+            default_height=None,
             source_spacing=5,
             target_noise_db=FLOOR_DB,
             output="receivers",

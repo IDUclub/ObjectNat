@@ -1,7 +1,5 @@
 """Estimate runoff, flow direction and lowland river hydraulics."""
 
-import warnings
-
 import numpy as np
 import pandas as pd
 import shapely as sh
@@ -9,12 +7,13 @@ from scipy import sparse
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 
+from objectnat import config
 from objectnat._rust import water_widths  # pylint: disable=no-name-in-module
 
 from ._graph import inside_of
 
 
-def mapped_widths(reaches, water):
+def mapped_widths(reaches, water, *, max_workers=None):
     """Measure the median cross section where polygons cover more than half the samples."""
     if reaches.empty or water.size == 0:
         return np.full(len(reaches), np.nan)
@@ -40,13 +39,15 @@ def mapped_widths(reaches, water):
     near = (np.maximum(segments[:, :2], segments[:, 2:]) > low).all(axis=1)
     near &= (np.minimum(segments[:, :2], segments[:, 2:]) < high).all(axis=1)
     widths = np.full(len(reach), np.nan)
-    widths[samples] = water_widths(coords[samples], normals[samples], segments[near], 250.0, 1250.0)
+    widths[samples] = water_widths(
+        coords[samples], normals[samples], segments[near], 250.0, 1250.0, n_threads=max_workers
+    )
     medians = pd.Series(widths).groupby(reach).median().to_numpy()
     seen = np.bincount(reach[np.isfinite(widths)], minlength=len(count)) / count
     return np.where(seen > 0.5, medians, np.nan)
 
 
-def _catchments(reaches, land, step):
+def _catchments(reaches, land, step, max_workers):
     """Find the land area in km² closest to each reach, within 6 km."""
     if sh.is_empty(land) or reaches.empty:
         return np.zeros(len(reaches))
@@ -56,7 +57,7 @@ def _catchments(reaches, land, step):
     inside = sh.contains_xy(land, x, y)
     coords, owner = sh.get_coordinates(sh.segmentize(reaches.geometry.array, step / 2), return_index=True)
     distance, nearest = cKDTree(coords).query(
-        np.column_stack([x[inside], y[inside]]), distance_upper_bound=6000, workers=-1
+        np.column_stack([x[inside], y[inside]]), distance_upper_bound=6000, workers=max_workers or -1
     )
     return np.bincount(owner[nearest[np.isfinite(distance)]], minlength=len(reaches)) * step**2 / 1e6
 
@@ -105,12 +106,12 @@ def _solve(u, v, conductance, source, free):
     return discharge
 
 
-def discharges(nodes, reaches, land, *, runoff, gauges, widths, border, catchment_step):
+def discharges(nodes, reaches, land, *, runoff, gauges, widths, border, catchment_step, max_workers=None):
     """Assign runoff to reach heads, then apply each gauge adjustment in order."""
     u, v = reaches.u.to_numpy(), reaches.v.to_numpy()
     outlets = _outlets(nodes, u, v, border)
     free = np.flatnonzero(~outlets)
-    area = _catchments(reaches, land, catchment_step)
+    area = _catchments(reaches, land, catchment_step, max_workers)
     source = np.bincount(u, area * runoff * 1e-3, minlength=len(nodes))
     conductance = widths**1.5 / np.sqrt(np.maximum(reaches.length_meter.to_numpy(), 1))
     discharge = _solve(u, v, conductance, source, free)
@@ -122,12 +123,12 @@ def discharges(nodes, reaches, land, *, runoff, gauges, widths, border, catchmen
         for i in positions:
             gauge, reach = ids[:, i]
             if distances[i] > 2000:
-                warnings.warn(f"Gauge {gauges.index[gauge]!r} is more than 2 km from the nearest reach", stacklevel=3)
+                config.logger.warning(f"Gauge {gauges.index[gauge]!r} is more than 2 km from the nearest reach")
             node = u[reach] if discharge[reach] >= 0 else v[reach]
             source[node] += gauges.discharge.iloc[gauge] - abs(discharge[reach])
             discharge = _solve(u, v, conductance, source, free)
         if reaches.empty:
-            warnings.warn("Gauges cannot be applied because there are no river reaches", stacklevel=3)
+            config.logger.warning("Gauges cannot be applied because there are no river reaches")
     return discharge, outlets
 
 

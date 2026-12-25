@@ -26,8 +26,11 @@ msgstr "Растры"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "Several methods compute values on a regular grid of square cells and return the grid as points:"
-msgstr "Несколько методов вычисляют значения на регулярной сетке квадратных ячеек и возвращают сетку в виде точек:"
+# | msgid "Several methods compute values on a regular grid of square cells
+# and
+# | return the grid as points:"
+msgid "Several methods compute several values for every cell of a regular grid and return the cells as points with columns:"
+msgstr "Несколько методов вычисляют по несколько значений для каждой ячейки регулярной сетки и возвращают ячейки в виде точек со столбцами:"
 
 msgid "Function"
 msgstr "Функция"
@@ -68,6 +71,9 @@ msgstr ":func:`objectnat.get_isovist_grid`"
 msgid "isovist metrics of an observer standing in the cell: ``visible_share`` (share of the view disc), ``compactness``, ``occlusivity`` (m), ``drift`` (m), ..."
 msgstr "метрики изовисты наблюдателя, стоящего в ячейке: ``visible_share`` (доля круга обзора), ``compactness``, ``occlusivity`` (м), ``drift`` (м), ..."
 
+msgid "Air pollution, spills and the environment field have one value per cell, so they are :class:`objectnat.Raster` objects at once and need no conversion."
+msgstr "У загрязнения воздуха, разливов и поля среды одно значение на ячейку, поэтому это сразу объекты :class:`objectnat.Raster`, и преобразовывать их не нужно."
+
 msgid "For noise, ``output=\"receivers\"`` skips the level bands, which is faster when only the values are needed."
 msgstr "Для шума ``output=\"receivers\"`` не строит полосы уровней, это быстрее, когда нужны только значения."
 
@@ -80,8 +86,16 @@ msgstr "Метод"
 msgid "The grid methods record their grid in the ``attrs`` of the returned points: the local metric CRS of the calculation (a UTM zone), the cell size and the position of one cell centre. :func:`objectnat.rasterize` reprojects the points to that CRS, assigns every point to its cell and fills cells without a point (buildings, cells below ``target_noise_db``, cells seen by nobody) with ``NaN``. The raster reproduces the calculation grid exactly, in whatever CRS the points were returned, and also after rows were filtered. Points without the record, for example read from a file, require ``cell_size``; they are then placed in their own projected CRS or in an estimated UTM zone."
 msgstr "Методы на сетке записывают свою сетку в ``attrs`` возвращаемых точек: локальную метрическую систему координат расчёта (зону UTM), размер ячейки и положение центра одной ячейки. :func:`objectnat.rasterize` перепроецирует точки в эту систему координат, относит каждую точку к её ячейке и заполняет ячейки без точек (здания, ячейки ниже ``target_noise_db``, ячейки, которые никто не видит) значением ``NaN``. Растр точно воспроизводит расчётную сетку, в какой бы системе координат ни были возвращены точки, в том числе после фильтрации строк. Точкам без такой записи, например прочитанным из файла, нужен ``cell_size``; тогда они размещаются в собственной проекции или в оценённой зоне UTM."
 
-msgid ":class:`objectnat.Raster` is the tuple ``(values, transform, crs)``. ``values`` has the northern row first; ``transform`` contains the affine coefficients ``(a, b, c, d, e, f)`` in the order of rasterio and GDAL. It is also the format of ``terrain`` arguments, so a raster can be passed back as terrain."
-msgstr ":class:`objectnat.Raster` — кортеж ``(values, transform, crs)``. В ``values`` первой идёт северная строка; ``transform`` содержит аффинные коэффициенты ``(a, b, c, d, e, f)`` в порядке rasterio и GDAL. В том же формате задаются аргументы ``terrain``, поэтому растр можно передать обратно как рельеф."
+# | msgid ":class:`objectnat.Raster` is the tuple ``(values, transform,
+# crs)``.
+# | ``values`` has the northern row first; ``transform`` contains the affine
+# | coefficients ``(a, b, c, d, e, f)`` in the order of rasterio and GDAL. It
+# is
+# | also the format of ``terrain`` arguments, so a raster can be passed back
+# as
+# | terrain."
+msgid ":class:`objectnat.Raster` is the tuple ``(values, transform, crs)``. ``values`` has the northern row first; ``transform`` contains the affine coefficients ``(a, b, c, d, e, f)`` in the order of rasterio and GDAL. It is also the format of ``terrain`` arguments, so a raster can be passed back as terrain. ``Raster.from_file`` reads a GeoTIFF or a part of it, ``Raster.from_polygons`` draws polygons with values, and ``to_crs`` interpolates to another CRS."
+msgstr ":class:`objectnat.Raster` — кортеж ``(values, transform, crs)``. В ``values`` первой идёт северная строка; ``transform`` содержит аффинные коэффициенты ``(a, b, c, d, e, f)`` в порядке rasterio и GDAL. В том же формате задаются аргументы ``terrain``, поэтому растр можно передать обратно как рельеф. ``Raster.from_file`` читает GeoTIFF или его часть, ``Raster.from_polygons`` переводит в растр полигоны со значениями, а ``to_crs`` интерполирует в другую систему координат."
 
 msgid "``plot(ax, **imshow_kwargs)`` draws it with ``imshow`` in the raster CRS. Other layers on the same axes must be reprojected to ``raster.crs``."
 msgstr "``plot(ax, **imshow_kwargs)`` рисует растр через ``imshow`` в его системе координат. Другие слои на тех же осях нужно перепроецировать в ``raster.crs``."
@@ -131,23 +145,55 @@ msgstr ":class:`Raster`, покрывающий точки; ячейки без 
 msgid "Examples"
 msgstr "Примеры"
 
-msgid "Values on a north-up grid of square cells, as returned by :func:`rasterize`."
-msgstr "Значения на ориентированной на север сетке квадратных ячеек, как их возвращает :func:`rasterize`."
+# | msgid "Values on a north-up grid of square cells, as returned by
+# | :func:`rasterize`."
+msgid "Values on a north-up grid of square cells, as returned by :func:`rasterize` or read from a file with :meth:`Raster.from_file`."
+msgstr "Значения на ориентированной на север сетке квадратных ячеек, как их возвращает :func:`rasterize` или читает из файла :meth:`Raster.from_file`."
 
 msgid "It is the tuple ``(values, transform, crs)`` that ``terrain`` arguments accept, so it can be passed back as terrain, written with rasterio, or drawn with matplotlib."
 msgstr "Это кортеж ``(values, transform, crs)``, который принимают аргументы ``terrain``, поэтому его можно передать обратно как рельеф, записать через rasterio или нарисовать в matplotlib."
 
-msgid "``(rows, cols)`` float array; row 0 is the northern edge, ``NaN`` marks cells without a value."
-msgstr "Массив float ``(rows, cols)``; строка 0 — северный край, ``NaN`` отмечает ячейки без значения."
+# | msgid "``(rows, cols)`` float array; row 0 is the northern edge, ``NaN``
+# | marks cells without a value."
+msgid "``(rows, cols)`` array; row 0 is the northern edge, ``NaN`` marks cells without a value."
+msgstr "Массив ``(rows, cols)``; строка 0 — северный край, ``NaN`` отмечает ячейки без значения."
 
 msgid "Affine coefficients ``(a, b, c, d, e, f)`` as in rasterio and GDAL: the upper-left corner of cell ``(row, col)`` is ``x = c + a * col``, ``y = f + e * row`` (``b = d = 0``, ``e = -a``)."
 msgstr "Аффинные коэффициенты ``(a, b, c, d, e, f)``, как в rasterio и GDAL: верхний левый угол ячейки ``(row, col)`` — ``x = c + a * col``, ``y = f + e * row`` (``b = d = 0``, ``e = -a``)."
 
-msgid "Projected CRS of the grid (metres)."
-msgstr "Проецированная система координат сетки (метры)."
+msgid "CRS of the grid, a metric one in results of ObjectNat."
+msgstr "Система координат сетки; в результатах ObjectNat — метрическая."
+
+msgid "Read a GeoTIFF or another raster file, for example terrain heights or land cover. Requires rasterio."
+msgstr "Читает GeoTIFF или другой растровый файл, например высоты рельефа или земной покров. Нужен rasterio."
+
+msgid "File or address that rasterio can open."
+msgstr "Файл или адрес, который может открыть rasterio."
+
+msgid "Read only the rectangle around it: a GeoDataFrame, a GeoSeries or a shapely geometry in the CRS of the file. Large files, such as tiles of ESA WorldCover, need it."
+msgstr "Читать только прямоугольник вокруг неё: GeoDataFrame, GeoSeries или геометрия shapely в системе координат файла. Нужно для больших файлов, например листов ESA WorldCover."
+
+msgid "Number of the band, from 1."
+msgstr "Номер канала, начиная с 1."
+
+msgid ":class:`Raster` in the CRS of the file. Whole numbers without gaps keep their type, otherwise cells without data are ``NaN``."
+msgstr ":class:`Raster` в системе координат файла. Целые числа без пропусков сохраняют свой тип, иначе ячейки без данных равны ``NaN``."
+
+msgid "Cells with the value of the polygon they lie in, the largest where polygons overlap: terrain from height zones."
+msgstr "Ячейки со значением полигона, в котором они лежат, а где полигоны перекрываются — с наибольшим: рельеф из высотных зон."
+
+msgid "Polygons in any CRS. A CRS other than metric is replaced by the UTM zone."
+msgstr "Полигоны в любой системе координат. Неметрическая система координат заменяется зоной UTM."
+
+# | msgid "Columns and the value of a cell"
+msgid "Column with the values."
+msgstr "Столбец со значениями."
 
 msgid "Cell side in metres."
 msgstr "Сторона ячейки в метрах."
+
+msgid "The raster in another metric CRS, interpolated between the cells: for terrain in degrees. Not for land cover or other classes. The new cells are about as large as the old ones."
+msgstr "Растр в другой метрической системе координат, интерполированный между ячейками: для рельефа в градусах. Не для земного покрова и других классов. Новые ячейки примерно того же размера, что и старые."
 
 msgid "``(minx, miny, maxx, maxy)`` of the grid."
 msgstr "``(minx, miny, maxx, maxy)`` сетки."
@@ -218,8 +264,11 @@ msgstr "``folium.Map``. Нужны folium и matplotlib."
 msgid "Limitations"
 msgstr "Ограничения"
 
-msgid "A raster has the resolution of the calculation grid; finer rasters require a smaller ``grid_step`` or ``cell_size`` in the calculation itself."
-msgstr "Разрешение растра равно разрешению расчётной сетки; для более подробного растра нужен меньший ``grid_step`` или ``cell_size`` в самом расчёте."
+# | msgid "A raster has the resolution of the calculation grid; finer rasters
+# | require a smaller ``grid_step`` or ``cell_size`` in the calculation
+# itself."
+msgid "A raster has the resolution of the calculation grid; finer rasters require a smaller ``cell_size`` in the calculation itself."
+msgstr "Разрешение растра равно разрешению расчётной сетки; для более подробного растра нужен меньший ``cell_size`` в самом расчёте."
 
 msgid "``to_folium`` embeds the image in the map as a PNG, so very large rasters produce large HTML files; for large areas, write a GeoTIFF and serve it as tiles."
 msgstr "``to_folium`` встраивает изображение в карту как PNG, поэтому очень большие растры дают большие HTML-файлы; для больших территорий запишите GeoTIFF и публикуйте его тайлами."

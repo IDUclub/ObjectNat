@@ -16,8 +16,8 @@ from qgis.core import QgsApplication, QgsProcessingException
 
 from .i18n import tr
 
-# 3.3 reads the sparse matrices of IduEdu on pandas 3.1, which a new installation gets
-REQUIREMENTS = ["objectnat>=3.3,<4", "rasterio>=1.4,<2", "pyarrow>=18.1,<26"]
+# worker.py uses the argument names of ObjectNat 4
+REQUIREMENTS = ["objectnat>=4,<5", "rasterio>=1.4,<2", "pyarrow>=18.1,<26"]
 MIN_PYTHON = (3, 11)
 WORKER = Path(__file__).with_name("worker.py")
 # GDAL and PROJ settings of QGIS would lead the packages to data files of other versions

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import shapely
 from scipy import ndimage
+from shapely.geometry.base import BaseGeometry
 
 from objectnat import config
 from objectnat.methods.ecology import _elements
@@ -41,6 +42,8 @@ from objectnat.methods.ecology._routes import (
     tree_links,
 )
 from objectnat.methods.ecology.scales import STEP, NetworkScale
+from objectnat.methods.utils.buildings import DEFAULT_STOREYS, building_storeys
+from objectnat.methods.utils.inputs import check_positive, read_area, read_layer
 from objectnat.methods.utils.raster import Raster
 
 logger = config.logger
@@ -92,7 +95,7 @@ class EcologicalNetwork(NamedTuple):
 
 
 def get_ecological_network(
-    territory: gpd.GeoDataFrame,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry,
     greenery: gpd.GeoDataFrame,
     *,
     land_cover: Raster | None = None,
@@ -106,9 +109,10 @@ def get_ecological_network(
     reserves: gpd.GeoDataFrame | None = None,
     scale: str | NetworkScale = "city",
     parent: EcologicalNetwork | None = None,
-    served_area: gpd.GeoDataFrame | None = None,
+    served_area: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     floor_area_column: str | None = None,
-    default_storeys: float = 3,
+    default_storeys: float = DEFAULT_STOREYS,
+    max_workers: int | None = None,
 ) -> EcologicalNetwork:
     """
     Build the ecological network of a region, a city or a district: green cores, corridors between them along water
@@ -127,8 +131,8 @@ def get_ecological_network(
     missing column is treated as empty. They should reach 500 m beyond the territory, 1 km for a region.
 
     Args:
-        territory (gpd.GeoDataFrame):
-            Polygons of the territory.
+        territory:
+            Polygons of the territory as a GeoDataFrame, GeoSeries or geometry in the CRS of greenery.
         greenery (gpd.GeoDataFrame):
             Green polygons. ``natural=wood``, ``landuse=forest`` and ``leisure=park|garden`` count as woods,
             ``landuse=allotments`` as private gardens, everything else as open land.
@@ -156,13 +160,14 @@ def get_ecological_network(
             ``"region"``, ``"city"``, ``"district"`` or own sizes. Defaults to ``"city"``.
         parent (EcologicalNetwork | None, optional):
             Network of the level above.
-        served_area (gpd.GeoDataFrame | None, optional):
+        served_area:
             Part of the territory whose homes the network serves, when the territory includes surroundings. Defaults
-            to the whole territory.
+            to the whole territory. Accepts the same types as ``territory``.
         floor_area_column (str | None, optional):
             Column of ``buildings`` with the floor area of homes, m2, instead of the tags.
         default_storeys (float, optional):
-            Storeys of homes without ``building:levels``.
+            Storeys of homes without ``building:levels`` or ``height``.
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         (EcologicalNetwork): Elements, corridors, background and a summary in the CRS of ``territory``.
@@ -172,29 +177,32 @@ def get_ecological_network(
             is too large for the scale.
     """
     scale = _scale(scale)
-    if territory.empty:
-        raise ValueError("territory is empty")
     if land_cover is None and not scale.use_buildings:
         raise ValueError("land_cover is required at the region level: it gives built-up land and woods")
-    crs = territory.estimate_utm_crs()
-    area = shapely.make_valid(territory.to_crs(crs).union_all())
-    served = area if served_area is None else shapely.make_valid(served_area.to_crs(crs).union_all())
-    grid = _grid(area, scale)
+    check_positive(default_storeys=default_storeys)
+    if max_workers is not None:
+        check_positive(max_workers=max_workers)
+    greenery = _mixed_layer(greenery, "greenery", ("Polygon",))
+    crs, area = _local_territory(territory, greenery.crs)
+    result_crs = getattr(territory, "crs", greenery.crs)
+    served = area if served_area is None else read_area(served_area, "served_area", shapely_crs=greenery.crs, crs=crs)
+    grid = _grid(area, scale, max_workers)
 
     layers = _Layers(crs, area.buffer(max(MARGIN, scale.band)))
-    streets = layers.lines(streets)
+    streets = layers.lines(streets, "streets")
     streets = streets[_tag(streets, "tunnel").isin(["", "no"]) & _tag(streets, "location").ne("underground")]
     streets = streets.assign(road=_tag(streets, "highway").str.removesuffix("_link"))
-    waterways = layers.lines(waterways)
+    waterways = layers.lines(waterways, "waterways")
     waterways = waterways.assign(name=_tag(waterways, "name"), waterway=_tag(waterways, "waterway"))
-    buildings = layers.polygons(buildings)
+    buildings = layers.polygons(buildings, "buildings")
     buildings = buildings[_tag(buildings, "building").ne("no")]
-    industry = layers.polygons(industry)
+    industry = layers.polygons(industry, "industry")
 
-    land = _land(layers, grid, scale, greenery, water, buildings, land_cover, area)
-    land["public"], land["yard"] = _public_land(land, layers.polygons(greenery), streets, grid, scale)
+    greens = layers.near(greenery)
+    land = _land(layers, grid, scale, greens, water, buildings, land_cover, area)
+    land["public"], land["yard"] = _public_land(land, greens, streets, grid, scale)
     held = None if parent is None else _above(parent.elements, area, crs)
-    massif, massif_ha = _cores(land, layers.polygons(reserves), waterways, streets, held, grid, scale)
+    massif, massif_ha = _cores(land, layers.polygons(reserves, "reserves"), waterways, streets, held, grid, scale)
     if scale.use_buildings:
         home, floor = _homes(buildings, served, floor_area_column, default_storeys)
     else:
@@ -205,12 +213,14 @@ def get_ecological_network(
     logger.debug(f"Ecological network: {len(massif_ha)} cores, {len(picked)} nodes")
 
     # Trees along a street make it a better corridor, but they are no park: cores and nodes are already found.
-    points = single_trees(trees, crs).clip(layers.around.bounds)
+    points = single_trees(_mixed_layer(trees, "trees", ("Point", "LineString"), crs=crs), crs).clip(
+        layers.around.bounds
+    )
     crowns = cover(shapely.buffer(points.geometry.array, CROWN, quad_segs=4), grid) & ~land["built"] & ~land["water"]
     ground = {**land, "green": land["green"] | crowns, "wood": land["wood"] | crowns}
     share = {key: coarse(ground[key]) for key in ("green", "wood", "garden", "built", "water", "inside", "yard")}
-    cells = Grid(grid.x0, grid.y0, scale.routing_cell, grid.nx // STEP, grid.ny // STEP)
-    resistance, stream, bank = _resistance(share, streets, layers.lines(railways), waterways, grid, scale)
+    cells = Grid(grid.x0, grid.y0, scale.routing_cell, grid.nx // STEP, grid.ny // STEP, max_workers)
+    resistance, stream, bank = _resistance(share, streets, layers.lines(railways, "railways"), waterways, grid, scale)
     passable = np.isfinite(resistance)
 
     label = np.zeros(resistance.shape, dtype=int)
@@ -227,7 +237,7 @@ def get_ecological_network(
         label[taken] = len(elements)
         groups[len(elements) - 1] = np.flatnonzero(taken.ravel())
 
-    axes = bank_axes(share["water"] >= 0.5, share["inside"] >= 0.5, share["built"], scale)
+    axes = bank_axes(share["water"] >= 0.5, share["inside"] >= 0.5, share["built"], scale, max_workers)
     closed = None
     if scale.industry_run < np.inf:
         closed = coarse(cover(industry.geometry.buffer(scale.bank).array, grid)) >= 0.5
@@ -248,7 +258,7 @@ def get_ecological_network(
     sea = sea.ravel() > 0.65
     pairs = _pairs(graph, groups, label, sea, scale)
     parks = [groups[n] for n in range(len(elements))]
-    occupied = LinkNetwork(parks, axes, resistance.shape, scale)
+    occupied = LinkNetwork(parks, axes, resistance.shape, scale, max_workers)
     endpoints = np.where((label > 0) & (label <= len(parks)), label - 1, -1)
     links = tree_links(pairs, groups, occupied, resistance) if len(pairs) else pairs
     # Parks come first: a bank is joined to another bank only where its end has found no park.
@@ -261,12 +271,12 @@ def get_ecological_network(
 
     network = occupied.count > 0
     people = _on_grid(home, floor, cells)
-    before = _served(network, people, scale.cross_reach, cells.cell)
-    crossing = cross_links(graph, network, people, scale) if network.any() and people.any() else []
+    before = _served(network, people, scale.cross_reach, cells.cell, max_workers)
+    crossing = cross_links(graph, network, people, scale, max_workers) if network.any() and people.any() else []
     for path in crossing:
         network.ravel()[path] = True
 
-    corridors = _parts(
+    corridors = _corridor_sections(
         axes,
         by_water,
         links,
@@ -299,14 +309,14 @@ def get_ecological_network(
         **{f"{state}_km": float(metres[corridors.state == state].sum() / 1e3) for state in STATES},
         "homes_near_cores": float(floor[first].sum() / total) if total else np.nan,
         "homes_near_elements": float(floor[reach].sum() / total) if total else np.nan,
-        "homes_near_network": _served(network, people, scale.cross_reach, cells.cell),
+        "homes_near_network": _served(network, people, scale.cross_reach, cells.cell, max_workers),
         "homes_near_network_without_cross_links": before,
     }
     background = _background(land, massif, grid, scale, crs)
     return EcologicalNetwork(
-        elements.to_crs(territory.crs),
-        corridors.to_crs(territory.crs),
-        background.to_crs(territory.crs),
+        elements.to_crs(result_crs),
+        corridors.to_crs(result_crs),
+        background.to_crs(result_crs),
         summary,
         scale,
     )
@@ -320,7 +330,7 @@ def _scale(scale) -> NetworkScale:
     return getattr(NetworkScale, scale)()
 
 
-def _grid(area, scale) -> Grid:
+def _grid(area, scale, max_workers=None) -> Grid:
     cell = scale.routing_cell
     bounds = np.array(area.buffer(max(MARGIN, scale.band)).bounds)
     x0, y0 = np.floor(bounds[:2] / cell) * cell
@@ -330,7 +340,7 @@ def _grid(area, scale) -> Grid:
             f"The territory takes {nx * ny / 1e6:.0f} million cells of {scale.cell_size} m at the {scale.level} level; "
             "take a level above or a larger cell_size"
         )
-    return Grid(x0, y0, scale.cell_size, int(nx), int(ny))
+    return Grid(x0, y0, scale.cell_size, int(nx), int(ny), max_workers)
 
 
 def _tag(gdf, name) -> pd.Series:
@@ -341,45 +351,65 @@ def _tag(gdf, name) -> pd.Series:
     return values.where(values.notna(), "").astype(str)
 
 
+def _local_territory(territory, source_crs):
+    """Read the territory and project it to its UTM zone."""
+    geometry = read_area(territory, "territory", shapely_crs=source_crs)
+    if geometry.is_empty or geometry.geom_type not in ("Polygon", "MultiPolygon"):
+        raise ValueError("territory must contain a non-empty polygon")
+    crs = territory.crs if isinstance(territory, (gpd.GeoDataFrame, gpd.GeoSeries)) else source_crs
+    area = gpd.GeoSeries([geometry], crs=crs)
+    local_crs = area.estimate_utm_crs()
+    return local_crs, area.to_crs(local_crs).iloc[0]
+
+
+def _mixed_layer(table, name, kinds, crs=None):
+    """Read selected geometries, allowing other OSM feature types in the same table."""
+    if crs is not None and (table is None or (isinstance(table, (gpd.GeoDataFrame, gpd.GeoSeries)) and table.empty)):
+        return gpd.GeoDataFrame(geometry=[], crs=crs)
+    if isinstance(table, (gpd.GeoDataFrame, gpd.GeoSeries)):
+        geometry = table.geometry if isinstance(table, gpd.GeoDataFrame) else table
+        types = geometry.geom_type.str.removeprefix("Multi").str.replace("LinearRing", "LineString")
+        table = table[types.isin(kinds) | types.isna() | geometry.is_empty]
+    return read_layer(table, name, crs=crs, kinds=kinds)
+
+
 class _Layers:
     """Brings input layers to the local CRS and to the surroundings of the territory."""
 
     def __init__(self, crs, around):
         self.crs, self.around = crs, around
 
-    def _near(self, gdf, kinds):
-        if gdf is None:
-            return gpd.GeoDataFrame(geometry=[], crs=self.crs)
-        gdf = gdf.to_crs(self.crs)
-        gdf = gdf[gdf.geom_type.isin(kinds)]
+    def near(self, table):
+        """Features near the territory, in the local CRS."""
+        if table.crs != self.crs:
+            table = table.to_crs(self.crs)
         box = shapely.box(*self.around.bounds)
-        return gdf.iloc[np.sort(gdf.sindex.query(box, predicate="intersects"))].reset_index(drop=True)
+        return table.iloc[np.sort(table.sindex.query(box, predicate="intersects"))].reset_index(drop=True)
 
-    def lines(self, gdf):
+    def _near(self, table, name, kind):
+        return self.near(_mixed_layer(table, name, (kind,), crs=self.crs))
+
+    def lines(self, table, name):
         """Lines near the territory."""
-        return self._near(gdf, ["LineString", "MultiLineString"])
+        return self._near(table, name, "LineString")
 
-    def polygons(self, gdf):
+    def polygons(self, table, name):
         """Valid polygons near the territory."""
-        gdf = self._near(gdf, ["Polygon", "MultiPolygon"])
-        bad = ~gdf.geometry.is_valid
-        if bad.any():
-            gdf.loc[bad, gdf.geometry.name] = shapely.make_valid(gdf.geometry.array[bad.to_numpy()])
-        return gdf
+        return self._near(table, name, "Polygon")
 
 
-def _land(layers, grid, scale, greenery, water, buildings, land_cover, area) -> dict[str, np.ndarray]:
+def _land(layers, grid, scale, greens, water, buildings, land_cover, area) -> dict[str, np.ndarray]:
     """Masks of land cover on the fine grid."""
     around = cover([layers.around], grid)
-    greens = layers.polygons(greenery)
 
     def seen(classes):
         nothing = np.zeros(around.shape, dtype=bool)
         return nothing if land_cover is None else sample(land_cover, classes, grid, layers.crs)
 
     built = cover(buildings.geometry.array, grid) if scale.use_buildings else seen(BUILT_CLASSES)
-    wet = cover(layers.polygons(water).geometry.array, grid) & around
-    if water is None or not scale.use_buildings:
+    water = layers.polygons(water, "water")
+    wet = cover(water.geometry.array, grid) & around
+    if water.empty or not scale.use_buildings:
         wet |= seen(WATER_CLASSES if not scale.use_buildings else (80,))
     elif land_cover is not None:
         wet |= open_water(land_cover, wet, grid, layers.crs) & around
@@ -416,7 +446,7 @@ def _public_land(land, greens, streets, grid, scale) -> tuple[np.ndarray, np.nda
     known = ha >= PUBLIC_HA
     known[np.unique(label[way & (label > 0)]) - 1] = True
     public = np.r_[False, known][label]
-    bank = within(land["water"], scale.bank, grid.cell)
+    bank = within(land["water"], scale.bank, grid.cell, grid.max_workers)
     yard = (land["density"] >= _elements.PRIVATE) & ~way & ~public & ~bank & ~land["built"] & ~land["water"]
     return public, yard
 
@@ -432,30 +462,34 @@ def _cores(land, reserves, waterways, streets, held, grid, scale) -> tuple[np.nd
         mask, sure = _elements.protected(reserves, inside, built, grid, scale)
         wild |= mask & land["green"] & public
     # Ponds and channels inside a park do not cut it: only water at least half a core wide is its edge.
-    wide = opened(water, scale.massif_width / 2, cell) & water
+    wide = opened(water, scale.massif_width / 2, cell, grid.max_workers) & water
     if scale.wet:
         river = cover(waterways[waterways.waterway.eq("river")].buffer(cell).array, grid)
-        wild |= land["green"] & within(water | river, scale.wet, cell) & public
+        wild |= land["green"] & within(water | river, scale.wet, cell, grid.max_workers) & public
         wide &= patches(water, scale.axis_ha, cell)[0] > 0  # ponds belong to the core, the main water is its edge
     wild |= water & ~wide
     if held is not None:
         sure |= cover(held.geometry.array, grid) & inside & ~built & ~wide
     roads = streets[streets.road.isin(["motorway", "trunk", "primary", "secondary", "tertiary"])]
     roads = cover(roads.buffer(0.75 * cell).array, grid) if scale.split_ha < np.inf else None
-    return _elements.massifs({**land, "wild": wild}, wide, sure, roads, scale, cell)
+    return _elements.massifs({**land, "wild": wild}, wide, sure, roads, scale, cell, grid.max_workers)
 
 
 def _homes(buildings, served, floor_area_column, default_storeys) -> tuple[np.ndarray, np.ndarray]:
     """Centroids of homes in the served area and their floor area."""
     if floor_area_column is not None:
+        if floor_area_column not in buildings:
+            if buildings.empty:
+                return np.empty((0, 2)), np.empty(0)
+            raise ValueError(f"buildings have no column {floor_area_column!r}")
         floor = pd.to_numeric(buildings[floor_area_column], errors="coerce").fillna(0)
         use = floor.gt(0)
     else:
-        storeys = _tag(buildings, "building:levels").str.replace(",", ".").str.extract(r"(\d+(?:\.\d+)?)")[0]
-        storeys = pd.to_numeric(storeys, errors="coerce")
+        storeys = building_storeys(buildings, None)
         kind = _tag(buildings, "building")
-        use = kind.isin(HOMES) | (kind.eq("yes") & storeys.gt(0)) | ("building" not in buildings)
-        floor = buildings.area * storeys.where(lambda x: x > 0, default_storeys)
+        known = np.isfinite(storeys)
+        use = kind.isin(HOMES) | (kind.eq("yes") & known) | ("building" not in buildings)
+        floor = buildings.area * np.where(known, storeys, default_storeys)
     shapely.prepare(served)
     use &= shapely.intersects(served, buildings.geometry.array)
     return shapely.get_coordinates(shapely.centroid(buildings.geometry.array[use])), floor[use].to_numpy(float)
@@ -471,7 +505,7 @@ def _resistance(share, streets, railways, waterways, grid, scale):
     road = strip(streets[streets.road.isin(["motorway", "trunk", "primary"])], max(15, 0.5 * grid.cell))
     rail = strip(railways, max(10, 0.5 * grid.cell))
     stream = strip(waterways, max(40, 0.75 * grid.cell))
-    bank = within(share["water"] >= 0.5, scale.bank, cell) & (share["water"] < 0.5)
+    bank = within(share["water"] >= 0.5, scale.bank, cell, grid.max_workers) & (share["water"] < 0.5)
     if scale.along_streets:  # between houses the green street wins, be it an avenue or not
         cost = 6 - 2.5 * share["green"] - 2.5 * share["wood"] + 50 * share["built"] + 1 * road + 6 * rail
     else:
@@ -479,7 +513,7 @@ def _resistance(share, streets, railways, waterways, grid, scale):
         cost = cost + 8 * road + scale.rail_resistance * rail
     cost = np.where((stream > 0.2) | bank, 0.5 * cost, cost) + scale.yard_resistance * share["yard"]
     cost = np.where(share["water"] >= 0.5, 12.0, cost)
-    near = (share["inside"] > 0) | within(share["inside"] > 0, scale.band, cell)
+    near = (share["inside"] > 0) | within(share["inside"] > 0, scale.band, cell, grid.max_workers)
     return np.where(near, cost, np.inf), stream, bank
 
 
@@ -513,7 +547,7 @@ def _inherited(trunks, axes, label, resistance, band, cells, scale) -> list[np.n
         y, x = np.divmod(path, taken.shape[1])
         pad = int(np.ceil(reach / cells.cell))
         top, left = max(y.min() - pad, 0), max(x.min() - pad, 0)
-        nearby = within(taken[top : y.max() + pad + 1, left : x.max() + pad + 1], reach, cells.cell)
+        nearby = within(taken[top : y.max() + pad + 1, left : x.max() + pad + 1], reach, cells.cell, cells.max_workers)
         free = ~nearby[y - top, x - left]
         branches = []
         for run in runs_of(free):
@@ -601,13 +635,13 @@ def _on_grid(xy, weights, cells) -> np.ndarray:
     return flat.reshape(cells.ny, cells.nx)
 
 
-def _served(network, people, reach, cell) -> float:
+def _served(network, people, reach, cell, max_workers) -> float:
     """Share of homes at most ``reach`` metres from the network."""
     total = people.sum()
-    return float(people[within(network, reach, cell)].sum() / total) if total else np.nan
+    return float(people[within(network, reach, cell, max_workers)].sum() / total) if total else np.nan
 
 
-def _parts(
+def _corridor_sections(
     axes, by_water, links, crossing, label, share, along, cost, cells, scale, n_elements, crs
 ) -> gpd.GeoDataFrame:
     """Lines of the axes, corridors and cross links, cut where their state changes."""
@@ -641,7 +675,7 @@ def _parts(
     on_axis = np.zeros(label.shape, dtype=bool)
     for axis in axes:
         on_axis.ravel()[axis] = True
-    beside = within(on_axis, scale.band / 2, cell).ravel()
+    beside = within(on_axis, scale.band / 2, cell, cells.max_workers).ravel()
 
     def away(path):
         free = np.flatnonzero(~beside[path])
@@ -670,7 +704,7 @@ def _parts(
     drawn = [item for item in drawn if len(item[1]) > 1]
     follow = [kind == "axis" and by_water[n] for n, _, kind, _, _ in drawn]
     straight = straight_paths(
-        [item[1] for item in drawn], follow, cost, scale.turn * scale.band / cell, scale.band / cell
+        [item[1] for item in drawn], follow, cost, scale.turn * scale.band / cell, scale.band / cell, cells.max_workers
     )
     for (n, _, kind, ends, loop), path in zip(drawn, straight):
         add(path, n, kind, ends, loop)

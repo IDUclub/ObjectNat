@@ -255,6 +255,7 @@ class GridOptions:
     coriolis: float
     step: float | None
     mixed_layer: float
+    max_workers: int | None = None
 
 
 def _basin_cells(network, river, sides, hit, options):
@@ -289,6 +290,7 @@ def _basin_cells(network, river, sides, hit, options):
             coriolis=options.coriolis,
             open_step=options.step,
             mixed_layer=options.mixed_layer,
+            max_workers=options.max_workers,
         )
         indices = np.full(grid.wet.shape, -1)
         indices[grid.wet] = offset + np.arange(grid.wet.sum())

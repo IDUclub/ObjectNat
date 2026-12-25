@@ -95,11 +95,13 @@ msgstr "Моменты отправления: строки ``\"HH:MM\"`` или
 msgid "Travel time limit of every isochrone, minutes."
 msgstr "Предел времени в пути для каждой изохроны, минуты."
 
-msgid "Origins as geometries; alternative to ``origin_nodes``."
-msgstr "Точки отправления в виде геометрий; альтернатива ``origin_nodes``."
+# | msgid "Origins as geometries; alternative to ``origin_nodes``."
+msgid "Origins as geometries or a table with a graph node column. Alternative to ``origin_nodes``."
+msgstr "Точки отправления в виде геометрий или таблица со столбцом узлов графа. Альтернатива ``origin_nodes``."
 
-msgid "Origin graph node ids; alternative to ``gdf_origins``."
-msgstr "Идентификаторы узлов графа отправления; альтернатива ``gdf_origins``."
+# | msgid "Origin graph node ids; alternative to ``gdf_origins``."
+msgid "Origin graph node ids; alternative to ``origins``."
+msgstr "Идентификаторы узлов графа отправления; альтернатива ``origins``."
 
 msgid "Width of the departure window that starts at each departure time, minutes (default 30). The costs of the departures in the window are combined by ``stat``, which suits generated timetables whose single trips depend on a random phase. ``None`` uses the exact departure time."
 msgstr "Ширина окна отправлений, начинающегося в каждый момент отправления, минуты (по умолчанию 30). Стоимости отправлений в окне сводятся по ``stat``, что подходит для сгенерированных расписаний, где отдельные рейсы зависят от случайной фазы. ``None`` — точное время отправления."
@@ -131,8 +133,15 @@ msgstr "Тип возвращаемого значения"
 msgid "Cumulative opportunities"
 msgstr "Накопленные возможности"
 
-msgid ":func:`objectnat.get_cumulative_opportunities` gives every object of ``gdf_from`` (buildings, grid cells) the number of opportunities of ``gdf_opportunities`` within ``weight_value_cutoff``, or their sum by ``weight_column`` (capacity, jobs), and the cost to the nearest one. The search runs from the opportunities over the reversed graph, once per opportunity location."
-msgstr ":func:`objectnat.get_cumulative_opportunities` даёт каждому объекту ``gdf_from`` (зданию, ячейке сетки) число возможностей из ``gdf_opportunities`` в пределах ``weight_value_cutoff`` или их сумму по ``weight_column`` (вместимость, рабочие места) и стоимость до ближайшей. Поиск идёт от возможностей по обращённому графу, по одному разу на каждое их местоположение."
+# | msgid ":func:`objectnat.get_cumulative_opportunities` gives every object
+# of
+# | ``gdf_from`` (buildings, grid cells) the number of opportunities of
+# | ``gdf_opportunities`` within ``weight_value_cutoff``, or their sum by
+# | ``weight_column`` (capacity, jobs), and the cost to the nearest one. The
+# | search runs from the opportunities over the reversed graph, once per
+# | opportunity location."
+msgid ":func:`objectnat.get_cumulative_opportunities` gives every object of ``origins`` (buildings, grid cells) the number of opportunities of ``opportunities`` within ``weight_value_cutoff``, or their sum by ``weight_column`` (capacity, jobs), and the cost to the nearest one. The search runs from the opportunities over the reversed graph, once per opportunity location."
+msgstr ":func:`objectnat.get_cumulative_opportunities` даёт каждому объекту ``origins`` (зданию, ячейке сетки) число возможностей из ``opportunities`` в пределах ``weight_value_cutoff`` или их сумму по ``weight_column`` (вместимость, рабочие места) и стоимость до ближайшей. Поиск идёт от возможностей по обращённому графу, по одному разу на каждое их местоположение."
 
 msgid "With ``opens_column`` and ``closes_column`` only opportunities open at ``arrival_time`` (or for the whole arrival window) are counted, so the same buildings can be compared during the working day and in the evening."
 msgstr "С ``opens_column`` и ``closes_column`` учитываются только возможности, открытые в ``arrival_time`` (или всё окно прибытия), так что одни и те же здания можно сравнить днём и вечером."
@@ -140,8 +149,15 @@ msgstr "С ``opens_column`` и ``closes_column`` учитываются толь
 msgid "Count the opportunities (services, jobs, places) that can be reached from every object within a cost limit."
 msgstr "Считает возможности (сервисы, рабочие места, места), достижимые из каждого объекта в пределах ограничения стоимости."
 
-msgid "This is the cumulative-opportunities measure of accessibility: for every object of ``gdf_from`` (buildings, grid cells, stops) it counts, or sums by ``weight_column``, the objects of ``gdf_opportunities`` reachable within ``weight_value_cutoff``. On a graph with a timetable the search can be tied to an arrival time (``arrival_time``), summarised over a window of arrivals (``stat``) and limited in transfers, and opportunities can be filtered by opening hours."
-msgstr "Это мера доступности накопленных возможностей: для каждого объекта ``gdf_from`` (здания, ячейки сетки, остановки) считается число объектов ``gdf_opportunities``, достижимых в пределах ``weight_value_cutoff``, или их сумма по ``weight_column``. На графе с расписанием поиск можно привязать ко времени прибытия (``arrival_time``), свести по окну прибытий (``stat``) и ограничить по пересадкам, а возможности — отфильтровать по часам работы."
+# | msgid "This is the cumulative-opportunities measure of accessibility: for
+# | every object of ``gdf_from`` (buildings, grid cells, stops) it counts, or
+# | sums by ``weight_column``, the objects of ``gdf_opportunities`` reachable
+# | within ``weight_value_cutoff``. On a graph with a timetable the search can
+# | be tied to an arrival time (``arrival_time``), summarised over a window of
+# | arrivals (``stat``) and limited in transfers, and opportunities can be
+# | filtered by opening hours."
+msgid "This is the cumulative-opportunities measure of accessibility: for every object of ``origins`` (buildings, grid cells, stops) it counts, or sums by ``weight_column``, the objects of ``opportunities`` reachable within ``weight_value_cutoff``. On a graph with a timetable the search can be tied to an arrival time (``arrival_time``), summarised over a window of arrivals (``stat``) and limited in transfers, and opportunities can be filtered by opening hours."
+msgstr "Это мера доступности накопленных возможностей: для каждого объекта ``origins`` (здания, ячейки сетки, остановки) считается число объектов ``opportunities``, достижимых в пределах ``weight_value_cutoff``, или их сумма по ``weight_column``. На графе с расписанием поиск можно привязать ко времени прибытия (``arrival_time``), свести по окну прибытий (``stat``) и ограничить по пересадкам, а возможности — отфильтровать по часам работы."
 
 msgid "IduEdu graph to search on."
 msgstr "Граф IduEdu для поиска."
@@ -158,8 +174,11 @@ msgstr "Наибольшая стоимость до возможности, п�
 msgid "Cost of the edges: travel time in minutes (default) or length in metres."
 msgstr "Стоимость рёбер: время в пути в минутах (по умолчанию) или длина в метрах."
 
-msgid "Column of ``gdf_opportunities`` summed instead of counting (capacity, jobs, floor area)."
-msgstr "Столбец ``gdf_opportunities``, который суммируется вместо подсчёта (вместимость, рабочие места, площадь)."
+# | msgid "Column of ``gdf_opportunities`` summed instead of counting
+# (capacity,
+# | jobs, floor area)."
+msgid "Column of ``opportunities`` summed instead of counting (capacity, jobs, floor area)."
+msgstr "Столбец ``opportunities``, который суммируется вместо подсчёта (вместимость, рабочие места, площадь)."
 
 msgid "Arrival time at the opportunities on a graph with a timetable (IduEdu 3.6+): ``\"HH:MM\"``, or a window ``(start, end)`` / ``(start, end, step_min)`` summarised by ``stat``. ``None`` (default) uses the mean waits stored in the graph."
 msgstr "Время прибытия к возможностям на графе с расписанием (IduEdu 3.6+): ``\"HH:MM\"`` или окно ``(start, end)`` / ``(start, end, step_min)``, сводимое по ``stat``. ``None`` (по умолчанию) использует средние ожидания, сохранённые в графе."
@@ -167,17 +186,36 @@ msgstr "Время прибытия к возможностям на графе 
 msgid "How the costs of an arrival window are combined: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number. Only used with a window."
 msgstr "Как сводятся стоимости по окну прибытий: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом. Используется только с окном."
 
-msgid "Columns of ``gdf_opportunities`` with opening and closing times (``\"HH:MM\"`` or minutes after midnight; a closing time before the opening time means open past midnight). With them, only opportunities open at ``arrival_time``, or for the whole arrival window, are counted. Missing columns mean open from midnight or until the end of the day."
-msgstr "Столбцы ``gdf_opportunities`` со временем открытия и закрытия (``\"HH:MM\"`` или минуты после полуночи; время закрытия раньше времени открытия означает работу после полуночи). С ними учитываются только возможности, открытые в ``arrival_time`` или всё окно прибытия. Отсутствующий столбец означает открытие с полуночи или работу до конца суток."
+# | msgid "Columns of ``gdf_opportunities`` with opening and closing times
+# | (``\"HH:MM\"`` or minutes after midnight; a closing time before the
+# opening
+# | time means open past midnight). With them, only opportunities open at
+# | ``arrival_time``, or for the whole arrival window, are counted. Missing
+# | columns mean open from midnight or until the end of the day."
+msgid "Columns of ``opportunities`` with opening and closing times (``\"HH:MM\"`` or minutes after midnight; a closing time before the opening time means open past midnight). With them, only opportunities open at ``arrival_time``, or for the whole arrival window, are counted. If either column is omitted, its default is midnight for opening and the end of the day for closing."
+msgstr "Столбцы ``opportunities`` со временем открытия и закрытия (``\"HH:MM\"`` или минуты после полуночи; время закрытия раньше времени открытия означает работу после полуночи). С ними учитываются только возможности, открытые в ``arrival_time`` или всё окно прибытия. Если один из столбцов не задан, вместо него берётся полночь для открытия или конец суток для закрытия."
 
-msgid "A copy of ``gdf_from`` with two columns: ``opportunities`` (the count, or the sum of ``weight_column``, of the opportunities within reach) and ``nearest`` (the cost to the nearest counted opportunity, NaN when none is within ``weight_value_cutoff``)."
-msgstr "Копия ``gdf_from`` с двумя столбцами: ``opportunities`` (число достижимых возможностей или сумма ``weight_column`` по ним) и ``nearest`` (стоимость до ближайшей учтённой возможности, NaN, если ни одна не достижима в пределах ``weight_value_cutoff``)."
+msgid "Number of parallel searches. None uses all cores."
+msgstr "Число параллельных поисков. None — все ядра."
+
+# | msgid "A copy of ``gdf_from`` with two columns: ``opportunities`` (the
+# | count, or the sum of ``weight_column``, of the opportunities within reach)
+# | and ``nearest`` (the cost to the nearest counted opportunity, NaN when
+# none
+# | is within ``weight_value_cutoff``)."
+msgid "A copy of ``origins`` with two columns: ``opportunities`` (the count, or the sum of ``weight_column``, of the opportunities within reach) and ``nearest`` (the cost to the nearest counted opportunity, NaN when none is within ``weight_value_cutoff``)."
+msgstr "Копия ``origins`` с двумя столбцами: ``opportunities`` (число достижимых возможностей или сумма ``weight_column`` по ним) и ``nearest`` (стоимость до ближайшей учтённой возможности, NaN, если ни одна не достижима в пределах ``weight_value_cutoff``)."
 
 msgid "Notes"
 msgstr "Примечания"
 
-msgid "The search runs from the opportunities over the reversed graph, once per graph node that carries opportunities, so its time depends on the number of opportunity locations, not on ``gdf_from``."
-msgstr "Поиск идёт от возможностей по обращённому графу, по одному разу на узел графа с возможностями, поэтому его время зависит от числа местоположений возможностей, а не от ``gdf_from``."
+# | msgid "The search runs from the opportunities over the reversed graph,
+# once
+# | per graph node that carries opportunities, so its time depends on the
+# number
+# | of opportunity locations, not on ``gdf_from``."
+msgid "The search runs from the opportunities over the reversed graph, once per graph node that carries opportunities, so its time depends on the number of opportunity locations, not on ``origins``."
+msgstr "Поиск идёт от возможностей по обращённому графу, по одному разу на узел графа с возможностями, поэтому его время зависит от числа местоположений возможностей, а не от ``origins``."
 
 msgid "On OSM graphs whose timetable is generated by IduEdu, use an arrival window: the trips of a single minute depend on the random phase of the generated schedule."
 msgstr "На графах OSM с расписанием, сгенерированным IduEdu, используйте окно прибытия: рейсы отдельной минуты зависят от случайной фазы сгенерированного расписания."

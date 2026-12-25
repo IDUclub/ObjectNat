@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from iduedu import UrbanGraph, multi_source_dijkstra_nearest_source
 from shapely import concave_hull, multipoints
+from shapely.geometry.base import BaseGeometry
 
 from objectnat.methods.accessibility._geometry import dissolve_cells
 from objectnat.methods.accessibility._utils import (
@@ -14,30 +15,36 @@ from objectnat.methods.accessibility._utils import (
     build_voronoi_cells,
     build_ways_clip_geometry,
     check_buffer_args,
+    check_cutoff,
     node_points,
+    routing_table,
     select_geometry_nodes,
     stepped_accessibility,
     timetable_kwargs,
 )
+from objectnat.methods.utils.inputs import legacy_arguments, read_area
 
 
+@legacy_arguments(
+    renamed={"gdf_destinations": "destinations", "zone": "mask"}, removed=("buffer_factor",), voronoi=True
+)
 def get_graph_coverage(
     urban_graph: UrbanGraph,
     *,
-    gdf_destinations: gpd.GeoDataFrame | None = None,
+    destinations: pd.DataFrame | gpd.GeoSeries | None = None,
     destination_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight_type: Literal["time_min", "length_meter"] = "time_min",
-    geometry_type: Literal["radius", "ways"] | None = None,
+    geometry_type: Literal["radius", "ways", "voronoi"] = "voronoi",
     weight_value_cutoff: float | None = None,
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
-    buffer_factor: float = 0.7,
+    mask: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
     arrival_time: Any = None,
     stat: Literal["mean", "median", "min", "max"] | float | None = None,
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
+    max_workers: int | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate coverage zones of destinations (services) on an urban graph using
@@ -52,24 +59,24 @@ def get_graph_coverage(
        ``weight_value_cutoff``.
     3. Builds Voronoi polygons around the graph nodes.
     4. Dissolves the reachable Voronoi cells per destination into one zone each.
-    5. Clips the result to ``zone``, to a residual-radius / road geometry
+    5. Clips the result to ``mask``, to a residual-radius / road geometry
        (``geometry_type``), or to the concave hull of the reachable nodes.
 
     Args:
         urban_graph:
             City graph with node (``nodes_gdf``) and edge (``edges_gdf``) tables.
 
-        gdf_destinations (gpd.GeoDataFrame, optional):
+        destinations (GeoDataFrame, GeoSeries or DataFrame, optional):
             Destinations the coverage is measured *to*. If the table already
             contains ``graph_node_column`` those node ids are used directly;
             otherwise each geometry is snapped to its nearest graph node. Pass
             either this or ``destination_nodes``.
 
         destination_nodes (Iterable, optional):
-            Node ids of the destinations, used instead of ``gdf_destinations``.
+            Node ids of the destinations, used instead of ``destinations``.
 
         graph_node_column:
-            Name of the column with graph node ids in ``gdf_destinations``.
+            Name of the column with graph node ids in ``destinations``.
 
         weight_type:
             Type of edge weight used for path calculation:
@@ -80,26 +87,21 @@ def get_graph_coverage(
         geometry_type:
             Optional refinement of the coverage shape:
 
-            - ``None``: raw Voronoi cells clipped to ``zone`` or the concave hull
+            - ``"voronoi"`` (default): Voronoi cells clipped to the mask or the concave hull
             - ``"radius"``: additionally clip to buffers around the reachable nodes
               (remaining budget as a distance, at most ``off_network_distance``)
             - ``"ways"``: additionally clip to buffered road geometry inside the
               residual radii (walk edges only on intermodal/walk graphs)
 
-            Requires ``weight_value_cutoff`` when set.
+            Radius and ways require ``weight_value_cutoff``.
 
         weight_value_cutoff (float, optional):
             Maximum path cost, e.g. max travel time or distance. Units depend on
             ``weight_type``.
 
-        zone (gpd.GeoDataFrame | gpd.GeoSeries, optional):
-            Boundary polygon to clip the resulting zones. If ``None`` and no
-            ``geometry_type`` is given, the concave hull of the reachable nodes
-            is used.
-
-        buffer_factor:
-            Not used by coverage zones; accepted for symmetry with
-            :func:`get_stepped_graph_coverage` (default 0.7).
+        mask (GeoDataFrame | GeoSeries | shapely geometry, optional):
+            Boundary polygon to clip the resulting zones. Bare geometries use the CRS of destinations,
+            or the graph CRS for node ids.
 
         road_buffer_size:
             Buffer applied to graph edges for ``geometry_type="ways"``, in metres
@@ -123,12 +125,14 @@ def get_graph_coverage(
             Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
         min_transfer_min (float, optional):
             Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
+        max_workers (int, optional):
+            Number of workers for polygon construction. None uses all cores.
 
     Returns:
         gpd.GeoDataFrame:
             One coverage polygon per destination, returned in the CRS of
-            ``gdf_destinations`` (or the graph CRS when node ids are passed). The
-            index matches ``gdf_destinations`` / ``destination_nodes``.
+            ``destinations`` (or the graph CRS when node ids are passed). The
+            index matches ``destinations`` / ``destination_nodes``.
 
     Notes:
         - For a directed graph the search runs on the reversed edges, so a zone
@@ -138,19 +142,23 @@ def get_graph_coverage(
         - An empty ``GeoDataFrame`` is returned when nothing is reachable.
     """
 
-    if geometry_type is not None and geometry_type not in {"radius", "ways"}:
+    if geometry_type not in {"radius", "ways", "voronoi"}:
         raise ValueError(f"Unsupported geometry_type={geometry_type!r}")
-    if geometry_type is not None and weight_value_cutoff is None:
-        raise ValueError("weight_value_cutoff is required when geometry_type is set")
-    check_buffer_args(buffer_factor, road_buffer_size, off_network_distance)
+    if geometry_type != "voronoi" and weight_value_cutoff is None:
+        raise ValueError("weight_value_cutoff is required for geometry_type='radius' or 'ways'")
+    check_buffer_args(1.0, road_buffer_size, off_network_distance)
+    check_cutoff(weight_value_cutoff)
 
-    original_crs = gdf_destinations.crs if gdf_destinations is not None else urban_graph.nodes_gdf.crs
     local_crs = urban_graph.nodes_gdf.crs
+    destinations, original_crs = routing_table(
+        urban_graph, destinations, "destinations", graph_node_column, node_ids=destination_nodes
+    )
+    mask_geom = read_area(mask, "mask", shapely_crs=original_crs, crs=local_crs) if mask is not None else None
 
     nearest_sources = multi_source_dijkstra_nearest_source(
         urban_graph,
         source_nodes=destination_nodes,
-        gdf_sources=gdf_destinations,
+        gdf_sources=destinations,
         graph_node_column=graph_node_column,
         weight=weight_type,
         cutoff=weight_value_cutoff,
@@ -170,12 +178,12 @@ def get_graph_coverage(
         index=pd.Index(nearest_sources.index[reachable_mask], name="node"),
     )
 
-    if reachable_nodes.empty:
-        return gpd.GeoDataFrame()
+    if reachable_nodes.empty or weight_value_cutoff == 0:
+        return gpd.GeoDataFrame(geometry=[], crs=original_crs, index=source_nodes_s.index[:0])
     reachable_graph_nodes_gdf = select_geometry_nodes(urban_graph, node_points(urban_graph, reachable_nodes))
     speed_m_per_min = (
         ReachedEdgeSpeeds(urban_graph).for_nodes(reachable_nodes.index)
-        if geometry_type is not None and weight_type == "time_min"
+        if geometry_type != "voronoi" and weight_type == "time_min"
         else None
     )
 
@@ -186,6 +194,7 @@ def get_graph_coverage(
             weight_type=weight_type,
             speed_m_per_min=speed_m_per_min,
             max_distance=off_network_distance,
+            max_workers=max_workers,
         )
     elif geometry_type == "ways":
         clip_zone = build_ways_clip_geometry(
@@ -195,23 +204,26 @@ def get_graph_coverage(
             weight_type=weight_type,
             speed_m_per_min=speed_m_per_min,
             road_buffer_size=float(road_buffer_size),
+            max_workers=max_workers,
         )
-    elif zone is None:
+    elif mask_geom is None:
         clip_zone = concave_hull(multipoints(reachable_graph_nodes_gdf.geometry.to_numpy()), ratio=0.5)
     else:
-        clip_zone = zone.to_crs(local_crs)
+        clip_zone = mask_geom
 
-    if geometry_type is not None and zone is not None:
-        clip_zone = clip_zone.intersection(zone.to_crs(local_crs).union_all())
+    if geometry_type != "voronoi" and mask_geom is not None:
+        clip_zone = clip_zone.intersection(mask_geom)
 
+    if clip_zone.area == 0:
+        return gpd.GeoDataFrame(geometry=[], crs=original_crs, index=source_nodes_s.index[:0])
     cells = build_voronoi_cells(
         urban_graph,
         reachable_graph_nodes_gdf,
         value_column="node_to",
         local_crs=local_crs,
-        clip_geom=clip_zone if geometry_type is not None else None,
+        clip_geom=clip_zone if geometry_type != "voronoi" else None,
     )
-    result = dissolve_cells(cells, "node_to")
+    result = dissolve_cells(cells, "node_to", max_workers=max_workers)
     zone_coverages = result.clip(clip_zone, keep_geom_type=True)
 
     source_index_by_node = pd.DataFrame(
@@ -227,16 +239,17 @@ def get_graph_coverage(
     return zone_coverages.to_crs(original_crs)
 
 
+@legacy_arguments(renamed={"gdf_destinations": "destinations", "zone": "mask"}, voronoi=True)
 def get_stepped_graph_coverage(
     urban_graph: UrbanGraph,
     *,
-    gdf_destinations: gpd.GeoDataFrame | None = None,
+    destinations: pd.DataFrame | gpd.GeoSeries | None = None,
     destination_nodes: Iterable[Any] | None = None,
     graph_node_column: str = "graph_node_id",
     weight_type: Literal["time_min", "length_meter"] = "time_min",
-    geometry_type: SteppedGeometryType = "radius",
+    geometry_type: SteppedGeometryType = "voronoi",
     weight_value_cutoff: float | None = None,
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
+    mask: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     step: float | None = None,
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
@@ -245,6 +258,7 @@ def get_stepped_graph_coverage(
     stat: Literal["mean", "median", "min", "max"] | float | None = None,
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
+    max_workers: int | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Calculate stepped coverage zones of destinations (services), combining graph
@@ -260,22 +274,22 @@ def get_stepped_graph_coverage(
        every reachable node with the cost to its nearest destination.
     3. Buckets the nodes into steps and builds banded geometry with the
        selected ``geometry_type``.
-    4. Optionally clips the bands to ``zone``.
+    4. Optionally clips the bands to ``mask``.
 
     Args:
         urban_graph:
             City graph with node and edge tables.
 
-        gdf_destinations (gpd.GeoDataFrame, optional):
+        destinations (GeoDataFrame, GeoSeries or DataFrame, optional):
             Destinations the coverage is measured *to*. If the table contains
             ``graph_node_column`` those ids are used; otherwise geometries are
             snapped to nearest nodes. Pass either this or ``destination_nodes``.
 
         destination_nodes (Iterable, optional):
-            Node ids of the destinations, used instead of ``gdf_destinations``.
+            Node ids of the destinations, used instead of ``destinations``.
 
         graph_node_column:
-            Name of the graph node id column in ``gdf_destinations``.
+            Name of the graph node id column in ``destinations``.
 
         weight_type:
             Type of edge weight used for path calculation:
@@ -286,7 +300,7 @@ def get_stepped_graph_coverage(
         geometry_type:
             Method used to build each step's geometry:
 
-            - ``None``: Voronoi cells around graph nodes
+            - ``"voronoi"`` (default): Voronoi cells clipped to the mask or the convex hull
             - ``"radius"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``)
             - ``"ways"``: Voronoi cells clipped to buffered road geometry
               (walk edges only on intermodal/walk graphs)
@@ -296,8 +310,9 @@ def get_stepped_graph_coverage(
             Maximum path cost limiting the coverage extent. If ``None``, the
             farthest reachable node defines the extent.
 
-        zone (gpd.GeoDataFrame | gpd.GeoSeries, optional):
-            Boundary polygon to clip the resulting stepped zones.
+        mask (GeoDataFrame | GeoSeries | shapely geometry, optional):
+            Boundary polygon to clip the resulting stepped zones. Bare geometries use the CRS of destinations,
+            or the graph CRS for node ids.
 
         step (float, optional):
             Width of each step, in units of ``weight_type``. Defaults to
@@ -327,12 +342,14 @@ def get_stepped_graph_coverage(
             Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
         min_transfer_min (float, optional):
             Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value.
+        max_workers (int, optional):
+            Number of workers for polygon construction. None uses all cores.
 
     Returns:
         gpd.GeoDataFrame:
-            Stepped coverage polygons with a ``dist`` column (the upper bound of
-            each step, in units of ``weight_type``) and ``geometry``, returned in
-            the CRS of ``gdf_destinations`` (or the graph CRS).
+            Stepped coverage polygons with a ``time_min`` or ``length_meter`` column (the upper bound of
+            each step) and ``geometry``, returned in
+            the CRS of ``destinations`` (or the graph CRS).
 
     Notes:
         - For a directed graph the search runs on the reversed edges; for an
@@ -345,13 +362,13 @@ def get_stepped_graph_coverage(
     return stepped_accessibility(
         urban_graph,
         source_nodes=destination_nodes,
-        gdf_sources=gdf_destinations,
+        sources=destinations,
         graph_node_column=graph_node_column,
         weight_type=weight_type,
         weight_value_cutoff=weight_value_cutoff,
         step=step,
         geometry_type=geometry_type,
-        zone=zone,
+        mask=mask,
         buffer_factor=buffer_factor,
         road_buffer_size=road_buffer_size,
         off_network_distance=off_network_distance,
@@ -359,4 +376,5 @@ def get_stepped_graph_coverage(
             arrival_time=arrival_time, stat=stat, max_transfers=max_transfers, min_transfer_min=min_transfer_min
         ),
         reverse=True,
+        max_workers=max_workers,
     )

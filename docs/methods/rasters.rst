@@ -8,7 +8,7 @@ Rasters
 Overview
 --------
 
-Several methods compute values on a regular grid of square cells and return the grid as points:
+Several methods compute several values for every cell of a regular grid and return the cells as points with columns:
 
 .. list-table::
    :header-rows: 1
@@ -31,6 +31,9 @@ Several methods compute values on a regular grid of square cells and return the 
      - isovist metrics of an observer standing in the cell: ``visible_share`` (share of the view disc),
        ``compactness``, ``occlusivity`` (m), ``drift`` (m), ...
 
+Air pollution, spills and the environment field have one value per cell, so they are :class:`objectnat.Raster` objects at
+once and need no conversion.
+
 For noise, ``output="receivers"`` skips the level bands, which is faster when only the values are needed.
 
 :func:`objectnat.rasterize` turns one column of such points into a :class:`objectnat.Raster`: a 2-D array with an
@@ -49,7 +52,8 @@ read from a file, require ``cell_size``; they are then placed in their own proje
 
 :class:`objectnat.Raster` is the tuple ``(values, transform, crs)``. ``values`` has the northern row first;
 ``transform`` contains the affine coefficients ``(a, b, c, d, e, f)`` in the order of rasterio and GDAL. It is also
-the format of ``terrain`` arguments, so a raster can be passed back as terrain.
+the format of ``terrain`` arguments, so a raster can be passed back as terrain. ``Raster.from_file`` reads a GeoTIFF or a
+part of it, ``Raster.from_polygons`` draws polygons with values, and ``to_crs`` interpolates to another CRS.
 
 - ``plot(ax, **imshow_kwargs)`` draws it with ``imshow`` in the raster CRS. Other layers on the same axes must be
   reprojected to ``raster.crs``.
@@ -66,7 +70,7 @@ the format of ``terrain`` arguments, so a raster can be passed back as terrain.
 
    from objectnat import get_insolation, rasterize
 
-   receivers = get_insolation(buildings, "2026-03-21", area=area)
+   receivers = get_insolation(buildings, "2026-03-21", territory=territory)
    sun = rasterize(receivers, "sun_hours")
 
    image = sun.plot(cmap="inferno", vmin=0, vmax=14)          # matplotlib
@@ -78,13 +82,13 @@ the format of ``terrain`` arguments, so a raster can be passed back as terrain.
 .. autofunction:: objectnat.rasterize
 
 .. autoclass:: objectnat.Raster
-   :members: cell_size, bounds, extent, plot, explore, to_folium, to_geotiff
+   :members: from_file, from_polygons, to_crs, cell_size, bounds, extent, plot, explore, to_folium, to_geotiff
 
 Limitations
 -----------
 
-- A raster has the resolution of the calculation grid; finer rasters require a smaller ``grid_step`` or
-  ``cell_size`` in the calculation itself.
+- A raster has the resolution of the calculation grid; finer rasters require a smaller ``cell_size`` in the
+  calculation itself.
 - ``to_folium`` embeds the image in the map as a PNG, so very large rasters produce large HTML files; for large
   areas, write a GeoTIFF and serve it as tiles.
 - Points without grid ``attrs`` must lie on a regular grid of the given ``cell_size``.

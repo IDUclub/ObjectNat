@@ -5,56 +5,53 @@ from typing import Sequence
 
 import geopandas as gpd
 import numpy as np
-import pandas as pd
 import shapely
 from pyproj import Transformer
 
+from objectnat import config
 from objectnat._rust import insolation_day_stats  # pylint: disable=no-name-in-module
 from objectnat.methods.insolation import _points
 from objectnat.methods.insolation._sun import day_samples, solar_position
 from objectnat.methods.insolation._trees import leaf_state, prepare_trees, validate_tree_parameters
+from objectnat.methods.utils.buildings import DEFAULT_HEIGHT, STOREY_HEIGHT, osm_numbers
+from objectnat.methods.utils.inputs import check_positive, legacy_arguments, read_area, read_layer
 from objectnat.methods.utils.raster import grid_attrs
 from objectnat.methods.utils.scene import (
     Scene,
     TerrainInput,
-    _prepare_scene_context,
     area_geometry,
     grid_north_azimuth,
     kernel_scene,
     prepare_scene,
+    terrain_context,
 )
+from objectnat.methods.utils.trees import TreeSettings
+
+logger = config.logger
 
 DateInput = dt.date | str
 
 
+@legacy_arguments(
+    renamed={"area": "territory", "grid_step": "cell_size"}, buildings="buildings", terrain=True, trees=True
+)
 def get_insolation(
     buildings: gpd.GeoDataFrame,
     date: DateInput | tuple[DateInput, DateInput],
     *,
-    area: gpd.GeoDataFrame | gpd.GeoSeries | shapely.Geometry | None = None,
-    height_column: str | None = "height",
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | shapely.Geometry | None = None,
+    default_height: float | None = DEFAULT_HEIGHT,
     building_details: bool = False,
     default_roof_angle: float = 30.0,
     terrain: TerrainInput | None = None,
-    terrain_height_column: str = "height",
-    terrain_cell: float = 5.0,
-    grid_step: float = 2.0,
+    trees: gpd.GeoDataFrame | None = None,
+    tree_settings: TreeSettings | None = None,
+    cell_size: float = 2.0,
     time_step_min: float = 10.0,
     day_step: int = 7,
     min_sun_elevation: float = 0.0,
     receiver_height: float = 0.0,
     max_workers: int | None = None,
-    trees: gpd.GeoDataFrame | None = None,
-    tree_height: float = 10.0,
-    tree_crown_diameter: float = 6.0,
-    tree_crown_base: float = 0.3,
-    tree_transmittance: tuple[float, float] = (0.2, 0.6),
-    leaf_on: tuple[str, str] = ("05-01", "10-15"),
-    tree_spacing: float | None = None,
-    sunlit_threshold: float = 0.5,
 ) -> gpd.GeoDataFrame:
     """
     Hours of direct sunlight on the ground during a day or a period, among buildings of known height and
@@ -74,17 +71,12 @@ def get_insolation(
         date (datetime.date | str | tuple):
             One day (``"2026-06-21"``) or a period ``(start, end)``, both days included
             (``("2026-04-22", "2026-08-22")``). Every day is covered from sunrise to sunset.
-        area (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):
+        territory (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):
             Where to place receivers. Shapely geometries are taken in the CRS of ``buildings``.
             Defaults to the bounding box of the buildings.
-        height_column (str | None, optional):
-            Column with building heights in metres. Defaults to ``"height"``.
-        storeys_column (str | None, optional):
-            Column with the number of storeys, used (times ``storey_height``) where the height is missing.
-        storey_height (float, optional):
-            Height of one storey in metres. Defaults to 3.
         default_height (float | None, optional):
-            Height for buildings with neither value. Without it such buildings are skipped with a warning.
+            Height in metres for buildings with neither height nor building:levels. Defaults to 9.
+            None skips those buildings. Heights may be numeric or OSM text. Each level contributes 3 m.
         building_details (bool, optional):
             Read optional OSM S3DB tags: ``building:part``, ``height``, ``min_height``, ``building:levels``,
             ``building:min_level``, ``roof:shape``, ``roof:height``, ``roof:levels``, ``roof:angle``,
@@ -102,24 +94,10 @@ def get_insolation(
         default_roof_angle (float, optional):
             Roof slope in degrees when a non-flat roof has no height, levels or angle. Defaults to 30;
             must be finite and in [0, 90). Used only with ``building_details=True``.
-        terrain (gpd.GeoDataFrame | str | os.PathLike | tuple | None, optional):
-            Ground heights in metres, one of:
-
-            - a GeoDataFrame of polygons with the height in ``terrain_height_column`` (e.g. elevation zones);
-              it is rasterized with ``terrain_cell`` cells, overlapping polygons take the highest value and
-              places no polygon covers count as no data;
-            - a GeoTIFF path (requires ``rasterio``);
-            - a tuple ``(heights, transform, crs)`` with a 2-D array, an affine transform ``(a, b, c, d, e,
-              f)`` as in rasterio (``x = a * col + c``, ``y = e * row + f``, north-up, no rotation) and a
-              projected CRS.
-
-            Rasters set the CRS of the calculation; NaN marks missing data. Without terrain the ground is
-            flat.
-        terrain_height_column (str, optional):
-            Height column of a terrain GeoDataFrame. Defaults to ``"height"``.
-        terrain_cell (float, optional):
-            Cell size in metres used to rasterize a terrain GeoDataFrame. Defaults to 5.
-        grid_step (float, optional):
+        terrain (TerrainInput | None, optional):
+            Ground heights in metres. Accepts a :class:`Raster`, a raster file path, a tuple
+            ``(values, transform, crs)`` or polygons with a ``height`` column. Without terrain the ground is flat.
+        cell_size (float, optional):
             Receiver spacing in metres. Defaults to 2.
         time_step_min (float, optional):
             Time step in minutes; it must divide a day evenly. Defaults to 10.
@@ -144,27 +122,9 @@ def get_insolation(
             deciduous season. Trees stand on terrain; trunks inside building footprints and features
             with non-positive height/diameter are skipped with counted warnings. Defaults to None,
             preserving the original calculation, columns and attributes in both building modes.
-        tree_height (float, optional):
-            Positive finite fallback tree height above ground in metres. Defaults to 10.
-        tree_crown_diameter (float, optional):
-            Positive finite fallback crown diameter in metres. Defaults to 6.
-        tree_crown_base (float, optional):
-            Crown bottom as a fraction of tree height, in [0, 1). Defaults to 0.3.
-        tree_transmittance (tuple[float, float], optional):
-            Direct-light fractions along a full crown diameter, (leaf-on, leaf-off), each in (0, 1].
-            Defaults to (0.2, 0.6). Beer–Lambert attenuation uses the exact 3D chord through each
-            crown; overlapping crowns multiply transmission. Evergreens use leaf-on all year.
-        leaf_on (tuple[str, str], optional):
-            Inclusive deciduous season as two MM-DD strings, allowed to wrap New Year.
-            Defaults to ("05-01", "10-15").
-        tree_spacing (float | None, optional):
-            Positive finite tree separation in rows and hexagonal lattices, in metres. None uses
-            each feature's crown diameter. Rows are centred with at least half a spacing at each
-            end, except lines shorter than a spacing, which receive one tree at their midpoint.
-        sunlit_threshold (float, optional):
-            Transmitted fraction in [0, 1] required for a position to count towards continuous
-            sunlit hours when trees are given. Defaults to 0.5; total hours remain weighted by
-            transmission. At 0, even completely shaded positions in front of a facade count.
+        tree_settings (TreeSettings | None, optional):
+            Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight
+            threshold. None uses the defaults of :class:`TreeSettings`.
 
     Returns:
         gpd.GeoDataFrame:
@@ -178,7 +138,7 @@ def get_insolation(
               of the daily longest periods), for which insolation norms usually set a minimum.
 
             With ``trees``, ``sun_hours`` and ``min_sun_hours`` are transmittance-weighted;
-            ``max_continuous_hours`` uses ``sunlit_threshold``. ``sun_hours_no_trees`` is the mean
+            ``max_continuous_hours`` uses ``tree_settings.sunlit_threshold``. ``sun_hours_no_trees`` is the mean
             building/terrain-only hours, and ``attrs["trees"]`` is the retained tree count.
             Receivers under crowns are retained. No trunks, branch structure or diffuse light are modelled.
 
@@ -187,19 +147,22 @@ def get_insolation(
             :class:`Raster`.
 
     Raises:
-        ValueError: On missing CRS, empty input, unknown height columns, a bad time step or period.
+        ValueError: On missing CRS, a bad time step or period.
         ImportError: If ``terrain`` is a file path and ``rasterio`` is not installed.
     """
-    validate_tree_parameters(
-        tree_height, tree_crown_diameter, tree_crown_base, tree_transmittance, leaf_on, tree_spacing, sunlit_threshold
+    buildings, territory, terrain, trees, settings = _read_scene_inputs(
+        buildings, territory, terrain, trees, tree_settings
     )
+    check_positive(cell_size=cell_size, time_step_min=time_step_min)
     days = _simulated_days(date, day_step)
+    if (territory is None and buildings.empty) or (territory is not None and territory.is_empty):
+        return _empty_insolation(buildings.crs, days, trees=trees is not None)
     context = None
     reach = None
     precomputed_sun = None
-    if area is not None:
-        context = _prepare_scene_context(buildings, area, terrain, terrain_height_column, terrain_cell)
-        clip_area = area_geometry(area, buildings, buildings.crs, context[0])
+    if territory is not None:
+        context = terrain_context(buildings, territory, terrain)
+        clip_area = area_geometry(territory, buildings, buildings.crs, context[0])
         x0, y0, x1, y1 = clip_area.bounds
         if np.all(np.isfinite([x0, y0, x1, y1])):
             precomputed_sun = _sun_positions(
@@ -208,22 +171,18 @@ def get_insolation(
             if len(precomputed_sun[0]):
                 reach = (clip_area, float(precomputed_sun[0][:, 2].min()))
     scene = prepare_scene(
-        buildings, area, terrain, terrain_height_column, terrain_cell,
-        height_column, storeys_column, storey_height, default_height,
-        building_details=building_details, default_roof_angle=default_roof_angle,
-        reach=reach, _context=context,
+        buildings, territory, terrain, default_height, building_details, default_roof_angle,
+        reach=reach, max_workers=max_workers, _context=context,
     )  # fmt: skip
     if trees is not None:
-        scene = prepare_trees(
-            scene, trees, buildings, tree_height, tree_crown_diameter, tree_crown_base, tree_transmittance, tree_spacing
-        )
+        scene = prepare_trees(scene, trees, buildings, settings)
     blds = scene.blds
-    area_geom = clip_area if context is not None else area_geometry(area, blds, buildings.crs, scene.local_crs)
+    area_geom = clip_area if context is not None else area_geometry(territory, blds, buildings.crs, scene.local_crs)
     x0, y0, x1, y1 = area_geom.bounds
     if not np.all(np.isfinite([x0, y0, x1, y1])):
-        raise ValueError("Nothing to compute: the area and the buildings are empty")
-    gx = np.arange(np.floor(x0 / grid_step) * grid_step, x1 + grid_step / 2, grid_step)
-    gy = np.arange(np.floor(y0 / grid_step) * grid_step, y1 + grid_step / 2, grid_step)
+        return _empty_insolation(buildings.crs, days, trees=trees is not None)
+    gx = np.arange(np.floor(x0 / cell_size) * cell_size, x1 + cell_size / 2, cell_size)
+    gy = np.arange(np.floor(y0 / cell_size) * cell_size, y1 + cell_size / 2, cell_size)
     receivers, rxy = _points.grid_receivers(scene, area_geom, gx, gy, receiver_height, max_workers)
 
     suns, offsets = (
@@ -239,8 +198,8 @@ def get_insolation(
         offsets,
         max_workers=max_workers,
         days=days,
-        leaf_on=leaf_on,
-        sunlit_threshold=sunlit_threshold,
+        leaf_on=settings.leaf_on,
+        sunlit_threshold=settings.sunlit_threshold,
     )
     counts, longest = stats[0], stats[-1]
 
@@ -260,24 +219,21 @@ def get_insolation(
         points["sun_hours_no_trees"] = stats[1].mean(axis=1) * step_h
         attrs["trees"] = len(scene.trees)
     points.attrs.update(attrs)
-    points.attrs.update(grid_attrs(scene.local_crs, grid_step, (gx[0], gy[0])))
+    points.attrs.update(grid_attrs(scene.local_crs, cell_size, (gx[0], gy[0])))
     return points
 
 
+@legacy_arguments(renamed={"area": "territory"}, buildings="buildings", terrain=True, trees=True)
 def get_facade_insolation(
     buildings: gpd.GeoDataFrame,
     date: DateInput | tuple[DateInput, DateInput],
     *,
-    area: gpd.GeoDataFrame | gpd.GeoSeries | shapely.Geometry | None = None,
-    height_column: str | None = "height",
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | shapely.Geometry | None = None,
+    storey_height: float = STOREY_HEIGHT,
+    default_height: float | None = DEFAULT_HEIGHT,
     building_details: bool = False,
     default_roof_angle: float = 30.0,
     terrain: TerrainInput | None = None,
-    terrain_height_column: str = "height",
-    terrain_cell: float = 5.0,
     spacing: float = 3.0,
     window_height: float = 1.2,
     floors: Sequence[int] | None = None,
@@ -288,35 +244,32 @@ def get_facade_insolation(
     norm_hours: float | None = None,
     max_workers: int | None = None,
     trees: gpd.GeoDataFrame | None = None,
-    tree_height: float = 10.0,
-    tree_crown_diameter: float = 6.0,
-    tree_crown_base: float = 0.3,
-    tree_transmittance: tuple[float, float] = (0.2, 0.6),
-    leaf_on: tuple[str, str] = ("05-01", "10-15"),
-    tree_spacing: float | None = None,
-    sunlit_threshold: float = 0.5,
+    tree_settings: TreeSettings | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Hours of direct sunlight on building facades, floor by floor: which windows get sun and which do not.
 
-    Calculation points are placed along every wall of the buildings in ``area`` (outer walls and courtyard
+    Calculation points are placed along every wall of the buildings in ``territory`` (outer walls and courtyard
     walls) every ``spacing`` metres, on every floor at ``window_height`` above the floor level, just in
     front of the wall. Walls shared with a neighbouring building get no points. A point is sunlit when the
     sun is in front of its facade, at least ``min_facade_angle`` away from the facade plane, and the ray
     towards the sun passes above every other wall and the terrain, as in :func:`get_insolation`. All
-    buildings cast shadows, including those outside ``area``.
+    buildings cast shadows, including those outside ``territory``.
 
     Args:
         buildings (gpd.GeoDataFrame):
             Building footprints with heights, as in :func:`get_insolation`.
         date (datetime.date | str | tuple):
             One day or a period ``(start, end)``, as in :func:`get_insolation`.
-        area (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):
+        territory (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):
             Buildings intersecting it get facade points (shapely geometries in the CRS of ``buildings``).
             Defaults to all buildings.
-        height_column, storeys_column, storey_height, default_height:
-            Building heights, as in :func:`get_insolation`. The number of floors is the storeys value when
-            given, otherwise the height divided by ``storey_height`` (at least one floor).
+        default_height (float | None, optional):
+            Height in metres for buildings with neither height nor building:levels. Defaults to 9.
+            None skips those buildings. Heights may be numeric or OSM text.
+        storey_height (float, optional):
+            Height of one storey in metres. Defaults to 3. Buildings without ``height`` are ``building:levels``
+            storeys high; those without ``building:levels`` have as many floors as fit in their height.
         building_details (bool, optional):
             Use OSM S3DB volumes, roofs and raised parts, with the tags, exact shapes, approximations and
             unmodelled details documented in :func:`get_insolation`. Defaults to False. Sample boundary
@@ -326,8 +279,9 @@ def get_facade_insolation(
             the input volume row (an isolated part is its own parent).
         default_roof_angle (float, optional):
             Fallback roof slope in degrees, as in :func:`get_insolation`. Defaults to 30.
-        terrain, terrain_height_column, terrain_cell:
-            Ground heights, as in :func:`get_insolation`.
+        terrain (TerrainInput | None, optional):
+            Ground heights in metres. Accepts a :class:`Raster`, a raster file path, a tuple
+            ``(values, transform, crs)`` or polygons with a ``height`` column. Without terrain the ground is flat.
         spacing (float, optional):
             Distance between points along a wall in metres; shorter walls get one point. Defaults to 3.
         window_height (float, optional):
@@ -355,27 +309,9 @@ def get_facade_insolation(
             deciduous season. Trees stand on terrain; trunks inside building footprints and features
             with non-positive height/diameter are skipped with counted warnings. Defaults to None,
             preserving the original calculation, columns and attributes in both building modes.
-        tree_height (float, optional):
-            Positive finite fallback tree height above ground in metres. Defaults to 10.
-        tree_crown_diameter (float, optional):
-            Positive finite fallback crown diameter in metres. Defaults to 6.
-        tree_crown_base (float, optional):
-            Crown bottom as a fraction of tree height, in [0, 1). Defaults to 0.3.
-        tree_transmittance (tuple[float, float], optional):
-            Direct-light fractions along a full crown diameter, (leaf-on, leaf-off), each in (0, 1].
-            Defaults to (0.2, 0.6). Beer–Lambert attenuation uses the exact 3D chord through each
-            crown; overlapping crowns multiply transmission. Evergreens use leaf-on all year.
-        leaf_on (tuple[str, str], optional):
-            Inclusive deciduous season as two MM-DD strings, allowed to wrap New Year.
-            Defaults to ("05-01", "10-15").
-        tree_spacing (float | None, optional):
-            Positive finite tree separation in rows and hexagonal lattices, in metres. None uses
-            each feature's crown diameter. Rows are centred with at least half a spacing at each
-            end, except lines shorter than a spacing, which receive one tree at their midpoint.
-        sunlit_threshold (float, optional):
-            Transmitted fraction in [0, 1] required for a position to count towards continuous
-            sunlit hours when trees are given. Defaults to 0.5; total hours remain weighted by
-            transmission. At 0, even completely shaded positions in front of a facade count.
+        tree_settings (TreeSettings | None, optional):
+            Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight
+            threshold. None uses the defaults of :class:`TreeSettings`.
 
     Returns:
         gpd.GeoDataFrame:
@@ -384,49 +320,54 @@ def get_facade_insolation(
             facade faces, degrees clockwise from true north), ``sun_hours``, ``min_sun_hours`` and
             ``max_continuous_hours`` (as in :func:`get_insolation`) and, with ``norm_hours``,
             ``meets_norm``. With ``trees``, hours are weighted by crown transmission, continuous
-            periods use ``sunlit_threshold``, ``sun_hours_no_trees`` gives mean building/terrain-only
+            periods use ``tree_settings.sunlit_threshold``, ``sun_hours_no_trees`` gives mean building/terrain-only
             hours and ``attrs["trees"]`` gives the retained tree count. Facade placement is unchanged;
             no trunks, branch structure or diffuse light are modelled. ``attrs`` contain ``days`` and ``day_length_hours``.
     """
-    validate_tree_parameters(
-        tree_height, tree_crown_diameter, tree_crown_base, tree_transmittance, leaf_on, tree_spacing, sunlit_threshold
+    buildings, territory, terrain, trees, settings = _read_scene_inputs(
+        buildings, territory, terrain, trees, tree_settings
     )
+    check_positive(spacing=spacing, storey_height=storey_height, time_step_min=time_step_min)
     days = _simulated_days(date, day_step)
+    empty_options = {
+        "facade": True,
+        "details": building_details,
+        "trees": trees is not None,
+        "norm": norm_hours is not None,
+    }
+    if buildings.empty or (territory is not None and territory.is_empty):
+        return _empty_insolation(buildings.crs, days, **empty_options)
     context = None
     reach = None
-    if area is not None and min_sun_elevation > 0:
-        context = _prepare_scene_context(buildings, area, terrain, terrain_height_column, terrain_cell)
-        clip_area = area_geometry(area, buildings, buildings.crs, context[0])
+    if territory is not None and min_sun_elevation > 0:
+        context = terrain_context(buildings, territory, terrain)
+        clip_area = area_geometry(territory, buildings, buildings.crs, context[0])
         reach = (clip_area, float(np.tan(np.radians(min_sun_elevation))))
     scene = prepare_scene(
-        buildings, area, terrain, terrain_height_column, terrain_cell,
-        height_column, storeys_column, storey_height, default_height,
-        building_details=building_details, default_roof_angle=default_roof_angle,
-        reach=reach, _context=context, _facade_reach=True,
+        buildings, territory, terrain, default_height, building_details, default_roof_angle,
+        storey_height=storey_height, reach=reach, max_workers=max_workers, _context=context, _facade_reach=True,
     )  # fmt: skip
     if trees is not None:
-        scene = prepare_trees(
-            scene, trees, buildings, tree_height, tree_crown_diameter, tree_crown_base, tree_transmittance, tree_spacing
-        )
+        scene = prepare_trees(scene, trees, buildings, settings)
     blds = scene.blds
     targets = np.arange(len(blds))
-    if area is not None:
-        area_geom = area_geometry(area, blds, buildings.crs, scene.local_crs)
+    if territory is not None:
+        area_geom = area_geometry(territory, blds, buildings.crs, scene.local_crs)
         target_geometries = blds.geometry.values if scene.volumes is None else blds["parent_geometry"].to_numpy()
         targets = targets[shapely.intersects(target_geometries, area_geom)]
     if len(targets) == 0:
-        raise ValueError("No buildings with a height in the area")
+        return _empty_insolation(buildings.crs, days, **empty_options)
 
     if scene.volumes is not None:
         pxy, pnormal, powner, floor, height = _detailed_facade_points(
-            scene, targets, spacing, storey_height, window_height, floors
+            scene, targets, spacing, storey_height, window_height, floors, max_workers=max_workers
         )
     else:
         pxy, pnormal, powner, floor, height = _simple_facade_points(
-            scene, targets, spacing, storeys_column, storey_height, window_height, floors
+            scene, targets, spacing, storey_height, window_height, floors
         )
     if len(pxy) == 0:
-        raise ValueError("No facade points: check spacing, window_height and floors")
+        return _empty_insolation(buildings.crs, days, **empty_options)
 
     x0, y0 = pxy.min(axis=0)
     x1, y1 = pxy.max(axis=0)
@@ -436,7 +377,7 @@ def get_facade_insolation(
     xyz = np.column_stack([pxy, scene.base[powner] + height])
     stats = _day_stats(
         scene, xyz, suns, offsets, normals=pnormal, min_facing=np.sin(np.radians(min_facade_angle)),
-        max_workers=max_workers, days=days, leaf_on=leaf_on, sunlit_threshold=sunlit_threshold,
+        max_workers=max_workers, days=days, leaf_on=settings.leaf_on, sunlit_threshold=settings.sunlit_threshold,
     )  # fmt: skip
     counts, longest = stats[0], stats[-1]
 
@@ -471,7 +412,43 @@ def get_facade_insolation(
     return result
 
 
-def _simple_facade_points(scene, targets, spacing, storeys_column, storey_height, window_height, floors):
+def _read_scene_inputs(buildings, territory, terrain, trees, tree_settings):
+    buildings = read_layer(buildings, "buildings", kinds=("Polygon",))
+    if territory is not None:
+        territory = read_area(territory, "territory", shapely_crs=buildings.crs, crs=buildings.crs)
+    if isinstance(terrain, gpd.GeoDataFrame):
+        terrain = None if terrain.empty else read_layer(terrain, "terrain", kinds=("Polygon",))
+        if terrain is not None and terrain.empty:
+            terrain = None
+    if trees is not None:
+        if not (isinstance(trees, (gpd.GeoDataFrame, gpd.GeoSeries)) and trees.empty):
+            trees = read_layer(trees, "trees")
+        if trees.empty:
+            trees = None
+    settings = TreeSettings() if tree_settings is None else tree_settings
+    validate_tree_parameters(settings)
+    return buildings, territory, terrain, trees, settings
+
+
+def _empty_insolation(crs, days, *, facade=False, details=False, trees=False, norm=False):
+    logger.warning("nothing to calculate: check the buildings, their heights, the territory and the spacing")
+    columns = {}
+    if facade:
+        columns.update(building=np.empty(0, dtype=object), floor=np.empty(0, dtype=int), height=[], facade_azimuth=[])
+    columns.update(sun_hours=[], min_sun_hours=[], max_continuous_hours=[])
+    result = gpd.GeoDataFrame(columns, geometry=[], crs=crs)
+    if details:
+        result["part"] = np.empty(0, dtype=object)
+    if trees:
+        result["sun_hours_no_trees"] = []
+        result.attrs["trees"] = 0
+    if norm:
+        result["meets_norm"] = np.empty(0, dtype=bool)
+    result.attrs["days"] = [day.isoformat() for day in days]
+    return result
+
+
+def _simple_facade_points(scene, targets, spacing, storey_height, window_height, floors):
     """Original flat-roof facade receiver placement."""
     blds = scene.blds
     xy, normals, owner = _facade_points(blds.geometry.values[targets], spacing)
@@ -482,13 +459,9 @@ def _simple_facade_points(scene, targets, spacing, storeys_column, storey_height
         keep[on_neighbour] = False
         xy, normals, owner = xy[keep], normals[keep], owner[keep]
 
-    if storeys_column is not None and storeys_column in blds.columns:
-        storeys = pd.to_numeric(blds[storeys_column], errors="coerce").to_numpy(dtype=float)
-    else:
-        storeys = np.full(len(blds), np.nan)
+    storeys = osm_numbers(blds.get("building:levels", np.full(len(blds), np.nan)))
     storeys = np.where(storeys >= 1, storeys, np.floor(scene.building_height / storey_height))
-    storeys = np.maximum(storeys, 1).astype(int)
-    floor_counts = storeys[owner]
+    floor_counts = np.maximum(storeys[owner], 1).astype(int)
     point_idx = np.repeat(np.arange(len(xy)), floor_counts)
     floor = np.concatenate([np.arange(1, n + 1) for n in floor_counts]) if len(xy) else np.empty(0, dtype=int)
     height = (floor - 1) * storey_height + window_height
@@ -496,14 +469,11 @@ def _simple_facade_points(scene, targets, spacing, storeys_column, storey_height
     if floors is not None:
         keep &= np.isin(floor, list(floors))
     point_idx, floor, height = point_idx[keep], floor[keep], height[keep]
-    if len(point_idx) == 0:
-        raise ValueError("No facade points: check spacing, window_height and floors")
-
     pxy, pnormal, powner = xy[point_idx], normals[point_idx], owner[point_idx]
     return pxy, pnormal, powner, floor, height
 
 
-def _detailed_facade_points(scene, targets, spacing, storey_height, window_height, floors):
+def _detailed_facade_points(scene, targets, spacing, storey_height, window_height, floors, *, max_workers=None):
     """Facade windows on boundary pieces, bounded vertically by each volume and its neighbours."""
     from objectnat.methods.utils._building_details import _facade_boundaries  # pylint: disable=import-outside-toplevel
 
@@ -517,8 +487,10 @@ def _detailed_facade_points(scene, targets, spacing, storey_height, window_heigh
     xy = segments[wall, :2] + position[:, None] * vec[wall] + 0.1 * normals[wall]
     wall_top = tops[wall, 0] + position * (tops[wall, 1] - tops[wall, 0])
     point_owner = owner[wall]
-    # Include window levels in the gable even when the top storey is only partial.
-    counts = np.maximum(np.ceil((scene.building_height[point_owner] - window_height) / storey_height), 0).astype(int)
+    storeys = osm_numbers(scene.blds.get("building:levels", np.full(len(scene.blds), np.nan)))[point_owner]
+    # Where levels are unknown, include windows in a partial top storey if they fit under the gable.
+    estimated = np.maximum(np.ceil((scene.building_height[point_owner] - window_height) / storey_height), 0)
+    counts = np.where(storeys >= 1, storeys, estimated).astype(int)
     point = np.repeat(np.arange(len(xy)), counts)
     floor = np.arange(len(point)) - np.repeat(np.cumsum(counts) - counts, counts) + 1
     height = (floor - 1) * storey_height + window_height
@@ -531,7 +503,7 @@ def _detailed_facade_points(scene, targets, spacing, storey_height, window_heigh
     top = scene.base + scene.building_height
     if _points._USE_NATIVE_POINTS:  # pylint: disable=protected-access
         # Classify a wall position once, then check only its associated floor range per neighbour.
-        inside, other = _points.within_pairs(scene.blds.geometry.values, xy)
+        inside, other = _points.within_pairs(scene.blds.geometry.values, xy, max_workers=max_workers)
         pair_counts = counts[inside]
         pair = np.repeat(np.arange(len(inside)), pair_counts)
         local_floor = np.arange(len(pair)) - np.repeat(np.cumsum(pair_counts) - pair_counts, pair_counts)

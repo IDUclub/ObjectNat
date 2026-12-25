@@ -20,8 +20,8 @@ Helper functions join the metrics back to the buildings and services and build l
 Inputs
 ------
 
-- ``buildings``: GeoDataFrame with a numeric demand column (``buildings_demand_column``, default ``"demand"``);
-- ``services``: GeoDataFrame with a numeric capacity column (``services_capacity_column``, default ``"capacity"``);
+- ``buildings``: GeoDataFrame with a numeric demand column (``demand_column``, default ``"demand"``);
+- ``services``: GeoDataFrame with a numeric capacity column (``capacity_column``, default ``"capacity"``);
 - ``distance_matrix``: costs with rows ``buildings.index`` and columns ``services.index``, in the units of
   ``threshold``. It may be a dense DataFrame (``inf`` or ``NaN`` for unreachable pairs) or a pandas sparse
   DataFrame (``SparseDtype`` with ``NaN`` or ``inf`` as fill value) that stores only reachable pairs. Sparse
@@ -107,12 +107,12 @@ representative point of the building to the service, with ``building_index``, ``
 Recalculation and clipping
 --------------------------
 
-:func:`objectnat.recalculate_links` removes the flows whose cost exceeds ``new_max_dist`` and rebuilds the
+:func:`objectnat.recalculate_links` removes the flows whose cost exceeds ``threshold`` and rebuilds the
 aggregate metrics without a new allocation. The removed demand is not redistributed to other services; run
 :func:`objectnat.get_service_provision` again for a full reallocation.
 
-:func:`objectnat.clip_provision` keeps the buildings that intersect ``selection_zone``, the links of these buildings
-and the services the links refer to. All four inputs must share one CRS.
+:func:`objectnat.clip_provision` keeps the buildings that intersect ``mask``, the links of these buildings
+and the services the links refer to.
 
 .. autofunction:: objectnat.recalculate_links
 

@@ -1,18 +1,12 @@
 """Unit tests for the pure geometry helpers in ``utils/geom_utils``.
 
-All in-memory shapely/geopandas — no network graph or data fixtures.
+All in-memory shapely — no network graph or data fixtures.
 """
 
-import geopandas as gpd
 import pytest
-from shapely import LineString, MultiPolygon, Point, Polygon, box
+from shapely import MultiPolygon, Point, Polygon, box
 
-from objectnat.methods.utils.geom_utils import (
-    distribute_points_on_linestrings,
-    distribute_points_on_polygons,
-    polygons_to_multilinestring,
-    remove_inner_geom,
-)
+from objectnat.methods.utils.geom_utils import polygons_to_multilinestring
 
 
 # --------------------------------------------------------------------------- #
@@ -43,54 +37,3 @@ def test_polygons_to_multilinestring_multipolygon():
 def test_polygons_to_multilinestring_rejects_non_polygon():
     with pytest.raises(TypeError):
         polygons_to_multilinestring(Point(0, 0))
-
-
-# --------------------------------------------------------------------------- #
-# remove_inner_geom
-# --------------------------------------------------------------------------- #
-def test_remove_inner_geom_drops_holes():
-    poly = Polygon(
-        [(0, 0), (10, 0), (10, 10), (0, 10)],
-        holes=[[(2, 2), (2, 4), (4, 4), (4, 2)]],
-    )
-    result = remove_inner_geom(poly)
-    assert len(result.interiors) == 0
-    assert result.area == pytest.approx(100.0)
-
-
-def test_remove_inner_geom_multipolygon():
-    multi = MultiPolygon([box(0, 0, 1, 1), box(2, 2, 3, 3)])
-    result = remove_inner_geom(multi)
-    assert isinstance(result, MultiPolygon)
-    assert len(result.geoms) == 2
-
-
-def test_remove_inner_geom_non_polygon_returns_empty():
-    result = remove_inner_geom(LineString([(0, 0), (1, 1)]))
-    assert result.is_empty
-
-
-# --------------------------------------------------------------------------- #
-# distribute_points_on_linestrings / distribute_points_on_polygons
-# --------------------------------------------------------------------------- #
-def test_distribute_points_on_linestrings_smoke():
-    lines = gpd.GeoDataFrame(
-        geometry=[LineString([(30.300, 59.90), (30.303, 59.90)])],
-        crs=4326,
-    )
-    points = distribute_points_on_linestrings(lines, radius=20)
-    assert isinstance(points, gpd.GeoDataFrame)
-    assert not points.empty
-    assert points.crs == lines.crs
-    assert (points.geom_type == "Point").all()
-
-
-def test_distribute_points_on_polygons_smoke():
-    polygons = gpd.GeoDataFrame(
-        geometry=[box(30.300, 59.900, 30.303, 59.902)],
-        crs=4326,
-    )
-    points = distribute_points_on_polygons(polygons, radius=20)
-    assert isinstance(points, gpd.GeoDataFrame)
-    assert not points.empty
-    assert points.crs == polygons.crs

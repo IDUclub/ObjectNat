@@ -6,7 +6,7 @@ from scipy import sparse
 from objectnat import config
 from objectnat._rust import provision_allocate  # pylint: disable=no-name-in-module
 
-from ._matrix import _distance_entries, _is_sparse_matrix, _lookup_distances, _min_distances
+from ._matrix import _distance_entries, _is_sparse_matrix, _lookup_distances, _min_distances, _to_coo
 from .provision_exceptions import CapacityKeyError, CapacityValueError, DemandKeyError, DemandValueError
 from .provision_result import ProvisionResult, _validate_provision_result
 
@@ -18,8 +18,8 @@ def _validate_inputs(
     services: pd.DataFrame,
     distance_matrix: pd.DataFrame,
     threshold: float,
-    buildings_demand_column: str,
-    services_capacity_column: str,
+    demand_column: str,
+    capacity_column: str,
 ) -> None:
     if not isinstance(buildings, pd.DataFrame):
         raise TypeError(f"buildings must be DataFrame, got {type(buildings).__name__}")
@@ -27,13 +27,13 @@ def _validate_inputs(
         raise TypeError(f"services must be DataFrame, got {type(services).__name__}")
     if not isinstance(distance_matrix, pd.DataFrame):
         raise TypeError(f"distance_matrix must be DataFrame, got {type(distance_matrix).__name__}")
-    if threshold < 0:
+    if not (np.isfinite(threshold) and threshold >= 0):
         raise ValueError(f"threshold must be >= 0, got {threshold}")
 
-    if buildings_demand_column not in buildings.columns:
-        raise DemandKeyError()
-    if services_capacity_column not in services.columns:
-        raise CapacityKeyError()
+    if demand_column not in buildings.columns:
+        raise DemandKeyError(f"buildings has no demand column {demand_column!r}")
+    if capacity_column not in services.columns:
+        raise CapacityKeyError(f"services has no capacity column {capacity_column!r}")
 
     if buildings.index.has_duplicates:
         raise ValueError("buildings index must be unique")
@@ -54,8 +54,8 @@ def _validate_inputs(
         raise ValueError(f"Some service indices are missing in distance_matrix.columns: {missing_values}")
 
     for series, exc_type in (
-        (buildings[buildings_demand_column], DemandValueError),
-        (services[services_capacity_column], CapacityValueError),
+        (buildings[demand_column], DemandValueError),
+        (services[capacity_column], CapacityValueError),
     ):
         if series.isna().any():
             raise exc_type()
@@ -105,7 +105,7 @@ def _summarize_flow(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     demand = demand.astype(int)
     capacity = capacity.astype(int)
-    flow_coo = flow.sparse.to_coo()
+    flow_coo = _to_coo(flow)
     # whole people for one run, two decimals for the mean of several
     whole = np.issubdtype(flow_coo.data.dtype, np.integer) or flow_coo.nnz == 0
 
@@ -183,10 +183,11 @@ def calculate_provision(
     services: gpd.GeoDataFrame | pd.DataFrame,
     distance_matrix: pd.DataFrame,
     threshold: float,
-    buildings_demand_column: str = "demand",
-    services_capacity_column: str = "capacity",
+    demand_column: str = "demand",
+    capacity_column: str = "capacity",
     seed: int = 0,
     runs: int = 1,
+    max_workers: int | None = None,
 ) -> ProvisionResult:
     """Calculate service provision with the gravity-probabilistic model (allocation runs in Rust)."""
     _validate_inputs(
@@ -194,8 +195,8 @@ def calculate_provision(
         services=services,
         distance_matrix=distance_matrix,
         threshold=threshold,
-        buildings_demand_column=buildings_demand_column,
-        services_capacity_column=services_capacity_column,
+        demand_column=demand_column,
+        capacity_column=capacity_column,
     )
 
     if runs < 1:
@@ -207,8 +208,8 @@ def calculate_provision(
     if not _is_sparse_matrix(distance_matrix) and not (distance_matrix.dtypes == np.float64).all():
         distance_matrix = distance_matrix.astype(float)
 
-    demand = buildings[buildings_demand_column].astype(int)
-    capacity = services[services_capacity_column].astype(int)
+    demand = buildings[demand_column].astype(int)
+    capacity = services[capacity_column].astype(int)
 
     # only pairs within 3 * threshold can ever be allocated
     rows, cols, costs = _distance_entries(distance_matrix, max_cost=3 * float(threshold))
@@ -225,6 +226,7 @@ def calculate_provision(
             capacity.to_numpy(dtype=np.int64),
             float(threshold),
             seed=(int(seed) + run) & 0xFFFFFFFFFFFFFFFF,
+            n_threads=max_workers,
         )
         for run in range(runs)
     ]
@@ -244,18 +246,18 @@ def calculate_provision(
     )
 
 
-def recalculate_provision(provision_result: ProvisionResult, new_max_dist: float) -> ProvisionResult:
+def recalculate_provision(provision_result: ProvisionResult, threshold: float) -> ProvisionResult:
     """Filter provision flows by a stricter maximum distance without redistributing demand."""
     _validate_provision_result(provision_result)
-    if new_max_dist < 0:
-        raise ValueError(f"new_max_dist must be >= 0, got {new_max_dist}")
+    if not (np.isfinite(threshold) and threshold >= 0):
+        raise ValueError(f"threshold must be >= 0, got {threshold}")
 
-    flow_coo = provision_result.flow.sparse.to_coo()
+    flow_coo = _to_coo(provision_result.flow)
     if flow_coo.nnz == 0:
         return provision_result
 
     distance_values = _lookup_distances(provision_result.distance_matrix, flow_coo.row, flow_coo.col)
-    keep_mask = distance_values <= new_max_dist
+    keep_mask = distance_values <= threshold
     if keep_mask.all():
         logger.warning("To clip distance exceeds max links distance, returning full provision")
         return provision_result

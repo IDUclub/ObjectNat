@@ -20,8 +20,12 @@ from .methods.ecology import (
     get_problem_areas,
 )
 from .methods.insolation import get_facade_insolation, get_insolation
-from .methods.noise import calculate_simplified_noise_frame, simulate_noise, simulate_noise_grid
+from .methods.noise import get_road_noise, simulate_noise_grid
 from .methods.provision import (
+    CapacityKeyError,
+    CapacityValueError,
+    DemandKeyError,
+    DemandValueError,
     ProvisionResult,
     clip_provision,
     get_provision_buildings,
@@ -30,9 +34,11 @@ from .methods.provision import (
     get_service_provision,
     recalculate_links,
 )
+from .methods.utils.buildings import get_building_heights
 from .methods.utils.examples import load_example
 from .methods.utils.raster import Raster, rasterize
 from .methods.utils.skeleton import get_straight_skeleton
+from .methods.utils.trees import TreeSettings
 from .methods.utils.vectorize import get_class_polygons, get_isolines, get_isopolygons, get_slope_aspect
 from .methods.visibility import (
     get_isovist_grid,

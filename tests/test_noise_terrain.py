@@ -5,14 +5,14 @@ import numpy as np
 import pytest
 from shapely import Point, box
 
-from objectnat import config, simulate_noise_grid
+from objectnat import Raster, config, simulate_noise_grid
 
 CRS = 32636
 X0, Y0 = 350_000.0, 6_650_000.0
 CELL, SIDE = 2.0, 151  # 300 x 300 m around the source
 SOURCE = gpd.GeoDataFrame(geometry=[Point(X0, Y0)], crs=CRS)
-HOUSE = gpd.GeoDataFrame({"h": [9.0]}, geometry=[box(X0 + 12, Y0 - 400, X0 + 24, Y0 + 400)], crs=CRS)
-OPTIONS = dict(source_noise_db=100, geometric_mean_freq_hz=500, target_noise_db=38, grid_step=4, output="receivers")
+HOUSE = gpd.GeoDataFrame({"height": [9.0]}, geometry=[box(X0 + 12, Y0 - 400, X0 + 24, Y0 + 400)], crs=CRS)
+OPTIONS = dict(source_noise_db=100, geometric_mean_freq_hz=500, target_noise_db=38, cell_size=4, output="receivers")
 WAVELENGTH = (331.3 + 0.606 * 20) / 500
 
 
@@ -44,16 +44,19 @@ def _assert_same(a, b):
     np.testing.assert_allclose(a.noise_level, b.noise_level, atol=1e-6)
 
 
-@pytest.mark.parametrize("heights", [{}, {"height_column": "h"}])
-def test_flat_terrain_changes_nothing(heights):
-    house = gpd.GeoDataFrame({"h": [9.0]}, geometry=[box(X0 + 12, Y0 - 10, X0 + 24, Y0 + 10)], crs=CRS)
-    _assert_same(_receivers(house, **heights), _receivers(house, terrain=_terrain(lambda x, y: 120), **heights))
+@pytest.mark.parametrize("height", [None, 9.0])
+def test_flat_terrain_changes_nothing(height):
+    house = gpd.GeoDataFrame({"height": [height]}, geometry=[box(X0 + 12, Y0 - 10, X0 + 24, Y0 + 10)], crs=CRS)
+    _assert_same(
+        _receivers(house, default_height=None),
+        _receivers(house, terrain=_terrain(lambda x, y: 120), default_height=None),
+    )
 
 
 def test_only_height_differences_matter():
     hills = lambda x, y: 6 * np.sin(x / 15) + 4 * np.cos(y / 20)
-    low = _receivers(HOUSE, height_column="h", terrain=_terrain(hills))
-    high = _receivers(HOUSE, height_column="h", terrain=_terrain(lambda x, y: hills(x, y) + 500))
+    low = _receivers(HOUSE, terrain=_terrain(hills))
+    high = _receivers(HOUSE, terrain=_terrain(lambda x, y: hills(x, y) + 500))
     _assert_same(low, high)
 
 
@@ -83,22 +86,22 @@ def test_higher_ridges_are_quieter_without_a_jump_at_the_line_of_sight():
 
 
 def test_houses_stand_on_the_ground():
-    house = HOUSE.assign(h=2.0)
+    house = HOUSE.assign(height=2.0)
     under_it = lambda z: _terrain(lambda x, y: np.where((x > 8) & (x < 28), z, 0))
-    free, on_flat = _level(40), _level(40, house, height_column="h")
-    assert _level(40, house, height_column="h", terrain=under_it(-15)) == pytest.approx(free, abs=0.05)
-    assert _level(40, house, height_column="h", terrain=under_it(2)) < on_flat - 1 < free - 1
+    free, on_flat = _level(40), _level(40, house)
+    assert _level(40, house, terrain=under_it(-15)) == pytest.approx(free, abs=0.05)
+    assert _level(40, house, terrain=under_it(2)) < on_flat - 1 < free - 1
     # without heights nothing gets over the house, wherever it stands
-    assert _level(40, house, terrain=under_it(-15)) == -np.inf
+    assert _level(40, house.drop(columns="height"), terrain=under_it(-15), default_height=None) == -np.inf
 
 
 def test_a_ridge_is_in_the_way_of_reflections_too():
     # the wall is behind the source, the ridge in front of it: both the direct and the reflected sound cross it
-    wall = gpd.GeoDataFrame({"h": [20.0]}, geometry=[box(X0 - 20, Y0 - 100, X0 - 10, Y0 + 100)], crs=CRS)
-    options = dict(height_column="h", reflection_n=1, terrain=_terrain(_ridge(6)))
+    wall = gpd.GeoDataFrame({"height": [20.0]}, geometry=[box(X0 - 20, Y0 - 100, X0 - 10, Y0 + 100)], crs=CRS)
+    options = dict(reflections=1, terrain=_terrain(_ridge(6)))
     direct = _level(40, wall, **{**options, "reflections": False})
     both = _level(40, wall, **options)
-    open_gain = _level(40, wall, height_column="h", reflection_n=1) - _level(40)
+    open_gain = _level(40, wall, reflections=1) - _level(40)
     assert 0 < both - direct < 3
     assert both < _level(40) + open_gain - 10
 
@@ -106,16 +109,21 @@ def test_a_ridge_is_in_the_way_of_reflections_too():
 def test_a_ridge_is_in_the_way_around_a_corner():
     house = gpd.GeoDataFrame(geometry=[box(X0 + 12, Y0 - 60, X0 + 16, Y0 + 6)], crs=CRS)
     ridge = _terrain(_ridge(8, middle=30))
-    assert _level(52, house, terrain=ridge) < _level(52, house) - 8
+    assert _level(52, house, terrain=ridge, default_height=None) < _level(52, house, default_height=None) - 8
 
 
 def test_terrain_of_polygons_in_another_crs():
     hill = gpd.GeoDataFrame(
-        {"z": [0.0, 7.0]},
+        {"height": [0.0, 7.0]},
         geometry=[box(X0 - 200, Y0 - 200, X0 + 200, Y0 + 200), box(X0 + 15, Y0 - 150, X0 + 25, Y0 + 150)],
         crs=CRS,
     ).to_crs(4326)
-    assert _level(40, terrain=hill, terrain_height_column="z", terrain_cell=2) < _level(40) - 10
+    assert _level(40, terrain=hill) < _level(40) - 10
+    raster_level = _level(40, terrain=Raster.from_polygons(hill, cell_size=2))
+    assert raster_level < _level(40) - 10
+    with pytest.warns(FutureWarning, match="Raster.from_polygons"):
+        legacy = _level(40, terrain=hill.rename(columns={"height": "z"}), terrain_height_column="z", terrain_cell=2)
+    assert legacy == pytest.approx(raster_level)
 
 
 def test_missing_heights_and_places_outside_the_terrain(monkeypatch):

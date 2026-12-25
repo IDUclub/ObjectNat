@@ -74,7 +74,7 @@ def test_single_wall_gives_exact_half_disc():
 def test_line_obstacles_and_per_point_radius():
     wall = LineString([(X0 + 20, Y0 - 300), (X0 + 20, Y0 + 300)])
     obstacles = gpd.GeoDataFrame(geometry=[wall], crs=CRS)
-    points = gpd.GeoDataFrame({"visibility_distance": [50.0, 10.0]}, geometry=[Point(X0, Y0)] * 2, crs=CRS)
+    points = gpd.GeoDataFrame({"view_distance": [50.0, 10.0]}, geometry=[Point(X0, Y0)] * 2, crs=CRS)
 
     result = get_visibility(points, obstacles, max_workers=1).geometry
 
@@ -137,7 +137,7 @@ def test_isovist_metrics():
 def test_viewshed_sees_over_low_buildings_and_hides_behind_hills():
     # a 3 m garage from x = 10 to 20 m east of an observer looking from 10 m up (a balcony)
     observer = gpd.GeoDataFrame({"observer_height": [10.0]}, geometry=[Point(X0, Y0)], crs=CRS)
-    garage = gpd.GeoDataFrame({"height": [3.0]}, geometry=[box(X0 + 10, Y0 - 5, X0 + 20, Y0 + 5)], crs=CRS)
+    garage = gpd.GeoDataFrame({"height": ["3 m"]}, geometry=[box(X0 + 10, Y0 - 5, X0 + 20, Y0 + 5)], crs=CRS)
     seen = get_viewshed(observer, garage, 60, cell_size=0.5, include_roofs=True).geometry.iloc[0]
     # the line over the garage's far wall (3 m at 20 m) reaches the ground at 20 * 10 / 7 = 28.6 m
     assert not seen.covers(Point(X0 + 25, Y0))
@@ -176,3 +176,59 @@ def test_viewshed_catchment_from_a_hilltop():
     assert from_hill.distance(behind).min() < 5
     assert from_ground.distance(behind).min() > 5
     assert from_hill["count"].max() == 4
+
+
+@pytest.mark.parametrize("method", [get_visibility, get_viewshed])
+def test_observer_geometry_name_labels_and_distance_fallback(method):
+    observers = gpd.GeoDataFrame(
+        {"view_distance": [8.0, 100.0, 200.0, None], "observer_height": [None, 30.0, 40.0, 2.0]},
+        geometry=[Point(X0, Y0), None, Point(), Point(X0 + 100, Y0)],
+        index=["same", "unused", "same", "same"],
+        crs=CRS,
+    ).rename_geometry("location")
+    options = {"isovist_metrics": True} if method is get_visibility else {}
+    result = method(observers, None, 20, **options)
+    assert result.crs == observers.crs
+    assert result.geometry.name == "location"
+    assert ("area" if method is get_visibility else "visible_area") in result.columns
+    assert result.index.tolist() == ["same", "same"]
+    assert result.geom_type.tolist() == ["Polygon", "Polygon"]
+    assert result.geometry.area.iloc[1] > 4 * result.geometry.area.iloc[0]
+    assert observers.geometry.isna().tolist() == [False, True, False, False]
+    assert observers.geometry.is_empty.tolist() == [False, False, True, False]
+
+
+@pytest.mark.parametrize("method", [get_visibility, get_viewshed])
+def test_legacy_observer_names_warn(method):
+    observers = gpd.GeoDataFrame({"visibility_distance": [None]}, geometry=[Point(X0, Y0)], crs=CRS)
+    scene = {"obstacles" if method is get_visibility else "buildings": None}
+    with pytest.warns(FutureWarning, match="visibility_distance"):
+        with pytest.warns(FutureWarning, match="point_from"):
+            old = method(point_from=observers, view_distance=10, **scene)
+    new = method(observers.rename(columns={"visibility_distance": "view_distance"}), None, 10)
+    assert old.geometry.equals(new.geometry)
+
+
+@pytest.mark.parametrize("method", [get_visibility, get_viewshed, get_viewshed_catchment])
+def test_empty_observers_and_geometry_errors(method):
+    observers = gpd.GeoDataFrame(geometry=[None, Point()], crs=CRS)
+    result = method(observers, None, 10)
+    assert result.empty and result.crs == observers.crs
+    assert result.geometry.name == "geometry"
+    with pytest.raises(ValueError, match="observers.*CRS"):
+        method(gpd.GeoDataFrame(geometry=[Point(X0, Y0)]), None, 10)
+    with pytest.raises(ValueError, match="observers.*point"):
+        method(observers.set_geometry([box(X0, Y0, X0 + 1, Y0 + 1), None]), None, 10)
+
+
+def test_isovist_grid_territory_forms_empty_and_legacy():
+    territory = box(X0 + 0.1, Y0 + 0.1, X0 + 0.2, Y0 + 0.2)
+    empty_layer = gpd.GeoDataFrame(geometry=[], crs=CRS)
+    with pytest.raises(ValueError, match="territory.*CRS"):
+        get_isovist_grid(None, territory)
+    series = gpd.GeoSeries([territory], crs=CRS)
+    with pytest.warns(FutureWarning, match="territory"):
+        old = get_isovist_grid(None, area=series)
+    for result in (old, get_isovist_grid(empty_layer, territory), get_isovist_grid(None, series)):
+        assert result.empty and result.crs == series.crs
+        assert {"geometry", "visible_share"} <= set(result.columns)

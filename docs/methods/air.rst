@@ -14,7 +14,8 @@ NO2 and NO.
 Example
 -------
 
-One street with buildings on both sides and two days of made-up weather. Take a whole year for real maps.
+One street with buildings on both sides and two days of made-up weather. Take a whole year for real maps:
+:ref:`Weather <weather>` shows where to get it.
 
 .. code-block:: python
 
@@ -80,10 +81,6 @@ roof level, as in the SIRANE model [Soulhac2011]_, and with the wind along the s
 
 Here \ :math:`q` is the emission per metre of all roads between the buildings, \ :math:`W` is the street width and
 \ :math:`H` is the mean height of the buildings, in metres. Where a side has gaps, the result is multiplied by its built
-share. Where a side has gaps, the result is multiplied by its built
-share. Where a side has gaps, the result is multiplied by its built
-share. Where a side has gaps, the result is multiplied by its built
-share. Where a side has gaps, the result is multiplied by its built
 share.
 
 **NO2.** Exhaust is mostly NO. It turns into NO2 with ozone, and sunlight reverses it. The reaction gets the mean time

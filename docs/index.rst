@@ -6,6 +6,7 @@
     :hidden:
     :maxdepth: 1
 
+    methods/inputs
     methods/isochrones
     methods/coverage
     methods/timetable
@@ -95,7 +96,7 @@ computed, the algorithm, the parameters and outputs with units, an example figur
        :func:`~objectnat.get_visibility_catchment`, :func:`~objectnat.get_viewshed_catchment`
    * - :doc:`methods/noise`
      - Sound levels (dB) around point, line and polygon sources among obstacles and vegetation
-     - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`
+     - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`
    * - :doc:`methods/insolation`
      - Direct sun hours on the ground and on facades per floor, for a day or a period
      - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`
@@ -149,7 +150,7 @@ Installation
 ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8
 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
 a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
-optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`,
+optional ``rasterio`` package. Changes for code written for 3.x and 2.x are listed in :doc:`upgrading`,
 replacements of functions from 0.x and 1.x in :doc:`renamed`.
 
 ----
@@ -166,7 +167,7 @@ Quickstart
 
    graph = load_example("graph")  # walking and public transport
    schools = load_example("services")
-   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+   isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # minutes
    isochrones.explore()
 
 Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the
@@ -189,7 +190,7 @@ territory out of it and build the graph from the local file instead of the Overp
    origins = gpd.GeoDataFrame(geometry=[Point(30.2706, 59.9355)], crs=4326)
    bands = get_stepped_graph_isochrones(
        graph,
-       gdf_origins=origins,
+       origins=origins,
        weight_type="time_min",
        weight_value_cutoff=10,  # minutes
        step=2,
@@ -198,13 +199,16 @@ territory out of it and build the graph from the local file instead of the Overp
 
 Without the ``with`` block the same calls query the Overpass API.
 
-Methods without a graph take GeoDataFrames directly, for example sun hours among buildings with a storeys column:
+Methods without a graph take GeoDataFrames directly, for example sun hours among buildings:
 
 .. code-block:: python
 
-   from objectnat import get_insolation
+   from objectnat import get_building_heights, get_insolation
 
-   receivers = get_insolation(buildings, "2026-06-21", height_column=None, storeys_column="storeys_count")
+   buildings = get_building_heights(buildings, storeys_column="storeys_count")
+   receivers = get_insolation(buildings, "2026-06-21")
+
+:doc:`methods/inputs` tells what the tables need and where to get heights, terrain and weather.
 
 Configuration
 -------------

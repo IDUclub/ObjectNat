@@ -25,11 +25,10 @@ This example releases 100 kg into a synthetic river with a mean discharge of 12 
    start = (500_000, 6_600_000)
    end = (510_000, 6_600_000)
    rivers = gpd.GeoDataFrame({"width": [12]}, geometry=[LineString([start, end])], crs=32636)
-   water = gpd.GeoDataFrame(geometry=[], crs=rivers.crs)
    gauges = gpd.GeoDataFrame({"discharge": [12]}, geometry=[Point(start)], crs=rivers.crs)
    spills = gpd.GeoDataFrame({"mass": [100]}, geometry=[Point(start)], crs=rivers.crs)
 
-   network = get_water_network(rivers, water, runoff=0, gauges=gauges)
+   network = get_water_network(rivers, runoff=0, gauges=gauges)
    result = simulate_spill(network, spills, duration=10)
    print(result.reaches[["arrival_time", "peak"]].tail())
    print(result.balance)
@@ -38,7 +37,7 @@ How it works
 ------------
 
 **Discharge.** Each reach receives runoff from the land grid cells nearest to it, up to 6 km away. Their total area
-times the runoff rate gives the local inflow. A network of hydraulic resistances sends water towards the outlets,
+times the runoff rate gives the local inflow; :doc:`inputs` lists typical rates. A network of hydraulic resistances sends water towards the outlets,
 favouring the direction of OpenStreetMap lines. Optional gauge readings correct the flow in input order.
 
 **River hydraulics.** The model measures width across water polygons where possible, then uses width tags or an

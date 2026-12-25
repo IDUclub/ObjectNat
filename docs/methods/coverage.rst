@@ -28,7 +28,7 @@ Method
    ``weight_value_cutoff``.
 3. Voronoi cells are built around the graph nodes, and the cells of the nodes labelled with one service are
    dissolved into its zone.
-4. The zones are clipped to ``zone`` (for example, a city boundary) or, without it, to the concave hull of the
+4. The zones are clipped to ``mask`` (for example, a city boundary) or, without it, to the concave hull of the
    reachable nodes. ``geometry_type="radius"`` additionally clips them to buffers around the reachable nodes by the
    residual distance, at most ``off_network_distance`` (150 m by default, as for isochrones), and
    ``geometry_type="ways"`` to the buffered streets. For ``time_min`` the residual time is converted to a distance
@@ -41,7 +41,7 @@ shape any geometry, as for isochrones.
 Hills lengthen the travel times when the graph has slopes, see :ref:`Slopes <graph-slopes>`.
 
 Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of
-width ``step``: Voronoi cells (``geometry_type=None``), cells clipped to residual-radius buffers or streets
+width ``step``: Voronoi cells (``geometry_type="voronoi"``, the default), cells clipped to residual-radius buffers or streets
 (``"radius"``, ``"ways"``) or independent buffers (``"separate"``).
 
 :func:`objectnat.get_radius_coverage` reprojects the services to a local UTM zone, builds their Voronoi polygons,
@@ -54,8 +54,8 @@ Outputs
 
 :func:`objectnat.get_graph_coverage` and :func:`objectnat.get_radius_coverage` return one polygon per service,
 indexed like the input services (join service attributes back by index).
-:func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``dist`` (upper bound of the interval,
-in minutes or metres). All results are in the CRS of the input services.
+:func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``time_min`` or ``length_meter``,
+the upper bound of the interval. All results are in the CRS of the input services.
 
 .. autofunction:: objectnat.get_graph_coverage
 

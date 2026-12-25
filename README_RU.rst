@@ -120,8 +120,8 @@ Object-oriented Network Analysis Tools
 источников: прямой путь и отражения с учётом геометрического расхождения, поглощения в воздухе,
 поглощения стенами и ослабления растительностью, а также дифракцию в тень за углами зданий, с энергетическим
 суммированием. Если указать высоты зданий, звук проходит и через крыши во дворы, с рельефом (``terrain``) холмы дают
-звуковую тень, а ``ground_absorption`` добавляет отражение от земли. ``calculate_simplified_noise_frame`` — быстрая
-оценка по маскам видимости и затуханию с расстоянием.
+звуковую тень, а ``ground_absorption`` добавляет отражение от земли. ``get_road_noise`` берёт
+уровни улиц по их классу.
 Подробнее: `вики <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
@@ -185,7 +185,7 @@ Object-oriented Network Analysis Tools
 
     graph = load_example("graph")  # пешком и на общественном транспорте
     schools = load_example("services")
-    isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # минуты
+    isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # минуты
     isochrones.explore()
 
 ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому

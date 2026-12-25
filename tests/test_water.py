@@ -3,12 +3,23 @@
 import geopandas as gpd
 import numpy as np
 import pytest
+from loguru import logger
 from shapely import LineString, Point, box
 
 from objectnat import Raster, get_water_network, simulate_spill
 
 _X, _Y = 500_000, 6_600_000
 _CRS = 32636
+
+
+@pytest.fixture
+def warning_log():
+    messages = []
+    sink = logger.add(lambda message: messages.append(message.record["message"]), level="WARNING")
+    try:
+        yield messages
+    finally:
+        logger.remove(sink)
 
 
 def _point(x, y=0):
@@ -45,7 +56,7 @@ def _balance(result, mass):
 def test_straight_river_travel_time_and_mass():
     network = _straight()
     spill = _frame([_point(0)], mass=[100])
-    fine, coarse = (simulate_spill(network, spill, duration=10, cell_length=length) for length in (100, 500))
+    fine, coarse = (simulate_spill(network, spill, duration=10, river_cell_size=length) for length in (100, 500))
     peaks = []
     for result in (fine, coarse):
         row = result.reaches.iloc[-1]
@@ -142,7 +153,7 @@ def test_lake_connects_inflow_and_outflow():
 def test_sea_is_on_the_right_of_the_coast():
     coast = _frame([_line((0, -4000), (0, 0)), _line((0, 0), (0, 4000))])
     territory = _box(-3000, -3000, 3000, 3000)
-    network = get_water_network(_frame(), _frame(), coastline=coast, territory=territory)
+    network = get_water_network(None, coastline=coast, territory=territory)
     assert network.open_water.sea.tolist() == [True]
     sea = network.open_water.geometry.iloc[0]
     assert sea.covers(_point(2000))
@@ -150,11 +161,11 @@ def test_sea_is_on_the_right_of_the_coast():
     assert sea.area == pytest.approx(territory.area / 2)
 
 
-def test_gauges_correct_sequentially_and_warn_about_distance():
+def test_gauges_correct_sequentially_and_warn_about_distance(warning_log):
     river = _frame([_line((0, 0), (8000, 0))], width=[" 8.5 m "])
     gauges = _gauges((500, 0), (1000, 2100), discharge=[40, 17])
-    with pytest.warns(UserWarning, match="more than 2 km"):
-        network = get_water_network(river, _frame(), gauges=gauges)
+    network = get_water_network(river, _frame(), gauges=gauges)
+    assert any("more than 2 km" in message for message in warning_log)
     assert network.reaches.discharge.iloc[0] == pytest.approx(17)
     assert network.reaches.width.iloc[0] == pytest.approx(8.5)
     assert network.reaches.mapped_width.iloc[0]
@@ -186,7 +197,8 @@ def test_westerly_wind_moves_floating_spill_east_in_closed_lake():
     network = get_water_network(gpd.GeoDataFrame(geometry=[]), lake)
     spills = _frame([_point(50, 50)], mass=[10])
     result = simulate_spill(network, spills, duration=1, wind_speed=5, wind_direction=270, floating=True, frames=(1,))
-    assert result.reaches.empty
+    assert result.reaches.empty and result.reaches.crs == network.crs
+    assert {"reach", "peak", "arrival_time"}.issubset(result.reaches.columns)
     assert result.summary["river_cells"] == 0
     raster = result.at(1)[1][0]
     x = raster.bounds[0] + raster.cell_size * (np.arange(raster.values.shape[1]) + 0.5)
@@ -207,15 +219,15 @@ def test_half_life_and_overlapping_releases_in_closed_lake():
     assert np.isnan(result.open_water[0].arrival_time.values).all()
 
 
-def test_far_spills_are_skipped_in_input_order():
+def test_far_spills_are_skipped_in_input_order(warning_log):
     network = _straight()
     spills = _frame([_point(100, 3000), _point(0)], mass=[13, 7])
-    with pytest.warns(UserWarning, match="Skipped 1 spill"):
-        result = simulate_spill(network, spills, duration=1)
+    result = simulate_spill(network, spills, duration=1)
+    assert any("Skipped 1 spill" in message for message in warning_log)
     _balance(result, 7)
-    with pytest.warns(UserWarning, match="Skipped 1 spill"):
-        with pytest.raises(ValueError, match="No spills"):
-            simulate_spill(network, spills.iloc[:1], duration=1)
+    with pytest.raises(ValueError, match="spills.*max_distance"):
+        simulate_spill(network, spills.iloc[:1], duration=1)
+    assert sum("Skipped 1 spill" in message for message in warning_log) == 2
 
 
 def test_geographic_input_is_reprojected_to_estimated_utm():
@@ -227,8 +239,24 @@ def test_geographic_input_is_reprojected_to_estimated_utm():
     assert network.reaches.length_meter.iloc[0] == pytest.approx(6000, abs=0.01)
 
 
-def test_open_coastline_is_reported():
+def test_open_coastline_is_reported(warning_log):
     rivers = _frame([_line((500, y), (2500, y)) for y in (-2000, 0, 2000)], width=[5, 5, 5])
     coast = _frame([_line((0, -4000), (0, 4000))])
-    with pytest.warns(UserWarning, match="coastline does not reach"):
-        get_water_network(rivers, _frame(), coastline=coast, territory=_box(-3000, -3000, 3000, 3000))
+    get_water_network(rivers, _frame(), coastline=coast, territory=_box(-3000, -3000, 3000, 3000))
+    assert any("coastline does not reach" in message for message in warning_log)
+
+
+def test_river_and_spill_input_normalization():
+    river = _frame([_line((0, 0), (1000, 0)), None], width=[10, 10]).rename_geometry("shape")
+    river.index = ["river", "river"]
+    territory = gpd.GeoSeries([_box(-1000, -1000, 2000, 1000)], crs=_CRS)
+    with pytest.raises(ValueError, match="waterways must have a CRS"):
+        get_water_network(river.set_crs(None, allow_override=True), territory=territory)
+    network = get_water_network(river, territory=territory, max_workers=1)
+    spill = _frame([_point(0)], mass=[1]).rename_geometry("location")
+    with pytest.raises(ValueError, match="spills must have a CRS"):
+        simulate_spill(network, spill.set_crs(None, allow_override=True), duration=1)
+    first = simulate_spill(network, spill, duration=1, max_workers=1)
+    second = simulate_spill(network, spill, duration=1, max_workers=2)
+    assert first.balance == second.balance
+    np.testing.assert_array_equal(first.reaches.peak, second.reaches.peak)

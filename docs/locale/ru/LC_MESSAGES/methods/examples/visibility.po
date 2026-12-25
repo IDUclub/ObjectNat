@@ -50,8 +50,11 @@ msgstr "Наблюдатели могут быть в любой системе 
 msgid "2. Several observers"
 msgstr "2\\. Несколько наблюдателей"
 
-msgid "A `visibility_distance` column sets the radius of every observer (metres). Observers are processed in parallel by the Rust extension; observers inside an obstacle get an empty polygon."
-msgstr "Столбец `visibility_distance` задаёт радиус каждого наблюдателя (метры). Наблюдатели обрабатываются параллельно расширением на Rust; наблюдатели внутри препятствия получают пустой полигон."
+# | msgid "A `visibility_distance` column sets the radius of every observer
+# | (metres). Observers are processed in parallel by the Rust extension;
+# | observers inside an obstacle get an empty polygon."
+msgid "A `view_distance` column sets the radius of every observer (metres). Observers are processed in parallel by the Rust extension; observers inside an obstacle get an empty polygon."
+msgstr "Столбец `view_distance` задаёт радиус каждого наблюдателя (метры). Наблюдатели обрабатываются параллельно расширением на Rust; наблюдатели внутри препятствия получают пустой полигон."
 
 msgid "3. Isovist metrics and isovist fields"
 msgstr "3\\. Метрики изовист и поля изовист"

@@ -20,6 +20,8 @@ def _to_coo(distance_matrix: pd.DataFrame) -> sparse.coo_matrix:
     """Stored entries of a pandas sparse DataFrame with any fill value (``DataFrame.sparse.to_coo`` of pandas 3.1
     and newer accepts only 0)."""
     arrays = [distance_matrix.iloc[:, col].array for col in range(distance_matrix.shape[1])]
+    if not arrays:
+        return sparse.coo_matrix(distance_matrix.shape)
     rows = [array.sp_index.to_int_index().indices for array in arrays]
     cols = np.repeat(np.arange(len(arrays)), [len(row) for row in rows])
     values = np.concatenate([array.sp_values for array in arrays])

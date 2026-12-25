@@ -239,7 +239,7 @@ def test_rasterize_and_grid_points():
         {"step": 1, "base": np.nan},
         {"step": 1, "smooth": -2},
         {"step": 1, "min_length": np.nan},
-        {"step": 1, "mask": shapely.box(0, 0, 1, 1)},
+        {"step": 1, "mask": shapely.Point(0, 0)},
         {"step": 1, "column": "z"},
     ],
 )
@@ -251,8 +251,6 @@ def test_argument_errors(kwargs):
 def test_unsupported_inputs():
     with pytest.raises(ValueError, match="rotated"):
         get_isopolygons(([[1]], (1, 0.1, 0, 0, -1, 1), 3857), levels=[1])
-    with pytest.raises(ValueError, match="projected"):
-        get_slope_aspect(_raster([[1]], crs=4326))
     points = gpd.GeoDataFrame({"z": [1, 2, 3]}, geometry=gpd.points_from_xy([0, 1, 2], [0, 0, 0]), crs=3857)
     with pytest.raises(ValueError, match="column"):
         get_isolines(points, step=1)
@@ -262,3 +260,45 @@ def test_unsupported_inputs():
         get_isopolygons(points, column="z", step=1)
     with pytest.raises(ValueError, match="grid record"):
         get_class_polygons(points, column="z")
+
+
+@pytest.mark.parametrize("use_series", [False, True])
+def test_mask_and_point_layer_normalization(use_series):
+    points = gpd.GeoDataFrame(
+        {"z": [0, 2, 0, 2, 0]},
+        geometry=[shapely.Point(0, 0), shapely.Point(2, 0), shapely.Point(0, 2), shapely.Point(2, 2), None],
+        crs=3857,
+        index=["a", "a", "b", "b", "c"],
+    ).rename_geometry("location")
+    polygon = shapely.box(0, 0, 2, 1)
+    mask = gpd.GeoSeries([polygon], crs=3857) if use_series else polygon
+    line = get_isolines(points, column="z", levels=[1], mask=mask)
+    assert line.length.iloc[0] == pytest.approx(1)
+    empty = get_isolines(points, column="z", levels=[1], mask=shapely.box(10, 10, 11, 11))
+    assert empty.empty and empty.crs == points.crs
+    assert set(empty) == {"level", "geometry"}
+    with pytest.raises(ValueError, match="data .*must have a CRS"):
+        get_isolines(points.set_crs(None, allow_override=True), column="z", levels=[1])
+    with pytest.raises(ValueError, match="data must contain non-empty points"):
+        get_isolines(points.iloc[-1:], column="z", levels=[1])
+
+
+@pytest.mark.parametrize("form", ["raster", "tuple", "polygons", "path"])
+def test_slope_aspect_terrain_forms(form, tmp_path):
+    terrain = Raster(np.ones((7, 7)), (0.001, 0, 30, 0, -0.001, 60), 4326)
+    if form == "tuple":
+        terrain = tuple(terrain)
+    elif form == "polygons":
+        terrain = gpd.GeoDataFrame(
+            {"height": [1]}, geometry=[shapely.box(500000, 6600000, 500020, 6600020)], crs=32636
+        ).rename_geometry("footprint")
+    elif form == "path":
+        pytest.importorskip("rasterio")
+        path = tmp_path / "terrain.tif"
+        terrain.to_geotiff(path)
+        terrain = path
+    slope, aspect = get_slope_aspect(terrain)
+    assert slope.crs.is_projected
+    assert np.isfinite(slope.values).any()
+    assert_allclose(slope.values[np.isfinite(slope.values)], 0, atol=1e-10)
+    assert np.isnan(aspect.values).all()

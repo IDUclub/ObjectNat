@@ -136,8 +136,13 @@ msgstr "6\\. Своя территория"
 msgid "Replace the example data and `area`; the rest of the code stays the same."
 msgstr "Замените данные примера и `area`; остальной код не меняется."
 
-msgid "`buildings`: footprints with `storeys_count` (or a height column) and `demand`, for example the number of school-age children (buildings without them are left out); `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
-msgstr "`buildings`: контуры зданий с колонкой `storeys_count` (или с высотой) и `demand`, например числом детей школьного возраста (здания без них не участвуют); `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
+# | msgid "`buildings`: footprints with `storeys_count` (or a height column)
+# and
+# | `demand`, for example the number of school-age children (buildings without
+# | them are left out); `iduedu.get_osm_features` downloads footprints from
+# | OpenStreetMap;"
+msgid "`buildings`: footprints with the storeys for `get_building_heights` and `demand`, for example the number of school-age children (buildings without them are left out); `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
+msgstr "`buildings`: контуры зданий с этажностью для `get_building_heights` и `demand`, например числом детей школьного возраста (здания без них не участвуют); `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
 
 msgid "`schools`: points or polygons with `capacity`;"
 msgstr "`schools`: точки или полигоны с колонкой `capacity`;"

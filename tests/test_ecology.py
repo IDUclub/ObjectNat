@@ -86,7 +86,7 @@ def housing_scene():
         *(_box(x - 5, 45, x + 5, 55) for x in (55, 175, 295, 415, 445, 465)),
         building=["apartments", "house", "yes", "residential", "office", "yes"],
         floor_space=[205, "315", 415, 525, 0, None],
-        **{"building:levels": ["2", None, "4", "5", "6", None]},
+        **{"building:levels": ["2", None, None, "5", "6", None], "height": [None, None, "12 m", None, None, None]},
     )
     return field, buildings
 
@@ -99,7 +99,8 @@ def homes(housing_scene):
 @pytest.mark.parametrize("epsg", [32636, 4326])
 def test_network_layers(epsg):
     territory = _layer(_box(0, 0, 510, 240)).to_crs(epsg)
-    result = get_ecological_network(territory, _parks(), scale=DISTRICT)
+    greenery = _parks().to_crs(4326 if epsg == 32636 else 32636)
+    result = get_ecological_network(territory, greenery, scale=DISTRICT)
     assert isinstance(result, EcologicalNetwork)
     assert result.scale == DISTRICT
     elements, corridors, background = result.elements, result.corridors, result.background
@@ -606,3 +607,28 @@ def test_giant_forest_is_cut_along_a_road(road, cores):
     assert len(ha) == label.max() == cores
     assert (label[:, 100] == 0).all() == road
     assert (ha <= scale.split_ha).all() == road
+
+
+@pytest.mark.parametrize("use_series", [False, True])
+def test_network_areas_and_normalized_layers(use_series):
+    polygon = _box(0, 0, 510, 240)
+    area = gpd.GeoSeries([polygon], crs=CRS_UTM) if use_series else polygon
+    parks = _parks().rename_geometry("shape")
+    parks.index = ["park", "park"]
+    streets = _layer(_point(10, 10), _line((0, 0), (100, 0)))
+    expected = get_ecological_network(area, parks, served_area=area, scale=DISTRICT, max_workers=1)
+    result = get_ecological_network(area, parks, served_area=area, streets=streets, scale=DISTRICT, max_workers=2)
+    assert result.corridors.equals(expected.corridors)
+    assert result.elements.equals(expected.elements)
+    with pytest.raises(ValueError, match="streets must have a CRS"):
+        get_ecological_network(area, parks, streets=streets.set_crs(None, allow_override=True), scale=DISTRICT)
+
+
+def test_empty_network_tables_have_schema_and_crs():
+    result = get_ecological_network(
+        _box(0, 0, 120, 80), _layer(), buildings=gpd.GeoDataFrame(geometry=[]), scale=DISTRICT, max_workers=1
+    )
+    assert result.elements.empty and result.corridors.empty
+    assert result.elements.crs == result.corridors.crs == CRS_UTM
+    assert {"kind", "area_ha", "level"}.issubset(result.elements.columns)
+    assert {"link", "state", "length_m"}.issubset(result.corridors.columns)

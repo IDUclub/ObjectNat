@@ -1,6 +1,5 @@
 """Simulate transport of a spill through rivers and open water."""
 
-import warnings
 from dataclasses import dataclass, field
 
 import geopandas as gpd
@@ -8,7 +7,9 @@ import numpy as np
 import pandas as pd
 import shapely as sh
 
+from objectnat import config
 from objectnat._rust import water_transport  # pylint: disable=no-name-in-module
+from objectnat.methods.utils.inputs import check_positive, read_layer
 from objectnat.methods.utils.raster import Raster
 
 from ._cells import BasinCells, GridOptions, assemble, locate_spills
@@ -82,21 +83,22 @@ def _basin_result(basin, peak, arrival, crs):
 
 
 def _release_data(network, spills, max_distance):
+    spills = read_layer(spills, "spills", crs=network.crs, kinds=("Point",))
+    spills = spills[spills.geom_type == "Point"]
     if spills.empty:
-        raise ValueError("No spills were provided")
-    spills = spills.to_crs(network.crs)
+        raise ValueError("spills must contain at least one point")
+    if "mass" not in spills:
+        raise ValueError("spills must have a 'mass' column")
     points = spills.geometry.array
-    if not (spills.geometry.geom_type == "Point").all() or spills.geometry.is_empty.any():
-        raise ValueError("Spill geometries must be nonempty points")
     reach, body, distance = locate_spills(network, points)
     keep = distance <= max_distance
     if not keep.all():
-        warnings.warn(f"Skipped {(~keep).sum()} spill(s) farther than max_distance from water", stacklevel=3)
+        config.logger.warning(f"Skipped {(~keep).sum()} spill(s) farther than max_distance from water")
     if not keep.any():
         raise ValueError("No spills are within max_distance of water")
 
     data = spills.loc[keep]
-    mass = pd.to_numeric(data.mass).to_numpy(dtype=float)
+    mass = pd.to_numeric(data.mass, errors="coerce").to_numpy(dtype=float)
     start = pd.to_numeric(data["start"]).fillna(0).to_numpy(dtype=float) if "start" in data else np.zeros(len(data))
     span = (
         pd.to_numeric(data["release_duration"]).fillna(0).to_numpy(dtype=float)
@@ -105,7 +107,7 @@ def _release_data(network, spills, max_distance):
     )
     release = np.column_stack([start * _SECONDS_PER_HOUR, (start + span) * _SECONDS_PER_HOUR, mass * 1000])
     if not np.isfinite(release).all() or (start < 0).any() or (span < 0).any() or (mass < 0).any():
-        raise ValueError("Spill mass, start and release duration must be nonnegative and finite")
+        raise ValueError("spills mass, start and release_duration must be nonnegative and finite")
     return points[keep], reach[keep], body[keep], release
 
 
@@ -120,8 +122,10 @@ def _release_cells(cells, points, reaches, bodies, fractions):
     return np.asarray(indices, dtype=np.int64)
 
 
-def _run_transport(cells, release_cells, release, *, seconds, cell_length, hours, half_life, threshold):
-    dt, steps = cells.time_step(seconds, cell_length)
+def _run_transport(
+    cells, release_cells, release, *, seconds, river_cell_size, hours, half_life, threshold, max_workers
+):
+    dt, steps = cells.time_step(seconds, river_cell_size)
     requested = {hour: min(steps, max(1, round(hour * _SECONDS_PER_HOUR / dt))) for hour in hours if hour}
     frame_steps = sorted(set(requested.values()))
     decay = np.log(2) / (half_life * _SECONDS_PER_HOUR) if half_life is not None else 0.0
@@ -140,6 +144,7 @@ def _run_transport(cells, release_cells, release, *, seconds, cell_length, hours
         [],
         threshold,
         True,
+        n_threads=max_workers,
     )
     by_step = dict(zip(frame_steps, snapshots))
     concentrations = {hour: by_step[step] for hour, step in requested.items()}
@@ -174,12 +179,12 @@ def _result(network, cells, stats, concentrations, balance, summary):
     return SpillResult(river, basins, frames, balance, summary)
 
 
-def _grid_options(network, wind_speed, wind_direction, floating, open_water_cell, mixed_layer):
+def _grid_options(network, wind_speed, wind_direction, floating, cell_size, mixed_layer, max_workers):
     direction = np.radians(wind_direction)
     wind = -wind_speed * np.array([np.sin(direction), np.cos(direction)])
     centroid = gpd.GeoSeries([network.territory.centroid], crs=network.crs).to_crs(4326).iloc[0]
     coriolis = 2 * 7.2921e-5 * np.sin(np.radians(centroid.y))
-    return GridOptions(wind, floating, coriolis, open_water_cell, mixed_layer)
+    return GridOptions(wind, floating, coriolis, cell_size, mixed_layer, max_workers)
 
 
 def simulate_spill(
@@ -193,10 +198,11 @@ def simulate_spill(
     half_life: float | None = None,
     threshold: float = 0.001,
     frames: tuple[float, ...] = (),
-    cell_length: float = 250.0,
-    open_water_cell: float | None = None,
+    river_cell_size: float = 250.0,
+    cell_size: float | None = None,
     mixed_layer: float = 20.0,
     max_distance: float = 500.0,
+    max_workers: int | None = None,
 ) -> SpillResult:
     """Simulate advection, mixing and decay after one or more releases in water.
 
@@ -211,11 +217,12 @@ def simulate_spill(
         half_life: Exponential decay half-life (hours). Omit for conservative transport.
         threshold: Concentration used to measure arrival (mg/L).
         frames: Hours to save, rounded to the nearest simulated time step.
-        cell_length: Target minimum length of full river cells (m).
-        open_water_cell: Override basin cell width (m). By default, use 100, 250 or
+        river_cell_size: Target minimum length of full river cells (m).
+        cell_size: Cell size of the open-water rasters (m). By default, use 100, 250 or
             500 m depending on the basin area.
         mixed_layer: Maximum thickness of the modeled water column (m).
         max_distance: Maximum distance from mapped water for a spill point (m).
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         SpillResult: River cells, basin rasters, optional snapshots and the mass balance.
@@ -223,10 +230,10 @@ def simulate_spill(
     Raises:
         ValueError: If the model parameters are invalid or no spill can be placed on water.
     """
-    positive = [duration, threshold, cell_length, mixed_layer]
-    positive.extend(value for value in (half_life, open_water_cell) if value is not None)
-    if not np.isfinite(positive).all() or min(positive) <= 0:
-        raise ValueError("Duration, threshold, half-life and cell dimensions must be positive and finite")
+    check_positive(duration=duration, threshold=threshold, river_cell_size=river_cell_size, mixed_layer=mixed_layer)
+    for name, value in (("half_life", half_life), ("cell_size", cell_size), ("max_workers", max_workers)):
+        if value is not None:
+            check_positive(**{name: value})
     if not np.isfinite([wind_speed, wind_direction, max_distance]).all() or min(wind_speed, max_distance) < 0:
         raise ValueError("Wind parameters and max_distance must be finite, with nonnegative speed and distance")
     hours = tuple(float(hour) for hour in frames)
@@ -235,22 +242,25 @@ def simulate_spill(
 
     points, reaches, bodies, release = _release_data(network, spills, max_distance)
     seconds = duration * _SECONDS_PER_HOUR
-    options = _grid_options(network, wind_speed, wind_direction, floating, open_water_cell, mixed_layer)
+    options = _grid_options(network, wind_speed, wind_direction, floating, cell_size, mixed_layer, max_workers)
     on_river = reaches >= 0
     fractions = np.zeros(len(points))
     fractions[on_river] = sh.line_locate_point(
         network.reaches.geometry.array[reaches[on_river]], points[on_river], normalized=True
     )
-    cells = assemble(network, reaches, bodies, fractions[on_river], seconds=seconds, step=cell_length, options=options)
+    cells = assemble(
+        network, reaches, bodies, fractions[on_river], seconds=seconds, step=river_cell_size, options=options
+    )
     indices = _release_cells(cells, points, reaches, bodies, fractions)
     transport = _run_transport(
         cells,
         indices,
         release,
         seconds=seconds,
-        cell_length=cell_length,
+        river_cell_size=river_cell_size,
         hours=hours,
         half_life=half_life,
         threshold=threshold,
+        max_workers=max_workers,
     )
     return _result(network, cells, *transport)

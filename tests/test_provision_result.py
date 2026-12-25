@@ -20,6 +20,8 @@ from objectnat import (
     get_provision_buildings,
     get_provision_links,
     get_provision_services,
+    get_service_provision,
+    recalculate_links,
 )
 from objectnat.methods.provision.provision_calculating import _summarize_flow
 from objectnat.methods.provision.provision_result import (
@@ -142,8 +144,10 @@ def test_get_provision_buildings_type_error(result):
 
 def test_get_provision_buildings_duplicate_index(result, buildings_gdf):
     dup = pd.concat([buildings_gdf, buildings_gdf.iloc[[0]]])
-    with pytest.raises(ValueError, match="buildings_gdf.index must be unique"):
-        get_provision_buildings(dup, result)
+    joined = get_provision_buildings(dup.rename_geometry("shape"), result)
+    assert joined.index.equals(dup.index)
+    assert joined["demand"].tolist() == [10, 5, 10]
+    assert joined.geometry.name == "geometry"
 
 
 def test_get_provision_buildings_overwrites_existing_columns(result, buildings_gdf):
@@ -186,6 +190,8 @@ def test_get_provision_links_empty_flow(buildings_gdf, services_gdf):
     result = _make_result([[0, 0], [0, 0]])
     links = get_provision_links(buildings_gdf, services_gdf, result)
     assert links.empty
+    assert list(links.columns) == ["building_index", "service_index", "demand", "distance", "geometry"]
+    assert links.crs == buildings_gdf.crs
 
 
 def test_get_provision_links_reprojects_services(result, buildings_gdf, services_gdf):
@@ -210,23 +216,73 @@ def test_get_provision_links_requires_geodataframe(result, services_gdf):
 # --------------------------------------------------------------------------- #
 # clip_provision
 # --------------------------------------------------------------------------- #
-def test_clip_provision_crs_mismatch(result, buildings_gdf, services_gdf):
-    links = get_provision_links(buildings_gdf, services_gdf, result)
-    zone = gpd.GeoDataFrame(geometry=[Point(0, 0).buffer(5)], crs=4326)
-    with pytest.raises(ValueError):
-        clip_provision(buildings_gdf, services_gdf, links, zone)
-
-
-def test_clip_provision_keeps_intersecting(result, buildings_gdf, services_gdf):
+@pytest.mark.parametrize("mask_type", ["shape", "series", "frame", "legacy"])
+def test_clip_provision_keeps_intersecting(result, buildings_gdf, services_gdf, mask_type):
     build_prov = get_provision_buildings(buildings_gdf, result)
-    services_prov = get_provision_services(services_gdf, result)
-    links = get_provision_links(buildings_gdf, services_gdf, result)
-
-    # Zone tightly around building 1 at (0, 0) only.
-    zone = gpd.GeoDataFrame(geometry=[Point(0, 0).buffer(1)], crs=3857)
-    clipped_buildings, clipped_services, clipped_links = clip_provision(build_prov, services_prov, links, zone)
+    services_prov = get_provision_services(services_gdf, result).to_crs(4326)
+    links = get_provision_links(buildings_gdf, services_gdf, result).to_crs(3395)
+    mask = Point(0, 0).buffer(1)
+    if mask_type in ("series", "frame"):
+        mask = gpd.GeoSeries([mask], crs=buildings_gdf.crs).to_crs(4326)
+        if mask_type == "frame":
+            mask = mask.to_frame("geometry")
+    if mask_type == "legacy":
+        with pytest.warns(FutureWarning, match="selection_zone"):
+            clipped_buildings, clipped_services, clipped_links = clip_provision(
+                build_prov, services_prov, links, selection_zone=mask
+            )
+    else:
+        clipped_buildings, clipped_services, clipped_links = clip_provision(build_prov, services_prov, links, mask)
 
     assert list(clipped_buildings.index) == [1]
     assert (clipped_links["building_index"] == 1).all()
-    # Only services referenced by the surviving links are kept.
     assert set(clipped_services.index) == set(clipped_links["service_index"])
+    assert [clipped_buildings.crs, clipped_services.crs, clipped_links.crs] == [
+        build_prov.crs,
+        services_prov.crs,
+        links.crs,
+    ]
+
+
+def test_provision_legacy_keywords_and_validation(buildings_gdf, services_gdf):
+    buildings = buildings_gdf.rename_geometry("footprint").assign(people=[10, 5])
+    services = services_gdf.rename_geometry("location").assign(seats=[8, 6])
+    options = dict(buildings=buildings, services=services, threshold=10, distance_matrix=MATRIX, max_workers=1)
+    with pytest.warns(FutureWarning) as warnings:
+        legacy = get_service_provision(**options, buildings_demand_column="people", services_capacity_column="seats")
+    assert {str(w.message).split(chr(39))[1] for w in warnings} == {
+        "buildings_demand_column",
+        "services_capacity_column",
+    }
+    result = get_service_provision(**options, demand_column="people", capacity_column="seats")
+    pd.testing.assert_frame_equal(legacy.flow, result.flow)
+    with pytest.warns(FutureWarning, match="buildings_gdf"):
+        assert get_provision_buildings(buildings_gdf=buildings, provision_result=result).geometry.name == "geometry"
+    with pytest.warns(FutureWarning, match="services_gdf"):
+        assert get_provision_services(services_gdf=services, provision_result=result).geometry.name == "geometry"
+    with pytest.warns(FutureWarning, match="buildings_gdf"):
+        links = get_provision_links(buildings_gdf=buildings, services=services, provision_result=result)
+    assert not links.empty
+    with pytest.warns(FutureWarning, match="new_max_dist"):
+        tightened = recalculate_links(result, new_max_dist=5)
+    pd.testing.assert_frame_equal(tightened.flow, recalculate_links(result, threshold=5).flow)
+    with pytest.raises(ValueError, match="services.*CRS"):
+        get_provision_links(buildings, services.set_crs(None, allow_override=True), result)
+    with pytest.raises(ValueError, match="mask.*CRS"):
+        clip_provision(buildings, services, links, gpd.GeoSeries([Point(0, 0).buffer(1)]))
+
+
+@pytest.mark.parametrize("empty_table", ["buildings", "services"])
+def test_provision_has_no_links_with_empty_input(buildings_gdf, services_gdf, empty_table):
+    buildings = buildings_gdf.assign(demand=[10, 5])
+    services = services_gdf.assign(capacity=[8, 6])
+    if empty_table == "buildings":
+        buildings = buildings.iloc[:0]
+    else:
+        services = services.iloc[:0]
+    matrix = MATRIX.loc[buildings.index, services.index]
+    result = get_service_provision(buildings=buildings, services=services, distance_matrix=matrix, threshold=10)
+    assert recalculate_links(result, threshold=5) is result
+    links = get_provision_links(buildings, services, result)
+    assert links.empty and links.crs == buildings.crs
+    assert set(links.columns) == {"building_index", "service_index", "demand", "distance", "geometry"}

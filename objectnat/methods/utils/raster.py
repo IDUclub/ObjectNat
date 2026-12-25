@@ -86,21 +86,107 @@ def grid_attrs(local_crs, cell_size: float, origin: tuple[float, float]) -> dict
 
 class Raster(NamedTuple):
     """
-    Values on a north-up grid of square cells, as returned by :func:`rasterize`.
+    Values on a north-up grid of square cells, as returned by :func:`rasterize` or read from a file with
+    :meth:`Raster.from_file`.
 
     It is the tuple ``(values, transform, crs)`` that ``terrain`` arguments accept, so it can be passed back as
     terrain, written with rasterio, or drawn with matplotlib.
 
     Attributes:
-        values: ``(rows, cols)`` float array; row 0 is the northern edge, ``NaN`` marks cells without a value.
+        values: ``(rows, cols)`` array; row 0 is the northern edge, ``NaN`` marks cells without a value.
         transform: Affine coefficients ``(a, b, c, d, e, f)`` as in rasterio and GDAL: the upper-left corner of
             cell ``(row, col)`` is ``x = c + a * col``, ``y = f + e * row`` (``b = d = 0``, ``e = -a``).
-        crs: Projected CRS of the grid (metres).
+        crs: CRS of the grid, a metric one in results of ObjectNat.
     """
 
     values: np.ndarray
     transform: tuple
     crs: Any
+
+    @classmethod
+    def from_file(cls, path, *, territory=None, band: int = 1) -> "Raster":
+        """
+        Read a GeoTIFF or another raster file, for example terrain heights or land cover. Requires rasterio.
+
+        Args:
+            path: File or address that rasterio can open.
+            territory: Read only the rectangle around it: a GeoDataFrame, a GeoSeries or a shapely geometry in the CRS
+                of the file. Large files, such as tiles of ESA WorldCover, need it.
+            band: Number of the band, from 1.
+
+        Returns:
+            :class:`Raster` in the CRS of the file. Whole numbers without gaps keep their type, otherwise cells without
+            data are ``NaN``.
+
+        Examples:
+            >>> terrain = Raster.from_file("dem.tif", territory=buildings)
+            >>> land_cover = Raster.from_file("ESA_WorldCover_10m_2021_v200_N57E030_Map.tif", territory=boundary)
+        """
+        try:
+            import rasterio  # pylint: disable=import-outside-toplevel
+            from rasterio.windows import Window  # pylint: disable=import-outside-toplevel
+        except ImportError as exc:
+            raise ImportError("Reading a raster file needs rasterio: pip install rasterio") from exc
+        with rasterio.open(path) as src:
+            window = Window(0, 0, src.width, src.height)
+            if territory is not None:
+                from .inputs import read_area  # pylint: disable=import-outside-toplevel
+
+                x0, y0, x1, y1 = read_area(territory, "territory", shapely_crs=src.crs, crs=src.crs).bounds
+                inverse = np.reshape(tuple(~src.transform)[:6], (2, 3))
+                corners = [inverse @ (x, y, 1.0) for x in (x0, x1) for y in (y0, y1)]
+                low = np.maximum(np.floor(np.min(corners, axis=0)).astype(int) - 2, 0)
+                high = np.minimum(np.ceil(np.max(corners, axis=0)).astype(int) + 2, (src.width, src.height))
+                if (high <= low).any():
+                    raise ValueError(f"{path} does not cover the territory")
+                window = Window(*low.tolist(), *(high - low).tolist())
+            values = src.read(band, window=window, masked=True)
+            if np.ma.is_masked(values) or not np.issubdtype(values.dtype, np.integer):
+                values = values.astype(float).filled(np.nan)
+            transform = tuple(float(v) for v in tuple(src.window_transform(window))[:6])
+            return cls(np.asarray(values), transform, src.crs and CRS.from_user_input(src.crs))
+
+    @classmethod
+    def from_polygons(cls, polygons: gpd.GeoDataFrame, column: str = "height", *, cell_size: float = 5.0) -> "Raster":
+        """
+        Cells with the value of the polygon they lie in, the largest where polygons overlap: terrain from height zones.
+
+        Args:
+            polygons: Polygons in any CRS. A CRS other than metric is replaced by the UTM zone.
+            column: Column with the values.
+            cell_size: Cell side in metres.
+        """
+        from .inputs import is_metric  # pylint: disable=import-outside-toplevel
+        from .scene import _rasterize_terrain  # pylint: disable=import-outside-toplevel
+
+        if polygons.crs is None:
+            raise ValueError("polygons must have a CRS")
+        crs = polygons.crs if is_metric(polygons.crs) else polygons.estimate_utm_crs()
+        z, x0, y0, cell, _ = _rasterize_terrain(polygons, column, cell_size, crs, name="polygons")
+        left, top = float(x0 - cell / 2), float(y0 + (len(z) - 0.5) * cell)
+        return cls(z[::-1], (cell, 0.0, left, 0.0, -cell, top), crs)
+
+    def to_crs(self, crs) -> "Raster":
+        """
+        The raster in another metric CRS, interpolated between the cells: for terrain in degrees. Not for land cover or
+        other classes. The new cells are about as large as the old ones.
+        """
+        from .scene import _terrain_grid, sample_terrain  # pylint: disable=import-outside-toplevel
+
+        crs = CRS.from_user_input(crs)
+        grid = _terrain_grid(np.asarray(self.values, dtype=float), self.transform)
+        z, x0, y0, sx, sy = grid
+        rows, cols = z.shape
+        low, high = (x0 - sx / 2, y0 - sy / 2), (x0 + (cols - 0.5) * sx, y0 + (rows - 0.5) * sy)
+        outline = shapely.segmentize(shapely.box(*low, *high), max(high[0] - low[0], high[1] - low[1]) / 32)
+        outline = gpd.GeoSeries([outline], crs=self.crs).to_crs(crs)
+        minx, miny, maxx, maxy = outline.total_bounds
+        cell = float(np.sqrt(outline.area.iloc[0] / (rows * cols)))
+        nx, ny = max(int(np.ceil((maxx - minx) / cell)), 2), max(int(np.ceil((maxy - miny) / cell)), 2)
+        gx, gy = np.meshgrid(minx + (np.arange(nx) + 0.5) * cell, maxy - (np.arange(ny) + 0.5) * cell)
+        x, y = Transformer.from_crs(crs, self.crs, always_xy=True).transform(gx.ravel(), gy.ravel())
+        values = sample_terrain(grid, np.column_stack([x, y])).reshape(ny, nx)
+        return Raster(values, (cell, 0.0, float(minx), 0.0, -cell, float(maxy)), crs)
 
     @property
     def cell_size(self) -> float:

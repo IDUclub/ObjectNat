@@ -1,5 +1,6 @@
 """Prepare open water polygons and calculate basin currents."""
 
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -47,7 +48,7 @@ def sea_from_coast(coast, domain, reach=15000.0):
     return faces[votes > 0]
 
 
-def dissolve_water(polygons):
+def dissolve_water(polygons, *, max_workers=None):
     """Dissolve touching water polygons smaller than 50 km²."""
     large = sh.area(polygons) > 5e7
     rest = polygons[~large]
@@ -59,7 +60,7 @@ def dissolve_water(polygons):
     order = order[np.argsort(labels[order], kind="stable")]
     split = np.flatnonzero(np.diff(labels[order])) + 1
     groups = np.split(rest[order], split) if len(order) else []
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(max_workers=max_workers or os.cpu_count() or 1) as pool:
         joined = list(pool.map(sh.union_all, groups))
     parts = sh.get_parts(np.r_[polygons[large], rest[alone], np.asarray(joined, dtype=object)])
     return parts[sh.get_type_id(parts) == 3]
@@ -130,7 +131,7 @@ def _wet_grid(polygon, step):
     return x0, y0, x, y, labels == np.bincount(labels[wet]).argmax()
 
 
-def basin_grid(polygon, taps, *, sea, mean_depth, domain, wind, coriolis, open_step, mixed_layer):
+def basin_grid(polygon, taps, *, sea, mean_depth, domain, wind, coriolis, open_step, mixed_layer, max_workers=None):
     """Build a grid and solve for its depth-averaged currents."""
     area = polygon.area
     step = open_step if open_step is not None else (500.0 if area > 5e8 else (250.0 if area > 5e7 else 100.0))
@@ -154,5 +155,7 @@ def basin_grid(polygon, taps, *, sea, mean_depth, domain, wind, coriolis, open_s
     speed = np.hypot(*wind)
     drag = (0.8 + 0.065 * speed) * 1e-3
     stress = tuple(1.25 / 1000 * drag * speed * wind)
-    qx, qy, _, _ = water_currents(depth, inflow, level, step, stress, coriolis, 2.5e-3, 0.05, 120.0, 1e-3)
+    qx, qy, _, _ = water_currents(
+        depth, inflow, level, step, stress, coriolis, 2.5e-3, 0.05, 120.0, 1e-3, n_threads=max_workers
+    )
     return BasinGrid(step, x0, y0, wet, depth, qx, qy, level, nearest)

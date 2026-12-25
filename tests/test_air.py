@@ -4,6 +4,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+import shapely
+from loguru import logger
 from shapely import LineString, Point, box
 
 from objectnat import get_road_emissions, simulate_air_pollution
@@ -12,6 +14,16 @@ from objectnat.methods.air._weather import check_weather, city_turbulence
 
 _X, _Y = 500_000, 6_600_000
 _CRS = 32636
+
+
+@pytest.fixture
+def warning_log():
+    messages = []
+    sink = logger.add(lambda message: messages.append(message.record["message"]), level="WARNING")
+    try:
+        yield messages
+    finally:
+        logger.remove(sink)
 
 
 def _weather(hours=48, **columns):
@@ -127,16 +139,26 @@ def test_high_chimney_is_cleaner_nearby():
     assert high < low / 50
 
 
-def test_street_between_buildings_keeps_the_exhaust():
+@pytest.mark.parametrize(
+    "heights, fallback, expected",
+    [
+        ({"height": ["20 m", "20,0"]}, {}, 20),
+        ({"building:levels": ["6;8", "6,0"]}, {}, 18),
+        ({}, {}, 9),
+        ({}, {"default_height": 12.0}, 12),
+    ],
+)
+def test_street_between_buildings_keeps_the_exhaust(heights, fallback, expected):
     road = _line((-400, 0), (400, 0), emission=20.0)
     walls = [box(_X - 150, _Y + s - 6, _X + 150, _Y + s + 6) for s in (-18, 18)]
-    buildings = gpd.GeoDataFrame({"height": [20.0, 20.0]}, geometry=walls, crs=_CRS)
+    buildings = gpd.GeoDataFrame(heights, geometry=walls, crs=_CRS).rename_geometry("shape")
     kwargs = {"territory": _area(-300, -100, 300, 100), "radius": 3000, "cell_size": 4}
-    free = simulate_air_pollution(road, _weather(), **kwargs)
-    street = simulate_air_pollution(road, _weather(), buildings=buildings, **kwargs)
+    kwargs.update(fallback)
+    free = simulate_air_pollution(road, _weather(), max_workers=1, **kwargs)
+    street = simulate_air_pollution(road, _weather(), buildings=buildings, max_workers=2, **kwargs)
     added = street.concentration.values - free.concentration.values
     middle = street.streets.iloc[len(street.streets) // 2]
-    assert middle.width == pytest.approx(24) and middle.height == pytest.approx(20)
+    assert middle.width == pytest.approx(24) and middle.height == pytest.approx(expected)
     assert _at(street.concentration, 0, 2) - _at(free.concentration, 0, 2) == pytest.approx(middle.added, rel=0.05)
     assert added.min() == 0
     assert _at(street.concentration, 0, 60) == pytest.approx(_at(free.concentration, 0, 60))
@@ -162,9 +184,9 @@ def test_no2_is_limited_by_ozone_and_time():
         result.to_no2(hourly[:5])
 
 
-def test_errors_and_missing_emissions():
+def test_errors_and_missing_emissions(warning_log):
     road = _line((0, 0), (100, 0), emission=1.0)
-    with pytest.raises(ValueError, match="no columns"):
+    with pytest.raises(ValueError, match=r"weather is missing radiation.*wind_speed.*radiation.*mixing_height"):
         simulate_air_pollution(road, _weather().drop(columns="radiation"))
     with pytest.raises(ValueError, match="missing values"):
         simulate_air_pollution(road, _weather(temperature=np.nan))
@@ -172,6 +194,21 @@ def test_errors_and_missing_emissions():
         simulate_air_pollution(road, _weather(), hourly_profile=[1, 2])
     with pytest.raises(ValueError, match="no column"):
         simulate_air_pollution(road, _weather(), emission_column="nox")
-    with pytest.warns(UserWarning, match="without an emission"):
-        empty = simulate_air_pollution(road.assign(emission=np.nan), _weather(), background=3, radius=500)
+    empty = simulate_air_pollution(road.assign(emission=np.nan), _weather(), background=3, radius=500)
+    assert any("without an emission" in message for message in warning_log)
+    assert empty.streets.empty and empty.streets.crs == empty.concentration.crs
     assert (empty.concentration.values == 3).all() and np.isnan(empty.age.values).all()
+
+
+@pytest.mark.parametrize("use_series", [False, True])
+def test_polygon_territory_and_worker_count(use_series):
+    source = _line((0, 0), (100, 0), emission=10.0).rename_geometry("shape")
+    polygon = shapely.Polygon([(_X, _Y), (_X + 100, _Y), (_X, _Y + 100)])
+    territory = gpd.GeoSeries([polygon], crs=source.crs) if use_series else polygon
+    first = simulate_air_pollution(source, _weather(), territory=territory, radius=500, max_workers=1)
+    second = simulate_air_pollution(source, _weather(), territory=territory, radius=500, max_workers=2)
+    assert first.concentration.values.shape == (10, 10)
+    assert np.isfinite(first.concentration.values[0, -1])
+    np.testing.assert_array_equal(first.concentration.values, second.concentration.values)
+    with pytest.raises(ValueError, match="sources must have a CRS"):
+        simulate_air_pollution(source.set_crs(None, allow_override=True), _weather())

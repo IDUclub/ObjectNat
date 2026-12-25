@@ -1,6 +1,5 @@
 """Mean air pollution on a grid from roads, chimneys and areas."""
 
-import warnings
 from dataclasses import dataclass, field
 
 import geopandas as gpd
@@ -9,11 +8,13 @@ import pandas as pd
 import shapely
 from scipy.ndimage import map_coordinates
 from scipy.signal import oaconvolve
+from shapely.geometry.base import BaseGeometry
 
 from objectnat import config
 from objectnat._rust import air_kernel, air_streets  # pylint: disable=no-name-in-module
+from objectnat.methods.utils.buildings import DEFAULT_HEIGHT, building_heights
+from objectnat.methods.utils.inputs import check_positive, read_area, read_layer
 from objectnat.methods.utils.raster import Raster
-from objectnat.methods.utils.scene import _building_heights
 from objectnat.methods.visibility._native import geometries_to_segments
 
 from ._chemistry import nitrogen_dioxide
@@ -68,7 +69,8 @@ class AirPollution:
         taken as NO2 only.
 
         Args:
-            ozone: Ozone outside the city, µg/m³: a mean or, better, an hourly series with the index of the weather.
+            ozone: Ozone outside the city in µg/m³, as a mean or an hourly series with the index of the weather.
+                A yearly mean of 40–60 µg/m³ is typical of middle latitudes, as an order of magnitude.
             primary_no2: Share of NO2 in the exhaust.
 
         Returns:
@@ -126,19 +128,17 @@ def simulate_air_pollution(
     weather: pd.DataFrame,
     *,
     buildings: gpd.GeoDataFrame | None = None,
-    territory: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     emission_column: str = "emission",
     release_height_column: str | None = None,
     background: float = 0.0,
     cell_size: float = 10.0,
     radius: float = 15_000.0,
     hourly_profile=None,
-    height_column: str | None = "height",
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    default_height: float | None = DEFAULT_HEIGHT,
     roughness: float = 1.0,
     receiver_height: float = 2.0,
+    max_workers: int | None = None,
 ) -> AirPollution:
     """
     Mean concentration of an emitted substance near the ground, for example nitrogen oxides from traffic in a year.
@@ -156,20 +156,23 @@ def simulate_air_pollution(
             ``temperature`` (°C), ``radiation`` (solar, W/m²), ``cloud_cover`` (%) and ``mixing_height`` (m). Weather
             reanalyses such as ERA5 have all of them.
         buildings: Building polygons. With them the pollution trapped in streets is added.
-        territory: Where to calculate. Default: the bounding box of the sources. Include the sources
-            around the territory too, up to ``radius``.
+        territory: GeoDataFrame, GeoSeries or geometry in the CRS of sources. The grid covers the bounding box
+            of the territory, including cells outside its polygon. Defaults to the bounds of the sources. Include
+            sources around the territory up to ``radius``.
         emission_column: Column with the emission: kg per km of line a day for lines, kg a day for points and polygons.
         release_height_column: Column with the height of points and polygons at which the pollution is released, m, with
             the rise of the hot plume. Without it, and for lines, it is mixed up to 5 m.
-        background: Concentration outside the city, µg/m³, added everywhere.
+        background: Concentration outside the city in µg/m³, added everywhere. For NO2 outside a large city,
+            5–15 µg/m³ is a typical order of magnitude.
         cell_size: Cell of the result, m. Use 5-10 m for streets, 20-50 m for a whole city.
         radius: Sources farther than this from a place do not count, m.
         hourly_profile: 24 numbers, the relative emission of lines by hour of local solar time, or ``"constant"``.
             Default: typical city traffic. Points and polygons always emit evenly.
-        height_column, storeys_column, storey_height, default_height: Heights of buildings, as in
-            :func:`simulate_noise_grid`. Without any heights 12 m is taken.
+        default_height: Height in metres where neither ``height`` nor ``building:levels`` is known.
+            Defaults to 9 m. Set to ``None`` to leave those buildings out.
         roughness: Roughness of the city, m: about 0.5 for low housing, 1 for a city, 2 for high-rise districts.
         receiver_height: Height above the ground, m.
+        max_workers: Number of threads. ``None`` uses all cores.
 
     Returns:
         :class:`AirPollution`. Its rasters are in a local metric CRS.
@@ -185,21 +188,32 @@ def simulate_air_pollution(
         >>> no2, no = pollution.to_no2(ozone=52)
         >>> no2.plot(cmap="YlOrRd")
     """
-    for name, value in {"cell_size": cell_size, "radius": radius, "roughness": roughness}.items():
-        if not value > 0:
-            raise ValueError(f"{name} must be > 0")
+    check_positive(cell_size=cell_size, radius=radius, roughness=roughness)
+    if max_workers is not None:
+        check_positive(max_workers=max_workers)
+    if default_height is not None:
+        check_positive(default_height=default_height)
     if background < 0 or receiver_height < 0:
         raise ValueError("background and receiver_height must not be negative")
     if radius < 3 * cell_size:
         raise ValueError("radius must be at least three cells")
-    if sources.crs is None:
-        raise ValueError("sources must have a CRS")
+    sources = read_layer(sources, "sources")
+    if isinstance(buildings, (gpd.GeoDataFrame, gpd.GeoSeries)) and buildings.empty:
+        buildings = None
+    if buildings is not None:
+        buildings = read_layer(buildings, "buildings", kinds=("Polygon",))
     if emission_column not in sources.columns:
         raise ValueError(f"sources have no column {emission_column!r}")
     if release_height_column is not None and release_height_column not in sources.columns:
         raise ValueError(f"sources have no column {release_height_column!r}")
     hours = check_weather(weather)
-    area = sources if territory is None else territory
+    area = sources.geometry
+    if territory is not None:
+        shape = read_area(territory, "territory", shapely_crs=sources.crs)
+        if shape.is_empty or shape.geom_type not in ("Polygon", "MultiPolygon"):
+            raise ValueError("territory must contain a non-empty polygon")
+        area_crs = territory.crs if isinstance(territory, (gpd.GeoDataFrame, gpd.GeoSeries)) else sources.crs
+        area = gpd.GeoSeries([shape], crs=area_crs)
     if area.empty:
         raise ValueError("there is no territory: sources are empty")
     crs = area.estimate_utm_crs()
@@ -213,19 +227,19 @@ def simulate_air_pollution(
     longitude = shapely.box(*area.to_crs(4326).total_bounds).centroid.x
     traffic = _hourly_rate(hourly_profile, hours.index, longitude)
     common = {"receiver": max(receiver_height, 1.05 * roughness), "roughness": roughness}
-    common |= {"nearest": cell_size / 20, "radius": float(radius)}
+    common |= {"nearest": cell_size / 20, "radius": float(radius), "max_workers": max_workers}
 
     lines, others = _split_sources(sources.to_crs(crs), emission_column, release_height_column, grid)
     parts = []
     dilution = np.ones(len(hours))
     if len(lines.rate) or not others:
         plume = mean_plume(turbulence, direction, traffic, source=(0.0, ROAD_LAYER), **common)
-        parts.append(_spread(lines.points, lines.rate, plume, grid, radius))
+        parts.append(_spread(lines.points, lines.rate, plume, grid, radius, max_workers))
         dilution = plume.dilution * traffic
     for release, points, rate in others:
         source = (0.0, ROAD_LAYER) if release <= ROAD_LAYER else (release * 0.9, release * 1.1)
         plume = mean_plume(turbulence, direction, np.ones(len(hours)), source=source, **common)
-        parts.append(_spread(points, rate, plume, grid, radius))
+        parts.append(_spread(points, rate, plume, grid, radius, max_workers))
         if len(lines.rate) == 0:
             dilution = plume.dilution
     local, aged = (np.maximum(sum(p[k] for p in parts), 0) * MICROGRAMS for k in (0, 1))
@@ -233,11 +247,15 @@ def simulate_air_pollution(
     streets = gpd.GeoDataFrame({"width": [], "height": [], "added": []}, geometry=[], crs=crs, dtype=float)
     if buildings is not None and len(buildings) and len(lines.rate):
         blocks = buildings.to_crs(crs)
-        if height_column not in blocks.columns and storeys_column is None and default_height is None:
-            default_height = 12.0
-        heights = _building_heights(blocks, height_column, storeys_column, storey_height, default_height)
+        heights = building_heights(blocks, default_height)
         streets, added, seconds = _street_pollution(
-            lines, blocks.geometry.to_numpy(), heights, grid, float((traffic / turbulence.friction).mean()), crs
+            lines,
+            blocks.geometry.to_numpy(),
+            heights,
+            grid,
+            float((traffic / turbulence.friction).mean()),
+            crs,
+            max_workers,
         )
         local = local + added
         aged = aged + added * seconds / float(turbulence.friction.mean())
@@ -245,7 +263,11 @@ def simulate_air_pollution(
     transform = (grid.cell, 0.0, grid.left, 0.0, -grid.cell, grid.top)
     kept = hours[["temperature", "radiation"]].assign(dilution=dilution / dilution.mean())
     return AirPollution(
-        Raster(local + background, transform, crs), Raster(age, transform, crs), streets, float(background), kept
+        Raster(local + background, transform, crs),
+        Raster(age, transform, crs),
+        streets,
+        float(background),
+        kept,
     )
 
 
@@ -276,11 +298,11 @@ def _split_sources(sources, emission_column, height_column, grid):
     """Pieces of lines, and points of the other sources grouped by release height, with emission in g/s."""
     emission = pd.to_numeric(sources[emission_column], errors="coerce").to_numpy(float)
     if (emission < 0).any():
-        raise ValueError("emissions must not be negative")
+        raise ValueError(f"sources column {emission_column!r} must not contain negative emissions")
     if np.isnan(emission).any():
-        warnings.warn("Sources without an emission are skipped", stacklevel=3)
+        logger.warning("Sources without an emission are skipped")
     geometry = sources.geometry.to_numpy()
-    used = (np.nan_to_num(emission) > 0) & ~shapely.is_missing(geometry) & ~shapely.is_empty(geometry)
+    used = np.nan_to_num(emission) > 0
     geometry, emission = geometry[used], emission[used] * PER_SECOND
     release = np.zeros(len(geometry))
     if height_column is not None:
@@ -333,7 +355,7 @@ def _inside_points(shape, cell) -> np.ndarray:
     return np.column_stack([x[inside], y[inside]])
 
 
-def _spread(points, rate, plume, grid: _Grid, radius: float) -> tuple[np.ndarray, np.ndarray]:
+def _spread(points, rate, plume, grid: _Grid, radius: float, max_workers) -> tuple[np.ndarray, np.ndarray]:
     """
     Concentration and concentration times age, g/m³ and g s/m³. What is close to a source is calculated on the grid
     itself, the smooth rest on a grid of larger cells.
@@ -344,7 +366,7 @@ def _spread(points, rate, plume, grid: _Grid, radius: float) -> tuple[np.ndarray
         cells = int(np.ceil(radius / grid.cell))
         emission = grid.padded(cells).deposit(points, rate)
         return tuple(
-            _convolve(emission, air_kernel(table, distance, cells, grid.cell))
+            _convolve(emission, air_kernel(table, distance, cells, grid.cell, n_threads=max_workers))
             for table in (plume.concentration, plume.age)
         )
     coarse_cell = factor * grid.cell
@@ -361,8 +383,12 @@ def _spread(points, rate, plume, grid: _Grid, radius: float) -> tuple[np.ndarray
     place = np.meshgrid(row, column, indexing="ij")
     result = []
     for table in (plume.concentration, plume.age):
-        close = _convolve(near, air_kernel(table, distance, near_cells, grid.cell, (inner, outer, False)))
-        rest = _convolve(far, air_kernel(table, distance, far_cells, coarse_cell, (inner, outer, True)))
+        close = _convolve(
+            near, air_kernel(table, distance, near_cells, grid.cell, (inner, outer, False), n_threads=max_workers)
+        )
+        rest = _convolve(
+            far, air_kernel(table, distance, far_cells, coarse_cell, (inner, outer, True), n_threads=max_workers)
+        )
         result.append(close + map_coordinates(rest, place, order=1, mode="nearest"))
     return tuple(result)
 
@@ -373,7 +399,7 @@ def _convolve(emission: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     return oaconvolve(emission, kernel, mode="valid")
 
 
-def _street_pollution(lines: _Lines, buildings, heights, grid: _Grid, slowness: float, crs):
+def _street_pollution(lines: _Lines, buildings, heights, grid: _Grid, slowness: float, crs, max_workers):
     """
     Extra concentration in streets. The emission of a street leaves through its roof level and with the wind along it to
     the next crossing. Returns the street pieces, the extra concentration of cells and its age times friction velocity.
@@ -385,7 +411,15 @@ def _street_pollution(lines: _Lines, buildings, heights, grid: _Grid, slowness: 
     points, along = lines.points[close], lines.along[close]
     empty = np.zeros(grid.shape)
     walls, _, owner = geometries_to_segments(buildings[known], return_owner=True)
-    found = air_streets(points, along, lines.rate[close].tolist(), walls, heights[known][owner].tolist(), STREET_REACH)
+    found = air_streets(
+        points,
+        along,
+        lines.rate[close].tolist(),
+        walls,
+        heights[known][owner].tolist(),
+        STREET_REACH,
+        n_threads=max_workers,
+    )
     left, right, tall_left, tall_right, built, emission = found.T
     low = np.minimum(tall_left, tall_right)
     street = (low * built > MIN_STREET_HEIGHT) & (left + right > 2)

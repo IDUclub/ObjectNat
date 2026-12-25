@@ -10,27 +10,26 @@ from objectnat._rust import (  # pylint: disable=no-name-in-module
     viewshed_cells,
     viewshed_count_grid,
 )
+from objectnat.methods.utils.buildings import DEFAULT_HEIGHT
+from objectnat.methods.utils.inputs import check_positive, legacy_arguments, read_layer
 from objectnat.methods.utils.raster import label_zones
 from objectnat.methods.utils.scene import Scene, TerrainInput, kernel_scene, prepare_scene
 from objectnat.methods.visibility.catchment import cell_points, empty_cells
+from objectnat.methods.visibility.visibility_analysis import observer_values, read_observers
 
 logger = config.logger
 
 MAX_GRID_CELLS = 30_000_000  # per target grid: ~250 MB of heights and footprint ids
 
 
+@legacy_arguments(renamed={"point_from": "observers"}, buildings="buildings", terrain=True)
 def get_viewshed(
-    point_from: gpd.GeoDataFrame,
+    observers: gpd.GeoDataFrame,
     buildings: gpd.GeoDataFrame | None,
     view_distance: float | None = None,
     *,
-    height_column: str | None = "height",
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    default_height: float | None = DEFAULT_HEIGHT,
     terrain: TerrainInput | None = None,
-    terrain_height_column: str = "height",
-    terrain_cell: float = 5.0,
     observer_height: float = 1.6,
     target_height: float = 0.0,
     cell_size: float = 2.0,
@@ -50,17 +49,17 @@ def get_viewshed(
     terrain; observers standing inside a building footprint are placed on its roof.
 
     Args:
-        point_from (gpd.GeoDataFrame):
-            Observer points in any CRS. Optional columns ``visibility_distance`` and ``observer_height``
+        observers (gpd.GeoDataFrame):
+            Observer points in any CRS. Optional columns ``view_distance`` and ``observer_height``
             override ``view_distance`` and ``observer_height`` per point; other attributes are kept.
         buildings (gpd.GeoDataFrame | None):
-            Building footprints with heights (see ``height_column``, ``storeys_column``); ``None`` for terrain
-            only.
+            Building footprints with heights; ``None`` or empty for open ground.
         view_distance (float | None, optional):
-            View distance in metres, unless ``point_from`` has ``visibility_distance``.
-        height_column, storeys_column, storey_height, default_height:
-            Building heights, as in :func:`get_insolation`.
-        terrain, terrain_height_column, terrain_cell:
+            Fallback view distance in metres for observers without a value in the ``view_distance`` column.
+        default_height (float | None, optional):
+            Height for buildings without height or levels, in metres. Defaults to 9. None skips them.
+            Heights are read as in :func:`get_insolation`.
+        terrain (TerrainInput | None, optional):
             Ground heights, as in :func:`get_insolation`; without terrain the ground is flat.
         observer_height (float, optional):
             Eye height above the terrain (or the roof) in metres. Defaults to 1.6.
@@ -77,28 +76,30 @@ def get_viewshed(
 
     Returns:
         gpd.GeoDataFrame:
-            Same index and attributes as ``point_from`` with the geometry replaced by the visible area (cells
-            merged into polygons, an empty polygon when nothing is visible) in the CRS of ``point_from``, plus
+            Same index and attributes as ``observers`` with the geometry replaced by the visible area (cells
+            merged into polygons, an empty polygon when nothing is visible) in the CRS of ``observers``, plus
             ``visible_area`` (m²) and ``visible_share`` (the share of the target cells within the view distance
             that are visible).
 
     Raises:
-        ValueError: If ``point_from`` is empty or has no CRS, or no view distance is given.
+        ValueError: If ``observers`` has no CRS, or no view distance is given.
     """
-    scene, observers, radius, eye_offset = _setup(
-        point_from, buildings, view_distance, observer_height,
-        height_column, storeys_column, storey_height, default_height,
-        terrain, terrain_height_column, terrain_cell,
-    )  # fmt: skip
-    oxy = shapely.get_coordinates(observers.geometry.values)
+    check_positive(cell_size=cell_size)
+    points = read_observers(observers)
+    if points.empty:
+        return points.assign(visible_area=np.empty(0), visible_share=np.empty(0))
+    scene, points, radius, eye_offset = _setup(
+        points, buildings, view_distance, observer_height, default_height, terrain
+    )
+    oxy = shapely.get_coordinates(points.geometry.values)
     eye_z = scene.ground_at(oxy) + eye_offset
     if len(scene.blds):
         on_obs, on_bld = shapely.STRtree(scene.blds.geometry.values).query(shapely.points(oxy), predicate="within")
         eye_z[on_obs] = scene.base[on_bld] + scene.building_height[on_bld] + eye_offset[on_obs]
 
-    geoms = np.empty(len(observers), dtype=object)
-    geoms[:] = [shapely.Polygon()] * len(observers)
-    share = np.zeros(len(observers))
+    geoms = np.empty(len(points), dtype=object)
+    geoms[:] = [shapely.Polygon()] * len(points)
+    share = np.zeros(len(points))
     for group in _spatial_groups(oxy, radius, cell_size):
         grid, target_z, shift, kernel = _target_grid(
             scene, oxy[group], radius[group], cell_size, target_height, include_roofs
@@ -122,26 +123,19 @@ def get_viewshed(
             if len(cells):
                 geoms[observer] = _cells_polygon(cells, nx, x0, y0, cell)
 
-    result = observers.copy()
-    result["geometry"] = geoms
-    result = result.set_geometry("geometry")
-    result["visible_area"] = shapely.area(geoms)
-    result["visible_share"] = share
-    return result.to_crs(point_from.crs)
+    result = points.copy()
+    result[points.geometry.name] = geoms
+    return result.assign(visible_area=shapely.area(geoms), visible_share=share).to_crs(observers.crs)
 
 
+@legacy_arguments(buildings="buildings", terrain=True)
 def get_viewshed_catchment(
     observers: gpd.GeoDataFrame,
     buildings: gpd.GeoDataFrame | None,
-    *,
     view_distance: float | None = None,
-    height_column: str | None = "height",
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    *,
+    default_height: float | None = DEFAULT_HEIGHT,
     terrain: TerrainInput | None = None,
-    terrain_height_column: str = "height",
-    terrain_cell: float = 5.0,
     observer_height: float = 1.6,
     target_height: float = 0.0,
     cell_size: float = 5.0,
@@ -162,15 +156,16 @@ def get_viewshed_catchment(
     Args:
         observers (gpd.GeoDataFrame):
             Observer points with a CRS, e.g. from :func:`get_observer_points`. Optional columns
-            ``visibility_distance`` and ``observer_height`` override ``view_distance`` and
+            ``view_distance`` and ``observer_height`` override ``view_distance`` and
             ``observer_height`` per point.
         buildings (gpd.GeoDataFrame | None):
-            Building footprints with heights; ``None`` for terrain only.
+            Building footprints with heights; ``None`` or empty for open ground.
         view_distance (float | None, optional):
-            View distance in metres, unless ``observers`` has ``visibility_distance``.
-        height_column, storeys_column, storey_height, default_height:
-            Building heights, as in :func:`get_insolation`.
-        terrain, terrain_height_column, terrain_cell:
+            Fallback view distance in metres for observers without a value in the ``view_distance`` column.
+        default_height (float | None, optional):
+            Height for buildings without height or levels, in metres. Defaults to 9. None skips them.
+            Heights are read as in :func:`get_insolation`.
+        terrain (TerrainInput | None, optional):
             Ground heights, as in :func:`get_insolation`.
         observer_height (float, optional):
             Eye height above the terrain in metres. Defaults to 1.6.
@@ -192,26 +187,28 @@ def get_viewshed_catchment(
             them into a :class:`Raster`.
 
     Raises:
-        ValueError: On empty observers, a missing view distance, bad weights or a grid larger than 30 million
+        ValueError: On a missing view distance, bad weights or a grid larger than 30 million
             cells.
     """
+    check_positive(cell_size=cell_size)
+    points = read_observers(observers)
+    if points.empty:
+        return empty_cells("count" if weight_column is None else "weight", points.crs)
     scene, points, radius, eye_offset = _setup(
-        observers, buildings, view_distance, observer_height,
-        height_column, storeys_column, storey_height, default_height,
-        terrain, terrain_height_column, terrain_cell,
-    )  # fmt: skip
+        points, buildings, view_distance, observer_height, default_height, terrain
+    )
     weights = None
     if weight_column is not None:
         if weight_column not in points.columns:
             raise ValueError(f"weight_column {weight_column!r} is not a column of observers")
-        weights = points[weight_column].to_numpy(dtype=float)
+        weights = points[weight_column].to_numpy(dtype=float, na_value=np.nan)
         if (weights < 0).any():
             raise ValueError(f"weight_column {weight_column!r} must not hold negative values")
         weights = np.nan_to_num(weights, nan=0.0)
     value_name = "count" if weights is None else "weight"
 
     oxy = shapely.get_coordinates(points.geometry.values)
-    usable = np.isfinite(radius) & (radius > 0)
+    usable = np.ones(len(points), dtype=bool)
     if len(scene.blds):
         inside, _ = shapely.STRtree(scene.blds.geometry.values).query(shapely.points(oxy), predicate="within")
         if len(inside):
@@ -243,37 +240,20 @@ def get_viewshed_catchment(
     return cell_points(counts, sums, (float(x0), float(y0), float(cell)), scene.local_crs, observers.crs)
 
 
-def _setup(
-    points, buildings, view_distance, observer_height,
-    height_column, storeys_column, storey_height, default_height,
-    terrain, terrain_height_column, terrain_cell,
-):  # fmt: skip
+def _setup(points, buildings, view_distance, observer_height, default_height, terrain):
     """Scene, observers in its CRS, their radii and eye heights above the ground."""
-    if not isinstance(points, gpd.GeoDataFrame) or points.crs is None or points.empty:
-        raise ValueError("observers must be a non-empty GeoDataFrame with a CRS")
-    if buildings is None:
-        buildings = gpd.GeoDataFrame({"height": []}, geometry=[], crs=points.crs)
-        height_column, storeys_column = "height", None
-    scene = prepare_scene(
-        buildings, points, terrain, terrain_height_column, terrain_cell,
-        height_column, storeys_column, storey_height, default_height,
-    )  # fmt: skip
-    local = points.to_crs(scene.local_crs)
-    local = local[local.geom_type == "Point"]
-    if local.empty:
-        raise ValueError("observers must contain point geometries")
-    if "visibility_distance" in local.columns:
-        radius = local["visibility_distance"].to_numpy(dtype=float)
-    elif view_distance is not None:
-        radius = np.full(len(local), float(view_distance))
+    if buildings is None or (isinstance(buildings, (gpd.GeoDataFrame, gpd.GeoSeries)) and buildings.empty):
+        buildings = gpd.GeoDataFrame(geometry=[], crs=points.crs)
     else:
-        raise ValueError("Provide view_distance or a 'visibility_distance' column in the observers")
-    eye = (
-        local["observer_height"].to_numpy(dtype=float)
-        if "observer_height" in local.columns
-        else np.full(len(local), float(observer_height))
-    )
-    return scene, local, radius, eye
+        buildings = read_layer(buildings, "buildings", kinds=("Polygon",))
+    if isinstance(terrain, gpd.GeoDataFrame):
+        terrain = None if terrain.empty else read_layer(terrain, "terrain", kinds=("Polygon",))
+        if terrain is not None and terrain.empty:
+            terrain = None
+    scene = prepare_scene(buildings, points, terrain, default_height)
+    radius = observer_values(points, "view_distance", view_distance)
+    eye = observer_values(points, "observer_height", observer_height)
+    return scene, points.to_crs(scene.local_crs), radius, eye
 
 
 def _spatial_groups(xy: np.ndarray, radius: np.ndarray, cell: float) -> list[np.ndarray]:

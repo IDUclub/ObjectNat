@@ -8,31 +8,19 @@ Noise Simulation
 Overview
 --------
 
-The noise functions estimate sound levels around **sources** among **obstacles** (buildings, walls) and vegetation
-and return them as polygons of level bands (``noise_level``, dB). The two functions differ in the propagation
-model and in computation time:
+:func:`objectnat.simulate_noise_grid` estimates sound levels around **sources** (points, lines and polygons) among
+**obstacles** (buildings, walls) and vegetation. It calculates them on a regular grid of **receivers** and returns
+polygons of level bands or the receivers themselves (``noise_level``, dB).
 
-.. list-table::
-   :header-rows: 1
-   :widths: 28 22 50
+A source has a level ``source_noise_db`` (dB at 1 m) and a characteristic frequency ``geometric_mean_freq_hz`` (1000 Hz by
+default, where traffic is loudest to the ear), both as arguments or as columns. For streets without
+measurements :func:`objectnat.get_road_noise` takes the level from the road class of OpenStreetMap:
 
-   * - Function
-     - Sources
-     - Model
-   * - :func:`objectnat.simulate_noise_grid`
-     - points, lines, polygons
-     - Levels on a regular grid of **receivers**: direct path, reflections, diffraction around
-       building corners, sound over roofs and hills, energy summation (Rust)
-   * - :func:`objectnat.calculate_simplified_noise_frame`
-     - points, lines, polygons
-     - Visibility masks and distance decay, without reflections or absorption
+.. code-block:: python
 
-Both take the source level ``source_noise_db`` (dB at 1 m from the source) and the characteristic frequency
-``geometric_mean_freq_hz`` (Hz) either as arguments or as per-source columns, and the air temperature (°C), which
-sets the air absorption.
+   from objectnat import get_road_noise, simulate_noise_grid
 
-The former wave-front function ``simulate_noise`` is deprecated. It passes its call on to
-:func:`objectnat.simulate_noise_grid` and will be removed in ObjectNat 4.0.
+   levels = simulate_noise_grid(get_road_noise(roads), buildings, territory=district, trees=trees)
 
 Receiver-grid simulation
 ------------------------
@@ -40,22 +28,23 @@ Receiver-grid simulation
 Method
 ~~~~~~
 
-:func:`objectnat.simulate_noise_grid` computes the level at every receiver of a regular grid (``grid_step``
-metres). Receivers inside obstacles are skipped. For each source and receiver it sums, as energies,
+:func:`objectnat.simulate_noise_grid` computes the level at every receiver of a regular grid (``cell_size``
+metres). Receivers inside obstacles are skipped. With ``territory`` only the receivers in it are
+calculated, while sources and buildings around it still count. For each source and receiver it sums, as energies,
 
 - the **direct path**, when no obstacle blocks the line between source and receiver;
-- **reflections** from obstacle walls, up to ``reflection_n`` on one way (default 2), found with the image-source
+- **reflections** from obstacle walls, up to ``reflections`` on one way (default 2), found with the image-source
   method. A wall reflects when it is within ``reflection_max_dist`` metres (default 50) of the source or of the
   receiver, and each reflection loses ``-10 lg(1 - a)`` dB, where ``a`` is the absorption ratio of the wall
-  (``absorb_ratio_column`` or ``standard_absorb_ratio``, default 0.05);
+  (``absorb_ratio_column`` or ``default_absorb_ratio``, default 0.05);
 - **diffraction around vertical edges** (``diffraction=True``): a corner that the source sees at the edge of an
   obstacle acts as a secondary source for the receivers that are hidden from the source but seen from the corner.
   Sound also travels along the shadowed side of the obstacle's convex hull to the next corner and bends around it;
   this path reaches the receivers right behind a building;
-- **the way over the roofs**, when the obstacles have heights (``height_column``, ``storeys_column`` or
-  ``default_height``): the shortest way over everything that stands between the source and a receiver hidden from
-  it, for the direct and for the reflected sound. A wall reflects such a way only when the way meets it below its top.
-  Without heights every obstacle is too high for the sound to pass.
+- **the way over the roofs** (heights: :ref:`Building heights <building-heights>`): the shortest way over everything that
+  stands between the source and a receiver hidden from it, for the direct and for the reflected sound. A wall reflects
+  such a way only when the way meets it below its top.
+  With ``default_height=None`` nothing gets over obstacles of unknown height.
 
 A path around corners or over roofs loses the geometric spreading and the air absorption of its own length (over the
 roofs, of the straight line) and, in addition, the barrier attenuation of ISO 9613-2 without the ground term,
@@ -70,7 +59,8 @@ outline) and the ends of wall lines.
 
 Every path of length ``r`` (m) loses ``20 lg r`` dB to geometric spreading and ``k r`` dB to air absorption, with
 ``k`` derived from the temperature and the frequency; a path through vegetation (``trees``) also loses a
-frequency-dependent rate per metre of foliage crossed. Line sources (roads, railways) and polygon outlines
+frequency-dependent rate per metre of foliage crossed. Trees given as points are crowns of ``diameter_crown`` or 6 m, and
+tree rows are strips of that width. Line sources (roads, railways) and polygon outlines
 (industrial sites, noisy buildings) are sampled every ``source_spacing`` metres (default 5 m); each sample gets
 ``source_noise_db - 10 lg(π / s)`` so that a long line follows the line-source law
 ``L - 10 lg d - k d`` (3 dB less per doubling of distance). Because energies add, two equal sources give +3 dB.
@@ -79,7 +69,7 @@ The **ground** reflects sound as well. ``ground_absorption`` describes it from 0
 soil): the reflected energy adds ``3 (1 - ground_absorption)`` dB, and behind roofs twice as much, because the ground
 reflects on both sides of the building. By default the ground is left out.
 
-With ``terrain`` (polygons with heights, a GeoTIFF or an array) sources, receivers and buildings stand on the
+With ``terrain`` (:ref:`Terrain <terrain>`) sources, receivers and buildings stand on the
 **terrain**, and the ground itself can be in the way. It enters the vertical section of a path together with the roofs:
 a hill that rises above the line of sight attenuates the sound like a wall of its height, for the direct sound, for
 reflections and for the ways around corners. Close below the line of sight the attenuation fades out, so there is no jump at the
@@ -97,10 +87,12 @@ Levels below ``target_noise_db`` are dropped, and the rest are grouped into band
 Computation time is proportional to the number of receivers times the number of point sources and line samples
 within reach. Every further reflection makes the calculation longer. Sound over the roofs
 takes about two to three times as long; samples of roads that a receiver sees in
-almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``grid_step`` or ``source_spacing``, or
-:func:`objectnat.calculate_simplified_noise_frame` for a first estimate.
+almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``cell_size`` or ``source_spacing``,
+a ``territory`` or a higher ``target_noise_db``.
 
 .. autofunction:: objectnat.simulate_noise_grid
+
+.. autofunction:: objectnat.get_road_noise
 
 Each band covers ``db_sim_step`` dB; the receivers (``output="receivers"``) have the exact level, and
 :func:`objectnat.rasterize` turns them into a continuous map (see :doc:`rasters`).
@@ -112,17 +104,17 @@ straight rays, so they pass through the gaps between buildings as straight beams
 field of a mirror image of the source behind the wall, limited to the rays that pass through the wall, and the next
 wall mirrors that image again. Where the direct sound already arrives, one reflection with a 5 % absorption ratio adds
 at most 3 dB. In yards that the street reaches only over the roofs, the walls of the yard reflect that sound, and
-``reflection_n`` matters most there. Diffraction fills the
+``reflections`` matter most there. Diffraction fills the
 shadows. At the shadow boundary the level drops by 4.8 dB, and it falls further as the detour grows; the 20 dB
 limit is reached at a detour of 2.4 wavelengths, 0.4 m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper
 at high frequencies than at low ones. Right behind a building the sound bends around two corners and arrives up to
 about 25 dB below the free-field level. Inner courtyards and the second row behind a building hear the street over the
-roofs, so give the heights of the buildings when their level matters; without heights they receive reflected sound only.
+roofs, so give the heights of the buildings when their level matters.
 
 .. code-block:: python
 
    levels = simulate_noise_grid(
-       roads, buildings, 75, 1000, storeys_column="storeys_count", ground_absorption=0, output="receivers"
+       roads, get_building_heights(buildings, storeys_column="storeys_count"), 75, ground_absorption=0, output="receivers"
    )
 
 .. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png
@@ -130,8 +122,8 @@ roofs, so give the heights of the buildings when their level matters; without he
    :align: center
    :width: 100%
 
-   The road and the two point sources of the example below, ``target_noise_db=35``, ``grid_step=3``. Left: without
-   heights the yards are silent. Right: ``storeys_column="storeys_count"``, ``default_height=6`` and
+   The road and the two point sources of the example below, ``target_noise_db=35``, ``cell_size=3``. Left: with
+   ``default_height=None`` and no heights the yards are silent. Right: heights from the storeys and
    ``ground_absorption=0``.
 
 .. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png
@@ -148,51 +140,24 @@ roofs, so give the heights of the buildings when their level matters; without he
    :width: 100%
 
    :func:`objectnat.simulate_noise_grid` for a road (line source, 80 dB at 1 m, 1 kHz) and two point sources (95 dB
-   at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, ``grid_step=2``, receivers rasterized
+   at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, ``cell_size=2``, receivers rasterized
    with :func:`objectnat.rasterize`. ``target_noise_db=30`` shows the sound that reaches the shadows. Left:
-   continuous levels with all paths. Centre and right: the level added by reflections (``reflections=False`` for
+   continuous levels with all paths. Centre and right: the level added by reflections (``reflections=0`` for
    comparison) and by diffraction (``diffraction=False``); cells reached only by these paths are compared with
    ``target_noise_db``. Diffraction fills the shadows beside the beams and behind the buildings next to the point
    sources.
-
-Simplified noise frame
-----------------------
-
-Method
-~~~~~~
-
-:func:`objectnat.calculate_simplified_noise_frame` builds an envelope of possible exposure without a propagation
-simulation. Lines and polygons are sampled into points (``linestring_point_radius``, ``polygon_point_radius``),
-the visibility polygon of every sample masks the area that the sound reaches directly, and the level decreases with
-distance according to the source level, frequency and temperature. The frame of every source is the maximum over its
-samples, and the result is the maximum over sources. Obstacles act only as line-of-sight masks: absorption,
-reflections and vegetation are not modelled.
-
-.. autofunction:: objectnat.calculate_simplified_noise_frame
-
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_frame_v4.png
-   :alt: Simplified noise frame for a street and two point sources
-   :align: center
-   :width: 75%
-
-   :func:`objectnat.calculate_simplified_noise_frame` for the street (line source, 80 dB at 1 m) and the two point
-   sources of the same example, ``target_noise_db=40``, ``db_sim_step=5``. Without reflections and diffraction only
-   the places in the line of sight of a source are reached.
 
 Limitations
 -----------
 
 - Wind and temperature gradients, which bend the sound, are not modelled. :func:`objectnat.simulate_noise_grid`
-  follows up to ``reflection_n`` reflections, so it underestimates narrow yards, where sound is reflected many times,
+  follows up to ``reflections`` reflections, so it underestimates narrow yards, where sound is reflected many times,
   and diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner
-  in plan. The ways over the roofs, the terrain and the ground reflection are computed only when heights, ``terrain``
-  and ``ground_absorption`` are given.
+  in plan. The terrain and the ground reflection are computed only when ``terrain`` and ``ground_absorption`` are
+  given.
 - Hills are followed over, not around: the sound does not bend sideways around the end of a hill.
-- :func:`objectnat.calculate_simplified_noise_frame` includes no diffraction, and its ground is flat. For places with
-  hills use :func:`objectnat.simulate_noise_grid`.
 - Each source is described by one level and one characteristic frequency; spectra are not modelled, and the results
   are not equivalent to standardized calculation methods such as ISO 9613-2 or CNOSSOS-EU.
-- :func:`objectnat.calculate_simplified_noise_frame` combines sources by the band maximum; :func:`objectnat.simulate_noise_grid` sums energies.
 
 The physics of :func:`objectnat.simulate_noise_grid` is explained step by step, with animations, on the
 `project wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__; the API reference on this page

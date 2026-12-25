@@ -112,7 +112,7 @@ def test_height_comes_from_the_first_field_with_a_value(worker):
     job.layers["BUILDINGS"] = gpd.GeoDataFrame(
         {"h": ["12.5", None, None], "storeys_count": [1, 4, 0]}, geometry=[shapely.box(0, 0, 9, 9)] * 3, crs=32636
     )
-    assert job.buildings()["height_m"].tolist() == [12.5, 12.0, 6.0]
+    assert job.buildings()["height"].tolist() == [12.5, 12.0, 6.0]
 
 
 def test_network_comes_from_the_chosen_source_and_is_kept(worker, monkeypatch, tmp_path):

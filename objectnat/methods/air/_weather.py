@@ -5,7 +5,14 @@ from typing import NamedTuple
 import numpy as np
 import pandas as pd
 
-WEATHER_COLUMNS = ("wind_speed", "wind_direction", "temperature", "radiation", "cloud_cover", "mixing_height")
+WEATHER_COLUMNS = {
+    "wind_speed": "wind speed at 10 m over open country (m/s)",
+    "wind_direction": "direction the wind blows from (degrees clockwise from north)",
+    "temperature": "air temperature (°C)",
+    "radiation": "solar radiation (W/m²)",
+    "cloud_cover": "cloud cover (%)",
+    "mixing_height": "mixing height (m)",
+}
 KARMAN, GRAVITY = 0.4, 9.81
 HEAT_CAPACITY = 1.2 * 1005  # of a cubic metre of air, J/(m³ K)
 BLENDING_HEIGHT = 60.0  # m: the wind up there no longer depends on what lies below
@@ -27,14 +34,20 @@ class Turbulence(NamedTuple):
 
 def check_weather(weather: pd.DataFrame) -> pd.DataFrame:
     """Hourly weather as floats with a UTC index."""
+    if not isinstance(weather, pd.DataFrame):
+        raise TypeError("weather must be a DataFrame")
     missing = [name for name in WEATHER_COLUMNS if name not in weather.columns]
     if missing:
-        raise ValueError(f"weather has no columns {missing}")
+        descriptions = ", ".join(f"{name} ({meaning})" for name, meaning in WEATHER_COLUMNS.items())
+        raise ValueError(f"weather is missing {', '.join(missing)}. Expected columns: {descriptions}")
     if not isinstance(weather.index, pd.DatetimeIndex):
         raise ValueError("weather must have a DatetimeIndex")
     if weather.empty:
         raise ValueError("weather is empty")
-    table = weather[list(WEATHER_COLUMNS)].astype(float)
+    try:
+        table = weather[list(WEATHER_COLUMNS)].astype(float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("weather columns must contain numeric values") from exc
     if not np.isfinite(table.to_numpy()).all():
         raise ValueError("weather has missing values; fill them or drop these hours")
     index = table.index

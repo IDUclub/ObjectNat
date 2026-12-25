@@ -775,20 +775,6 @@ impl Scene {
     }
 }
 
-/// For every target `targets[k]`, 1 when it is visible from `eyes[owner[k]]`.
-pub fn line_of_sight(
-    scene: &Scene,
-    eyes: &[[f64; 3]],
-    targets: &[[f64; 3]],
-    owner: &[usize],
-) -> Vec<u8> {
-    targets
-        .par_iter()
-        .zip(owner.par_iter())
-        .map(|(t, &k)| u8::from(scene.line_clear(eyes[k], *t)))
-        .collect()
-}
-
 /// Per receiver and day: the number of sunlit sun positions and the longest run of consecutive sunlit
 /// positions. `suns[day_offsets[d]..day_offsets[d + 1]]` are the positions of day `d` in time order.
 /// Both results are `receivers.len() x days` matrices (row-major).
@@ -1386,7 +1372,7 @@ mod tests {
     }
 
     #[test]
-    fn line_of_sight_over_and_behind_a_building() {
+    fn line_clear_over_and_behind_a_building() {
         // 10 m high building x 0..10; eye at 1.6 m west of it
         let scene = Scene::new(square(0.0, -5.0, 10.0, 5.0), vec![10.0; 4], None);
         let eye = [-10.0, 0.0, 1.6];
@@ -1395,14 +1381,6 @@ mod tests {
         assert!(scene.line_clear(eye, [-20.0, 0.0, 0.0])); // nothing in between
         assert!(scene.line_clear([-10.0, 0.0, 20.0], [5.0, 0.0, 10.0])); // its roof seen from above
         assert!(!scene.line_clear(eye, [5.0, 0.0, 10.0])); // but not from below
-        let eyes = [eye];
-        let seen = line_of_sight(
-            &scene,
-            &eyes,
-            &[[20.0, 0.0, 0.0], [-20.0, 0.0, 0.0]],
-            &[0, 0],
-        );
-        assert_eq!(seen, vec![0, 1]);
     }
 
     #[test]
