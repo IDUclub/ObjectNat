@@ -32,26 +32,31 @@ extensions = [
     "sphinx_copybutton",
     "sphinx_autodoc_typehints",
     "sphinx_design",
+    "navigation",  # docs/_ext/navigation.py: header menu and language switch
     "discover",  # docs/_ext/discover.py: page descriptions, sitemap.xml, llms.txt, redirects
 ]
 
-html_theme = "furo"
+html_theme = "shibuya"
+html_title = "ObjectNat"
 html_static_path = ["_static"]
-html_css_files = ["objectnat.css"]
+html_css_files = ["objectnat.css", "home.css"]
 html_js_files = ["lightbox.js"]
 templates_path = ["_templates"]
-# the language switch sits under the logo; the other entries are furo's defaults
-html_sidebars = {
-    "**": [
-        "sidebar/brand.html",
-        "sidebar/lang.html",
-        "sidebar/search.html",
-        "sidebar/scroll-start.html",
-        "sidebar/navigation.html",
-        "sidebar/ethical-ads.html",
-        "sidebar/scroll-end.html",
-        "sidebar/variant-selector.html",
-    ]
+# the header menu and the language switch are added by docs/_ext/navigation.py
+html_theme_options = {
+    "light_logo": "_static/ONlogo.svg",
+    "dark_logo": "_static/ONlogo.svg",
+    "accent_color": "cyan",
+    "color_mode": "light",
+    "github_url": "https://github.com/IDUclub/ObjectNat",
+    "globaltoc_expand_depth": 1,
+}
+html_context = {  # links to the page source: "Edit this page", "Copy page"
+    "source_type": "github",
+    "source_user": "IDUclub",
+    "source_repo": "ObjectNat",
+    "source_version": "master",
+    "source_docs_path": "/docs/",
 }
 
 # Two languages: English sources, Russian translations in locale/ru/LC_MESSAGES/<page>.po (one catalogue per
@@ -65,7 +70,6 @@ gettext_uuid = False
 
 html_show_sourcelink = True
 
-html_logo = "_static/ONlogo.svg"
 html_favicon = "_static/ONFavicon.svg"
 
 myst_enable_extensions = ["colon_fence", "deflist", "substitution", "linkify", "attrs_block", "attrs_inline"]

@@ -224,11 +224,19 @@ and move `uv.lock` to the versions that broke it.
 
 English is the source; Russian lives in gettext catalogues `docs/locale/ru/LC_MESSAGES/<page>.po` (pages, notebook
 markdown and the docstrings autodoc shows). `docs/conf.py` sets `locale_dirs`, one catalogue per page and the
-language switch (`docs/_templates/sidebar/lang.html`: the Russian site is the `ru/` subdirectory of the English one).
+language switch (`docs/_ext/navigation.py`: the Russian site is the `ru/` subdirectory of the English one).
 **Whenever English text changes — a page, a notebook text cell, a public docstring — run `docs/i18n.py update`,
 translate every empty or `#, fuzzy` entry (keep markup, roles, literals and links; decimal commas in Russian prose)
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
 English; the update step keeps them so. `README_RU.rst` mirrors `README.rst`.
+
+### Theme and main page
+
+The site uses the Shibuya theme. `docs/_ext/navigation.py` makes the header menu from the toctrees of `docs/index.rst`
+(a caption becomes a drop-down list), so a new page only needs a toctree entry. The main page is plain reStructuredText
+laid out by `docs/_static/home.css`; `docs/home_maps.py` draws its maps in `docs/home/` from the example data: run it
+again when a method on the main page changes its result. Installation and the table of all functions are in
+`docs/start.rst`. Russian labels of the theme itself are in `docs/locale/ru/LC_MESSAGES/sphinx.po`.
 
 ### Search engines and AI assistants
 

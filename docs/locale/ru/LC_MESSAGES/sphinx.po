@@ -1,0 +1,55 @@
+# Labels of the Shibuya theme, which has no Russian translation of its own; Sphinx reads this catalogue for them.
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Back to top"
+msgstr "Наверх"
+
+msgid "Copy page"
+msgstr "Копировать страницу"
+
+msgid "Edit this page"
+msgstr "Исправить страницу"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "More actions"
+msgstr "Другие действия"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "On this page"
+msgstr "На этой странице"
+
+msgid "Open in ChatGPT"
+msgstr "Открыть в ChatGPT"
+
+msgid "Open in Claude"
+msgstr "Открыть в Claude"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Switch to auto color mode"
+msgstr "Тема как в системе"
+
+msgid "Switch to dark color mode"
+msgstr "Тёмная тема"
+
+msgid "Switch to light color mode"
+msgstr "Светлая тема"
+
+msgid "Translations"
+msgstr "Языки"
+
+msgid "View Source"
+msgstr "Исходный текст"
+
+msgid "View as Markdown"
+msgstr "Показать как Markdown"
