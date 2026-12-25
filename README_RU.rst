@@ -82,6 +82,11 @@ Object-oriented Network Analysis Tools
 ``get_isochrone_profile`` показывает, как охват места меняется в течение дня, а ``get_cumulative_opportunities``
 считает сервисы, достижимые из каждого здания, при желании — только открытые ко времени прибытия.
 
+**Повседневные нужды** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/needs.html>`__).
+``get_everyday_needs`` проверяет для каждого здания, живёт ли оно в «15-минутном городе»: какие повседневные нужды
+(продукты, школа, поликлиника, парк, остановка) закрыты в пределах 10 и 15 минут, каких не хватает и за сколько
+собирается весь набор.
+
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png
    :align: center
    :width: 100%
@@ -137,7 +142,8 @@ Object-oriented Network Analysis Tools
 минимум; ``rasterize`` рисует эти величины растром. ``get_facade_insolation`` рассчитывает те же величины для точек на
 фасадах по этажам и проверяет их по нормативу.
 При ``building_details=True`` оба метода учитывают формы крыш, части зданий и приподнятые объёмы по данным OSM,
-а параметр ``trees`` добавляет затенение от крон деревьев.
+а параметр ``trees`` добавляет затенение от крон деревьев. ``get_facade_daylight`` оценивает дневной свет у окон: какую долю
+неба они видят и сколько метров до дома напротив.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif
    :align: center

@@ -26,8 +26,16 @@ msgstr "Инсоляция"
 msgid "Overview"
 msgstr "Обзор"
 
-msgid "Insolation analysis estimates how long a place receives direct sunlight among buildings of known height and, optionally, terrain. :func:`objectnat.get_insolation` computes the daily **sun hours** on a regular grid of ground receivers; :func:`objectnat.get_facade_insolation` computes them for facade points on every floor of the selected buildings. Both functions accept a single day or a period. Typical uses are checks of insolation norms for playgrounds and dwellings, comparison of development scenarios, and the placement of planting that needs direct sun."
-msgstr "Анализ инсоляции оценивает, сколько времени место получает прямой солнечный свет среди зданий известной высоты и, при необходимости, с учётом рельефа. :func:`objectnat.get_insolation` рассчитывает суточные **часы солнца** на регулярной сетке приёмников на земле; :func:`objectnat.get_facade_insolation` — для точек на фасадах на каждом этаже выбранных зданий. Обе функции принимают один день или период. Типичные задачи — проверка нормативов инсоляции для детских площадок и жилья, сравнение сценариев застройки и размещение растений, которым нужно прямое солнце."
+# | msgid "Insolation analysis estimates how long a place receives direct
+# | sunlight among buildings of known height and, optionally, terrain.
+# | :func:`objectnat.get_insolation` computes the daily **sun hours** on a
+# | regular grid of ground receivers; :func:`objectnat.get_facade_insolation`
+# | computes them for facade points on every floor of the selected buildings.
+# | Both functions accept a single day or a period. Typical uses are checks of
+# | insolation norms for playgrounds and dwellings, comparison of development
+# | scenarios, and the placement of planting that needs direct sun."
+msgid "Insolation analysis estimates how long a place receives direct sunlight among buildings of known height and, optionally, terrain. :func:`objectnat.get_insolation` computes the daily **sun hours** on a regular grid of ground receivers; :func:`objectnat.get_facade_insolation` computes them for facade points on every floor of the selected buildings. Both functions accept a single day or a period. :func:`objectnat.get_facade_daylight` measures the light of the sky at windows, which does not depend on the date. Typical uses are checks of insolation norms for playgrounds and dwellings, comparison of development scenarios, and the placement of planting that needs direct sun."
+msgstr "Анализ инсоляции оценивает, как долго место освещается прямым солнцем среди зданий известной высоты и, при необходимости, с учётом рельефа. :func:`objectnat.get_insolation` рассчитывает суточные **часы солнца** на регулярной сетке точек на земле; :func:`objectnat.get_facade_insolation` рассчитывает их для точек на фасадах на каждом этаже выбранных зданий. Обе функции принимают один день или период. :func:`objectnat.get_facade_daylight` оценивает свет неба у окон, который от даты не зависит. Типичные задачи: проверка норм инсоляции детских площадок и жилья, сравнение вариантов застройки и размещение посадок, которым нужно прямое солнце."
 
 msgid "Ground shadows of a residential district on 21 June, 15-minute frames"
 msgstr "Тени на земле в жилом районе 21 июня, кадры через 15 минут"
@@ -468,6 +476,95 @@ msgstr "Непрерывная инсоляция фасадов на 1, 5 и 10
 msgid "Facade points (``spacing=3``) on 22 April 2026 coloured by the longest continuous sunlit period, for floors 1, 5 and 10, and the share of points with at least 2.5 h of continuous sun per floor (``norm_hours=2.5``). The number of points per floor is given in brackets. The 2.5 h threshold is an example value; use the norm and the calculation day that apply to the project."
 msgstr "Точки на фасадах (``spacing=3``) 22 апреля 2026 года, окрашенные по наибольшей непрерывной продолжительности инсоляции, для 1, 5 и 10 этажей, и доля точек, получающих не меньше 2,5 ч непрерывного солнца, по этажам (``norm_hours=2.5``). Число точек на этаже указано в скобках. Порог 2,5 ч — пример; используйте норматив и расчётный день, которые относятся к проекту."
 
+msgid "Daylight at windows"
+msgstr "Дневной свет у окон"
+
+msgid "A north window gets hardly any direct sun and can still be light: most of the light in a room comes from the sky. :func:`objectnat.get_facade_daylight` takes the same points on facades and measures what the sky gives them, whatever the date."
+msgstr "В северное окно прямое солнце почти не попадает, но за ним может быть светло: большую часть света комната получает от неба. :func:`objectnat.get_facade_daylight` берёт те же точки на фасадах и оценивает, сколько света даёт им небо, независимо от даты."
+
+msgid "**Vertical sky component.** ``sky_component`` is the light that reaches a point of a wall directly from an overcast sky, in percent of the light on open ground. The sky is the CIE standard overcast sky, three times brighter overhead than at the horizon. It is sampled in 72 directions and 24 elevations, chosen so that each gives a wall the same light, and the same rays as for the sun check which of them are blocked by buildings and terrain. A wall with nothing in front of it gets 39.6 %. The British guide BRE BR 209 takes 27 % as enough for good daylight; it corresponds to a long building opposite that rises 25° above the window. It is a guide, not a law, and other countries have their own rules."
+msgstr "**Вертикальная компонента неба.** ``sky_component`` — свет, который попадает в точку стены прямо от пасмурного неба, в процентах от освещённости открытой земли. Небо соответствует стандартному пасмурному небу МКО: в зените оно втрое ярче, чем у горизонта. Оно представлено 72 направлениями и 24 высотами, подобранными так, чтобы каждая давала стене одинаковую долю света, а те же лучи, что и для солнца, проверяют, какие из них закрыты зданиями и рельефом. Стена, перед которой ничего нет, получает 39,6 %. Британское руководство BRE BR 209 считает достаточными для хорошего дневного света 27 %; столько остаётся, если длинный дом напротив поднимается над окном на 25°. Это рекомендация, а не закон, и в других странах действуют свои правила."
+
+msgid "**What stands opposite.** ``facing_distance`` is the distance straight ahead to the first wall that rises above the window, ``obstruction_angle`` the angle above the horizontal of the highest one within ``facing_range``. Small distances also mean that neighbours look into each other's windows."
+msgstr "**Что стоит напротив.** ``facing_distance`` — расстояние прямо по направлению взгляда до первой стены, которая поднимается выше окна, ``obstruction_angle`` — угол над горизонтом самой высокой из них в пределах ``facing_range``. Малое расстояние означает ещё и то, что соседи видят окна друг друга."
+
+msgid "**Trees.** Crowns dim the sky behind them as they dim the sun. ``leaves`` switches between summer and winter, and ``sky_component_no_trees`` gives the value for buildings alone."
+msgstr "**Деревья.** Кроны ослабляют свет неба за ними так же, как солнечный. ``leaves`` переключает лето и зиму, а ``sky_component_no_trees`` даёт значение только с учётом зданий."
+
+msgid "Daylight at the windows of buildings, floor by floor: the share of sky they see and the distance to the building opposite."
+msgstr "Дневной свет у окон зданий по этажам: какую долю неба они видят и сколько метров до дома напротив."
+
+msgid "Sunlight depends on the date and on the side a window faces, daylight comes from the whole sky. The function gives the vertical sky component: light that reaches a point of a wall directly from an overcast sky, in percent of the light on open ground. A wall with nothing in front of it gets 39.6 %. The British guide BRE BR 209 takes 27 % as enough for good daylight and looks closer at windows where the building opposite rises more than 25 degrees above them; other countries have their own rules."
+msgstr "Прямое солнце зависит от даты и от того, куда выходит окно, а дневной свет приходит от всего неба. Функция возвращает вертикальную компоненту неба: свет, который попадает в точку стены прямо от пасмурного неба, в процентах от освещённости открытой земли. Стена, перед которой ничего нет, получает 39,6 %. Британское руководство BRE BR 209 считает достаточными для хорошего дневного света 27 % и предлагает внимательнее проверять окна, над которыми дом напротив поднимается больше чем на 25 градусов; в других странах действуют свои правила."
+
+# | msgid "Sun sampling, as in :func:`get_insolation`."
+msgid "Points are placed along the walls as in :func:`get_facade_insolation`."
+msgstr "Точки размещаются вдоль стен так же, как в :func:`get_facade_insolation`."
+
+# | msgid "Building footprints with heights, as in :func:`get_insolation`."
+msgid "Building footprints with heights, as in :func:`get_insolation`. All of them block the sky."
+msgstr "Контуры зданий с высотами, как в :func:`get_insolation`. Небо закрывают все здания."
+
+# | msgid "Buildings intersecting it get facade points (shapely geometries in
+# | the CRS of ``buildings``). Defaults to all buildings."
+msgid "Buildings intersecting it get points (shapely geometries in the CRS of ``buildings``). Defaults to all buildings."
+msgstr "Точки получают здания, которые её пересекают (геометрии shapely в системе координат ``buildings``). По умолчанию все здания."
+
+# | msgid "Building footprints with heights, as in :func:`get_insolation`."
+msgid "Building heights and floors, as in :func:`get_facade_insolation`."
+msgstr "Высоты и этажи зданий, как в :func:`get_facade_insolation`."
+
+# | msgid "Building footprints with heights, as in :func:`get_insolation`."
+msgid "Building parts and roofs from OpenStreetMap tags, as in :func:`get_facade_insolation`."
+msgstr "Части зданий и крыши по тегам OpenStreetMap, как в :func:`get_facade_insolation`."
+
+# | msgid "Sun sampling, as in :func:`get_insolation`."
+msgid "Ground heights, as in :func:`get_insolation`."
+msgstr "Высоты земли, как в :func:`get_insolation`."
+
+msgid "How far to look for the wall opposite, in metres. Defaults to 100."
+msgstr "На каком расстоянии искать стену напротив, в метрах. По умолчанию 100."
+
+msgid "Trees that dim the sky behind them, as in :func:`get_facade_insolation`. They do not count as something opposite."
+msgstr "Деревья, которые ослабляют свет неба за ними, как в :func:`get_facade_insolation`. Препятствием напротив окна они не считаются."
+
+msgid "Whether deciduous trees have leaves. Defaults to True. ``tree_settings.leaf_on`` has no effect here."
+msgstr "Есть ли листва на листопадных деревьях. По умолчанию True. ``tree_settings.leaf_on`` здесь не действует."
+
+msgid "One point per wall position and floor in the CRS of ``buildings`` with ``building`` (index label of the building), ``floor``, ``height`` (above the ground), ``facade_azimuth`` (direction the wall faces, degrees clockwise from true north) and  - ``sky_component``: the vertical sky component, percent, from 0 to 39.6; - ``facing_distance``: distance straight ahead to the first wall that rises above the window, metres;   NaN when there is none within ``facing_range``; - ``obstruction_angle``: angle above the horizontal of the highest wall straight ahead within   ``facing_range``, degrees; 0 when there is none.  With ``trees``, ``sky_component_no_trees`` is added; with ``building_details``, ``part``."
+msgstr "One point per wall position and floor in the CRS of ``buildings`` with ``building`` (index label of the building), ``floor``, ``height`` (above the ground), ``facade_azimuth`` (direction the wall faces, degrees clockwise from true north) and  - ``sky_component``: the vertical sky component, percent, from 0 to 39.6; - ``facing_distance``: distance straight ahead to the first wall that rises above the window, metres;   NaN when there is none within ``facing_range``; - ``obstruction_angle``: angle above the horizontal of the highest wall straight ahead within   ``facing_range``, degrees; 0 when there is none.  With ``trees``, ``sky_component_no_trees`` is added; with ``building_details``, ``part``."
+
+msgid "One point per wall position and floor in the CRS of ``buildings`` with ``building`` (index label of the building), ``floor``, ``height`` (above the ground), ``facade_azimuth`` (direction the wall faces, degrees clockwise from true north) and"
+msgstr "По одной точке на каждое место стены и этаж в системе координат ``buildings`` со столбцами ``building`` (метка индекса здания), ``floor``, ``height`` (над землёй), ``facade_azimuth`` (куда обращена стена, градусы по часовой стрелке от истинного севера) и"
+
+msgid "``sky_component``: the vertical sky component, percent, from 0 to 39.6;"
+msgstr "``sky_component``: вертикальная компонента неба в процентах, от 0 до 39,6;"
+
+msgid "``facing_distance``: distance straight ahead to the first wall that rises above the window, metres; NaN when there is none within ``facing_range``;"
+msgstr "``facing_distance``: расстояние прямо перед окном до первой стены, которая поднимается выше него, в метрах; NaN, если в пределах ``facing_range`` её нет;"
+
+msgid "``obstruction_angle``: angle above the horizontal of the highest wall straight ahead within ``facing_range``, degrees; 0 when there is none."
+msgstr "``obstruction_angle``: угол над горизонтом самой высокой стены прямо перед окном в пределах ``facing_range``, в градусах; 0, если стен нет."
+
+msgid "With ``trees``, ``sky_component_no_trees`` is added; with ``building_details``, ``part``."
+msgstr "С ``trees`` добавляется ``sky_component_no_trees``, с ``building_details`` — ``part``."
+
+# | msgid "Trees"
+msgid "Notes"
+msgstr "Примечания"
+
+msgid "The sky is that of the CIE standard overcast day, three times brighter overhead than at the horizon. It is sampled in 72 directions and 24 elevations."
+msgstr "Небо соответствует стандартному пасмурному дню МКО: в зените оно втрое ярче, чем у горизонта. Оно представлено 72 направлениями и 24 высотами."
+
+msgid "Light reflected from walls and ground, balconies and the size of windows and rooms are not modelled."
+msgstr "Свет, отражённый от стен и земли, балконы, размеры окон и комнат не моделируются."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Light reflected from walls and from the ground is not included, nor are balconies and the size of windows and rooms: the function compares places and projects, it does not replace a calculation of the daylight inside a room."
+msgstr "Свет, отражённый от стен и от земли, не учитывается, как и балконы, размеры окон и комнат: функция сравнивает места и проекты, но не заменяет расчёт естественного освещения внутри помещения."
+
 msgid "Limitations"
 msgstr "Ограничения"
 
@@ -477,8 +574,10 @@ msgstr "По умолчанию крыши плоские; включите ``bu
 msgid "Facade points lie in front of the outer wall surface; window reveals (the wall depth) are not modelled, so the sun angles that a deep window opening would cut off still count, unless ``min_facade_angle`` excludes them."
 msgstr "Точки на фасадах лежат перед внешней поверхностью стены; оконные откосы (толщина стены) не моделируются, поэтому углы солнца, которые срезал бы глубокий оконный проём, всё равно учитываются, если их не исключает ``min_facade_angle``."
 
-msgid "Only direct sunlight is counted; diffuse sky light and reflected light are not, and cloud cover is ignored."
-msgstr "Учитывается только прямой солнечный свет; рассеянный свет неба и отражённый свет не учитываются, облачность игнорируется."
+# | msgid "Only direct sunlight is counted; diffuse sky light and reflected
+# | light are not, and cloud cover is ignored."
+msgid "In sun hours only direct sunlight is counted; diffuse sky light and reflected light are not, and cloud cover is ignored."
+msgstr "В часах солнца учитывается только прямой солнечный свет; рассеянный свет неба и отражённый свет не учитываются, облачность не принимается во внимание."
 
 # | msgid "Results are discrete in time (``time_step_min``) and space
 # | (``grid_step``, ``spacing``); a continuous period can be under- or

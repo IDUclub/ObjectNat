@@ -10,6 +10,7 @@
     methods/isochrones
     methods/coverage
     methods/timetable
+    methods/needs
     methods/provision
     methods/visibility
     methods/noise
@@ -86,6 +87,9 @@ computed, the algorithm, the parameters and outputs with units, an example figur
      - Accessibility by time of day on graphs with timetables: daily profiles, opportunities within reach,
        opening hours
      - :func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`
+   * - :doc:`methods/needs`
+     - Everyday needs met within a short walk of every building, missing ones, time to the full set
+     - :func:`~objectnat.get_everyday_needs`
    * - :doc:`methods/provision`
      - Allocation of building demand to services of limited capacity within a cost threshold
      - :func:`~objectnat.get_service_provision` and helpers
@@ -98,8 +102,9 @@ computed, the algorithm, the parameters and outputs with units, an example figur
      - Sound levels (dB) around point, line and polygon sources among obstacles and vegetation
      - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`
    * - :doc:`methods/insolation`
-     - Direct sun hours on the ground and on facades per floor, for a day or a period
-     - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`
+     - Direct sun hours on the ground and on facades per floor, for a day or a period; daylight at windows
+     - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`,
+       :func:`~objectnat.get_facade_daylight`
    * - :doc:`methods/ecology`
      - Green cores, corridors and their breaks for a region, city or district; greenery in view against noise; housing
        in poor surroundings

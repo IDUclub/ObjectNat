@@ -22,6 +22,7 @@ Notes for writing code:
 | Isochrone split into time or distance bands | `get_stepped_graph_isochrones` |
 | How an isochrone changes over the day on a timetable | `get_isochrone_profile` |
 | Number of schools, jobs or shops reachable from every building | `get_cumulative_opportunities` |
+| Everyday needs met within 10 or 15 minutes of every building, missing ones (15-minute city) | `get_everyday_needs` |
 | Zones served by each facility along the network, without overlaps | `get_graph_coverage`, `get_stepped_graph_coverage` |
 | Service zones by straight-line radius, without a graph | `get_radius_coverage` |
 | Demand of buildings allocated to services with limited capacity | `get_service_provision`, `ProvisionResult` |
@@ -36,6 +37,7 @@ Notes for writing code:
 | Noise map around roads and point sources with reflections, diffraction, vegetation, building heights and terrain | `simulate_noise_grid` |
 | Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
 | Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
+| Daylight at windows: share of sky seen (vertical sky component), distance to the building opposite | `get_facade_daylight` |
 | Shade of trees without measurements: size, season, light through crowns | `TreeSettings` |
 | Building heights in metres from height or storeys columns, OpenStreetMap text included | `get_building_heights` |
 | Ecological network of a region, city or district: green cores, corridors and their breaks | `get_ecological_network`, `EcologicalNetwork`, `NetworkScale` |
@@ -45,7 +47,7 @@ Notes for writing code:
 | Spill arrival times, peak concentrations and mass balance in rivers, lakes and coastal waters | `simulate_spill`, `SpillResult`, `OpenWaterSpill` |
 | Emissions of roads from traffic counts or OpenStreetMap road classes | `get_road_emissions` |
 | Mean air pollution (NO2, NOx or any emitted substance) from roads and chimneys, with street canyons | `simulate_air_pollution`, `AirPollution` |
-| Sample data to try any function: buildings, schools, trees, a street and transit graph | `load_example` |
+| Sample data to try any function: buildings, schools, places of everyday needs, trees, a street and transit graph | `load_example` |
 | Grid result to GeoTIFF, matplotlib or a web map; reading terrain and land cover from GeoTIFF | `rasterize`, `Raster` |
 | Contour lines of a raster or scattered measurements | `get_isolines` |
 | Filled bands of raster or scattered values | `get_isopolygons` |

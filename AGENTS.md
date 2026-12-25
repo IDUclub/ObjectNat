@@ -100,6 +100,7 @@ objectnat/
     accessibility/   — isochrones + coverage on UrbanGraph
       isochrones.py  — get_graph_isochrones, get_stepped_graph_isochrones
       coverage.py    — get_graph_coverage, get_stepped_graph_coverage
+      needs.py       — get_everyday_needs (nearest place of every category, 15-minute city)
       radius.py      — get_radius_coverage (graph-free: points + radius + Voronoi)
       _utils.py      — shared geometry builders (Voronoi cells, radius/ways/separate/stepped)
       _geometry.py   — fast GEOS unions behind them: buffers pruned by containment (Rust), unions per spatial
@@ -109,7 +110,8 @@ objectnat/
                        dense or pandas-sparse OD matrices without densifying them)
     noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), get_road_noise (levels of
                        streets by OSM class), noise_reduce helpers
-    insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades);
+    insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades),
+                       get_facade_daylight (sky component and the wall opposite, daylight.py);
                        building details, trees and terrain; NOAA sun position for single days or periods
       _points.py     — native point-in-polygon filters with GEOS fallback for uncertain results
       _trees.py      — expands OSM tree features and prepares crowns with seasonal light attenuation

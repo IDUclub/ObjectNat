@@ -350,22 +350,9 @@ def get_facade_insolation(
     if trees is not None:
         scene = prepare_trees(scene, trees, buildings, settings)
     blds = scene.blds
-    targets = np.arange(len(blds))
-    if territory is not None:
-        area_geom = area_geometry(territory, blds, buildings.crs, scene.local_crs)
-        target_geometries = blds.geometry.values if scene.volumes is None else blds["parent_geometry"].to_numpy()
-        targets = targets[shapely.intersects(target_geometries, area_geom)]
-    if len(targets) == 0:
-        return _empty_insolation(buildings.crs, days, **empty_options)
-
-    if scene.volumes is not None:
-        pxy, pnormal, powner, floor, height = _detailed_facade_points(
-            scene, targets, spacing, storey_height, window_height, floors, max_workers=max_workers
-        )
-    else:
-        pxy, pnormal, powner, floor, height = _simple_facade_points(
-            scene, targets, spacing, storey_height, window_height, floors
-        )
+    pxy, pnormal, powner, floor, height = _facade_receivers(
+        scene, territory, buildings.crs, spacing, storey_height, window_height, floors, max_workers=max_workers
+    )
     if len(pxy) == 0:
         return _empty_insolation(buildings.crs, days, **empty_options)
 
@@ -382,16 +369,12 @@ def get_facade_insolation(
     counts, longest = stats[0], stats[-1]
 
     step_h = time_step_min / 60.0
-    lon, lat = Transformer.from_crs(scene.local_crs, 4326, always_xy=True).transform((x0 + x1) / 2, (y0 + y1) / 2)
-    azimuth = np.mod(
-        np.degrees(np.arctan2(pnormal[:, 0], pnormal[:, 1])) + grid_north_azimuth(scene.local_crs, lon, lat), 360
-    )
     result = gpd.GeoDataFrame(
         {
             "building": blds.index.to_numpy()[powner] if scene.volumes is None else blds["parent"].to_numpy()[powner],
             "floor": floor,
             "height": height,
-            "facade_azimuth": azimuth,
+            "facade_azimuth": _facade_azimuth(scene, pxy, pnormal),
             "sun_hours": counts.mean(axis=1) * step_h,
             "min_sun_hours": counts.min(axis=1) * step_h,
             "max_continuous_hours": longest.min(axis=1) * step_h,
@@ -446,6 +429,32 @@ def _empty_insolation(crs, days, *, facade=False, details=False, trees=False, no
         result["meets_norm"] = np.empty(0, dtype=bool)
     result.attrs["days"] = [day.isoformat() for day in days]
     return result
+
+
+def _facade_receivers(scene, territory, crs, spacing, storey_height, window_height, floors, *, max_workers=None):
+    """Window points of the buildings in ``territory``: xy, outward normals, row in ``scene.blds``, floor, height."""
+    blds = scene.blds
+    targets = np.arange(len(blds))
+    if territory is not None and len(blds):
+        area = area_geometry(territory, blds, crs, scene.local_crs)
+        target_geometries = blds.geometry.values if scene.volumes is None else blds["parent_geometry"].to_numpy()
+        targets = targets[shapely.intersects(target_geometries, area)]
+    if len(targets) == 0:
+        nothing = np.empty(0, dtype=int)
+        return np.empty((0, 2)), np.empty((0, 2)), nothing, nothing, np.empty(0)
+    if scene.volumes is not None:
+        return _detailed_facade_points(
+            scene, targets, spacing, storey_height, window_height, floors, max_workers=max_workers
+        )
+    return _simple_facade_points(scene, targets, spacing, storey_height, window_height, floors)
+
+
+def _facade_azimuth(scene, xy, normals) -> np.ndarray:
+    """Direction the facades face, degrees clockwise from true north."""
+    centre = (xy.min(axis=0) + xy.max(axis=0)) / 2
+    lon, lat = Transformer.from_crs(scene.local_crs, 4326, always_xy=True).transform(*centre)
+    north = grid_north_azimuth(scene.local_crs, lon, lat)
+    return np.mod(np.degrees(np.arctan2(normals[:, 0], normals[:, 1])) + north, 360)
 
 
 def _simple_facade_points(scene, targets, spacing, storey_height, window_height, floors):
@@ -544,6 +553,7 @@ def _day_stats(
     max_workers=None,
     days=None,
     leaf_on=("05-01", "10-15"),
+    leaves=None,
     sunlit_threshold=0.5,
 ):
     """Per point and day: sunlit sun positions and the longest sunlit run (Rust kernel, local coordinates)."""
@@ -566,7 +576,7 @@ def _day_stats(
             segments,
             tops,
             crowns,
-            leaf_state(days, leaf_on),
+            leaf_state(days, leaf_on) if leaves is None else leaves,
             sunlit_threshold=float(sunlit_threshold),
             n_threads=max_workers,
             **kwargs,

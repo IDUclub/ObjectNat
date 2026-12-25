@@ -11,7 +11,8 @@ Overview
 Insolation analysis estimates how long a place receives direct sunlight among buildings of known height and,
 optionally, terrain. :func:`objectnat.get_insolation` computes the daily **sun hours** on a regular grid of
 ground receivers; :func:`objectnat.get_facade_insolation` computes them for facade points on every floor of the
-selected buildings. Both functions accept a single day or a period. Typical uses are checks of insolation norms for
+selected buildings. Both functions accept a single day or a period. :func:`objectnat.get_facade_daylight` measures the
+light of the sky at windows, which does not depend on the date. Typical uses are checks of insolation norms for
 playgrounds and dwellings, comparison of development scenarios, and the placement of planting that needs direct
 sun.
 
@@ -239,6 +240,43 @@ which windows it shades.
    number of points per floor is given in brackets. The 2.5 h threshold is an example value; use the norm and the
    calculation day that apply to the project.
 
+Daylight at windows
+-------------------
+
+A north window gets hardly any direct sun and can still be light: most of the light in a room comes from the sky.
+:func:`objectnat.get_facade_daylight` takes the same points on facades and measures what the sky gives them, whatever
+the date.
+
+**Vertical sky component.** ``sky_component`` is the light that reaches a point of a wall directly from an overcast sky,
+in percent of the light on open ground. The sky is the CIE standard overcast sky, three times brighter overhead than at the
+horizon. It is sampled in 72 directions and 24 elevations, chosen so that each gives a wall the same light, and the
+same rays as for the sun check which of them are blocked by buildings and terrain. A wall with nothing in front of it
+gets 39.6 %. The British guide BRE BR 209 takes 27 % as enough for good daylight; it corresponds to a long building
+opposite that rises 25° above the window. It is a guide, not a law, and other countries have their own rules.
+
+**What stands opposite.** ``facing_distance`` is the distance straight ahead to the first wall that rises above the
+window, ``obstruction_angle`` the angle above the horizontal of the highest one within ``facing_range``.
+Small distances also mean that neighbours look into each other's windows.
+
+**Trees.** Crowns dim the sky behind them as they dim the sun. ``leaves`` switches between summer and winter, and
+``sky_component_no_trees`` gives the value for buildings alone.
+
+.. autofunction:: objectnat.get_facade_daylight
+
+.. code-block:: python
+
+   from objectnat import get_building_heights, get_facade_daylight, load_example
+
+   buildings = get_building_heights(load_example("buildings"), storeys_column="storeys_count")
+   block = buildings.geometry.iloc[0].buffer(200)
+   windows = get_facade_daylight(buildings, territory=block)
+
+   windows.groupby("floor")["sky_component"].median()     # how light grows with the floor
+   windows[windows["sky_component"] < 27]                 # windows worth a closer look
+
+Light reflected from walls and from the ground is not included, nor are balconies and the size of windows and rooms:
+the function compares places and projects, it does not replace a calculation of the daylight inside a room.
+
 Limitations
 -----------
 
@@ -246,7 +284,7 @@ Limitations
   Optional trees use the idealised crowns described above, without trunks or branch structure.
 - Facade points lie in front of the outer wall surface; window reveals (the wall depth) are not modelled, so the
   sun angles that a deep window opening would cut off still count, unless ``min_facade_angle`` excludes them.
-- Only direct sunlight is counted; diffuse sky light and reflected light are not, and cloud cover is ignored.
+- In sun hours only direct sunlight is counted; diffuse sky light and reflected light are not, and cloud cover is ignored.
 - Results are discrete in time (``time_step_min``) and space (``cell_size``, ``spacing``); a continuous period can
   be under- or overestimated by up to one time step at each end.
 - The accuracy of the result is limited by the building heights: heights derived from storey counts can differ from

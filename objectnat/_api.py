@@ -2,6 +2,7 @@
 
 from .methods.accessibility import (
     get_cumulative_opportunities,
+    get_everyday_needs,
     get_graph_coverage,
     get_graph_isochrones,
     get_isochrone_profile,
@@ -19,7 +20,7 @@ from .methods.ecology import (
     get_housing_environment,
     get_problem_areas,
 )
-from .methods.insolation import get_facade_insolation, get_insolation
+from .methods.insolation import get_facade_daylight, get_facade_insolation, get_insolation
 from .methods.noise import get_road_noise, simulate_noise_grid
 from .methods.provision import (
     CapacityKeyError,

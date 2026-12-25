@@ -21,6 +21,14 @@ def _minutes(value) -> float:
     return float(value)
 
 
+def _walkable_nodes(urban_graph: UrbanGraph) -> gpd.GeoDataFrame:
+    """Nodes of walkable edges on walk and intermodal graphs, all nodes on the others."""
+    nodes = urban_graph.nodes_gdf
+    edges = geometry_edges(urban_graph)
+    candidates = nodes.loc[nodes.index.isin(edges["u"]) | nodes.index.isin(edges["v"])]
+    return nodes if candidates.empty else candidates
+
+
 def _open_mask(opportunities: pd.DataFrame, opens_column, closes_column, arrival_time) -> np.ndarray:
     """Opportunities open at ``arrival_time`` (a time, or a whole ``(start, end[, step])`` window)."""
     if opens_column is None and closes_column is None:
@@ -140,11 +148,7 @@ def get_cumulative_opportunities(
     if opportunities.empty:
         return result
     weights = opportunities[weight_column].to_numpy(float) if weight_column is not None else np.ones(len(opportunities))
-    edges = geometry_edges(urban_graph)
-    nodes = urban_graph.nodes_gdf
-    candidates = nodes.loc[nodes.index.isin(edges["u"]) | nodes.index.isin(edges["v"])]
-    if candidates.empty:
-        candidates = nodes
+    candidates = _walkable_nodes(urban_graph)
     by_node = pd.Series(weights).groupby(snap_nodes(candidates, opportunities.geometry, "opportunities")).sum()
     from_nodes = snap_nodes(candidates, origins.geometry, "origins")
     total = np.zeros(len(origins))

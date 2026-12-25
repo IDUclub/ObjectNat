@@ -95,6 +95,17 @@ msgstr "Доступность по времени суток на графах 
 msgid ":func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`"
 msgstr ":func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`"
 
+# | msgid ":doc:`methods/noise`"
+msgid ":doc:`methods/needs`"
+msgstr ":doc:`methods/needs`"
+
+msgid "Everyday needs met within a short walk of every building, missing ones, time to the full set"
+msgstr "Повседневные нужды, закрытые в пешей доступности от каждого здания, недостающие нужды и время до полного набора"
+
+# | msgid ":func:`~objectnat.get_straight_skeleton`"
+msgid ":func:`~objectnat.get_everyday_needs`"
+msgstr ":func:`~objectnat.get_everyday_needs`"
+
 msgid ":doc:`methods/provision`"
 msgstr ":doc:`methods/provision`"
 
@@ -127,11 +138,16 @@ msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise
 msgid ":doc:`methods/insolation`"
 msgstr ":doc:`methods/insolation`"
 
-msgid "Direct sun hours on the ground and on facades per floor, for a day or a period"
-msgstr "Часы прямого солнца на земле и на фасадах по этажам, за день или за период"
+# | msgid "Direct sun hours on the ground and on facades per floor, for a day
+# or
+# | a period"
+msgid "Direct sun hours on the ground and on facades per floor, for a day or a period; daylight at windows"
+msgstr "Часы прямого солнца на земле и на фасадах по этажам, за день или период; дневной свет у окон"
 
-msgid ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`"
-msgstr ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`"
+# | msgid ":func:`~objectnat.get_insolation`,
+# | :func:`~objectnat.get_facade_insolation`"
+msgid ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`, :func:`~objectnat.get_facade_daylight`"
+msgstr ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`, :func:`~objectnat.get_facade_daylight`"
 
 # | msgid ":doc:`methods/skeleton`"
 msgid ":doc:`methods/ecology`"

@@ -80,6 +80,10 @@ time, a time window summarised by a median or percentile and a transfer limit. `
 the reach of a place changes over the day, and ``get_cumulative_opportunities`` counts the services reachable from
 every building, optionally only those open at the arrival time.
 
+**Everyday needs** (`docs <https://iduclub.github.io/ObjectNat/methods/needs.html>`__).
+``get_everyday_needs`` checks the 15-minute city for every building: which of the everyday needs (groceries, school,
+clinic, park, stop) are met within 10 and 15 minutes, which are missing and how long it takes to have them all.
+
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png
    :align: center
    :width: 100%
@@ -130,7 +134,8 @@ sun, including ground with no direct sun, the hours on the worst day and the lon
 which insolation norms set a minimum; ``rasterize`` draws them as a raster. ``get_facade_insolation`` computes the same quantities
 for facade points on every floor and checks them against a norm.
 With ``building_details=True``, both methods use OSM roof shapes, building parts and raised volumes, and
-``trees`` adds shade from tree crowns.
+``trees`` adds shade from tree crowns. ``get_facade_daylight`` measures the daylight at windows: the share of sky they
+see and the distance to the building opposite.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif
    :align: center
