@@ -85,3 +85,35 @@ article img.zoomable {
 body.lightbox-open {
   overflow: hidden;
 }
+
+/* Header on narrower windows: the menu shrinks, then leaves the place to the side menu and to the lists of the main page */
+@media (min-width: 768px) and (max-width: 1359px) {
+  .sy-head-brand {
+    flex-shrink: 0;
+  }
+
+  .sy-head-links {
+    padding: 0 0.5rem;
+  }
+
+  .sy-head-links button,
+  .sy-head-links a {
+    padding: 0.5rem 0.3rem;
+    font-size: 0.82rem;
+  }
+
+  .sy-head-extra form.searchbox input {
+    width: 7.5rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .sy-head-links > ul {
+    display: none;
+  }
+}
+
+/* Wide tables of notebooks scroll inside their cell instead of widening the page */
+.cell_output .output.text_html {
+  overflow-x: auto;
+}
