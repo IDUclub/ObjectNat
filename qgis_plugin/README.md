@@ -22,8 +22,10 @@ drag and drop).
 
 ## Installation
 
-1. Build the archive with `python qgis_plugin/package.py` and choose *Plugins → Manage and Install Plugins → Install from
-   ZIP* in QGIS 3.34 or newer, QGIS 4 included (its Python must be 3.11 or newer; the Windows installers have 3.12).
+1. In QGIS 3.34 or newer, QGIS 4 included, open *Plugins → Manage and Install Plugins*, turn on *Show also experimental
+   plugins* in the settings and install [ObjectNat](https://plugins.qgis.org/plugins/objectnat_qgis/). The Python of QGIS must be
+   3.11 or newer; the Windows installers have 3.12. To install from source, build the archive with
+   `python qgis_plugin/package.py` and choose *Install from ZIP*.
 2. Open *Processing → Toolbox → ObjectNat* and run *Install or update ObjectNat* once. It downloads about 150 MB
    from PyPI.
 
@@ -57,6 +59,13 @@ Python process that sees only them. Layers travel as GeoPackage files. To remove
 A new tool is a `Spec` in `tools.py`, a function of the same name in `worker.py` and its texts in `i18n.py`.
 
 Try a tool without the interface: `qgis_process run objectnat:insolation -- BUILDINGS=buildings.gpkg RASTER=sun.tif`.
+
+## Publishing
+
+Raise `version` in `metadata.txt` and add a line to `changelog`. After the next release of the library the workflow
+`.github/workflows/qgis-plugin.yml` sends the archive to the QGIS catalogue, where it waits for approval; to publish the
+plugin alone, run the workflow by hand on `master`. It needs the repository secret `QGIS_PLUGIN_TOKEN`, a token from
+the [page of the plugin](https://plugins.qgis.org/plugins/objectnat_qgis/tokens/).
 
 ## License
 
