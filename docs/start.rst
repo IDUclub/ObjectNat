@@ -143,13 +143,13 @@ provision allocation) run in parallel threads in a compiled Rust extension, ``ob
 IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
 every method, which also opens in Google Colab.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
-   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v6.png
+   :alt: Maps of schools, everyday needs, noise, sun, daylight, open space and greenery, the criteria met by every residential building and two buildings compared
    :align: center
    :width: 100%
 
-   :doc:`methods/examples/district_passport`: five methods for one neighbourhood and what every residential building in it
-   lacks.
+   :doc:`methods/examples/district_passport`: eight indicators for one neighbourhood and what every residential
+   building in it lacks.
 
 Configuration
 -------------

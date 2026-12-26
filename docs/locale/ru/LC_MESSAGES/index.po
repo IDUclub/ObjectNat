@@ -192,8 +192,6 @@ msgstr ":doc:`Солнце и дневной свет <methods/insolation>`"
 # | msgid "Direct sun hours on the ground and on facades per floor, for a day
 # or
 # | a period"
-# | msgid "Direct sun hours on the ground and on facades per floor, for a day
-# or
 # | a period; daylight at windows"
 msgid "Hours of sun on the ground and facades, light in windows"
 msgstr "Часы солнца на земле и фасадах, свет в окнах"

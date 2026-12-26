@@ -261,11 +261,15 @@ msgstr ":func:`~objectnat.get_straight_skeleton`"
 msgid "The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for every method, which also opens in Google Colab."
 msgstr "Ресурсоёмкие части (точная видимость, лучи видимости 2.5D, инсоляция, шум на сетке приёмников и распределение обеспеченности) выполняются в параллельных потоках скомпилированного расширения на Rust ``objectnat._rust``; поиск по графам использует алгоритмы Дейкстры из IduEdu, ускоренные Numba. В разделе :doc:`methods/examples/index` для каждого метода есть исполняемый ноутбук, который открывается и в Google Colab."
 
-msgid "Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared"
-msgstr "Карты мест в школах, шума транспорта, солнца и открытости, число выполненных критериев у каждого жилого дома и сравнение двух домов"
+# | msgid "Maps of school places, transit noise, sun and open space, the
+# | criteria met by every residential building and two buildings compared"
+msgid "Maps of schools, everyday needs, noise, sun, daylight, open space and greenery, the criteria met by every residential building and two buildings compared"
+msgstr "Карты школ, повседневных нужд, шума, солнца, дневного света, открытости и озеленения, число выполненных критериев у каждого жилого дома и сравнение двух домов"
 
-msgid ":doc:`methods/examples/district_passport`: five methods for one neighbourhood and what every residential building in it lacks."
-msgstr ":doc:`methods/examples/district_passport`: пять методов для одного квартала и чего не хватает каждому жилому дому в нём."
+# | msgid ":doc:`methods/examples/district_passport`: five methods for one
+# | neighbourhood and what every residential building in it lacks."
+msgid ":doc:`methods/examples/district_passport`: eight indicators for one neighbourhood and what every residential building in it lacks."
+msgstr ":doc:`methods/examples/district_passport`: восемь показателей для одного квартала и чего не хватает каждому жилому дому в нём."
 
 msgid "Configuration"
 msgstr "Настройка"

@@ -35,8 +35,10 @@ msgstr "Содержание"
 msgid ":doc:`district_passport`"
 msgstr ":doc:`district_passport`"
 
-msgid "Five methods for one neighbourhood: schools, provision, transit noise, sun and open space of every building"
-msgstr "Пять методов для одного квартала: школы, обеспеченность, шум транспорта, солнце и открытость у каждого дома"
+# | msgid "Five methods for one neighbourhood: schools, provision, transit
+# | noise, sun and open space of every building"
+msgid "Eight indicators for every building of one neighbourhood: schools and places in them, everyday needs, transit noise, sun, daylight, open space and greenery in view"
+msgstr "Восемь показателей для каждого дома одного квартала: школы и места в них, повседневные нужды, шум транспорта, солнце, дневной свет, открытость и озеленение в поле зрения"
 
 msgid ":doc:`isochrones`"
 msgstr ":doc:`isochrones`"
@@ -86,8 +88,8 @@ msgstr "Области видимости 2.5D с учётом высот зда
 msgid ":doc:`noise`"
 msgstr ":doc:`noise`"
 
-msgid "Receiver-grid noise simulation, wave-front simulation and simplified noise frame"
-msgstr "Шум на сетке приёмников, моделирование волнового фронта и упрощённый шумовой каркас"
+msgid "Noise on a receiver grid with reflections, diffraction, roofs and terrain"
+msgstr "Шум на сетке приёмников с отражениями, дифракцией, крышами и рельефом"
 
 msgid ":doc:`insolation`"
 msgstr ":doc:`insolation`"

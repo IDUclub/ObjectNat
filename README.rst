@@ -55,13 +55,13 @@ Begin with `Getting started <https://iduclub.github.io/ObjectNat/start.html>`__ 
 `Upgrading <https://iduclub.github.io/ObjectNat/upgrading.html>`__ helps with code written for older versions. AI assistants can read
 `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__.
 
-**District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): five
-methods for one neighbourhood and what every residential building in it lacks.
+**District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): eight
+indicators for one neighbourhood and what every residential building in it lacks.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v6.png
    :align: center
    :width: 100%
-   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
+   :alt: Maps of schools, everyday needs, noise, sun, daylight, open space and greenery, the criteria met by every residential building and two buildings compared
 
 ----
 
