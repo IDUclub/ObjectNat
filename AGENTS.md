@@ -101,6 +101,7 @@ objectnat/
       isochrones.py  — get_graph_isochrones, get_stepped_graph_isochrones
       coverage.py    — get_graph_coverage, get_stepped_graph_coverage
       needs.py       — get_everyday_needs (nearest place of every category, 15-minute city)
+      surface.py     — get_isochrone_raster, get_coverage_raster: cost of every cell without bands, streets pinned
       radius.py      — get_radius_coverage (graph-free: points + radius + Voronoi)
       _utils.py      — shared geometry builders (Voronoi cells, radius/ways/separate/stepped)
       _geometry.py   — fast GEOS unions behind them: buffers pruned by containment (Rust), unions per spatial
@@ -153,6 +154,7 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/grid.rs        — classifies points against polygons and flags uncertain results for GEOS
   src/contours.rs    — marching squares and triangles, with contour and ring tracing (rayon)
   src/raster.rs      — distance masks and straight paths with a price of turns for the ecological network
+  src/field.rs       — travel cost off the streets (fast marching), around buildings, for accessibility rasters
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
   src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
                        (Maekawa / ISO 9613-2), energy sum (rayon)
@@ -184,6 +186,8 @@ It runs `worker.py` in a separate process with its own packages, because QGIS sh
 - `get_stepped_graph_isochrones(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
 - `get_graph_coverage(urban_graph, *, destinations=..., geometry_type="voronoi"|"radius"|"ways", ...)`
 - `get_stepped_graph_coverage(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
+- `get_isochrone_raster(urban_graph, *, origins=..., buildings=..., barriers=..., cell_size=5, ...)` -> `Raster`
+- `get_coverage_raster(urban_graph, *, destinations=..., ...)` -> `CoverageRaster(cost, zone)`
 
 Coverage runs the search **reversed** (from destinations); isochrones run **outward** from origins. On
 intermodal/walk graphs only pedestrian (`type == "walk"`) edges shape `geometry_type="ways"`, and only their end

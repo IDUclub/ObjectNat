@@ -89,11 +89,12 @@ Methods and functions
      - Functions
    * - :doc:`methods/isochrones`
      - Area reachable from origins within a time (min) or distance (m) budget on a graph
-     - :func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`
+     - :func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`,
+       :func:`~objectnat.get_isochrone_raster`
    * - :doc:`methods/coverage`
      - Non-overlapping zones served by each service within a budget
      - :func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`,
-       :func:`~objectnat.get_radius_coverage`
+       :func:`~objectnat.get_radius_coverage`, :func:`~objectnat.get_coverage_raster`
    * - :doc:`methods/timetable`
      - Accessibility by time of day on graphs with timetables: daily profiles, opportunities within reach,
        opening hours

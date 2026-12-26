@@ -76,12 +76,14 @@ Accessibility
 travel time (minutes) or network distance (metres) on an ``iduedu.UrbanGraph``, as one polygon per origin or as
 bands of width ``step``. The polygon is built from residual-distance buffers around the reachable nodes, at most
 ``off_network_distance`` (150 m) off the streets (``"radius"``), from the buffered reachable streets (``"ways"``) or
-from merged buffers (``"separate"``).
+from merged buffers (``"separate"``). ``get_isochrone_raster`` gives the travel cost of every place as a smooth raster,
+without bands, and walks around buildings and water.
 
 **Coverage zones** (`docs <https://iduclub.github.io/ObjectNat/methods/coverage.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/coverage.html>`__).
 ``get_graph_coverage`` and ``get_stepped_graph_coverage`` assign every place to the service it reaches at the lowest
 network cost within a budget (search on the reversed graph, Voronoi cells of graph nodes), so zones do not overlap.
-``get_radius_coverage`` is a graph-free variant with a fixed radius.
+``get_coverage_raster`` shows the cost to the nearest service without bands, and ``get_radius_coverage`` is a graph-free
+variant with a fixed radius.
 
 **Timetables** (`docs <https://iduclub.github.io/ObjectNat/methods/timetable.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/timetable.html>`__).
 On a graph with a timetable (GTFS or generated) isochrones and coverage take a departure or arrival

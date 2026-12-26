@@ -76,12 +76,14 @@ Object-oriented Network Analysis Tools
 за заданное время (мин) или сетевое расстояние (м) по графу ``iduedu.UrbanGraph``: один полигон на точку или
 пояса шириной ``step``. Полигон строится по буферам остаточного расстояния вокруг достижимых узлов, не дальше
 ``off_network_distance`` (150 м) от улиц (``"radius"``), по буферам достижимых улиц (``"ways"``) или по
-объединённым буферам (``"separate"``).
+объединённым буферам (``"separate"``). ``get_isochrone_raster`` даёт время в пути до каждого места плавным растром,
+без поясов, в обход зданий и воды.
 
 **Зоны покрытия** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/coverage.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/coverage.html>`__).
 ``get_graph_coverage`` и ``get_stepped_graph_coverage`` относят каждое место к сервису, до которого сетевая
 стоимость в пределах заданного бюджета минимальна (поиск по обращённому графу, ячейки Вороного узлов графа),
-поэтому зоны не перекрываются. ``get_radius_coverage`` строит зоны без графа, по фиксированному радиусу.
+поэтому зоны не перекрываются. ``get_coverage_raster`` показывает время до ближайшего сервиса без поясов,
+а ``get_radius_coverage`` строит зоны без графа, по фиксированному радиусу.
 
 **Расписания** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/timetable.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html>`__).
 На графе с расписанием (GTFS или сгенерированным) изохроны и зоны покрытия принимают время отправления

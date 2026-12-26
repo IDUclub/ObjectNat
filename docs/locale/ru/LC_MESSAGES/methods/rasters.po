@@ -71,8 +71,11 @@ msgstr ":func:`objectnat.get_isovist_grid`"
 msgid "isovist metrics of an observer standing in the cell: ``visible_share`` (share of the view disc), ``compactness``, ``occlusivity`` (m), ``drift`` (m), ..."
 msgstr "метрики изовисты наблюдателя, стоящего в ячейке: ``visible_share`` (доля круга обзора), ``compactness``, ``occlusivity`` (м), ``drift`` (м), ..."
 
-msgid "Air pollution, spills and the environment field have one value per cell, so they are :class:`objectnat.Raster` objects at once and need no conversion."
-msgstr "У загрязнения воздуха, разливов и поля среды одно значение на ячейку, поэтому это сразу объекты :class:`objectnat.Raster`, и преобразовывать их не нужно."
+# | msgid "Air pollution, spills and the environment field have one value per
+# | cell, so they are :class:`objectnat.Raster` objects at once and need no
+# | conversion."
+msgid "Air pollution, spills, the environment field, :func:`objectnat.get_isochrone_raster` and :func:`objectnat.get_coverage_raster` have one value per cell, so they are :class:`objectnat.Raster` objects at once and need no conversion."
+msgstr "У загрязнения воздуха, разливов, поля среды, :func:`objectnat.get_isochrone_raster` и :func:`objectnat.get_coverage_raster` одно значение на ячейку, поэтому это сразу объекты :class:`objectnat.Raster`, и преобразовывать их не нужно."
 
 msgid "For noise, ``output=\"receivers\"`` skips the level bands, which is faster when only the values are needed."
 msgstr "Для шума ``output=\"receivers\"`` не строит полосы уровней, это быстрее, когда нужны только значения."

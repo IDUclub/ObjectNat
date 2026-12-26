@@ -301,6 +301,9 @@ msgstr ":doc:`methods/water`: расходы рек по карте (:func:`~obj
 msgid ":doc:`methods/air`: exhaust of roads (:func:`~objectnat.get_road_emissions`) and its mean concentration between buildings (:func:`~objectnat.simulate_air_pollution`)."
 msgstr ":doc:`methods/air`: выбросы дорог (:func:`~objectnat.get_road_emissions`) и их средняя концентрация между зданиями (:func:`~objectnat.simulate_air_pollution`)."
 
+msgid ":func:`~objectnat.get_isochrone_raster` and :func:`~objectnat.get_coverage_raster`: travel time as a smooth raster without bands, around buildings and water (:ref:`smooth-isochrones`)."
+msgstr ":func:`~objectnat.get_isochrone_raster` и :func:`~objectnat.get_coverage_raster`: время в пути плавным растром без поясов, в обход зданий и воды (:ref:`smooth-isochrones`)."
+
 msgid ":doc:`methods/vectorize`: contour lines, value bands, outlines of classes, slope and aspect."
 msgstr ":doc:`methods/vectorize`: изолинии, полосы значений, контуры классов, крутизна и экспозиция склонов."
 

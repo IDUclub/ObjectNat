@@ -57,6 +57,34 @@ residual-radius buffers or to the buffered streets, and ``"separate"`` builds in
 With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest
 origin. The column ``time_min`` or ``length_meter`` contains the upper bound of the interval.
 
+.. _smooth-isochrones:
+
+Smooth rasters
+--------------
+
+:func:`objectnat.get_isochrone_raster` gives the travel cost of every cell of a grid instead of polygons, so the map has a
+continuous gradient without bands. The network search is the same, the rest differs:
+
+1. The cost is calculated at every point of every reached street, from the cheaper end of the edge.
+2. From the streets people walk on into blocks and yards, around ``buildings`` and ``barriers`` such as water. This is
+   the eikonal equation solved by the fast marching method in Rust, so distances have no preferred directions.
+3. Every street keeps its cost in the network, and a walk off the street ends at the next one. Without this rule the
+   walk would cut through blocks and the isochrone would be larger than the network allows.
+4. Cells inside buildings and yards without a way in get the cost of the nearest reached cell plus the straight way from
+   there, because maps often miss the passage. Cells of ``barriers`` stay empty.
+
+.. code-block:: python
+
+   from objectnat import get_isochrone_raster, load_example
+
+   time = get_isochrone_raster(
+       load_example("graph"), origins=stop, weight_value_cutoff=15, buildings=load_example("buildings")
+   )
+   time.plot(cmap="viridis", interpolation="bilinear")
+
+The result is a :class:`objectnat.Raster`, see :doc:`rasters`. :func:`objectnat.get_isopolygons` turns it into bands of any
+width without another search. :func:`objectnat.get_coverage_raster` does the same for services, see :doc:`coverage`.
+
 .. _graph-slopes:
 
 Slopes
@@ -86,6 +114,8 @@ and the column ``time_min`` or ``length_meter``, whichever ``weight_type`` is.
 
 .. autofunction:: objectnat.get_stepped_graph_isochrones
 
+.. autofunction:: objectnat.get_isochrone_raster
+
 Figures
 -------
 
@@ -104,6 +134,14 @@ Figures
 
    Stepped isochrones up to 15 minutes in bands of 3 minutes, ``geometry_type="ways"``, ``"radius"`` and
    ``"separate"``; ``time_min`` is the upper bound of the band. Background: pedestrian streets of the graph and the district boundary.
+
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrone_raster_v4.png
+   :alt: Isochrone in bands of two minutes and as a smooth raster
+   :align: center
+   :width: 100%
+
+   Twelve minutes from the black point: :func:`objectnat.get_stepped_graph_isochrones` with
+   ``geometry_type="separate"`` in bands of 2 minutes, and :func:`objectnat.get_isochrone_raster` with buildings and water.
 
 Limitations
 -----------

@@ -20,10 +20,12 @@ Notes for writing code:
 |---|---|
 | Area reachable within a time or distance (isochrone) by foot, car or public transport | `get_graph_isochrones` |
 | Isochrone split into time or distance bands | `get_stepped_graph_isochrones` |
+| Travel time to every place as a smooth raster, without bands | `get_isochrone_raster` |
 | How an isochrone changes over the day on a timetable | `get_isochrone_profile` |
 | Number of schools, jobs or shops reachable from every building | `get_cumulative_opportunities` |
 | Everyday needs met within 10 or 15 minutes of every building, missing ones (15-minute city) | `get_everyday_needs` |
 | Zones served by each facility along the network, without overlaps | `get_graph_coverage`, `get_stepped_graph_coverage` |
+| Time to the nearest facility as a smooth raster | `get_coverage_raster` (returns `CoverageRaster`) |
 | Service zones by straight-line radius, without a graph | `get_radius_coverage` |
 | Demand of buildings allocated to services with limited capacity | `get_service_provision`, `ProvisionResult` |
 | Provision as tables and lines on a map | `get_provision_buildings`, `get_provision_services`, `get_provision_links` |

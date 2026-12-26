@@ -120,6 +120,8 @@ What is new
   and coastal waters (:func:`~objectnat.simulate_spill`).
 - :doc:`methods/air`: exhaust of roads (:func:`~objectnat.get_road_emissions`) and its mean concentration between buildings
   (:func:`~objectnat.simulate_air_pollution`).
+- :func:`~objectnat.get_isochrone_raster` and :func:`~objectnat.get_coverage_raster`: travel time as a smooth raster without
+  bands, around buildings and water (:ref:`smooth-isochrones`).
 - :doc:`methods/vectorize`: contour lines, value bands, outlines of classes, slope and aspect.
 - :doc:`methods/inputs`: :func:`~objectnat.get_building_heights`, ``Raster.from_file``, noise of streets by their class
   (:func:`~objectnat.get_road_noise`), where to get weather and typical values of arguments.

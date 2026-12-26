@@ -92,8 +92,11 @@ msgstr ":doc:`methods/isochrones`"
 msgid "Area reachable from origins within a time (min) or distance (m) budget on a graph"
 msgstr "Территория, достижимая из точек отправления по графу в пределах бюджета времени (мин) или расстояния (м)"
 
-msgid ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`"
-msgstr ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`"
+# | msgid ":func:`~objectnat.get_graph_coverage`,
+# | :func:`~objectnat.get_stepped_graph_coverage`,
+# | :func:`~objectnat.get_radius_coverage`"
+msgid ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`, :func:`~objectnat.get_isochrone_raster`"
+msgstr ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`, :func:`~objectnat.get_isochrone_raster`"
 
 msgid ":doc:`methods/coverage`"
 msgstr ":doc:`methods/coverage`"
@@ -101,8 +104,11 @@ msgstr ":doc:`methods/coverage`"
 msgid "Non-overlapping zones served by each service within a budget"
 msgstr "Неперекрывающиеся зоны, которые обслуживает каждый сервис в пределах бюджета"
 
-msgid ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`"
-msgstr ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`"
+# | msgid ":func:`~objectnat.get_graph_coverage`,
+# | :func:`~objectnat.get_stepped_graph_coverage`,
+# | :func:`~objectnat.get_radius_coverage`"
+msgid ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`, :func:`~objectnat.get_coverage_raster`"
+msgstr ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`, :func:`~objectnat.get_coverage_raster`"
 
 # | msgid ":doc:`methods/noise`"
 msgid ":doc:`methods/timetable`"

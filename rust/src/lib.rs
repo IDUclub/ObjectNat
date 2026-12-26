@@ -5,6 +5,7 @@ mod buffers;
 pub mod catchment;
 mod contours;
 mod echoes;
+mod field;
 mod grid;
 pub mod insolation;
 pub mod noise;
@@ -696,6 +697,81 @@ fn cells_within<'py>(
     let found = numpy::ndarray::Array2::from_shape_vec(dim, found)
         .map_err(|e| PyValueError::new_err(e.to_string()))?;
     Ok(found.into_pyarray(py))
+}
+
+type TravelArrays<'py> = (Bound<'py, PyArray2<f64>>, Option<Bound<'py, PyArray2<i32>>>);
+
+/// March travel times from fixed street cells across open ground, then into buildings.
+///
+/// Args:
+///     seeds: ``(ny, nx)`` float64 street costs, with NaN off streets.
+///     barriers: matching uint8 grid: 0 open, 1 building, 2 impassable off streets.
+///     step: positive finite cost of crossing a cell off the street.
+///     limit: maximum total cost, or positive infinity.
+///     labels: optional matching int32 grid of street labels.
+///
+/// Returns:
+///     ``(cost, labels_or_None)``: unreached cells have NaN cost and, if requested, label -1.
+#[pyfunction]
+#[pyo3(signature = (seeds, barriers, step, limit, *, labels=None))]
+fn travel_field<'py>(
+    py: Python<'py>,
+    seeds: PyReadonlyArray2<'py, f64>,
+    barriers: PyReadonlyArray2<'py, u8>,
+    step: f64,
+    limit: f64,
+    labels: Option<PyReadonlyArray2<'py, i32>>,
+) -> PyResult<TravelArrays<'py>> {
+    let seeds = seeds.as_array();
+    let barriers = barriers.as_array();
+    let labels = labels.as_ref().map(|labels| labels.as_array());
+    let shape = seeds.dim();
+    if barriers.dim() != shape || labels.as_ref().is_some_and(|labels| labels.dim() != shape) {
+        return Err(PyValueError::new_err(
+            "seeds, barriers and labels must have matching shapes",
+        ));
+    }
+    if !step.is_finite() || step <= 0.0 {
+        return Err(PyValueError::new_err("step must be positive and finite"));
+    }
+    if limit.is_nan() || limit == f64::NEG_INFINITY {
+        return Err(PyValueError::new_err(
+            "limit must be finite or positive infinity",
+        ));
+    }
+    if seeds.iter().any(|seed| seed.is_infinite()) {
+        return Err(PyValueError::new_err(
+            "seeds must contain only finite costs or NaN",
+        ));
+    }
+    if barriers.iter().any(|&barrier| barrier > 2) {
+        return Err(PyValueError::new_err(
+            "barriers must contain only 0, 1 or 2",
+        ));
+    }
+    let seeds = seeds.as_standard_layout();
+    let barriers = barriers.as_standard_layout();
+    let labels = labels.as_ref().map(|labels| labels.as_standard_layout());
+    let (cost, labels) = py.detach(|| {
+        field::travel_field(
+            seeds.as_slice().unwrap(),
+            barriers.as_slice().unwrap(),
+            shape.1,
+            step,
+            limit,
+            labels.as_ref().map(|labels| labels.as_slice().unwrap()),
+        )
+    });
+    let cost = numpy::ndarray::Array2::from_shape_vec(shape, cost)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let labels = labels
+        .map(|labels| numpy::ndarray::Array2::from_shape_vec(shape, labels))
+        .transpose()
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok((
+        cost.into_pyarray(py),
+        labels.map(|labels| labels.into_pyarray(py)),
+    ))
 }
 
 /// Outlines of the 4-connected regions of every non-zero label of a grid.
@@ -2205,6 +2281,7 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(visibility_count_grid, m)?)?;
     m.add_function(wrap_pyfunction!(label_rings, m)?)?;
     m.add_function(wrap_pyfunction!(cells_within, m)?)?;
+    m.add_function(wrap_pyfunction!(travel_field, m)?)?;
     m.add_function(wrap_pyfunction!(straighten_paths, m)?)?;
     m.add_function(wrap_pyfunction!(directed_paths, m)?)?;
     m.add_function(wrap_pyfunction!(provision_allocate, m)?)?;

@@ -1,11 +1,14 @@
 # pylint: disable=unused-import,wildcard-import,unused-wildcard-import
 
 from .methods.accessibility import (
+    CoverageRaster,
+    get_coverage_raster,
     get_cumulative_opportunities,
     get_everyday_needs,
     get_graph_coverage,
     get_graph_isochrones,
     get_isochrone_profile,
+    get_isochrone_raster,
     get_radius_coverage,
     get_stepped_graph_coverage,
     get_stepped_graph_isochrones,

@@ -31,8 +31,9 @@ Several methods compute several values for every cell of a regular grid and retu
      - isovist metrics of an observer standing in the cell: ``visible_share`` (share of the view disc),
        ``compactness``, ``occlusivity`` (m), ``drift`` (m), ...
 
-Air pollution, spills and the environment field have one value per cell, so they are :class:`objectnat.Raster` objects at
-once and need no conversion.
+Air pollution, spills, the environment field, :func:`objectnat.get_isochrone_raster` and
+:func:`objectnat.get_coverage_raster` have one value per cell, so they are :class:`objectnat.Raster` objects at once and
+need no conversion.
 
 For noise, ``output="receivers"`` skips the level bands, which is faster when only the values are needed.
 

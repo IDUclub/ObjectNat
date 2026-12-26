@@ -3,10 +3,12 @@ import numpy as np
 import pytest
 
 from objectnat import (
+    get_coverage_raster,
     get_cumulative_opportunities,
     get_graph_coverage,
     get_graph_isochrones,
     get_isochrone_profile,
+    get_isochrone_raster,
     get_stepped_graph_coverage,
     get_stepped_graph_isochrones,
 )
@@ -192,3 +194,21 @@ def test_cumulative_opportunities_empty_and_invalid(timetable_osm_1114252, livin
         get_cumulative_opportunities(
             timetable_osm_1114252, origins=living, opportunities=services_data, weight_value_cutoff=0
         )
+
+
+def test_rasters_depend_on_the_timetable(timetable_osm_1114252, metro):
+    options = {"weight_value_cutoff": 20, "cell_size": 20}
+
+    def cells(raster):
+        return int(np.isfinite(raster.values).sum())
+
+    night = get_isochrone_raster(timetable_osm_1114252, origins=metro, departure_time="03:00", **options)
+    morning = get_isochrone_raster(
+        timetable_osm_1114252, origins=metro, departure_time=MORNING, stat="median", **options
+    )
+    assert cells(morning) > cells(night) * 1.2
+    night = get_coverage_raster(timetable_osm_1114252, destinations=metro, arrival_time="03:00", **options).cost
+    morning = get_coverage_raster(
+        timetable_osm_1114252, destinations=metro, arrival_time=MORNING, stat="median", **options
+    ).cost
+    assert cells(morning) > cells(night) * 1.2
