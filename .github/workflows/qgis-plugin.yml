@@ -11,6 +11,11 @@ on:
     workflows: ["Release"]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      replace:
+        description: Send the version again when the catalogue has it but has not approved it (for example, blocked it)
+        type: boolean
+        default: false
 
 concurrency:
   group: qgis-plugin
@@ -62,24 +67,29 @@ jobs:
       - name: Upload a new version
         env:
           TOKEN: ${{ secrets.QGIS_PLUGIN_TOKEN }}
+          REPLACE: ${{ inputs.replace }}
         run: |
           site="https://plugins.qgis.org/plugins"
           version="$(sed -n 's/^version=//p' qgis_plugin/objectnat_qgis/metadata.txt | tr -d '\r')"
           test -n "$version"
+          target="version/add/"
           status="$(curl -sS --retry 3 --max-time 60 -o /dev/null -w '%{http_code}' "$site/objectnat_qgis/version/$version/")"
-          if [ "$status" = 200 ]; then
+          if [ "$status" = 200 ] && [ "$REPLACE" = true ]; then
+            target="version/$version/update/" # the catalogue refuses it for an approved version
+          elif [ "$status" = 200 ]; then
             echo "::notice::Version $version is already in the QGIS catalogue."
             exit 0
           elif [ "$status" != 404 ]; then
             echo "::error::The QGIS catalogue answered $status, nothing was sent."
             exit 1
-          elif [ -z "$TOKEN" ]; then
+          fi
+          if [ -z "$TOKEN" ]; then
             echo "::warning::Version $version was not sent: the secret QGIS_PLUGIN_TOKEN is missing."
             exit 0
           fi
           archive="$(python qgis_plugin/package.py)"
           # The catalogue blocks a version with any finding of bandit. B603 marks every start of a process: the plugin
           # runs its worker and pip outside of QGIS, with a fixed list of arguments and without a shell.
-          curl -sS --fail-with-body --max-time 300 -X POST "$site/api/objectnat_qgis/version/add/" \
+          curl -sS --fail-with-body --max-time 300 -X POST "$site/api/objectnat_qgis/$target" \
             -H "Authorization: Bearer $TOKEN" -F "package=@$archive" -F "skip_security_rules=B603"
           echo "::notice::Version $version was sent and waits for the approval of the QGIS catalogue."
