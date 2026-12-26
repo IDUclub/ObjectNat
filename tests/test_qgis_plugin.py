@@ -1,6 +1,7 @@
 """Calculations of the QGIS plugin (its worker process) and the plugin files that can be checked without QGIS."""
 
 import ast
+import importlib
 import importlib.util
 import json
 import sys
@@ -164,6 +165,30 @@ def test_texts_follow_the_language_of_the_interface(monkeypatch, interface, syst
     monkeypatch.setitem(sys.modules, "qgis", types.ModuleType("qgis"))
     monkeypatch.setitem(sys.modules, "qgis.core", core)
     assert load("i18n").tr("Noise") == expected
+
+
+def test_packages_of_an_older_plugin_must_be_updated(monkeypatch, tmp_path):
+    core = types.ModuleType("qgis.core")
+    core.QgsProcessingException = RuntimeError
+    core.QgsApplication = types.SimpleNamespace(
+        qgisSettingsDirPath=lambda: str(tmp_path), instance=lambda: None, locale=lambda: "ru"
+    )
+    package = types.ModuleType("plugin_files")
+    package.__path__ = [str(PLUGIN)]
+    for name, module in {"qgis": types.ModuleType("qgis"), "qgis.core": core, "plugin_files": package}.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    for name in ("environment", "i18n"):
+        monkeypatch.delitem(sys.modules, f"plugin_files.{name}", raising=False)
+    environment = importlib.import_module("plugin_files.environment")
+    monkeypatch.setattr(environment, "run", lambda *_: pytest.fail("the worker must not start"))
+    assert "Сначала запустите" in environment.problem()
+    info = environment.packages() / "objectnat-3.7.0.dist-info"
+    info.mkdir(parents=True)
+    assert environment.problem().startswith("Установлен ObjectNat 3.7.0, этому модулю нужен ObjectNat 4.")
+    with pytest.raises(RuntimeError, match="3.7.0"):
+        environment.calculate(tmp_path / "job.json", None)
+    info.rename(info.with_name("objectnat-4.0.0.dist-info"))
+    assert environment.problem() == ""
 
 
 def test_archive_has_the_files_qgis_needs():

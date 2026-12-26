@@ -14,7 +14,7 @@ tracker=https://github.com/IDUclub/ObjectNat/issues
 category=Analysis
 icon=icon.svg
 license=GPL-2.0-or-later
-changelog=0.3.0 ObjectNat 4: heights may be text with units, such as 15 m.
+changelog=0.3.0 ObjectNat 4, run the tool "Install or update ObjectNat" again after the update: heights may be text with units, such as 15 m.
 	0.2.0 QGIS 4 (Qt 6).
 	0.1.0 First version: accessibility, provision, sunlight, noise, visibility and centre lines.
 tags=accessibility,isochrones,service area,provision,visibility,isovist,viewshed,noise,insolation,sunlight,shadow,urban planning,openstreetmap,public transport
