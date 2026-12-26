@@ -13,7 +13,7 @@ privately as described in [SECURITY.md](SECURITY.md).
 
 ## Requirements
 
-- Python 3.11–3.14
+- Python 3.13 or 3.14 for the full development environment (Sphinx needs it); the library itself supports 3.11–3.14
 - [uv](https://docs.astral.sh/uv/) (package manager; `uv.lock` is committed)
 - Rust stable toolchain ([rustup](https://rustup.rs)): `uv sync` builds the extension `objectnat._rust` from `rust/`
 - `make` (optional but every command below has a `make` shortcut)
