@@ -49,7 +49,7 @@ On walk and intermodal graphs only pedestrian edges (``type == "walk"``) shape `
 shape any geometry: transit route nodes take part in the search, but their cost includes the boarding wait, and
 several route nodes can share one stop location.
 
-Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2·step), …`` that contains its
+Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2 * step), …`` that contains its
 cost, up to ``weight_value_cutoff`` (by default the cost of the farthest reachable node), and build one band per
 interval:
 ``geometry_type="voronoi"`` uses Voronoi cells around the nodes, ``"radius"`` and ``"ways"`` clip these cells to the

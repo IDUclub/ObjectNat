@@ -61,7 +61,7 @@ msgstr "На пешеходных и интермодальных графах �
 
 # | msgid "Stepped isochrones assign every reachable node to the interval
 # ``[0,
-# | step), [step, 2·step), …`` that contains its cost, up to
+# | step), [step, 2 * step), …`` that contains its cost, up to
 # | ``weight_value_cutoff`` (by default the cost of the farthest reachable
 # | node), and build one band per interval: ``geometry_type=None`` uses
 # Voronoi
@@ -73,8 +73,8 @@ msgstr "На пешеходных и интермодальных графах �
 # | describe their combined reachability: each node keeps the cost from its
 # | nearest origin. The column ``dist`` contains the upper bound of the
 # | interval."
-msgid "Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2·step), …`` that contains its cost, up to ``weight_value_cutoff`` (by default the cost of the farthest reachable node), and build one band per interval: ``geometry_type=\"voronoi\"`` uses Voronoi cells around the nodes, ``\"radius\"`` and ``\"ways\"`` clip these cells to the residual-radius buffers or to the buffered streets, and ``\"separate\"`` builds independent buffers per interval. With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest origin. The column ``time_min`` or ``length_meter`` contains the upper bound of the interval."
-msgstr "Ступенчатые изохроны относят каждый достижимый узел к интервалу ``[0, step), [step, 2·step), …``, в который попадает его стоимость, вплоть до ``weight_value_cutoff`` (по умолчанию — стоимость самого дальнего достижимого узла), и строят по одному поясу на интервал: ``geometry_type=\"voronoi\"`` использует ячейки Вороного вокруг узлов, ``\"radius\"`` и ``\"ways\"`` обрезают эти ячейки по буферам остаточного расстояния или по буферам улиц, а ``\"separate\"`` строит независимые буферы для каждого интервала. При нескольких точках отправления пояса описывают их совместную достижимость: каждый узел получает стоимость от ближайшей точки. Столбец ``time_min`` или ``length_meter`` содержит верхнюю границу интервала."
+msgid "Stepped isochrones assign every reachable node to the interval ``[0, step), [step, 2 * step), …`` that contains its cost, up to ``weight_value_cutoff`` (by default the cost of the farthest reachable node), and build one band per interval: ``geometry_type=\"voronoi\"`` uses Voronoi cells around the nodes, ``\"radius\"`` and ``\"ways\"`` clip these cells to the residual-radius buffers or to the buffered streets, and ``\"separate\"`` builds independent buffers per interval. With several origins, the bands describe their combined reachability: each node keeps the cost from its nearest origin. The column ``time_min`` or ``length_meter`` contains the upper bound of the interval."
+msgstr "Ступенчатые изохроны относят каждый достижимый узел к интервалу ``[0, step), [step, 2 * step), …``, в который попадает его стоимость, вплоть до ``weight_value_cutoff`` (по умолчанию — стоимость самого дальнего достижимого узла), и строят по одному поясу на интервал: ``geometry_type=\"voronoi\"`` использует ячейки Вороного вокруг узлов, ``\"radius\"`` и ``\"ways\"`` обрезают эти ячейки по буферам остаточного расстояния или по буферам улиц, а ``\"separate\"`` строит независимые буферы для каждого интервала. При нескольких точках отправления пояса описывают их совместную достижимость: каждый узел получает стоимость от ближайшей точки. Столбец ``time_min`` или ``length_meter`` содержит верхнюю границу интервала."
 
 msgid "Slopes"
 msgstr "Уклоны"
