@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = img.closest("a");
     // images that link somewhere else (badges, logos) keep their link
     if (link && !link.classList.contains("image-reference")) return;
-    if (img.closest(".lightbox")) return;
+    if (img.closest(".lightbox, .home")) return;
     const target = link || img;
     const source = link ? link.href : img.currentSrc || img.src;
     const figure = img.closest("figure");

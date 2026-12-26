@@ -1,13 +1,12 @@
 """OSM Simple 3D Buildings volumes and the array interface to the roof mesher."""
 
-import re
-
 import numpy as np
 import pandas as pd
 import shapely
 from pyproj import Transformer
 
 from objectnat import config
+from objectnat.methods.utils.buildings import building_heights, osm_numbers
 from objectnat.methods.utils.scene import Scene, _reach_mask, sample_terrain
 
 logger = config.logger
@@ -37,40 +36,10 @@ SHAPES = dict(
 )
 SHAPE_CODES = {name: code for code, name in SHAPES.items()}
 CARDINALS = "N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW".split()
-NUMBER = re.compile(r"^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?)")
-
-
-def osm_number(value) -> float:
-    """First numeric OSM value, accepting units, decimal commas and semicolon lists."""
-    match = NUMBER.match(str(value))
-    number = float(match[1].replace(",", ".")) if match else np.nan
-    return number if np.isfinite(number) else np.nan
-
-
-def osm_direction(value) -> float:
-    """True downslope bearing in degrees, or NaN for missing/unrecognised values."""
-    cardinal = str(value).strip().upper()
-    return CARDINALS.index(cardinal) * 22.5 if cardinal in CARDINALS else osm_number(value)
-
-
-def osm_numbers(values):
-    """Parse a column with the scalar OSM number grammar and float conversion."""
-    values = pd.Series(values, copy=False).reset_index(drop=True)
-    result = np.full(len(values), np.nan)
-    present = values.notna().to_numpy()
-    # Series iteration yields Python floats; str/float round-trips preserve those values.
-    # Object columns still stringify their original numpy scalars, just as osm_number does.
-    if pd.api.types.is_float_dtype(values.dtype) or pd.api.types.is_integer_dtype(values.dtype):
-        result = values.to_numpy(dtype=float, na_value=np.nan, copy=True)
-    elif present.any():
-        text = values[present].astype(str).str.extract(NUMBER, expand=False).str.replace(",", ".", regex=False)
-        result[present] = text.astype(float).to_numpy()
-    result[~np.isfinite(result)] = np.nan
-    return result
 
 
 def osm_directions(values):
-    """Parse numeric and cardinal bearings with the scalar direction semantics."""
+    """Parse numeric and cardinal bearings in degrees."""
     values = pd.Series(values, copy=False).reset_index(drop=True)
     result = osm_numbers(values)
     cardinal = values.astype(str).str.strip().str.upper().map(dict(zip(CARDINALS, np.arange(16) * 22.5)))
@@ -169,7 +138,7 @@ def _volume_rows(blds, *, return_groups=False):
     return rows.explode(index_parts=False)
 
 
-def _heights(rows, height_column, storeys_column, storey_height, default_height, default_roof_angle):
+def _heights(rows, storey_height, default_height, default_roof_angle):
     def numbers(column):
         return osm_numbers(rows[column]) if column in rows else np.full(len(rows), np.nan)
 
@@ -192,22 +161,22 @@ def _heights(rows, height_column, storeys_column, storey_height, default_height,
     angle = np.where(np.isfinite(angle) & (angle >= 0) & (angle < 90), angle, default_roof_angle)
     inferred = np.where((shapes >= 1) & (shapes <= 15), np.tan(np.radians(angle)) * width, 0.0)
     roof = np.maximum(np.where(np.isnan(roof), inferred, roof), 0)
-    top = numbers("height")
-    levels = numbers("building:levels")
+    top, levels, parent_top, parent_levels = (
+        np.where(values > 0, values, np.nan)
+        for values in map(numbers, ("height", "building:levels", "_parent_height", "_parent_building:levels"))
+    )
     inherit = np.isnan(top) & np.isnan(levels)
-    top = np.where(inherit, numbers("_parent_height"), top)
-    levels = np.where(inherit, numbers("_parent_building:levels"), levels)
-    eave = np.where(np.isnan(top) & np.isfinite(levels), levels * storey_height, top - roof)
-    fallback = numbers(height_column)
-    if storeys_column is not None:
-        if storeys_column not in rows:
-            raise ValueError(f"buildings have no column {storeys_column!r}")
-        fallback = np.where(np.isnan(fallback), numbers(storeys_column) * storey_height, fallback)
-    fallback = np.where(fallback > 0, fallback, np.nan)
-    if default_height is not None:
-        fallback = np.where(np.isnan(fallback), float(default_height), fallback)
-    eave = np.where(np.isnan(eave), fallback - roof, eave)
-    top = np.where(np.isnan(top), eave + roof, top)
+    top = np.where(inherit, parent_top, top)
+    levels = np.where(inherit, parent_levels, levels)
+    from_levels = np.isnan(top) & np.isfinite(levels)
+    top = building_heights(
+        pd.DataFrame({"height": top, "building:levels": levels}),
+        default_height,
+        storey_height=storey_height,
+        name="building volumes",
+    )
+    eave = np.where(from_levels, top, top - roof)
+    top = np.where(from_levels, top + roof, top)
     eave = np.minimum(np.maximum(eave, bottom), top)
     return bottom, eave, top, shapes
 
@@ -312,14 +281,13 @@ def detailed_scene(
     local_crs,
     blds,
     terrain_grid,
-    height_column,
-    storeys_column,
     storey_height,
     default_height,
     default_roof_angle,
     *,
     reach=None,
     facade_reach=False,
+    max_workers=None,
 ):
     """Build one batched mesh with endpoint tops, raised bottoms and flat undersides.
 
@@ -338,9 +306,7 @@ def detailed_scene(
         raise ValueError("default_roof_angle must be finite and in [0, 90)")
     # Carry positional groups separately from labels (input labels need not be unique).
     rows, volume_groups = _volume_rows(blds, return_groups=True)
-    bottom, eave, top, shapes = _heights(
-        rows, height_column, storeys_column, storey_height, default_height, default_roof_angle
-    )
+    bottom, eave, top, shapes = _heights(rows, storey_height, default_height, default_roof_angle)
     ok = np.isfinite(top) & (top > bottom)
     skipped = int((~ok).sum())
     if skipped:
@@ -392,6 +358,7 @@ def detailed_scene(
         base + top,
         direction=np.radians(directions),
         across=across,
+        n_threads=max_workers,
     )
     edges[:, :2] += shift
     edges[:, 3:5] += shift

@@ -76,9 +76,8 @@ class Tool(QgsProcessingAlgorithm):
             self.addParameter(definition)
 
     def canExecute(self):
-        if environment.installed_version():
-            return True, ""
-        return False, tr("Run the tool “Install or update ObjectNat” first.")
+        problem = environment.problem()
+        return not problem, problem
 
     def processAlgorithm(self, parameters, context, feedback):
         with tempfile.TemporaryDirectory(prefix="objectnat_", ignore_cleanup_errors=True) as folder:

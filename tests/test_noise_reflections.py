@@ -9,7 +9,6 @@ import shapely
 from shapely.geometry import LineString, Point, box
 
 from objectnat import simulate_noise_grid
-from objectnat.methods.noise.noise_reduce import get_air_resist_ratio
 
 CRS = 32636
 X0, Y0 = 350_000.0, 6_650_000.0
@@ -18,7 +17,7 @@ OPTIONS = {
     "source_noise_db": 100.0,
     "geometric_mean_freq_hz": 1000.0,
     "target_noise_db": 45,
-    "grid_step": 4,
+    "cell_size": 4,
     "output": "receivers",
     "diffraction": False,
     "source_height": 1.5,
@@ -99,7 +98,7 @@ def reference(houses, source, receiver, count, far, over_roofs):
             gone += leg
             if ends[k + 1] is not None:
                 mirrors.append((gone, walls[ends[k + 1]][2] - 1.5))
-        result = 0.95 ** len(chain) / max(length, 1) ** 2 * 10 ** (-get_air_resist_ratio(20, 1000, True) * length / 10)
+        result = 0.95 ** len(chain) / max(length, 1) ** 2 * 10 ** (-0.0052 * length / 10)
         if not tops:
             return result
         if not over_roofs:
@@ -123,9 +122,9 @@ def reference(houses, source, receiver, count, far, over_roofs):
 @pytest.mark.parametrize("over_roofs", [False, True])
 @pytest.mark.parametrize("count", [1, 2])
 def test_matches_a_plain_reference(count, over_roofs):
-    options = {"height_column": "height"} if over_roofs else {}
+    obstacles = SCENE if over_roofs else SCENE.drop(columns="height")
     source = (3, 4)
-    got = levels(frame([Point(source)]), SCENE, reflection_n=count, reflection_max_dist=40, **options)
+    got = levels(frame([Point(source)]), obstacles, reflections=count, reflection_max_dist=40, default_height=None)
     places = np.random.default_rng(5).choice(len(got), 25, replace=False)
     for place in np.array(list(got))[places]:
         assert got[tuple(place)] == pytest.approx(reference(SCENE, source, place, count, 40, over_roofs), abs=0.15)
@@ -136,10 +135,10 @@ def test_a_yard_reflects_what_comes_over_the_roof():
     # the wall opposite faces the source, but the house in between hides it
     houses = houses_of((20, -80, 30, 80), (60, -80, 70, 80))
     sources = frame([Point(0, 0)])
-    options = {"height_column": "height", "target_noise_db": 20}
-    without = levels(sources, houses, reflection_n=0, **options)
-    one = levels(sources, houses, reflection_n=1, **options)
-    two = levels(sources, houses, reflection_n=2, **options)
+    options = {"target_noise_db": 20}
+    without = levels(sources, houses, reflections=0, **options)
+    one = levels(sources, houses, reflections=1, **options)
+    two = levels(sources, houses, reflections=2, **options)
     assert one[(52, 0)] > without[(52, 0)] + 1.5
     assert two[(52, 0)] > one[(52, 0)] + 0.3
 
@@ -147,8 +146,8 @@ def test_a_yard_reflects_what_comes_over_the_roof():
 def test_a_wall_near_the_listener_reflects_a_far_source():
     houses = houses_of((200, -40, 210, 40))
     options = {"reflection_max_dist": 30, "target_noise_db": 30}
-    got = levels(frame([Point(0, 0)]), houses, reflection_n=1, **options)
-    without = levels(frame([Point(0, 0)]), houses, reflection_n=0, **options)
+    got = levels(frame([Point(0, 0)]), houses, reflections=1, **options)
+    without = levels(frame([Point(0, 0)]), houses, reflections=0, **options)
     assert got[(192, 0)] > without[(192, 0)] + 2  # 8 m in front of the wall, 200 m from the source
     assert got[(100, 0)] == pytest.approx(without[(100, 0)])  # far from the wall, as is the source
 
@@ -167,14 +166,14 @@ def test_many_quiet_lines_reflect_like_one_loud_line():
 
 # ------------------------------------------------------------------ general properties
 def test_sound_goes_the_same_way_in_both_directions():
-    options = {"height_column": "height", "target_noise_db": 20, "reflection_max_dist": 40}
+    options = {"target_noise_db": 20, "reflection_max_dist": 40}
     there = levels(frame([Point(0, 0)]), SCENE, **options)[(44, -40)]
     back = levels(frame([Point(44, -40)]), SCENE, **options)[(0, 0)]
     assert there == pytest.approx(back, abs=0.05)
 
 
 def test_more_reflections_never_make_it_quieter():
-    runs = [levels(frame([Point(3, 4)]), SCENE, height_column="height", reflection_n=n) for n in range(4)]
+    runs = [levels(frame([Point(3, 4)]), SCENE, reflections=n) for n in range(4)]
     for fewer, more in zip(runs, runs[1:]):
         assert set(fewer) <= set(more)
         assert min(more[k] - fewer[k] for k in fewer) > -0.01
@@ -182,13 +181,14 @@ def test_more_reflections_never_make_it_quieter():
 
 def test_two_reflections_are_the_default_and_threads_change_nothing():
     default = levels(frame([Point(3, 4)]), SCENE)
-    assert default == levels(frame([Point(3, 4)]), SCENE, reflection_n=2, max_workers=1)
+    assert default == levels(frame([Point(3, 4)]), SCENE, reflections=True)
+    assert default == levels(frame([Point(3, 4)]), SCENE, reflections=2, max_workers=1)
     none = levels(frame([Point(3, 4)]), SCENE, reflections=False)
-    assert none == levels(frame([Point(3, 4)]), SCENE, reflection_n=0)
+    assert none == levels(frame([Point(3, 4)]), SCENE, reflections=0)
     assert len(none) < len(default)
 
 
-@pytest.mark.parametrize("count", [-1, 1.5])
-def test_a_wrong_number_of_reflections_is_refused(count):
-    with pytest.raises(ValueError, match="reflection_n"):
-        levels(frame([Point(3, 4)]), SCENE, reflection_n=count)
+@pytest.mark.parametrize("count, error", [(-1, ValueError), (1.5, TypeError)])
+def test_a_wrong_number_of_reflections_is_refused(count, error):
+    with pytest.raises(error, match="reflections"):
+        levels(frame([Point(3, 4)]), SCENE, reflections=count)

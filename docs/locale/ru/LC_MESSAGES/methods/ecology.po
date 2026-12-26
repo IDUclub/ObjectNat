@@ -152,8 +152,8 @@ msgstr "Слои могут быть в любой системе координ
 msgid "Parameters"
 msgstr "Параметры"
 
-msgid "Polygons of the territory."
-msgstr "Полигоны территории."
+msgid "Polygons of the territory as a GeoDataFrame, GeoSeries or geometry in the CRS of greenery."
+msgstr "Полигоны территории: GeoDataFrame, GeoSeries или геометрия в системе координат озеленения."
 
 msgid "Green polygons. ``natural=wood``, ``landuse=forest`` and ``leisure=park|garden`` count as woods, ``landuse=allotments`` as private gardens, everything else as open land."
 msgstr "Полигоны озеленения. ``natural=wood``, ``landuse=forest`` и ``leisure=park|garden`` считаются лесом, ``landuse=allotments`` — садоводствами. Остальные участки считаются открытой местностью."
@@ -191,14 +191,21 @@ msgstr "``\"region\"``, ``\"city\"``, ``\"district\"`` или свои разм�
 msgid "Network of the level above."
 msgstr "Каркас уровня выше."
 
-msgid "Part of the territory whose homes the network serves, when the territory includes surroundings. Defaults to the whole territory."
-msgstr "Часть территории, жилые дома которой должен обслуживать каркас, если в границы расчёта включены окрестности. По умолчанию берётся вся территория."
+# | msgid "Part of the territory whose homes the network serves, when the
+# | territory includes surroundings. Defaults to the whole territory."
+msgid "Part of the territory whose homes the network serves, when the territory includes surroundings. Defaults to the whole territory. Accepts the same types as ``territory``."
+msgstr "Часть территории, жилые дома которой должен обслуживать каркас, если в границы расчёта включены окрестности. По умолчанию берётся вся территория. Принимает те же типы, что и ``territory``."
 
 msgid "Column of ``buildings`` with the floor area of homes, m2, instead of the tags."
 msgstr "Столбец ``buildings`` с площадью жилья в м². Используется вместо тегов."
 
-msgid "Storeys of homes without ``building:levels``."
-msgstr "Этажность жилых домов без ``building:levels``."
+# | msgid "Storeys of homes without ``building:levels``."
+msgid "Storeys of homes without ``building:levels`` or ``height``."
+msgstr "Этажность жилых домов без ``building:levels`` и ``height``."
+
+# | msgid "Number of threads; ``None`` uses all."
+msgid "Number of threads. ``None`` uses all cores."
+msgstr "Число потоков. ``None`` — все ядра."
 
 msgid "Returns"
 msgstr "Возвращает"
@@ -355,8 +362,13 @@ msgstr "Среда на уровне улицы"
 msgid "**Greenery in view.** From every place the greenery within 150 m is counted that a person at eye height sees over the buildings (:doc:`visibility`, the 2.5D method). Trees weigh more than parks without tree cover and lawns, and the weight falls as the size of a tree in view does: twice as far, a quarter of the weight, in full up to 25 m. About a dozen crowns nearby make a quiet place neutral."
 msgstr "**Видимое озеленение.** Для каждой точки учитывается озеленение в радиусе 150 м, которое видно с высоты глаз с учётом зданий (:doc:`visibility`, метод 2,5D). Деревья дают больший вклад, чем парки без деревьев и газоны. До 25 м озеленение учитывается полностью, дальше его вес падает так же, как видимый размер дерева: вдвое дальше – вчетверо меньше. Примерно двенадцати крон поблизости достаточно, чтобы тихое место получило нейтральную оценку."
 
-msgid "**Noise.** Streets, by their class, and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB."
-msgstr "**Шум.** Для :func:`objectnat.simulate_noise_grid` источниками шума служат улицы с учётом их класса и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Отражения исключены. Шумовая нагрузка равна 0 при 55 дБ и 1 при 75 дБ."
+# | msgid "**Noise.** Streets, by their class, and tram lines are the sources
+# of
+# | :func:`objectnat.simulate_noise_grid`, with diffraction around the
+# buildings
+# | and without reflections. The load is 0 at 55 dB and 1 at 75 dB."
+msgid "**Noise.** Streets, by their class (:func:`objectnat.get_road_noise`), and tram lines are the sources of :func:`objectnat.simulate_noise_grid`, with diffraction around the buildings and without reflections. The load is 0 at 55 dB and 1 at 75 dB."
+msgstr "**Шум.** Для :func:`objectnat.simulate_noise_grid` источниками шума служат улицы с учётом их класса (:func:`objectnat.get_road_noise`) и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Отражения исключены. Шумовая нагрузка равна 0 при 55 дБ и 1 при 75 дБ."
 
 msgid "**Score.** The two are joined into one number from -1 (nothing green in view, loud) through 0 (neutral) to 1 (green and quiet). Noise lowers the score the more, the less greenery there is."
 msgstr "**Оценка.** Оба показателя сводятся к одному числу от -1 (озеленения не видно, шумно) через 0 (нейтрально) до 1 (много озеленения, тихо). Чем меньше озеленения, тем сильнее шум снижает оценку."
@@ -373,8 +385,11 @@ msgstr "Слои могут быть в любой системе координ
 msgid "Green polygons."
 msgstr "Полигоны озеленения."
 
-msgid "Building polygons; ``building:levels`` gives their height, 4 storeys where it is missing."
-msgstr "Полигоны зданий. Высота определяется по ``building:levels``. Если тега нет, берутся 4 этажа."
+# | msgid "Building polygons; ``building:levels`` gives their height, 4
+# storeys
+# | where it is missing."
+msgid "Building polygons; ``building:levels`` or ``height`` gives their number of storeys."
+msgstr "Полигоны зданий; этажность определяется по ``building:levels`` или ``height``."
 
 msgid "Street lines; ``highway`` gives their noise."
 msgstr "Линии улиц. Уровень их шума определяется по ``highway``."
@@ -393,6 +408,10 @@ msgstr "Отдельные деревья в виде точек и ряды д�
 
 msgid "Fewest buildings in a full tile; sparser tiles are left empty, a smaller tile needs its share of them."
 msgstr "Минимальное число зданий на участке полного размера. Участки с меньшим числом зданий не рассчитываются. Для участков меньшего размера порог снижается пропорционально площади."
+
+# | msgid "Storeys of homes without ``building:levels``."
+msgid "Storeys for buildings without ``building:levels`` or ``height``."
+msgstr "Этажность зданий без ``building:levels`` и ``height``."
 
 msgid "Number of threads; ``None`` uses all."
 msgstr "Число потоков. При ``None`` используются все."
@@ -478,8 +497,11 @@ msgstr "Охраняемые территории учитываются, тол
 msgid "Noise levels follow from street classes, not from traffic counts, so they compare places and are no measurement."
 msgstr "Уровни шума рассчитываются по классам улиц без данных о числе проезжающих машин. Эти оценки позволяют сравнивать места. Фактический шум определяют измерениями."
 
-msgid "Homes and their floor area come from ``building`` and ``building:levels`` or from ``floor_area_column``. Where these tags are missing, the default number of storeys makes the result rough."
-msgstr "Жилые дома и площадь жилья определяются по ``building`` и ``building:levels`` или по ``floor_area_column``. Если тегов нет, заданная по умолчанию этажность даёт приблизительный результат."
+# | msgid "Homes and their floor area come from ``building`` and
+# | ``building:levels`` or from ``floor_area_column``. Where these tags are
+# | missing, the default number of storeys makes the result rough."
+msgid "Homes and their floor area come from ``building``, ``building:levels`` and ``height`` or from ``floor_area_column``. Where these tags are missing, the default number of storeys makes the result rough."
+msgstr "Жилые дома и площадь жилья определяются по ``building``, ``building:levels`` и ``height`` или по ``floor_area_column``. Если тегов нет, заданная по умолчанию этажность даёт приблизительный результат."
 
 msgid "The land cover has cells of 10 m, so single trees in streets are seen mainly when they are passed as ``trees``."
 msgstr "Размер ячейки карты покрова земли — 10 м, поэтому отдельные уличные деревья учитываются в основном при передаче слоя ``trees``."

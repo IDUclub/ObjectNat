@@ -1,0 +1,83 @@
+name: QGIS plugin
+
+# Sends a new version of the plugin to https://plugins.qgis.org after a release. The plugin is built from the newest
+# release tag and only when PyPI has that release, because the plugin installs ObjectNat from there: the workflow
+# "Release" also succeeds when it publishes nothing. The version is the one in metadata.txt: nothing happens while the
+# catalogue has it.
+# Needs the secret QGIS_PLUGIN_TOKEN, created on https://plugins.qgis.org/plugins/objectnat_qgis/tokens/.
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: qgis-plugin
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: >
+      github.repository == 'IDUclub/ObjectNat' &&
+      (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'master')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0 # tags are required to find the newest release
+          persist-credentials: false
+
+      - name: Switch to the newest release on PyPI
+        run: |
+          tag="$(git for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' 'refs/tags/v*')"
+          test -n "$tag"
+          # a release appears in the index of PyPI with a delay
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            status="$(curl -sS --max-time 60 -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/objectnat/${tag#v}/json" || true)"
+            if [ "$status" = 200 ]; then
+              git checkout --quiet --detach "$tag"
+              echo "::notice::The plugin is taken from $tag."
+              exit 0
+            fi
+            echo "PyPI answered $status for ObjectNat ${tag#v}, attempt $attempt."
+            sleep 30
+          done
+          echo "::error::ObjectNat ${tag#v} is not on PyPI, the plugin was not sent."
+          exit 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Upload a new version
+        env:
+          TOKEN: ${{ secrets.QGIS_PLUGIN_TOKEN }}
+        run: |
+          site="https://plugins.qgis.org/plugins"
+          version="$(sed -n 's/^version=//p' qgis_plugin/objectnat_qgis/metadata.txt | tr -d '\r')"
+          test -n "$version"
+          status="$(curl -sS --retry 3 --max-time 60 -o /dev/null -w '%{http_code}' "$site/objectnat_qgis/version/$version/")"
+          if [ "$status" = 200 ]; then
+            echo "::notice::Version $version is already in the QGIS catalogue."
+            exit 0
+          elif [ "$status" != 404 ]; then
+            echo "::error::The QGIS catalogue answered $status, nothing was sent."
+            exit 1
+          elif [ -z "$TOKEN" ]; then
+            echo "::warning::Version $version was not sent: the secret QGIS_PLUGIN_TOKEN is missing."
+            exit 0
+          fi
+          archive="$(python qgis_plugin/package.py)"
+          curl -sS --fail-with-body --max-time 300 -X POST "$site/api/objectnat_qgis/version/add/" \
+            -H "Authorization: Bearer $TOKEN" -F "package=@$archive"
+          echo "::notice::Version $version was sent and waits for the approval of the QGIS catalogue."

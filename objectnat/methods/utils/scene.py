@@ -13,9 +13,14 @@ from scipy.ndimage import distance_transform_edt
 
 from objectnat import config
 
+from .buildings import STOREY_HEIGHT, building_heights
+from .inputs import is_metric, read_area, read_layer
+from .raster import Raster
+
 logger = config.logger
 
-TerrainInput = gpd.GeoDataFrame | str | os.PathLike | tuple
+TerrainInput = Raster | gpd.GeoDataFrame | str | os.PathLike | tuple
+TERRAIN_CELL = 5.0  # m, of terrain given as polygons
 MAX_TERRAIN_CELLS = 20_000_000
 _REACH_CLIP_ENABLED = True
 
@@ -55,10 +60,9 @@ class Scene(NamedTuple):
 
 
 def prepare_scene(
-    buildings, area, terrain, terrain_height_column, terrain_cell,
-    height_column, storeys_column, storey_height, default_height,
+    buildings, area, terrain, default_height,
     building_details: bool = False, default_roof_angle: float = 30.0,
-    *, reach=None, _context=None, _facade_reach=False,
+    *, storey_height: float = STOREY_HEIGHT, reach=None, max_workers=None, _context=None, _facade_reach=False,
 ) -> Scene:  # fmt: skip
     """Prepare buildings on terrain in a local metric CRS.
 
@@ -71,19 +75,16 @@ def prepare_scene(
     reach : tuple or None, keyword-only
         Optional ``(local_area_geometry, minimum_sun_tangent)``. None keeps the full scene.
         Heights and the complete terrain grid provide the conservative receiver lower bound.
+    max_workers : int or None, keyword-only
+        Threads of the roof mesher. None uses all cores.
     _context : tuple or None, keyword-only
         Internal precomputed local CRS and terrain grid, reused when sampling the sun before meshing.
     _facade_reach : bool, keyword-only
         Include whole target footprints and the outward window offset in the receiver region.
     """
-    local_crs, terrain_grid = (
-        _prepare_scene_context(buildings, area, terrain, terrain_height_column, terrain_cell)
-        if _context is None
-        else _context
-    )
+    local_crs, terrain_grid = terrain_context(buildings, area, terrain) if _context is None else _context
 
-    blds = buildings.to_crs(local_crs)
-    blds = blds[blds.geom_type.isin(["Polygon", "MultiPolygon"]) & ~blds.is_empty]
+    blds = read_layer(buildings, "buildings", crs=local_crs, kinds=("Polygon",))
     if building_details:
         from objectnat.methods.utils._building_details import detailed_scene  # pylint: disable=import-outside-toplevel
 
@@ -91,16 +92,17 @@ def prepare_scene(
             local_crs,
             blds,
             terrain_grid,
-            height_column,
-            storeys_column,
             storey_height,
             default_height,
             default_roof_angle,
             reach=reach,
             facade_reach=_facade_reach,
+            max_workers=max_workers,
         )
-    building_height = _building_heights(blds, height_column, storeys_column, storey_height, default_height)
+    building_height = building_heights(blds, default_height, storey_height=storey_height)
     ok = ~np.isnan(building_height)
+    if not ok.all():
+        logger.warning(f"{int((~ok).sum())} buildings without a height are left out; set default_height to keep them")
     blds, building_height = blds[ok], building_height[ok]
     if terrain_grid is not None:
         points = shapely.get_coordinates(blds.representative_point().values)
@@ -128,29 +130,39 @@ def prepare_scene(
     return Scene(local_crs, blds, building_height, base, terrain_grid, segments, tops, owner)
 
 
-def _prepare_scene_context(buildings, area, terrain, terrain_height_column, terrain_cell):
-    """Choose the original local CRS and prepare the complete terrain grid once."""
-    if not isinstance(buildings, gpd.GeoDataFrame) or buildings.crs is None:
-        raise ValueError("buildings must be a GeoDataFrame with a CRS")
-    return terrain_context(buildings, area, terrain, terrain_height_column, terrain_cell)
-
-
-def terrain_context(buildings, area, terrain, terrain_height_column, terrain_cell):
-    """Local metric CRS (that of a terrain raster, else a UTM zone) and the terrain grid, ``None`` without terrain."""
-    terrain_grid = None
+def terrain_context(buildings, area, terrain):
+    """Local metric CRS (that of a terrain raster in metres, else a UTM zone) and the terrain grid or ``None``."""
+    if not isinstance(buildings, (gpd.GeoDataFrame, gpd.GeoSeries)):
+        raise TypeError(f"buildings must be a GeoDataFrame, not {type(buildings).__name__}")
+    if buildings.crs is None:
+        raise ValueError("buildings must have a CRS")
+    if terrain is None:
+        return _estimate_local_crs(buildings, area, None), None
     if isinstance(terrain, gpd.GeoDataFrame):
         local_crs = _estimate_local_crs(buildings, area, terrain)
-        terrain_grid = _rasterize_terrain(terrain, terrain_height_column, terrain_cell, local_crs)
-    elif terrain is not None:
-        heights, transform, terrain_crs = _read_terrain(terrain)
-        local_crs = gpd.GeoSeries(crs=terrain_crs).crs
-        if not local_crs.is_projected:
-            raise ValueError("terrain must be in a projected CRS (metres)")
-        terrain_grid = _terrain_grid(heights, transform)
-    else:
-        local_crs = _estimate_local_crs(buildings, area, None)
+        return local_crs, _rasterize_terrain(terrain, "height", TERRAIN_CELL, local_crs)
+    raster = read_terrain(terrain)
+    if not is_metric(raster.crs):
+        raster = raster.to_crs(_estimate_local_crs(buildings, area, None))
+    return raster.crs, _terrain_grid(raster.values, raster.transform)
 
-    return local_crs, terrain_grid
+
+def read_terrain(terrain) -> Raster:
+    """Terrain heights in any accepted form as a :class:`Raster` in their own CRS."""
+    if isinstance(terrain, gpd.GeoDataFrame):
+        return Raster.from_polygons(terrain, "height", cell_size=TERRAIN_CELL)
+    if isinstance(terrain, tuple):
+        if len(terrain) != 3:
+            raise ValueError("terrain tuple must be (heights, transform, crs)")
+        raster = Raster(*terrain)
+    elif isinstance(terrain, (str, os.PathLike)):
+        raster = Raster.from_file(terrain)
+    else:
+        raise TypeError("terrain must be a Raster, a path of a raster file or polygons with the column 'height'")
+    if raster.crs is None:
+        raise ValueError("terrain must have a CRS")
+    transform = tuple(float(v) for v in tuple(raster.transform)[:6])
+    return Raster(np.asarray(raster.values, dtype=float), transform, gpd.GeoSeries(crs=raster.crs).crs)
 
 
 def _bbox_distance(bounds, envelope):
@@ -259,75 +271,35 @@ def _estimate_local_crs(buildings, area, terrain):
     for frame in candidates:
         if len(frame) and not frame.is_empty.all():
             return frame.estimate_utm_crs()
-    raise ValueError("Nothing to compute: the area and the buildings are empty")
-
-
-def _building_heights(blds, height_column, storeys_column, storey_height, default_height) -> np.ndarray:
-    has_height = height_column is not None and height_column in blds.columns
-    has_storeys = storeys_column is not None and storeys_column in blds.columns
-    if storeys_column is not None and not has_storeys:
-        raise ValueError(f"buildings have no column {storeys_column!r}")
-    if not has_height and not has_storeys and default_height is None:
-        raise ValueError(
-            f"buildings have no column {height_column!r}; pass height_column, storeys_column or default_height"
-        )
-    heights = np.full(len(blds), np.nan)
-    if height_column is not None and height_column in blds.columns:
-        heights = pd.to_numeric(blds[height_column], errors="coerce").to_numpy(dtype=float)
-    if storeys_column is not None and storeys_column in blds.columns:
-        storeys = pd.to_numeric(blds[storeys_column], errors="coerce").to_numpy(dtype=float)
-        heights = np.where(np.isnan(heights), storeys * storey_height, heights)
-    heights = np.where(heights > 0, heights, np.nan)
-    if default_height is not None:
-        heights = np.where(np.isnan(heights), float(default_height), heights)
-    missing = int(np.isnan(heights).sum())
-    if missing:
-        logger.warning(f"{missing} buildings without a height are skipped; set default_height to keep them")
-    return heights
+    raise ValueError("Nothing to compute: the territory and the buildings are empty")
 
 
 def area_geometry(area, blds, buildings_crs, local_crs):
+    """The territory in the local CRS; without one, the bounding box of the buildings."""
     if area is None:
         return shapely.box(*blds.total_bounds) if len(blds) else shapely.Polygon()
-    if isinstance(area, (gpd.GeoDataFrame, gpd.GeoSeries)):
-        return area.to_crs(local_crs).union_all()
-    return gpd.GeoSeries([area], crs=buildings_crs).to_crs(local_crs).iloc[0]
+    return read_area(area, "territory", shapely_crs=buildings_crs, crs=local_crs)
 
 
-def _read_terrain(terrain):
-    if isinstance(terrain, tuple):
-        if len(terrain) != 3:
-            raise ValueError("terrain tuple must be (heights, transform, crs)")
-        heights, transform, crs = terrain
-        return np.asarray(heights, dtype=float), tuple(transform)[:6], crs
-    try:
-        import rasterio  # pylint: disable=import-outside-toplevel
-    except ImportError as exc:
-        raise ImportError("Reading terrain from a file needs rasterio: pip install rasterio") from exc
-    with rasterio.open(terrain) as src:
-        heights = src.read(1, masked=True).astype(float).filled(np.nan)
-        return heights, tuple(src.transform)[:6], src.crs
-
-
-def _rasterize_terrain(terrain: gpd.GeoDataFrame, column: str, cell: float, local_crs) -> tuple:
+def _rasterize_terrain(terrain: gpd.GeoDataFrame, column: str, cell: float, local_crs, name="terrain") -> tuple:
     """Cell-centre grid ``(z, x0, y0, sx, sy)`` from terrain polygons with heights (highest where they
     overlap, NaN where none covers a cell)."""
     if terrain.crs is None:
-        raise ValueError("terrain must have a CRS")
+        raise ValueError(f"{name} must have a CRS")
     if column not in terrain.columns:
-        raise ValueError(f"terrain has no column {column!r}; set terrain_height_column")
+        raise ValueError(f"{name} must have the column {column!r}; Raster.from_polygons reads other columns")
     polys = terrain.to_crs(local_crs)
     polys = polys[polys.geom_type.isin(["Polygon", "MultiPolygon"]) & ~polys.is_empty]
     values = pd.to_numeric(polys[column], errors="coerce").to_numpy(dtype=float)
     polys, values = polys[~np.isnan(values)], values[~np.isnan(values)]
     if polys.empty:
-        raise ValueError("terrain has no polygons with a height")
+        raise ValueError(f"{name} have no polygons with a value")
     minx, miny, maxx, maxy = polys.total_bounds
     cell = float(cell)
     cells = ((maxx - minx) / cell + 1) * ((maxy - miny) / cell + 1)
     if cells > MAX_TERRAIN_CELLS:
         cell *= float(np.sqrt(cells / MAX_TERRAIN_CELLS))
-        logger.warning(f"terrain is large; rasterizing it with {cell:.1f} m cells")
+        logger.warning(f"{name} are large; rasterizing them with {cell:.1f} m cells")
     nx = max(int(np.ceil((maxx - minx) / cell)), 2)
     ny = max(int(np.ceil((maxy - miny) / cell)), 2)
     xs = minx + cell / 2 + np.arange(nx) * cell

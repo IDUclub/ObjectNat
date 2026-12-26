@@ -17,16 +17,23 @@ msgstr ""
 msgid "ObjectNat functions of older versions and their replacements"
 msgstr "Функции старых версий ObjectNat и их замены"
 
-msgid "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon and other ObjectNat names from versions 0.x and 1.x, and the functions that replace them."
-msgstr "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon и другие имена ObjectNat из версий 0.x и 1.x и функции, которые их заменяют."
+# | msgid "get_accessibility_isochrones, get_visibility_accurate,
+# | get_clusters_polygon and other ObjectNat names from versions 0.x and 1.x,
+# | and the functions that replace them."
+msgid "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon, simulate_noise and other old ObjectNat names, and the functions that replace them."
+msgstr "get_accessibility_isochrones, get_visibility_accurate, get_clusters_polygon, simulate_noise и другие прежние имена ObjectNat и функции, которые их заменяют."
 
 msgid "Functions of older versions"
 msgstr "Функции старых версий"
 
 # longer
 # in
-msgid "Articles, search results and answers of AI assistants still mention functions of ObjectNat 0.x and 1.x. The table lists the names that no longer exist or are deprecated and what to call instead. Changes between 2.x and 3.0 are described in :doc:`upgrading`."
-msgstr "В статьях, результатах поиска и ответах ИИ-ассистентов до сих пор встречаются функции ObjectNat 0.x и 1.x. В таблице перечислены имена, которых больше нет или которые устарели, и то, что вызывать вместо них. Изменения между 2.x и 3.0 описаны на странице :doc:`upgrading`."
+# | msgid "Articles, search results and answers of AI assistants still mention
+# | functions of ObjectNat 0.x and 1.x. The table lists the names that no
+# | exist or are deprecated and what to call instead. Changes between 2.x and
+# | 3.0 are described in :doc:`upgrading`."
+msgid "Articles, search results and answers of AI assistants still mention functions of older versions. The table lists the names that no longer exist and what to call instead. Renamed arguments of 3.x and other changes are described in :doc:`upgrading`."
+msgstr "В статьях, результатах поиска и ответах ИИ-ассистентов до сих пор встречаются функции старых версий. В таблице перечислены имена, которых больше нет, и то, что вызывать вместо них. Переименованные аргументы 3.x и другие изменения описаны на странице :doc:`upgrading`."
 
 msgid "Old name"
 msgstr "Старое имя"
@@ -61,8 +68,15 @@ msgstr ":func:`~objectnat.get_radius_coverage`"
 msgid "``simulate_noise``"
 msgstr "``simulate_noise``"
 
-msgid ":func:`~objectnat.simulate_noise_grid`; the old name still works with a warning until 4.0"
-msgstr ":func:`~objectnat.simulate_noise_grid`; старое имя работает с предупреждением до версии 4.0"
+# | msgid ":func:`~objectnat.get_service_provision`"
+msgid ":func:`~objectnat.simulate_noise_grid`"
+msgstr ":func:`~objectnat.simulate_noise_grid`"
+
+msgid "``calculate_simplified_noise_frame``"
+msgstr "``calculate_simplified_noise_frame``"
+
+msgid ":func:`~objectnat.simulate_noise_grid`: exact levels, and faster for point sources"
+msgstr ":func:`~objectnat.simulate_noise_grid`: точные уровни, а для точечных источников ещё и быстрее"
 
 msgid "``get_visibility_accurate``, ``get_visibilities_from_points``"
 msgstr "``get_visibility_accurate``, ``get_visibilities_from_points``"
@@ -112,8 +126,12 @@ msgstr "Другие изменения с версии 1.x"
 msgid "Graph methods take an ``iduedu.UrbanGraph`` as the first argument instead of a NetworkX graph, and all other arguments are keyword-only."
 msgstr "Методы на графах принимают первым аргументом ``iduedu.UrbanGraph`` вместо графа NetworkX, а все остальные аргументы передаются только по имени."
 
-msgid "Arguments of isochrones and coverage are renamed: ``points`` and ``point`` to ``gdf_origins``, ``gdf_to`` to ``gdf_destinations``, ``weight_value`` to ``weight_value_cutoff``, ``isochrone_type`` and ``step_type`` to ``geometry_type``."
-msgstr "Аргументы изохрон и зон покрытия переименованы: ``points`` и ``point`` в ``gdf_origins``, ``gdf_to`` в ``gdf_destinations``, ``weight_value`` в ``weight_value_cutoff``, ``isochrone_type`` и ``step_type`` в ``geometry_type``."
+# | msgid "Arguments of isochrones and coverage are renamed: ``points`` and
+# | ``point`` to ``gdf_origins``, ``gdf_to`` to ``gdf_destinations``,
+# | ``weight_value`` to ``weight_value_cutoff``, ``isochrone_type`` and
+# | ``step_type`` to ``geometry_type``."
+msgid "Arguments of isochrones and coverage are renamed: ``points`` and ``point`` to ``origins``, ``gdf_to`` to ``destinations``, ``weight_value`` to ``weight_value_cutoff``, ``isochrone_type`` and ``step_type`` to ``geometry_type``."
+msgstr "Аргументы изохрон и зон покрытия переименованы: ``points`` и ``point`` в ``origins``, ``gdf_to`` в ``destinations``, ``weight_value`` в ``weight_value_cutoff``, ``isochrone_type`` и ``step_type`` в ``geometry_type``."
 
 msgid "Isochrones are returned as one GeoDataFrame, without the tables of public transport stops and routes."
 msgstr "Изохроны возвращаются одним GeoDataFrame, без таблиц остановок и маршрутов общественного транспорта."

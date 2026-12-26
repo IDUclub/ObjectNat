@@ -53,7 +53,7 @@ def is_container(message_id) -> bool:
 
 def update(templates: Path) -> None:
     for language in LANGUAGES:
-        kept = set()
+        kept = {LOCALE / language / "LC_MESSAGES" / "sphinx.po"}  # labels of the theme, not a page
         for template_path, po_path in pairs(templates, language):
             template = read(template_path)
             if po_path.exists():

@@ -1,4 +1,4 @@
-class CapacityKeyError(KeyError):
+class CapacityKeyError(KeyError, ValueError):
     """Raised when the service capacity column is missing."""
 
     def __init__(self, *args):
@@ -33,7 +33,7 @@ class CapacityValueError(ValueError):
         return "Column 'capacity' in 'services' GeoDataFrame  has no valid value."
 
 
-class DemandKeyError(KeyError):
+class DemandKeyError(KeyError, ValueError):
     """Raised when the building demand column is missing."""
 
     def __init__(self, *args):
@@ -47,7 +47,7 @@ class DemandKeyError(KeyError):
             return f"DemandKeyError, {self.message} "
 
         return (
-            "The column 'demand' was not found in the provided 'demanded_buildings' GeoDataFrame. "
+            "The column 'demand' was not found in the provided 'buildings' GeoDataFrame. "
             "This attribute corresponds to the number of demands for the selected service in each building."
         )
 
@@ -64,4 +64,4 @@ class DemandValueError(ValueError):
     def __str__(self):
         if self.message:
             return f"DemandValueError, {self.message} "
-        return "Column 'demand' in 'demanded_buildings' GeoDataFrame  has no valid value."
+        return "Column 'demand' in 'buildings' GeoDataFrame  has no valid value."

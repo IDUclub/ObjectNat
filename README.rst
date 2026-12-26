@@ -38,47 +38,62 @@ Object-oriented Network Analysis Tools
    :alt: ObjectNat logo
 
 
-**ObjectNat** is an open-source Python library for spatial analysis of urban objects (buildings, services,
-street observers, noise sources), developed by the IDU team at ITMO University. It computes accessibility,
-coverage and service provision on street graphs from `IduEdu <https://github.com/IDUclub/IduEdu>`__, visibility in
-2D and over building heights, noise levels and insolation. Inputs and outputs are GeoPandas GeoDataFrames; the
-computationally intensive parts run in a compiled Rust extension.
+**ObjectNat** is an open-source Python library for city analysis, building by building, developed by the IDU team at ITMO
+University. Give it buildings and a street graph, get maps and tables back. It answers questions such as:
 
-In short: isochrones and service areas, provision with limited capacity, isovists and viewsheds, noise maps, and
-sunlight hours on the ground and on facades, for cities in Python.
+- where people can get on foot or by public transport in a given time, and which places a home lacks nearby;
+- who gets a place in a school or clinic when they are full;
+- what is seen from a street, how loud it is, how much sun and daylight reach the ground and the windows, what people
+  breathe there;
+- how green areas hold together, and where the water carries a spill.
 
-`Documentation <https://iduclub.github.io/ObjectNat/>`__ · `Examples <https://iduclub.github.io/ObjectNat/methods/examples/index.html>`__ · `Документация на русском <https://iduclub.github.io/ObjectNat/ru/>`__ · `llms.txt for AI assistants <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Functions of older versions <https://iduclub.github.io/ObjectNat/renamed.html>`__
+Inputs and outputs are GeoPandas GeoDataFrames, street graphs come from `IduEdu <https://github.com/IDUclub/IduEdu>`__, and
+the computationally intensive parts run in a compiled Rust extension.
 
-**District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): five
-methods for one neighbourhood and what every residential building in it lacks.
+Begin with `Getting started <https://iduclub.github.io/ObjectNat/start.html>`__ or the `example notebooks <https://iduclub.github.io/ObjectNat/methods/examples/index.html>`__; the rest is in the
+`documentation <https://iduclub.github.io/ObjectNat/>`__ (`in Russian <https://iduclub.github.io/ObjectNat/ru/>`__). The methods also work without code, in `QGIS <https://plugins.qgis.org/plugins/objectnat_qgis/>`__.
+`Upgrading <https://iduclub.github.io/ObjectNat/upgrading.html>`__ helps with code written for older versions. AI assistants can read
+`llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
+**District passport** (`example <https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html>`__, `open in Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): eight
+indicators for one neighbourhood and what every residential building in it lacks.
+
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v6.png
    :align: center
    :width: 100%
-   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
+   :alt: Maps of schools, everyday needs, noise, sun, daylight, open space and greenery, the criteria met by every residential building and two buildings compared
 
 ----
 
 Methods
 -------
 
+Accessibility
+~~~~~~~~~~~~~
+
 **Isochrones** (`docs <https://iduclub.github.io/ObjectNat/methods/isochrones.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/isochrones.html>`__).
 ``get_graph_isochrones`` and ``get_stepped_graph_isochrones`` return the area reachable from origins within a
 travel time (minutes) or network distance (metres) on an ``iduedu.UrbanGraph``, as one polygon per origin or as
 bands of width ``step``. The polygon is built from residual-distance buffers around the reachable nodes, at most
 ``off_network_distance`` (150 m) off the streets (``"radius"``), from the buffered reachable streets (``"ways"``) or
-from merged buffers (``"separate"``).
+from merged buffers (``"separate"``). ``get_isochrone_raster`` gives the travel cost of every place as a smooth raster,
+without bands, and walks around buildings and water.
 
 **Coverage zones** (`docs <https://iduclub.github.io/ObjectNat/methods/coverage.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/coverage.html>`__).
 ``get_graph_coverage`` and ``get_stepped_graph_coverage`` assign every place to the service it reaches at the lowest
 network cost within a budget (search on the reversed graph, Voronoi cells of graph nodes), so zones do not overlap.
-``get_radius_coverage`` is a graph-free variant with a fixed radius.
+``get_coverage_raster`` shows the cost to the nearest service without bands, and ``get_radius_coverage`` is a graph-free
+variant with a fixed radius.
 
 **Timetables** (`docs <https://iduclub.github.io/ObjectNat/methods/timetable.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/timetable.html>`__).
-On a graph with a timetable (IduEdu 3.6+, GTFS or generated) isochrones and coverage take a departure or arrival
+On a graph with a timetable (GTFS or generated) isochrones and coverage take a departure or arrival
 time, a time window summarised by a median or percentile and a transfer limit. ``get_isochrone_profile`` shows how
 the reach of a place changes over the day, and ``get_cumulative_opportunities`` counts the services reachable from
 every building, optionally only those open at the arrival time.
+
+**Everyday needs** (`docs <https://iduclub.github.io/ObjectNat/methods/needs.html>`__).
+``get_everyday_needs`` checks the 15-minute city for every building: which of the everyday needs (groceries, school,
+clinic, park, stop) are met within 10 and 15 minutes, which are missing and how long it takes to have them all.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png
    :align: center
@@ -96,6 +111,9 @@ drop links beyond a shorter threshold and clip the result to an area.
    :align: center
    :width: 100%
    :alt: Provision value of residential buildings and building–school links within and beyond a 10-minute threshold
+
+Environment
+~~~~~~~~~~~
 
 **Visibility** (`docs <https://iduclub.github.io/ObjectNat/methods/visibility.html>`__, examples: `2D <https://iduclub.github.io/ObjectNat/methods/examples/visibility.html>`__,
 `2.5D <https://iduclub.github.io/ObjectNat/methods/examples/viewshed.html>`__). ``get_visibility`` computes the exact visibility polygon (isovist) of
@@ -116,7 +134,7 @@ computes sound levels on a receiver grid from point, line and polygon sources: d
 reflections with geometric spreading, air absorption, wall absorption and vegetation attenuation, and diffraction
 around building corners into their shadows, summed as energies. With building heights the sound also goes over the
 roofs into yards, with ``terrain`` hills cast sound shadows, and ``ground_absorption`` adds the reflection from the
-ground. ``calculate_simplified_noise_frame`` is a fast estimate from visibility masks and distance decay. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
+ground. ``get_road_noise`` takes the levels of streets from their class. Background: `wiki <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
    :align: center
@@ -130,12 +148,20 @@ sun, including ground with no direct sun, the hours on the worst day and the lon
 which insolation norms set a minimum; ``rasterize`` draws them as a raster. ``get_facade_insolation`` computes the same quantities
 for facade points on every floor and checks them against a norm.
 With ``building_details=True``, both methods use OSM roof shapes, building parts and raised volumes, and
-``trees`` adds shade from tree crowns.
+``trees`` adds shade from tree crowns. ``get_facade_daylight`` measures the daylight at windows: the share of sky they
+see and the distance to the building opposite.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif
    :align: center
    :width: 520
    :alt: Ground shadows of a residential district on 21 June, 15-minute frames
+
+**Air pollution** (`docs <https://iduclub.github.io/ObjectNat/methods/air.html>`__).
+``get_road_emissions`` estimates exhaust from traffic. ``simulate_air_pollution`` maps its mean concentration with hourly
+weather and streets between buildings, and ``to_no2`` splits nitrogen oxides into NO2 and NO.
+
+Nature
+~~~~~~
 
 **Ecological network** (`docs <https://iduclub.github.io/ObjectNat/methods/ecology.html>`__, `example <https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html>`__).
 ``get_ecological_network`` finds the green cores of a region, city or district, joins them by corridors along water,
@@ -143,9 +169,20 @@ streets and greenery, and shows where the corridors are weak or broken. ``get_en
 in view with traffic noise at street level; ``get_housing_environment`` and ``get_problem_areas`` find the housing in poor
 surroundings and the cause.
 
-**Rasters.** Grid results (insolation and noise receivers, catchment cells, isovist fields from
+**Water network and spills** (`docs <https://iduclub.github.io/ObjectNat/methods/water.html>`__).
+``get_water_network`` estimates river discharge from mapped waterways and runoff. ``simulate_spill`` maps arrival times
+and peak concentrations in rivers, lakes and coastal waters.
+
+Tools
+~~~~~
+
+**Rasters** (`docs <https://iduclub.github.io/ObjectNat/methods/rasters.html>`__). Grid results (insolation and noise receivers, catchment cells, isovist fields from
 ``get_isovist_grid``) are converted to rasters with ``rasterize``; a ``Raster`` can be drawn with matplotlib,
 written to a GeoTIFF file or shown on a folium web map with ``explore``.
+
+**Raster vectorization and terrain** (`docs <https://iduclub.github.io/ObjectNat/methods/vectorize.html>`__).
+``get_isolines`` traces contour lines, ``get_isopolygons`` makes value bands and ``get_class_polygons`` follows the cell
+edges of raster classes. ``get_slope_aspect`` calculates slope and downhill direction from an elevation raster.
 
 **Straight skeleton** (`docs <https://iduclub.github.io/ObjectNat/methods/skeleton.html>`__).
 ``get_straight_skeleton`` returns the centre lines of polygons with the distance to the boundary (half the local
@@ -166,13 +203,25 @@ Try it on ready data of one district (``pip install "objectnat[examples]"``)::
 
     graph = load_example("graph")  # walking and public transport
     schools = load_example("services")
-    isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+    isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # minutes
     isochrones.explore()
 
 ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8
 or newer. Wheels include the compiled extension ``objectnat._rust``, so ``pip`` needs no compiler. Installing from a
 source checkout (``pip install .``) builds the extension and requires a Rust toolchain
 (`rustup <https://rustup.rs>`__). GeoTIFF terrain requires the optional ``rasterio`` package.
+
+`Input data <https://iduclub.github.io/ObjectNat/methods/inputs.html>`__ tells which columns the tables need and where to get heights, terrain and weather.
+
+----
+
+QGIS
+----
+
+The `ObjectNat plugin <https://plugins.qgis.org/plugins/objectnat_qgis/>`__ adds isochrones, coverage zones, provision, visibility,
+noise, sunlight and centre lines to the Processing toolbox of QGIS 3.34 or newer, QGIS 4 included. No code is needed, the
+interface is in English and Russian. The catalogue marks the plugin as experimental: turn on *Show also experimental
+plugins* in the settings of the plugin manager. More in the `description of the plugin <https://github.com/IDUclub/ObjectNat/blob/master/qgis_plugin/README.md>`__.
 
 ----
 

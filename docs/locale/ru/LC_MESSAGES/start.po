@@ -1,0 +1,288 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-11-06 10:03+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "Getting started with ObjectNat: installation and first maps in Python"
+msgstr "Начало работы с ObjectNat: установка и первые карты на Python"
+
+msgid "Install ObjectNat with pip, load the example district, compute isochrones and sun hours with GeoPandas, build a street graph of your own city and find the function for your task."
+msgstr "Установка ObjectNat через pip, данные готового района, изохроны и часы солнца на GeoPandas, граф улиц своего города и выбор функции под задачу."
+
+msgid "Getting started"
+msgstr "Начало работы"
+
+msgid "ObjectNat works with GeoPandas data and with street graphs (``iduedu.UrbanGraph``) built by `IduEdu <https://github.com/IDUclub/IduEdu>`__ from OpenStreetMap and GTFS. Every method page describes what is computed, the algorithm, the parameters and outputs with units, an example figure and the limitations."
+msgstr "ObjectNat работает с данными GeoPandas и с графами улиц (``iduedu.UrbanGraph``), которые строит `IduEdu <https://github.com/IDUclub/IduEdu>`__ по данным OpenStreetMap и GTFS. Страница каждого метода описывает, что вычисляется, алгоритм, параметры и результаты с единицами измерения, пример рисунка и ограничения."
+
+msgid "Installation"
+msgstr "Установка"
+
+# | msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and
+# | installs IduEdu 2.4.2 or newer, 3.x included. Wheels contain the compiled
+# | extension, so ``pip`` needs no compiler; building from a source checkout
+# | requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading
+# GeoTIFF
+# | terrain for insolation and viewsheds requires the optional ``rasterio``
+# | package. Changes for code written for 2.x are listed in :doc:`upgrading`."
+# | installs IduEdu 3.6 or newer. Wheels contain the compiled extension, so
+# | ``pip`` needs no compiler; building from a source checkout requires a Rust
+# | toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for
+# | insolation and viewsheds requires the optional ``rasterio`` package.
+# Changes
+# | for code written for 2.x are listed in :doc:`upgrading`."
+# | installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so
+# | for code written for 2.x are listed in :doc:`upgrading`, replacements of
+# | functions from 0.x and 1.x in :doc:`renamed`."
+msgid "ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8 or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the optional ``rasterio`` package. Changes for code written for 3.x and 2.x are listed in :doc:`upgrading`, replacements of functions from 0.x and 1.x in :doc:`renamed`."
+msgstr "ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение, поэтому ``pip`` не нужен компилятор; сборка из исходного кода требует инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF в инсоляции и областях видимости нужен необязательный пакет ``rasterio``. Изменения для кода, написанного под 3.x и 2.x, перечислены на странице :doc:`upgrading`, замены функций из 0.x и 1.x — на странице :doc:`renamed`."
+
+msgid "Quickstart"
+msgstr "Быстрый старт"
+
+msgid ":func:`~objectnat.load_example` loads ready data of one district, enough to try every method (requires ``pip install \"objectnat[examples]\"``):"
+msgstr ":func:`~objectnat.load_example` загружает готовые данные одного района, на которых можно попробовать каждый метод (нужен ``pip install \"objectnat[examples]\"``):"
+
+# | msgid "Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can
+# | download a Geofabrik extract, cut the territory out of it and build the
+# | graph from the local file instead of the Overpass API (IduEdu 2.x needs
+# | ``pip install \"iduedu[pbf]\"`` for cutting, 3.x cuts without extras):"
+msgid "Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the territory out of it and build the graph from the local file instead of the Overpass API:"
+msgstr "Методы на графах принимают ``iduedu.UrbanGraph``. IduEdu может скачать выгрузку Geofabrik, вырезать из неё территорию и построить граф по локальному файлу вместо запросов к Overpass API:"
+
+msgid "Without the ``with`` block the same calls query the Overpass API."
+msgstr "Без блока ``with`` те же вызовы обращаются к Overpass API."
+
+# | msgid "Methods without a graph take GeoDataFrames directly, for example
+# sun
+# | hours among buildings with a storeys column:"
+msgid "Methods without a graph take GeoDataFrames directly, for example sun hours among buildings:"
+msgstr "Методы без графа принимают GeoDataFrame напрямую, например часы солнца среди зданий:"
+
+msgid ":doc:`methods/inputs` tells what the tables need and where to get heights, terrain and weather."
+msgstr "На странице :doc:`methods/inputs` описано, что нужно в таблицах и где взять высоты, рельеф и погоду."
+
+# | msgid "Functions"
+msgid "Methods and functions"
+msgstr "Методы и функции"
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Functions"
+msgstr "Функции"
+
+msgid ":doc:`methods/isochrones`"
+msgstr ":doc:`methods/isochrones`"
+
+msgid "Area reachable from origins within a time (min) or distance (m) budget on a graph"
+msgstr "Территория, достижимая из точек отправления по графу в пределах бюджета времени (мин) или расстояния (м)"
+
+# | msgid ":func:`~objectnat.get_graph_coverage`,
+# | :func:`~objectnat.get_stepped_graph_coverage`,
+# | :func:`~objectnat.get_radius_coverage`"
+msgid ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`, :func:`~objectnat.get_isochrone_raster`"
+msgstr ":func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`, :func:`~objectnat.get_isochrone_raster`"
+
+msgid ":doc:`methods/coverage`"
+msgstr ":doc:`methods/coverage`"
+
+msgid "Non-overlapping zones served by each service within a budget"
+msgstr "Неперекрывающиеся зоны, которые обслуживает каждый сервис в пределах бюджета"
+
+# | msgid ":func:`~objectnat.get_graph_coverage`,
+# | :func:`~objectnat.get_stepped_graph_coverage`,
+# | :func:`~objectnat.get_radius_coverage`"
+msgid ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`, :func:`~objectnat.get_coverage_raster`"
+msgstr ":func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`, :func:`~objectnat.get_radius_coverage`, :func:`~objectnat.get_coverage_raster`"
+
+# | msgid ":doc:`methods/noise`"
+msgid ":doc:`methods/timetable`"
+msgstr ":doc:`methods/timetable`"
+
+msgid "Accessibility by time of day on graphs with timetables: daily profiles, opportunities within reach, opening hours"
+msgstr "Доступность по времени суток на графах с расписанием: суточные профили, достижимые возможности, часы работы"
+
+# | msgid ":func:`~objectnat.get_graph_isochrones`,
+# | :func:`~objectnat.get_stepped_graph_isochrones`"
+msgid ":func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`"
+msgstr ":func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`"
+
+# | msgid ":doc:`methods/noise`"
+msgid ":doc:`methods/needs`"
+msgstr ":doc:`methods/needs`"
+
+msgid "Everyday needs met within a short walk of every building, missing ones, time to the full set"
+msgstr "Повседневные нужды, закрытые в пешей доступности от каждого здания, недостающие нужды и время до полного набора"
+
+# | msgid ":func:`~objectnat.get_straight_skeleton`"
+msgid ":func:`~objectnat.get_everyday_needs`"
+msgstr ":func:`~objectnat.get_everyday_needs`"
+
+msgid ":doc:`methods/provision`"
+msgstr ":doc:`methods/provision`"
+
+msgid "Allocation of building demand to services of limited capacity within a cost threshold"
+msgstr "Распределение спроса зданий между сервисами ограниченной вместимости в пределах порога стоимости"
+
+msgid ":func:`~objectnat.get_service_provision` and helpers"
+msgstr ":func:`~objectnat.get_service_provision` и вспомогательные функции"
+
+msgid ":doc:`methods/visibility`"
+msgstr ":doc:`methods/visibility`"
+
+msgid "Visibility polygons and isovist metrics (2D), viewsheds over building heights and terrain (2.5D), catchment zones of many observers"
+msgstr "Полигоны видимости и метрики изовист (2D), области видимости с учётом высот зданий и рельефа (2.5D), зоны охвата для множества наблюдателей"
+
+msgid ":func:`~objectnat.get_visibility`, :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`, :func:`~objectnat.get_visibility_catchment`, :func:`~objectnat.get_viewshed_catchment`"
+msgstr ":func:`~objectnat.get_visibility`, :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`, :func:`~objectnat.get_visibility_catchment`, :func:`~objectnat.get_viewshed_catchment`"
+
+msgid ":doc:`methods/noise`"
+msgstr ":doc:`methods/noise`"
+
+msgid "Sound levels (dB) around point, line and polygon sources among obstacles and vegetation"
+msgstr "Уровни звука (дБ) вокруг точечных, линейных и площадных источников среди препятствий и растительности"
+
+# | msgid ":func:`~objectnat.simulate_noise_grid`,
+# | :func:`~objectnat.calculate_simplified_noise_frame`"
+msgid ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`"
+msgstr ":func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.get_road_noise`"
+
+msgid ":doc:`methods/insolation`"
+msgstr ":doc:`methods/insolation`"
+
+# | msgid "Direct sun hours on the ground and on facades per floor, for a day
+# or
+# | a period"
+msgid "Direct sun hours on the ground and on facades per floor, for a day or a period; daylight at windows"
+msgstr "Часы прямого солнца на земле и на фасадах по этажам, за день или период; дневной свет у окон"
+
+# | msgid ":func:`~objectnat.get_insolation`,
+# | :func:`~objectnat.get_facade_insolation`"
+msgid ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`, :func:`~objectnat.get_facade_daylight`"
+msgstr ":func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`, :func:`~objectnat.get_facade_daylight`"
+
+# | msgid ":doc:`methods/skeleton`"
+msgid ":doc:`methods/ecology`"
+msgstr ":doc:`methods/ecology`"
+
+msgid "Green cores, corridors and their breaks for a region, city or district; greenery in view against noise; housing in poor surroundings"
+msgstr "Зелёные ядра, коридоры и их разрывы в регионе, городе или районе. Видимое озеленение и транспортный шум. Жильё в плохом окружении"
+
+# | msgid ":func:`~objectnat.get_visibility`,
+# | :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`,
+# | :func:`~objectnat.get_visibility_catchment`,
+# | :func:`~objectnat.get_viewshed_catchment`"
+msgid ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
+msgstr ":func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`, :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`"
+
+# | msgid ":doc:`methods/rasters`"
+msgid ":doc:`methods/water`"
+msgstr ":doc:`methods/water`"
+
+msgid "River discharge, spill arrival times and peak concentrations in rivers, lakes and coastal waters"
+msgstr "Расход рек, время подхода загрязнения и максимальные концентрации в реках, озёрах и прибрежных водах"
+
+# | msgid ":func:`~objectnat.get_graph_isochrones`,
+# | :func:`~objectnat.get_stepped_graph_isochrones`"
+# | msgid ":func:`~objectnat.get_isochrone_profile`,
+# | :func:`~objectnat.get_cumulative_opportunities`"
+msgid ":func:`~objectnat.get_water_network`, :func:`~objectnat.simulate_spill`"
+msgstr ":func:`~objectnat.get_water_network`, :func:`~objectnat.simulate_spill`"
+
+# | msgid ":doc:`methods/rasters`"
+# | msgid ":doc:`methods/water`"
+msgid ":doc:`methods/air`"
+msgstr ":doc:`methods/air`"
+
+msgid "Mean air pollution from traffic and chimneys, with weather, street canyons and NO2 chemistry"
+msgstr "Среднее загрязнение воздуха от транспорта и труб с погодой, улицами между домами и превращением NO в NO2"
+
+# | msgid ":func:`~objectnat.get_graph_isochrones`,
+# | :func:`~objectnat.get_stepped_graph_isochrones`"
+# | msgid ":func:`~objectnat.get_isochrone_profile`,
+# | :func:`~objectnat.get_cumulative_opportunities`"
+# | msgid ":func:`~objectnat.get_water_network`,
+# | :func:`~objectnat.simulate_spill`"
+msgid ":func:`~objectnat.get_road_emissions`, :func:`~objectnat.simulate_air_pollution`"
+msgstr ":func:`~objectnat.get_road_emissions`, :func:`~objectnat.simulate_air_pollution`"
+
+msgid ":doc:`methods/rasters`"
+msgstr ":doc:`methods/rasters`"
+
+msgid "Grid results as rasters: matplotlib plots, GeoTIFF files, folium web-map overlays"
+msgstr "Результаты на сетке в виде растров: рисунки matplotlib, файлы GeoTIFF, слои веб-карт folium"
+
+msgid ":func:`~objectnat.rasterize`, :class:`~objectnat.Raster`"
+msgstr ":func:`~objectnat.rasterize`, :class:`~objectnat.Raster`"
+
+# | msgid ":doc:`methods/noise`"
+msgid ":doc:`methods/vectorize`"
+msgstr ":doc:`methods/vectorize`"
+
+msgid "Contour lines, value bands, class outlines, slope and aspect"
+msgstr "Изолинии, полосы значений, контуры классов, крутизна и экспозиция склонов"
+
+# | msgid ":func:`~objectnat.get_visibility`,
+# | :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`,
+# | :func:`~objectnat.get_visibility_catchment`,
+# | :func:`~objectnat.get_viewshed_catchment`"
+# | msgid ":func:`~objectnat.get_ecological_network`,
+# | :func:`~objectnat.get_environment_field`,
+# | :func:`~objectnat.get_housing_environment`,
+# | :func:`~objectnat.get_problem_areas`"
+msgid ":func:`~objectnat.get_isolines`, :func:`~objectnat.get_isopolygons`, :func:`~objectnat.get_class_polygons`, :func:`~objectnat.get_slope_aspect`"
+msgstr ":func:`~objectnat.get_isolines`, :func:`~objectnat.get_isopolygons`, :func:`~objectnat.get_class_polygons`, :func:`~objectnat.get_slope_aspect`"
+
+msgid ":doc:`methods/skeleton`"
+msgstr ":doc:`methods/skeleton`"
+
+msgid "Straight skeleton of polygons: centre lines with the local width, faces of hipped roofs"
+msgstr "Прямой скелет полигонов: осевые линии с местной шириной, скаты вальмовых крыш"
+
+msgid ":func:`~objectnat.get_straight_skeleton`"
+msgstr ":func:`~objectnat.get_straight_skeleton`"
+
+# | msgid "The computationally intensive parts (exact visibility, 2.5D lines
+# of
+# | sight, insolation, receiver-grid noise and provision allocation) run in
+# | parallel threads in a compiled Rust extension, ``objectnat._rust``; graph
+# | searches use IduEdu's Numba-accelerated Dijkstra routines.
+# | :doc:`methods/examples/index` contains an executable notebook for every
+# | method."
+msgid "The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for every method, which also opens in Google Colab."
+msgstr "Ресурсоёмкие части (точная видимость, лучи видимости 2.5D, инсоляция, шум на сетке приёмников и распределение обеспеченности) выполняются в параллельных потоках скомпилированного расширения на Rust ``objectnat._rust``; поиск по графам использует алгоритмы Дейкстры из IduEdu, ускоренные Numba. В разделе :doc:`methods/examples/index` для каждого метода есть исполняемый ноутбук, который открывается и в Google Colab."
+
+# | msgid "Maps of school places, transit noise, sun and open space, the
+# | criteria met by every residential building and two buildings compared"
+msgid "Maps of schools, everyday needs, noise, sun, daylight, open space and greenery, the criteria met by every residential building and two buildings compared"
+msgstr "Карты школ, повседневных нужд, шума, солнца, дневного света, открытости и озеленения, число выполненных критериев у каждого жилого дома и сравнение двух домов"
+
+# | msgid ":doc:`methods/examples/district_passport`: five methods for one
+# | neighbourhood and what every residential building in it lacks."
+msgid ":doc:`methods/examples/district_passport`: eight indicators for one neighbourhood and what every residential building in it lacks."
+msgstr ":doc:`methods/examples/district_passport`: восемь показателей для одного квартала и чего не хватает каждому жилому дому в нём."
+
+msgid "Configuration"
+msgstr "Настройка"
+
+msgid "AI assistants"
+msgstr "ИИ-ассистенты"
+
+msgid "AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages."
+msgstr "ИИ-ассистенты могут читать `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__ — список задач и функций, которые их решают, и `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ со всеми страницами методов (на английском)."
+

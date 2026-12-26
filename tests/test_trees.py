@@ -10,10 +10,11 @@ import pytest
 import shapely
 from shapely import GeometryCollection, LineString, MultiLineString, MultiPoint, MultiPolygon, Point, box
 
-from objectnat import get_facade_insolation, get_insolation
-from objectnat._rust import insolation_day_stats, insolation_day_stats_trees, line_of_sight
+from objectnat import get_facade_insolation, get_insolation, get_viewshed
+from objectnat._rust import insolation_day_stats, insolation_day_stats_trees
 from objectnat.methods.insolation._trees import _expand, leaf_state, prepare_trees, validate_tree_parameters
 from objectnat.methods.utils.scene import Scene
+from objectnat.methods.utils.trees import TreeSettings
 
 CRS = 32636
 X0, Y0 = 350_000.0, 6_650_000.0
@@ -28,7 +29,7 @@ def _scene(terrain=None):
 def _prepare(trees, *, scene=None, footprints=None, spacing=None):
     scene = _scene() if scene is None else scene
     footprints = scene.blds if footprints is None else footprints
-    return prepare_trees(scene, trees, footprints, 10.0, 6.0, 0.3, (0.2, 0.6), spacing)
+    return prepare_trees(scene, trees, footprints, TreeSettings(spacing=spacing))
 
 
 def test_tree_numeric_defaults_shapes_cycles_and_terrain(monkeypatch):
@@ -77,10 +78,10 @@ def test_point_and_multipart_expansion_and_unsupported_geometry_warning(monkeypa
     geometries = np.array(
         [Point(0, 0), MultiPoint([(1, 0), (2, 0)]), GeometryCollection([Point(99, 99)]), Point()], dtype=object
     )
-    xy, owner = _expand(geometries, np.full(4, 6.0))
-    np.testing.assert_array_equal(xy, [[0, 0], [1, 0], [2, 0]])
-    np.testing.assert_array_equal(owner, [0, 1, 1])
-    assert len(messages) == 1 and "1 unsupported" in messages[0]
+    trees = gpd.GeoDataFrame(geometry=geometries, crs=CRS).rename_geometry("tree_position")
+    np.testing.assert_array_equal(_prepare(trees).trees[:, :2], [[0, 0], [1, 0], [2, 0]])
+    assert any("trees: 1 rows without a geometry" in message for message in messages)
+    assert any("trees: 1 rows are left out" in message for message in messages)
 
 
 def test_row_expansion_exact_spacing_centred_and_short_lines():
@@ -139,44 +140,40 @@ def test_leaf_season_boundaries_wrap_and_leap_day():
         ("height", 0),
         ("height", np.inf),
         ("height", None),
-        ("diameter", -1),
-        ("diameter", np.nan),
-        ("base", -0.1),
-        ("base", 1),
-        ("base", np.nan),
-        ("base", "bad"),
+        ("crown_diameter", -1),
+        ("crown_diameter", np.nan),
+        ("crown_base", -0.1),
+        ("crown_base", 1),
+        ("crown_base", np.nan),
+        ("crown_base", "bad"),
         ("transmittance", (0, 0.6)),
         ("transmittance", (0.2, 1.1)),
         ("transmittance", (np.nan, 0.6)),
         ("transmittance", (0.2,)),
         ("spacing", 0),
         ("spacing", np.inf),
-        ("threshold", -0.1),
-        ("threshold", 1.1),
-        ("threshold", np.nan),
+        ("sunlit_threshold", -0.1),
+        ("sunlit_threshold", 1.1),
+        ("sunlit_threshold", np.nan),
         ("leaf_on", ("02-30", "10-15")),
         ("leaf_on", ("5-1", "10-15")),
         ("leaf_on", ("05-01",)),
     ],
 )
 def test_tree_parameter_validation(parameter, value):
-    parameters = dict(
-        height=10.0,
-        diameter=6.0,
-        base=0.3,
-        transmittance=(0.2, 0.6),
-        leaf_on=("05-01", "10-15"),
-        spacing=None,
-        threshold=0.5,
-    )
-    parameters[parameter] = value
-    with pytest.raises(ValueError):
-        validate_tree_parameters(**parameters)
+    with pytest.raises(ValueError, match=rf"tree_settings\.{parameter}"):
+        validate_tree_parameters(TreeSettings(**{parameter: value}))
 
 
-@pytest.mark.parametrize("bad", [None, pd.DataFrame(), gpd.GeoDataFrame(geometry=[Point(0, 0)])])
-def test_trees_require_geodataframe_with_crs(bad):
-    with pytest.raises(ValueError, match="trees must be"):
+@pytest.mark.parametrize(
+    "bad, error, message",
+    [
+        (pd.DataFrame(), TypeError, "trees must be a GeoDataFrame"),
+        (gpd.GeoDataFrame(geometry=[Point(0, 0)]), ValueError, "trees must have a CRS"),
+    ],
+)
+def test_trees_require_geometry_with_crs(bad, error, message):
+    with pytest.raises(error, match=message):
         _prepare(bad)
 
 
@@ -195,7 +192,7 @@ def test_public_tree_shading_exact_diameter_all_modes(monkeypatch, details, faca
     if facade:
         options.update(floors=[3], window_height=0.0, spacing=10.0)
     else:
-        options.update(receiver_height=6.0, area=box(X0 - 0.01, Y0 - 0.01, X0 + 0.01, Y0 + 0.01), grid_step=2.0)
+        options.update(receiver_height=6.0, territory=box(X0 - 0.01, Y0 - 0.01, X0 + 0.01, Y0 + 0.01), cell_size=2.0)
     tree_y = Y0 - 10.1 if facade else Y0 - 10.0
     trees = gpd.GeoDataFrame(geometry=[Point(X0, tree_y)], crs=CRS)
     baseline = function(buildings, "2026-06-21", **options)
@@ -203,7 +200,11 @@ def test_public_tree_shading_exact_diameter_all_modes(monkeypatch, details, faca
     pd.testing.assert_frame_equal(baseline, explicit_none)
     assert baseline.attrs == explicit_none.attrs
     assert "sun_hours_no_trees" not in baseline and "trees" not in baseline.attrs
-    shaded = function(buildings, "2026-06-21", trees=trees, tree_crown_base=0.4, **options)
+    shaded = function(buildings, "2026-06-21", trees=trees, tree_settings=TreeSettings(crown_base=0.4), **options)
+    if not details and not facade:
+        with pytest.warns(FutureWarning, match="tree_settings"):
+            legacy = function(buildings, "2026-06-21", trees=trees, tree_crown_base=0.4, **options)
+        pd.testing.assert_frame_equal(legacy, shaded)
     np.testing.assert_array_equal(shaded["sun_hours_no_trees"], baseline["sun_hours"])
     assert shaded.attrs["trees"] == 1
     assert len(shaded) == len(baseline)
@@ -211,19 +212,23 @@ def test_public_tree_shading_exact_diameter_all_modes(monkeypatch, details, faca
     np.testing.assert_allclose(shaded.loc[selected, "sun_hours"], 0.2, atol=1e-8)
     np.testing.assert_allclose(shaded.loc[selected, "min_sun_hours"], 0.2, atol=1e-8)
     np.testing.assert_array_equal(shaded.loc[selected, "max_continuous_hours"], 0.0)
-    winter = function(buildings, "2026-01-21", trees=trees, tree_crown_base=0.4, **options)
+    winter = function(buildings, "2026-01-21", trees=trees, tree_settings=TreeSettings(crown_base=0.4), **options)
     np.testing.assert_allclose(winter.loc[selected, "sun_hours"], 0.6, atol=1e-8)
     np.testing.assert_array_equal(winter.loc[selected, "max_continuous_hours"], 1.0)
     period = function(
-        buildings, ("2026-01-21", "2026-06-21"), trees=trees, tree_crown_base=0.4, day_step=1000, **options
+        buildings,
+        ("2026-01-21", "2026-06-21"),
+        trees=trees,
+        tree_settings=TreeSettings(crown_base=0.4),
+        day_step=1000,
+        **options,
     )
     np.testing.assert_allclose(period.loc[selected, "sun_hours"], 0.4, atol=1e-8)
     np.testing.assert_allclose(period.loc[selected, "min_sun_hours"], 0.2, atol=1e-8)
     np.testing.assert_array_equal(period["sun_hours_no_trees"], baseline["sun_hours"])
     empty = function(buildings, "2026-06-21", trees=trees.iloc[:0], **options)
-    assert empty.attrs["trees"] == 0
-    pd.testing.assert_frame_equal(empty[baseline.columns], baseline)
-    np.testing.assert_array_equal(empty["sun_hours_no_trees"], baseline["sun_hours"])
+    pd.testing.assert_frame_equal(empty, baseline)
+    assert empty.attrs == baseline.attrs
 
 
 def _kernel_inputs():
@@ -247,16 +252,9 @@ def test_tree_binding_stats_and_visibility_unchanged():
     del inputs["trees"], inputs["leaf_on"]
     old, _ = insolation_day_stats(**inputs)
     np.testing.assert_array_equal(old, baseline)
-    assert (
-        line_of_sight(
-            np.array([[0.0, 0.0, 0.0]]),
-            np.array([[8.0, 0.0, 8.0]]),
-            np.array([0], dtype=np.int64),
-            inputs["segments"],
-            inputs["tops"],
-        )[0]
-        == 1
-    )
+    observers = gpd.GeoDataFrame(geometry=[Point(X0, Y0)], crs=CRS)
+    seen = get_viewshed(observers, None, 20).geometry.iloc[0]
+    assert seen.covers(Point(X0 + 8, Y0))
 
 
 @pytest.mark.parametrize(

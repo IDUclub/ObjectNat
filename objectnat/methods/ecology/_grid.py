@@ -25,6 +25,7 @@ class Grid(NamedTuple):
     cell: float
     nx: int
     ny: int
+    max_workers: int | None = None
 
 
 def cover(geometries, grid: Grid) -> np.ndarray:
@@ -76,15 +77,15 @@ def disc(radius: float, cell: float) -> np.ndarray:
     return x * x + y * y <= k * k
 
 
-def within(mask: np.ndarray, metres: float, cell: float) -> np.ndarray:
+def within(mask: np.ndarray, metres: float, cell: float, max_workers=None) -> np.ndarray:
     """True in the cells at most ``metres`` from ``mask``; nowhere when the mask is empty."""
-    return cells_within(mask, int(metres / cell * (metres / cell) + 1e-9))
+    return cells_within(mask, int(metres / cell * (metres / cell) + 1e-9), n_threads=max_workers)
 
 
-def opened(mask: np.ndarray, width: float, cell: float) -> np.ndarray:
+def opened(mask: np.ndarray, width: float, cell: float, max_workers=None) -> np.ndarray:
     """The parts of ``mask`` at least ``width`` wide."""
-    core = ~within(np.pad(~mask, 1, constant_values=True), width / 2, cell)[1:-1, 1:-1]
-    return within(core, width / 2, cell)
+    core = ~within(np.pad(~mask, 1, constant_values=True), width / 2, cell, max_workers)[1:-1, 1:-1]
+    return within(core, width / 2, cell, max_workers)
 
 
 def coarse(mask: np.ndarray) -> np.ndarray:
@@ -110,8 +111,8 @@ def open_water(land_cover, mapped: np.ndarray, grid: Grid, crs) -> np.ndarray:
     seen = sample(land_cover, (80,), grid, crs) & ~mapped
     rim = 3 * land_cover.transform[0] if CRS.from_user_input(land_cover.crs).is_projected else 30.0
     # Cells along the banks of mapped water are only its rough edge in the raster.
-    lakes = patches(seen & ~within(mapped, rim, grid.cell), 4, grid.cell)[0] > 0
-    return seen & within(lakes, rim, grid.cell)
+    lakes = patches(seen & ~within(mapped, rim, grid.cell, grid.max_workers), 4, grid.cell)[0] > 0
+    return seen & within(lakes, rim, grid.cell, grid.max_workers)
 
 
 def outline(mask: np.ndarray, grid: Grid, at=(slice(0, None), slice(0, None))):

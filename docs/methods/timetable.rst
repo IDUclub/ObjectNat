@@ -54,8 +54,8 @@ best connected and when it falls back to walking.
 Cumulative opportunities
 ------------------------
 
-:func:`objectnat.get_cumulative_opportunities` gives every object of ``gdf_from`` (buildings, grid cells) the
-number of opportunities of ``gdf_opportunities`` within ``weight_value_cutoff``, or their sum by ``weight_column``
+:func:`objectnat.get_cumulative_opportunities` gives every object of ``origins`` (buildings, grid cells) the
+number of opportunities of ``opportunities`` within ``weight_value_cutoff``, or their sum by ``weight_column``
 (capacity, jobs), and the cost to the nearest one. The search runs from the opportunities over the reversed graph,
 once per opportunity location.
 
@@ -82,7 +82,7 @@ Reliable isochrone: 20 minutes from a place in 85% of the departures between 07:
 .. code-block:: python
 
     iso = on.get_graph_isochrones(
-        graph, gdf_origins=origin, weight_value_cutoff=20, departure_time=("07:00", "09:00", 2), stat=85
+        graph, origins=origin, weight_value_cutoff=20, departure_time=("07:00", "09:00", 2), stat=85
     )
 
 Schools reachable from every building by 08:00, and what transfers add:
@@ -91,10 +91,10 @@ Schools reachable from every building by 08:00, and what transfers add:
 
     window = ("07:30", "08:30", 5)
     morning = on.get_cumulative_opportunities(
-        graph, gdf_from=buildings, gdf_opportunities=schools, weight_value_cutoff=20, arrival_time=window, stat="median"
+        graph, origins=buildings, opportunities=schools, weight_value_cutoff=20, arrival_time=window, stat="median"
     )
     direct = on.get_cumulative_opportunities(
-        graph, gdf_from=buildings, gdf_opportunities=schools, weight_value_cutoff=20, arrival_time=window,
+        graph, origins=buildings, opportunities=schools, weight_value_cutoff=20, arrival_time=window,
         stat="median", max_transfers=0,
     )
     lost_without_transfers = morning["opportunities"] - direct["opportunities"]
@@ -105,7 +105,7 @@ Opening hours: schools open from 08:00, some until 15:00, some until 19:00 or 21
 
     for arrival in ["10:00", "17:00", "20:30"]:
         open_now = on.get_cumulative_opportunities(
-            graph, gdf_from=buildings, gdf_opportunities=schools, weight_value_cutoff=20, arrival_time=arrival,
+            graph, origins=buildings, opportunities=schools, weight_value_cutoff=20, arrival_time=arrival,
             opens_column="opens", closes_column="closes",
         )
 

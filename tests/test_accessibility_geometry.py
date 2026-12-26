@@ -2,9 +2,18 @@ import geopandas as gpd
 import pandas as pd
 import pytest
 from iduedu import UrbanGraph
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, box
 
-from objectnat import get_graph_coverage, get_graph_isochrones, get_stepped_graph_isochrones
+from objectnat import (
+    config,
+    get_cumulative_opportunities,
+    get_graph_coverage,
+    get_graph_isochrones,
+    get_isochrone_profile,
+    get_radius_coverage,
+    get_stepped_graph_coverage,
+    get_stepped_graph_isochrones,
+)
 
 CRS = 32636
 SPACING = 100.0
@@ -68,7 +77,7 @@ def _overlap_areas(polygons: gpd.GeoDataFrame) -> dict:
     }
 
 
-@pytest.mark.parametrize("geometry_type", [None, "radius", "ways"])
+@pytest.mark.parametrize("geometry_type", ["voronoi", "radius", "ways"])
 def test_stepped_isochrone_bands_ignore_transit_nodes_on_a_stop(geometry_type):
     grid = _WalkingGrid()
     stop = grid.cells[(3, 2)]
@@ -87,16 +96,16 @@ def test_stepped_isochrone_bands_ignore_transit_nodes_on_a_stop(geometry_type):
         step=3,
     )
 
-    bands = result.dissolve(by="dist")
+    bands = result.dissolve(by="time_min")
     overlaps = _overlap_areas(bands)
     assert all(area < 1.0 for area in overlaps.values()), overlaps
     assert pd.Series(bands.index).is_monotonic_increasing
     # The stop belongs to the band it is walked to, not to the bands of the waits for its buses.
     stop_point = grid.nodes[stop]["geometry"].buffer(1.0)
-    assert result.loc[result.intersects(stop_point), "dist"].unique().tolist() == [3.0]
+    assert result.loc[result.intersects(stop_point), "time_min"].unique().tolist() == [3.0]
 
 
-@pytest.mark.parametrize("geometry_type", [None, "radius", "ways"])
+@pytest.mark.parametrize("geometry_type", ["voronoi", "radius", "ways"])
 def test_coverage_zones_ignore_transit_nodes_on_a_stop(geometry_type):
     grid = _WalkingGrid()
     near_service, far_service = grid.cells[(0, 2)], grid.cells[(4, 4)]
@@ -143,3 +152,141 @@ def test_slopes_in_the_graph_shape_isochrones_and_coverage():
     assert east_minus_west(get_graph_coverage(slope, destination_nodes=centre, geometry_type="radius", **options)) > 10
     level = grid.graph().add_elevation(lambda x, y: 0 * x).apply_grade_speed("tobler")
     assert abs(east_minus_west(get_graph_isochrones(level, origin_nodes=centre, **options))) < 1
+
+
+@pytest.mark.parametrize(
+    "method, table_name, columns",
+    [
+        (get_graph_isochrones, "origins", {"source_node", "geometry"}),
+        (get_graph_coverage, "destinations", {"geometry"}),
+        (get_stepped_graph_isochrones, "origins", {"length_meter", "geometry"}),
+        (get_stepped_graph_coverage, "destinations", {"length_meter", "geometry"}),
+    ],
+)
+def test_graph_accessibility_inputs(method, table_name, columns):
+    grid = _WalkingGrid()
+    graph = grid.graph()
+    node = grid.cells[(2, 2)]
+    table = gpd.GeoDataFrame(
+        {"length_meter": [-1]}, geometry=[Point(200, 200)], crs=CRS, index=["centre"]
+    ).rename_geometry("shape")
+    options = dict(weight_type="length_meter", max_workers=1)
+    mask = box(110, 110, 290, 290)
+    output = method(graph, **{table_name: table}, weight_value_cutoff=300, mask=mask, **options)
+    assert set(output.columns) == columns
+    assert output.crs == table.crs and not output.empty
+    assert output.geometry.covered_by(mask).all()
+    with pytest.warns(FutureWarning) as warnings:
+        legacy = method(graph, **{f"gdf_{table_name}": table}, weight_value_cutoff=300, zone=mask, **options)
+    assert len(warnings) == 2 and legacy.equals(output)
+    if "length_meter" in columns:
+        assert set(output["length_meter"]) <= {100, 200, 300}
+
+    plain = pd.DataFrame({"site": [node]}, index=table.index)
+    as_nodes = method(
+        graph,
+        **{table_name: plain},
+        graph_node_column="site",
+        weight_value_cutoff=300,
+        mask=gpd.GeoSeries([mask], crs=CRS),
+        **options,
+    )
+    assert as_nodes.equals(output)
+    empty = method(graph, **{table_name: plain}, graph_node_column="site", weight_value_cutoff=0, **options)
+    assert empty.empty and empty.crs == table.crs and set(empty.columns) == columns
+
+    for invalid, message in [
+        (table.set_crs(None, allow_override=True), "CRS"),
+        (table.iloc[[]], "empty"),
+        (pd.concat([table, table]), "unique"),
+        (table.set_geometry([None]), "geometries"),
+        (plain.rename(columns={"site": "wrong"}), "node column"),
+    ]:
+        with pytest.raises(ValueError, match=rf"{table_name}.*{message}"):
+            method(graph, **{table_name: invalid}, weight_value_cutoff=300)
+
+
+def test_coverage_legacy_arguments():
+    graph = _WalkingGrid().graph()
+    destinations = gpd.GeoDataFrame(geometry=[Point(200, 200)], crs=CRS)
+    mask = box(110, 110, 290, 290)
+    with pytest.warns(FutureWarning) as warnings:
+        legacy = get_graph_coverage(
+            graph, gdf_destinations=destinations, zone=mask, geometry_type=None, buffer_factor=0
+        )
+    assert len(warnings) == 4
+    assert legacy.equals(get_graph_coverage(graph, destinations=destinations, mask=mask))
+
+
+def test_snap_warning_and_opportunities():
+    graph = _WalkingGrid().graph()
+    origins = gpd.GeoDataFrame(geometry=[Point(-500_000, 200), Point(0, 200)], crs=CRS, index=["a", "a"])
+    opportunities = gpd.GeoDataFrame(geometry=[Point(100, 200), Point(200, 200)], crs=CRS).rename_geometry("place")
+    messages = []
+    sink = config.logger.add(lambda msg: messages.append(str(msg)), level="WARNING")
+    try:
+        get_graph_isochrones(graph, origins=origins.iloc[:1], weight_value_cutoff=2)
+        counts = get_cumulative_opportunities(
+            graph, origins=origins, opportunities=opportunities, weight_value_cutoff=2, max_workers=2
+        )
+    finally:
+        config.logger.remove(sink)
+    assert len([m for m in messages if "origins: 1 objects" in m and "500000 m" in m]) == 2
+    with pytest.warns(FutureWarning) as warnings:
+        legacy = get_cumulative_opportunities(
+            graph, gdf_from=origins, gdf_opportunities=opportunities, weight_value_cutoff=2, max_workers=1
+        )
+    assert len(warnings) == 2 and legacy.equals(counts)
+    assert counts.index.equals(origins.index)
+    assert counts["opportunities"].tolist() == [2, 2]
+    assert counts["nearest"].tolist() == [1, 1]
+
+
+def test_radius_coverage_polygons():
+    destinations = gpd.GeoDataFrame(
+        {"kind": ["school", "shop"]},
+        geometry=[box(100, 180, 120, 200), box(250, 180, 270, 200)],
+        crs=CRS,
+        index=["site", "site"],
+    ).rename_geometry("footprint")
+    mask = box(90, 150, 300, 230)
+    result = get_radius_coverage(destinations, 30, mask=mask)
+    assert set(result["kind"]) == {"school", "shop"}
+    assert result.crs == destinations.crs
+    assert result.geometry.difference(mask).area.max() < 1e-6
+    with pytest.warns(FutureWarning, match="gdf_from"):
+        legacy = get_radius_coverage(gdf_from=destinations, radius=30, mask=mask)
+    assert legacy.equals(result)
+    assert get_radius_coverage(destinations, 30, 8, mask=mask).area.sum() == pytest.approx(result.area.sum(), rel=0.02)
+    with pytest.raises(ValueError, match="destinations.*CRS"):
+        get_radius_coverage(destinations.set_crs(None, allow_override=True), 30)
+    empty = get_radius_coverage(destinations.iloc[:0], 30)
+    assert empty.empty and empty.crs == result.crs and set(empty.columns) == set(result.columns)
+
+
+def test_profile_legacy_keywords():
+    grid = _WalkingGrid()
+    start = grid.add_route_node((2, 2))
+    end = grid.add_route_node((3, 2))
+    grid.add_edge(start, end, 1, "bus")
+    grid.edges[-1].update(pattern_id=1, stop_position=0)
+    graph = grid.graph()
+    graph.timetable = pd.DataFrame(
+        {
+            "pattern_id": [1, 1],
+            "trip_id": [1, 1],
+            "stop_position": [0, 1],
+            "arrival_min": [480, 481],
+            "departure_min": [480, 481],
+        }
+    )
+    origins = pd.DataFrame({"graph_node_id": [grid.cells[(2, 2)]]}, index=["centre"])
+    mask = box(110, 110, 290, 290)
+    options = dict(departure_times=["08:00"], weight_value_cutoff=3, max_workers=1)
+    with pytest.warns(FutureWarning) as warnings:
+        legacy = get_isochrone_profile(graph, gdf_origins=origins, zone=mask, **options)
+    assert len(warnings) == 2
+    profile = get_isochrone_profile(graph, origins=origins, mask=mask, **options)
+    assert profile.equals(legacy)
+    assert profile.index.tolist() == ["centre"]
+    assert profile["departure_time"].tolist() == ["08:00"]

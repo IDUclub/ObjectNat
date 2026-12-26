@@ -23,14 +23,8 @@ msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.s
 msgid "Open in Colab"
 msgstr "Открыть в Colab"
 
-msgid "ObjectNat has two noise models with the same inputs (source level `source_noise_db` in dB at 1 m and characteristic frequency `geometric_mean_freq_hz` in Hz, per source or as arguments):"
-msgstr "В ObjectNat две модели шума с одинаковыми входными данными (уровень источника `source_noise_db` в дБ на расстоянии 1 м и характерная частота `geometric_mean_freq_hz` в Гц, для каждого источника или как аргументы):"
-
-msgid "`simulate_noise_grid`: levels on a receiver grid, direct paths, reflections and diffraction around building corners, sound over roofs and hills, energy summation; point, line and polygon sources;"
-msgstr "`simulate_noise_grid`: уровни на сетке приёмников, прямые пути, отражения, дифракция у углов зданий, звук через крыши и холмы, энергетическое суммирование; точечные, линейные и площадные источники;"
-
-msgid "`calculate_simplified_noise_frame`: visibility masks and distance decay, for a quick estimate."
-msgstr "`calculate_simplified_noise_frame`: маски видимости и затухание с расстоянием для быстрой оценки."
+msgid "`simulate_noise_grid` calculates sound levels on a grid of receivers around point, line and polygon sources: direct paths, reflections, diffraction around building corners, sound over roofs and hills, all added up as energies. A source has a level `source_noise_db` (dB at 1 m) and a characteristic frequency `geometric_mean_freq_hz` (Hz), as columns or as arguments. For streets without measurements `get_road_noise` takes the levels from the OpenStreetMap road class."
+msgstr "`simulate_noise_grid` рассчитывает уровни звука на сетке приёмников вокруг точечных, линейных и полигональных источников: прямые пути, отражения, дифракцию вокруг углов зданий, звук через крыши и холмы; всё складывается как энергии. У источника есть уровень `source_noise_db` (дБ в 1 м) и характерная частота `geometric_mean_freq_hz` (Гц), заданные столбцами или аргументами. Для улиц без измерений `get_road_noise` берёт уровни по классу дороги из OpenStreetMap."
 
 msgid "The sources here are a street (a line through the open space between blocks) and two point sources."
 msgstr "Источники здесь — улица (линия через открытое пространство между кварталами) и два точечных источника."
@@ -41,11 +35,31 @@ msgstr "Последний раздел, *Своя территория*, пок
 msgid "1. Receiver grid"
 msgstr "1\\. Сетка приёмников"
 
-msgid "Receivers are placed every `grid_step` metres; the street is sampled every `source_spacing` metres (default 5) so that it follows the line-source law. Levels are grouped into bands of `db_sim_step` dB (`noise_level` is the upper bound of the band); `output=\"both\"` also returns the receivers with their exact levels, and `output=\"receivers\"` returns only the receivers."
-msgstr "Приёмники размещаются с шагом `grid_step` метров; улица разбивается на точки с шагом `source_spacing` метров (по умолчанию 5), чтобы она следовала закону линейного источника. Уровни группируются в полосы по `db_sim_step` дБ (`noise_level` — верхняя граница полосы); `output=\"both\"` возвращает также приёмники с точными уровнями, а `output=\"receivers\"` — только приёмники."
+# | msgid "Receivers are placed every `grid_step` metres; the street is
+# sampled
+# | every `source_spacing` metres (default 5) so that it follows the
+# line-source
+# | law. Levels are grouped into bands of `db_sim_step` dB (`noise_level` is
+# the
+# | upper bound of the band); `output=\"both\"` also returns the receivers
+# with
+# | their exact levels, and `output=\"receivers\"` returns only the
+# receivers."
+msgid "Receivers are placed every `cell_size` metres; the street is sampled every `source_spacing` metres (default 5) so that it follows the line-source law. Levels are grouped into bands of `db_sim_step` dB (`noise_level` is the upper bound of the band); `output=\"both\"` also returns the receivers with their exact levels, and `output=\"receivers\"` returns only the receivers."
+msgstr "Приёмники размещаются с шагом `cell_size` метров; улица разбивается на точки с шагом `source_spacing` метров (по умолчанию 5), чтобы она следовала закону линейного источника. Уровни группируются в полосы по `db_sim_step` дБ (`noise_level` — верхняя граница полосы); `output=\"both\"` возвращает также приёмники с точными уровнями, а `output=\"receivers\"` — только приёмники."
 
-msgid "The bands are `db_sim_step` dB wide; the receivers have the exact, continuous level. `rasterize` turns them into a raster on the calculation grid, which shows what the secondary paths add: compared with `reflections=False`, reflections add 1–3 dB along the street canyon and form new beams where the direct sound is blocked; compared with `diffraction=False`, diffraction fills the shadows beside the beams and behind the buildings next to the point sources (at most 20 dB below the free field around one corner, 25 dB around two)."
-msgstr "Полосы имеют ширину `db_sim_step` дБ; приёмники содержат точный непрерывный уровень. `rasterize` превращает их в растр на расчётной сетке, который показывает прибавку от вторичных путей: по сравнению с `reflections=False` отражения добавляют 1–3 дБ вдоль уличного каньона и образуют новые пучки там, где прямой звук перекрыт; по сравнению с `diffraction=False` дифракция заполняет тени рядом с пучками и за зданиями возле точечных источников (не больше чем на 20 дБ ниже свободного поля вокруг одного угла и на 25 дБ вокруг двух)."
+# | msgid "The bands are `db_sim_step` dB wide; the receivers have the exact,
+# | continuous level. `rasterize` turns them into a raster on the calculation
+# | grid, which shows what the secondary paths add: compared with
+# | `reflections=False`, reflections add 1–3 dB along the street canyon and
+# form
+# | new beams where the direct sound is blocked; compared with
+# | `diffraction=False`, diffraction fills the shadows beside the beams and
+# | behind the buildings next to the point sources (at most 20 dB below the
+# free
+# | field around one corner, 25 dB around two)."
+msgid "The bands are `db_sim_step` dB wide; the receivers have the exact, continuous level. `rasterize` turns them into a raster on the calculation grid, which shows what the secondary paths add: compared with `reflections=0`, reflections add 1–3 dB along the street canyon and form new beams where the direct sound is blocked; compared with `diffraction=False`, diffraction fills the shadows beside the beams and behind the buildings next to the point sources (at most 20 dB below the free field around one corner, 25 dB around two)."
+msgstr "Полосы имеют ширину `db_sim_step` дБ; приёмники содержат точный непрерывный уровень. `rasterize` превращает их в растр на расчётной сетке, который показывает прибавку от вторичных путей: по сравнению с `reflections=0` отражения добавляют 1–3 дБ вдоль уличного каньона и образуют новые пучки там, где прямой звук перекрыт; по сравнению с `diffraction=False` дифракция заполняет тени рядом с пучками и за зданиями возле точечных источников (не больше чем на 20 дБ ниже свободного поля вокруг одного угла и на 25 дБ вокруг двух)."
 
 msgid "Two equal sources add +3 dB in this model, because energies are summed. Without reflections and diffraction the area behind the buildings stays silent:"
 msgstr "В этой модели два одинаковых источника дают +3 дБ, потому что энергии суммируются. Без отражений и дифракции за зданиями тихо:"
@@ -53,8 +67,16 @@ msgstr "В этой модели два одинаковых источника 
 msgid "Over the roofs and from the ground"
 msgstr "Через крыши и от земли"
 
-msgid "So far every building was too high for the sound to pass, so inner courtyards are silent. With heights (`storeys_column`, `height_column` or `default_height`) the sound also goes over the roofs, and `ground_absorption` adds the sound reflected by the ground: 0 is asphalt, 1 is grass. The map shows levels from 35 dB. 0 storeys means an unknown height in this dataset."
-msgstr "До сих пор каждое здание было для звука непреодолимо высоким, поэтому во внутренних дворах тихо. С высотами (`storeys_column`, `height_column` или `default_height`) звук проходит и через крыши, а `ground_absorption` добавляет звук, отражённый землёй: 0 — асфальт, 1 — трава. На карте уровни от 35 дБ. 0 этажей в этом наборе означает неизвестную высоту."
+# | msgid "So far every building was too high for the sound to pass, so inner
+# | courtyards are silent. With heights (`storeys_column`, `height_column` or
+# | `default_height`) the sound also goes over the roofs, and
+# | `ground_absorption` adds the sound reflected by the ground: 0 is asphalt,
+# 1
+# | is grass. The map shows levels from 35 dB. 0 storeys means an unknown
+# height
+# | in this dataset."
+msgid "So far `default_height=None` made every building too high for the sound to pass, so inner courtyards are silent. With heights the sound also goes over the roofs, and `ground_absorption` adds the sound reflected by the ground: 0 is asphalt, 1 is grass. The map shows levels from 35 dB. 0 storeys means an unknown height in this dataset."
+msgstr "До сих пор из-за `default_height=None` каждое здание было для звука непреодолимо высоким, поэтому во внутренних дворах тихо. С высотами звук проходит и через крыши, а `ground_absorption` добавляет звук, отражённый землёй: 0 — асфальт, 1 — трава. На карте уровни от 35 дБ. 0 этажей в этом наборе означает неизвестную высоту."
 
 msgid "Terrain"
 msgstr "Рельеф"
@@ -62,20 +84,9 @@ msgstr "Рельеф"
 msgid "With `terrain` everything stands on the ground, and hills are in the way of the sound like roofs. The territory here is flat, so a hill 12 m high is invented next to one of the point sources: the array holds the ground heights in metres on a grid of 5 m. For your own area pass a GeoTIFF or a GeoDataFrame of polygons with heights (bare ground, without trees and roofs)."
 msgstr "С параметром `terrain` всё стоит на земле, а холмы закрывают путь звуку, как крыши. Территория здесь ровная, поэтому рядом с одним из точечных источников придуман холм высотой 12 м: массив хранит высоты земли в метрах на сетке с шагом 5 м. Для своей территории передайте GeoTIFF или GeoDataFrame полигонов с высотами (голая земля, без деревьев и крыш)."
 
-msgid "2. Simplified noise frame"
-msgstr "2\\. Упрощённый шумовой каркас"
-
-msgid "`calculate_simplified_noise_frame` accepts point, line and polygon sources and needs no propagation simulation; obstacles act only as line-of-sight masks."
-msgstr "`calculate_simplified_noise_frame` принимает точечные, линейные и площадные источники и не требует моделирования распространения; препятствия служат только масками прямой видимости."
-
-# include
-# `simulate_noise_grid`
-# around
-msgid "The models differ: `simulate_noise_grid` includes reflections, diffraction around building corners, the ways over roofs and hills and the ground, the simplified frame none of them. The frame combines sources by the band maximum, `simulate_noise_grid` by energy summation. See the [noise page](../noise.rst)."
-msgstr "Модели различаются: `simulate_noise_grid` учитывает отражения, дифракцию у углов зданий, пути через крыши и холмы и землю, упрощённый каркас ничего из этого не учитывает. Каркас объединяет источники по максимуму полосы, `simulate_noise_grid` — энергетическим суммированием. См. [страницу шума](../noise.rst)."
-
-msgid "3. Your own area"
-msgstr "3\\. Своя территория"
+# | msgid "3. Your own area"
+msgid "2. Your own area"
+msgstr "2\\. Своя территория"
 
 msgid "Sources (points, roads as lines, sites as polygons, with `source_noise_db` and `geometric_mean_freq_hz`) and buildings: the receivers as a raster of exact levels. `Raster.plot` draws the raster, `Raster.explore` shows it on a web map with a colour bar and `Raster.to_geotiff` writes a GeoTIFF for GIS (requires `rasterio`)."
 msgstr "Источники (точки, дороги в виде линий, площадки в виде полигонов, с `source_noise_db` и `geometric_mean_freq_hz`) и здания: приёмники в виде растра точных уровней. `Raster.plot` рисует растр, `Raster.explore` показывает его на веб-карте с цветовой шкалой, а `Raster.to_geotiff` записывает GeoTIFF для ГИС (нужен `rasterio`)."

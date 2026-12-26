@@ -97,7 +97,8 @@ def _network_edges(cells, node, shape, cell, size, first=0):
 class LinkNetwork:
     """Occupied cells and their shortest paths in metres."""
 
-    def __init__(self, parks, axes, shape, scale):
+    def __init__(self, parks, axes, shape, scale, max_workers=None):
+        self.max_workers = max_workers
         self.scale = scale
         self.detour = DETOUR
         self.count = np.zeros(shape, dtype=np.int32)
@@ -137,7 +138,7 @@ class LinkNetwork:
         other = self.count.ravel()[near] > own.reshape(near.shape)
         seed = np.zeros(near.shape, dtype=bool)
         seed.ravel()[local] = True
-        return not (other & within(seed, self.scale.band, self.scale.routing_cell)).any()
+        return not (other & within(seed, self.scale.band, self.scale.routing_cell, self.max_workers)).any()
 
 
 def tree_links(pairs: pd.DataFrame, groups: dict, network: LinkNetwork, resistance) -> pd.DataFrame:
@@ -227,7 +228,7 @@ def _shortcut(starts, network, resistance, sea, leaves_axis=None, among=None):
         occupied &= among[box]
     seed = np.zeros(cells.shape, dtype=bool)
     seed.ravel()[source] = True
-    targets = np.flatnonzero(occupied & ~seed & within(seed, limit, cell))
+    targets = np.flatnonzero(occupied & ~seed & within(seed, limit, cell, network.max_workers))
     if not targets.size:
         return None
     way = network.distances(starts)
@@ -319,7 +320,7 @@ def _lay_shortcut(candidate, starts, network, resistance, sea, label, leaves_axi
     return int(a), int(b), cost, path, False
 
 
-def _axis_end(axis, end, resistance, scale):
+def _axis_end(axis, end, resistance, scale, max_workers=None):
     """The source cells and a test for routes that leave this axis promptly."""
     width = resistance.shape[1]
     cell = scale.routing_cell
@@ -331,7 +332,7 @@ def _axis_end(axis, end, resistance, scale):
     cells, local, box = _window(resistance, axis, scale.band / 2, cell)
     on_axis = np.zeros(cells.shape, dtype=bool)
     on_axis.ravel()[local] = True
-    near = cells[within(on_axis, scale.band / 2, cell)]
+    near = cells[within(on_axis, scale.band / 2, cell, max_workers)]
     near.sort()
 
     def leaves_axis(path):
@@ -368,7 +369,9 @@ def end_links(axes, links, network, resistance, sea, label):
         )
         if np.isfinite(resistance.ravel()[end]) and network.dangling(end, axis)
     }
-    sources = {n: _axis_end(axis, end, resistance, network.scale) for n, (end, axis) in ends.items()}
+    sources = {
+        n: _axis_end(axis, end, resistance, network.scale, network.max_workers) for n, (end, axis) in ends.items()
+    }
     cached = {}
     while ends:
         for n in ends.keys() - cached.keys():
@@ -425,13 +428,13 @@ def park_links(parks, links, network, resistance, sea, label):
     return _append_links(links, extra)
 
 
-def cross_links(graph: Moves, network: np.ndarray, homes: np.ndarray, scale) -> list[np.ndarray]:
+def cross_links(graph: Moves, network: np.ndarray, homes: np.ndarray, scale, max_workers=None) -> list[np.ndarray]:
     """Links through dense housing the network leaves aside: from the heaviest far place to both sides of it."""
     found, network, cell = [], network.copy(), scale.routing_cell
     width = network.shape[1]
     window = int(2 * scale.cross_reach / cell)
     for _ in range(8):
-        far = np.where(within(network, scale.cross_reach, cell), 0, homes)
+        far = np.where(within(network, scale.cross_reach, cell, max_workers), 0, homes)
         around = ndimage.uniform_filter(far, size=window) * window**2
         around = np.where(far > 0, around, 0)
         heart = int(np.argmax(around))
@@ -491,7 +494,7 @@ def refine(lines, resistance: np.ndarray, band: float, grid, turn: float) -> lis
         window = resistance[top : j.max() + pad + 1, left : i.max() + pad + 1]
         on = np.zeros(window.shape, dtype=bool)
         on[j - top, i - left] = True
-        window = np.where(within(on, band / 2, grid.cell), window, np.inf)
+        window = np.where(within(on, band / 2, grid.cell, grid.max_workers), window, np.inf)
         free = np.isfinite(window[j - top, i - left])
         if free.sum() < 2:
             continue
@@ -540,7 +543,7 @@ def direct_paths(cost: np.ndarray, starts, ends, around, turn: float) -> list[np
 
 
 def straight_paths(
-    paths: list[np.ndarray], follow: list[bool], cost: np.ndarray, turn: float, bend: float
+    paths: list[np.ndarray], follow: list[bool], cost: np.ndarray, turn: float, bend: float, max_workers=None
 ) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
     """
     Paths of cells redrawn with few turns, each turn rounded within ``bend`` cells of its corner.
@@ -584,12 +587,12 @@ def straight_paths(
         if keep:
             on = np.zeros(cost.shape, dtype=bool)
             on.ravel()[np.concatenate([cells[n] for n in chosen])] = True
-            ground, price = np.where(within(on, 1, 1), 1.0, 100.0), FOLLOW
+            ground, price = np.where(within(on, 1, 1, max_workers), 1.0, 100.0), FOLLOW
         else:
             ground, price = np.where(np.isfinite(cost), cost, 1e6), turn / 3
         flat = np.concatenate([cells[n] for n in chosen]).astype(np.int64)
         offsets = np.r_[0, np.cumsum([len(cells[n]) for n in chosen])].astype(np.int64)
-        mask = straighten_paths(ground.astype(np.float32), flat, offsets, price, LINE)
+        mask = straighten_paths(ground.astype(np.float32), flat, offsets, price, LINE, n_threads=max_workers)
         for n, a, b in zip(chosen, offsets[:-1], offsets[1:]):
             kept[n] = mask[a:b]
     drawn = [_rounded(piece[mask], width, bend) for piece, mask in zip(cells, kept)]

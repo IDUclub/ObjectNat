@@ -37,7 +37,7 @@ Method
 ~~~~~~
 
 :func:`objectnat.get_visibility` returns, for each observer, the part of the view disc (radius ``view_distance``
-or the per-observer column ``visibility_distance``, in metres) that is not hidden behind obstacle walls. Obstacles
+in metres, an argument or a column of the observers) that is not hidden behind obstacle walls. Obstacles
 may be polygons (with holes) or lines. Observers and obstacles are reprojected to an estimated UTM zone. Obstacle
 walls are clipped to the disc, every wall endpoint and wall intersection defines a critical direction, and one ray
 per angular interval finds the nearest wall. The boundary is therefore exact; no rays are sampled at fixed angles.
@@ -111,7 +111,7 @@ vertices in total).
    :width: 100%
 
    Left: visibility polygon of one observer within 800 m among the example buildings. Right: three observers with
-   ``visibility_distance`` 300, 500 and 800 m.
+   ``view_distance`` 300, 500 and 800 m.
 
 Isovist field
 ~~~~~~~~~~~~~
@@ -143,7 +143,7 @@ into account. For observers placed in another way, for example along the streets
    :align: center
    :width: 100%
 
-   ``get_isovist_grid(buildings, area, view_distance=200, cell_size=5)`` over a 500 × 500 m area (outlined) and
+   ``get_isovist_grid(buildings, territory, view_distance=200, cell_size=5)`` over a 500 × 500 m area (outlined) and
    :func:`objectnat.rasterize` of four metrics: the visible share of the 200 m disc, compactness 4πA/P², the total
    length of occluding edges and drift. Colour scales span the 2nd–98th percentiles. Most of the disc is in view
    in the open space in the south; compactness is high there and inside closed courtyards; occluding edges are
@@ -161,13 +161,13 @@ the view distance is divided into square cells of ``cell_size`` metres. A cell i
 from the eye to the cell centre at ``target_height`` above the ground (0 m for the ground surface, about 1.6 m for
 people's faces) passes above every wall it crosses and above the terrain. Visible cells are merged into one
 (Multi)Polygon per observer. With ``include_roofs=True`` cells on flat roofs are targets too, at the roof height.
-Building heights and terrain are specified as for :func:`objectnat.get_insolation` (a height or storeys column; a
-terrain GeoDataFrame, GeoTIFF or array), and the line-of-sight test shares its Rust implementation with
+Heights are read as in all methods, see :ref:`Building heights <building-heights>` and :ref:`Terrain <terrain>`. The
+line-of-sight test shares its Rust implementation with
 insolation.
 
 The output keeps the index and attributes of the observers and adds ``visible_area`` (m²) and ``visible_share``,
 the share of target cells within the view distance that are visible, the 2.5D counterpart of the isovist metric of
-the same name. ``visibility_distance`` and ``observer_height``
+the same name. ``view_distance`` and ``observer_height``
 columns override the arguments per observer. Computation time grows with ``(view_distance / cell_size) ** 2``
 per observer.
 

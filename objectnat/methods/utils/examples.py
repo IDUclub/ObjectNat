@@ -19,7 +19,16 @@ from objectnat._version import VERSION
 from objectnat.methods.utils.raster import Raster
 
 ExampleName = Literal[
-    "boundary", "buildings", "services", "trees", "graph", "travel_times", "buildings_3d", "osm_features", "land_cover"
+    "boundary",
+    "buildings",
+    "services",
+    "trees",
+    "graph",
+    "travel_times",
+    "buildings_3d",
+    "osm_features",
+    "land_cover",
+    "places",
 ]
 
 FOLDER = "docs/methods/examples/examples_data"
@@ -37,6 +46,7 @@ FILES = {
     "buildings_3d": ("buildings_osm3d.parquet", "6162d3d124c3833d91c34e2b741bd541f65ae7e162be28ebe4ce86019942c46f"),
     "osm_features": ("osm_features.parquet", "ce21397b413c6405eb3556b1b3188f4bca94b11107dcca3bb8a80086cd9a1770"),
     "land_cover": ("land_cover.npz", "95fdd7e100f1b039051adce41503e29b0a7cdccd39c4b24b60379b9a0f34c64e"),
+    "places": ("places.parquet", "4eb1a04965b580cfe23b907862ab360040fafae9d9cbb6052af2b85c9fe2a2fc"),
 }
 
 
@@ -64,7 +74,9 @@ def load_example(name: ExampleName) -> gpd.GeoDataFrame | pd.DataFrame | UrbanGr
             - ``"buildings_3d"``: buildings and building parts with OpenStreetMap height and roof tags;
             - ``"osm_features"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their
               tags, 800 m around the district;
-            - ``"land_cover"``: classes of ESA WorldCover 2021 in 10 m cells of the same area.
+            - ``"land_cover"``: classes of ESA WorldCover 2021 in 10 m cells of the same area;
+            - ``"places"``: 3208 places of nine everyday needs (``category``: groceries, education, health, transport and
+              others) from OpenStreetMap.
 
     Returns:
         (gpd.GeoDataFrame | pd.DataFrame | iduedu.UrbanGraph | Raster):

@@ -46,7 +46,7 @@ struct Line {
     d: V2,
     /// inward unit normal (left of `d`)
     n: V2,
-    /// offset line at time t: n·p = c + t
+    /// offset line at time t: dot(n, p) = c + t
     c: f64,
 }
 

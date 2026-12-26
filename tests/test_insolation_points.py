@@ -166,7 +166,7 @@ def _buildings():
 
 @pytest.mark.parametrize("floors", [None, [1, 3, 5], []])
 def test_facade_floor_expansion_matches_original(monkeypatch, floors):
-    scene = prepare_scene(_buildings(), None, None, "height", 5, "height", None, 3.0, None, building_details=True)
+    scene = prepare_scene(_buildings(), None, None, None, building_details=True)
     args = (scene, np.arange(len(scene.blds)), 2.0, 3.0, 1.2, floors)
     monkeypatch.setattr(_points, "_USE_NATIVE_POINTS", True)
     actual = _detailed_facade_points(*args)
@@ -182,12 +182,12 @@ def test_facade_floor_expansion_matches_original(monkeypatch, floors):
 def test_complete_outputs_are_exact(monkeypatch, method, detailed, terrain_and_trees):
     buildings = _buildings()
     kwargs = dict(
-        area=shapely.box(X - 15, Y - 15, X + 20, Y + 15),
+        territory=shapely.box(X - 15, Y - 15, X + 20, Y + 15),
         building_details=detailed,
         time_step_min=120,
         min_sun_elevation=8,
     )
-    kwargs.update({"grid_step": 2} if method is get_insolation else {"spacing": 2, "floors": [1, 2, 4]})
+    kwargs.update({"cell_size": 2} if method is get_insolation else {"spacing": 2, "floors": [1, 2, 4]})
     if terrain_and_trees:
         heights = np.arange(144, dtype=float).reshape(12, 12) / 50
         kwargs["terrain"] = (heights, (5.0, 0.0, X - 25, 0.0, -5.0, Y + 25), CRS)
@@ -210,8 +210,8 @@ def test_example_receiver_and_facade_filters(monkeypatch):
     area = shapely.buffer(centre, 80)
     for detailed in [False, True]:
         for method in [get_insolation, get_facade_insolation]:
-            kwargs = dict(area=area, building_details=detailed, default_height=10.0, time_step_min=180)
-            kwargs.update({"grid_step": 4} if method is get_insolation else {"spacing": 4})
+            kwargs = dict(territory=area, building_details=detailed, default_height=10.0, time_step_min=180)
+            kwargs.update({"cell_size": 4} if method is get_insolation else {"spacing": 4})
             monkeypatch.setattr(_points, "_USE_NATIVE_POINTS", True)
             actual = method(nearby, "2026-06-21", **kwargs)
             monkeypatch.setattr(_points, "_USE_NATIVE_POINTS", False)

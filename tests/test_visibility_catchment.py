@@ -82,3 +82,16 @@ def test_observer_points_along_streets():
     assert points.crs == graph.crs
     xy = np.round(points.get_coordinates().to_numpy() - [X0, Y0], 6)
     assert sorted(map(tuple, xy)) == sorted([(x, 0.0) for x in range(5, 100, 10)] + [(100.0, y) for y in (5, 15, 25)])
+
+
+def test_catchment_legacy_distances_and_missing_points():
+    observers = _observers((-10, 0), (0, 0), (10, 0), view_distance=[5.0, 100.0, None], survey=[1, 2, 3])
+    observers = observers.set_geometry([observers.geometry.iloc[0], None, observers.geometry.iloc[2]])
+    others = observers.iloc[[0, 2]].rename_geometry("position")
+    legacy = observers.rename(columns={"view_distance": "visibility_distance"})
+    with pytest.warns(FutureWarning, match="visibility_distance"):
+        cells = get_visibility_catchment(legacy, None, 20)
+    assert cells.equals(get_visibility_catchment(others, None, 20))
+    empty = get_visibility_catchment(others.iloc[:0], None, 20)
+    assert empty.empty and empty.crs == observers.crs
+    assert list(empty.columns) == list(cells.columns)

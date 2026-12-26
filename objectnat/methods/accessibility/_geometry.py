@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from itertools import repeat
+from os import cpu_count
 from typing import NamedTuple
 
 import geopandas as gpd
@@ -145,7 +146,7 @@ def buffer_unions(
     """Buffer and dissolve spatial tiles in one pool, preserving the order of the input groups."""
     road_masks = road_masks or {}
     tiles_by_group = [_tiles(group) for group in groups]
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+    with ThreadPoolExecutor(max_workers=cpu_count() if max_workers is None else max_workers) as pool:
         parts = iter(pool.map(_buffer_union, (tile for tiles in tiles_by_group for tile in tiles)))
         tile_unions = [list(next(parts) for _ in tiles) for tiles in tiles_by_group]
         unmasked = [index for index in range(len(groups)) if index not in road_masks]
@@ -178,7 +179,7 @@ def coverage_union(geometries):
     return shapely.union_all(geometries)
 
 
-def dissolve_cells(cells: gpd.GeoDataFrame, column: str) -> gpd.GeoDataFrame:
+def dissolve_cells(cells: gpd.GeoDataFrame, column: str, *, max_workers: int | None = None) -> gpd.GeoDataFrame:
     groups = cells.groupby(column, sort=True, observed=False)
     values = groups.size().index
     geometries = cells.geometry.to_numpy()
@@ -186,7 +187,7 @@ def dissolve_cells(cells: gpd.GeoDataFrame, column: str) -> gpd.GeoDataFrame:
     for value in values:
         parts = geometries[groups.indices[value]]
         tiles.append([parts[batch] for batch in _spatial_batches(parts, _COVERAGE_TILE_SIZE)])
-    with ThreadPoolExecutor() as pool:
+    with ThreadPoolExecutor(max_workers=cpu_count() if max_workers is None else max_workers) as pool:
         unions = pool.map(coverage_union, (tile for group in tiles for tile in group))
         tile_unions = [[next(unions) for _ in group] for group in tiles]
         dissolved = _merge_tiles(tile_unions, pool, merge=coverage_union)

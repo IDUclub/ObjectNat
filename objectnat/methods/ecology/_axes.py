@@ -8,10 +8,10 @@ from objectnat.methods.ecology._grid import EIGHT, opened, patches, within
 from objectnat.methods.ecology._routes import grid_graph, path_metres, routes, runs_of
 
 
-def bank_axes(water: np.ndarray, land: np.ndarray, built: np.ndarray, scale) -> list[np.ndarray]:
+def bank_axes(water: np.ndarray, land: np.ndarray, built: np.ndarray, scale, max_workers=None) -> list[np.ndarray]:
     """The banks of the main water from end to end, one per side, as routing cells."""
     cell = scale.routing_cell
-    big = opened(water, scale.river_width, cell) & water
+    big = opened(water, scale.river_width, cell, max_workers) & water
     label, ha = patches(big, scale.axis_ha, cell)
     if ha.size == 0:
         return []
@@ -20,14 +20,14 @@ def bank_axes(water: np.ndarray, land: np.ndarray, built: np.ndarray, scale) -> 
     lived = np.bincount(dry.ravel(), built.ravel()) >= 0.02 * np.bincount(dry.ravel())
     lived[0] = False
     lived = lived[dry]
-    channel = water & within(lived, scale.river_width / 2, cell)
+    channel = water & within(lived, scale.river_width / 2, cell, max_workers)
     ground, ground_ha = patches((lived | channel) & ~big, 0, cell)
-    shore = within(label > 0, scale.bank, cell)
+    shore = within(label > 0, scale.bank, cell, max_workers)
     axes = []
     for side in range(1, int((ground_ha >= scale.side_ha).sum()) + 1):
         bank = (ground == side) & shore
         # Harbour basins are crossed, not walked around: water beside the bank is open, at three times the cost.
-        beside = big & within(bank, scale.band, cell)
+        beside = big & within(bank, scale.band, cell, max_workers)
         strip, _ = patches(bank | beside, 0, cell)
         bank &= strip == 1
         cells = np.flatnonzero(bank.ravel())
@@ -50,7 +50,7 @@ def bank_axes(water: np.ndarray, land: np.ndarray, built: np.ndarray, scale) -> 
         used.ravel()[axis[skip:-skip]] = True
         if used.any():
             free = strip == 1
-            free &= ~within(used, scale.bank + scale.band, cell)
+            free &= ~within(used, scale.bank + scale.band, cell, max_workers)
             free.ravel()[[first, start]] = True
             graph = grid_graph(np.where(free, np.where(bank, 1.0, 3.0), np.inf), cell)
             axes += list(routes(graph, {0: [first], 1: [start]}).path[:1])
@@ -88,7 +88,11 @@ def river_axes(rivers, area, water: np.ndarray, grid, scale) -> list[np.ndarray]
                 cells = cells[np.r_[True, np.diff(cells) != 0]]
                 if len(run) and ok[run[0]] and len(cells) * grid.cell >= shortest:
                     axes.append(cells)
-    return axes if scale.canal else _without_side_channels(axes, water.shape, shortest, grid.cell, scale.band)
+    return (
+        axes
+        if scale.canal
+        else _without_side_channels(axes, water.shape, shortest, grid.cell, scale.band, grid.max_workers)
+    )
 
 
 def _long_courses(line, least: float, band: float):
@@ -100,11 +104,11 @@ def _long_courses(line, least: float, band: float):
     return shapely.union_all(parts[part[length[bed] >= least]])
 
 
-def _without_side_channels(axes, shape, shortest: float, cell: float, band: float) -> list[np.ndarray]:
+def _without_side_channels(axes, shape, shortest: float, cell: float, band: float, max_workers) -> list[np.ndarray]:
     """Arms and side channels of one valley are one axis: a shorter line beside a longer one is dropped."""
     kept, taken = [], np.zeros(shape, dtype=bool)
     for cells in sorted(axes, key=len, reverse=True):
-        free = ~within(taken, band / 2, cell).ravel()[cells]
+        free = ~within(taken, band / 2, cell, max_workers).ravel()[cells]
         for run in runs_of(free):
             if free[run[0]] and len(run) * cell >= shortest:
                 kept.append(cells[run])

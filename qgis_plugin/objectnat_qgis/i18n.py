@@ -14,6 +14,8 @@ RU = {
     "QGIS и других модулей не меняются. Запустите один раз перед остальными инструментами и снова, чтобы обновить.",
     "Run the tool “Install or update ObjectNat” first.": "Сначала запустите инструмент «Установить или обновить "
     "ObjectNat».",
+    "ObjectNat {} is installed, this plugin needs ObjectNat {}. Run the tool “Install or update ObjectNat”.": "Установлен "
+    "ObjectNat {}, этому модулю нужен ObjectNat {}. Запустите инструмент «Установить или обновить ObjectNat».",
     "ObjectNat needs Python 3.11 or newer, this QGIS has {}.": "ObjectNat нужен Python 3.11 или новее, в этом QGIS {}.",
     "The Python interpreter of QGIS was not found.": "Не найден интерпретатор Python, с которым работает QGIS.",
     "The packages could not be installed, see the messages of pip above.": "Пакеты не установились, см. сообщения pip "

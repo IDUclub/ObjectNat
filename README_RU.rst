@@ -39,48 +39,62 @@ Object-oriented Network Analysis Tools
 
 ----
 
-**ObjectNat** — библиотека Python с открытым исходным кодом для пространственного анализа городских объектов
-(зданий, сервисов, наблюдателей на улицах, источников шума), разрабатываемая командой IDU Университета ИТМО.
-Она рассчитывает доступность, зоны покрытия и обеспеченность сервисами на графах улиц из
-`IduEdu <https://github.com/IDUclub/IduEdu>`__, видимость в 2D и с учётом высот зданий, уровни шума и
-инсоляцию. Входные и выходные данные — GeoDataFrame библиотеки GeoPandas; ресурсоёмкие вычисления выполняются
-в скомпилированном расширении на Rust.
+**ObjectNat** — библиотека Python с открытым исходным кодом для анализа города с точностью до дома, разрабатываемая
+командой IDU Университета ИТМО. На входе здания и граф улиц, на выходе карты и таблицы. Библиотека отвечает на вопросы:
 
-Коротко: изохроны и зоны обслуживания, обеспеченность с учётом вместимости, изовисты и области видимости, карты шума,
-инсоляция территории и фасадов — для городов, на Python.
+- куда можно дойти или доехать за заданное время и каких мест рядом с домом не хватает;
+- кому достанется место в школе или поликлинике, если они заполнены;
+- что видно с улицы, насколько там шумно, сколько солнца и дневного света получают земля и окна, чем там дышат;
+- как связаны между собой озеленённые территории и куда вода унесёт разлив.
 
-`Документация <https://iduclub.github.io/ObjectNat/ru/>`__ · `Примеры <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__ · `Documentation in English <https://iduclub.github.io/ObjectNat/>`__ · `llms.txt для ИИ-ассистентов <https://iduclub.github.io/ObjectNat/llms.txt>`__ · `Функции старых версий <https://iduclub.github.io/ObjectNat/ru/renamed.html>`__
+Входные и выходные данные — GeoDataFrame библиотеки GeoPandas, графы улиц берутся из
+`IduEdu <https://github.com/IDUclub/IduEdu>`__, а ресурсоёмкие вычисления выполняются в скомпилированном расширении на Rust.
 
-**Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): пять
-методов для одного квартала и чего не хватает каждому жилому дому в нём.
+Начните с `первых шагов <https://iduclub.github.io/ObjectNat/ru/start.html>`__ или `примеров в блокнотах <https://iduclub.github.io/ObjectNat/ru/methods/examples/index.html>`__, остальное есть в
+`документации <https://iduclub.github.io/ObjectNat/ru/>`__ (`на английском <https://iduclub.github.io/ObjectNat/>`__). Методы работают и без кода, в `QGIS <https://plugins.qgis.org/plugins/objectnat_qgis/>`__. Код для
+прошлых версий поможет обновить страница `Переход на новые версии <https://iduclub.github.io/ObjectNat/ru/upgrading.html>`__. ИИ-ассистентам пригодится
+`llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__.
 
-.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
+**Паспорт квартала** (`пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html>`__, `открыть в Colab <https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb>`__): восемь
+показателей для одного квартала и чего не хватает каждому жилому дому в нём.
+
+.. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v6.png
    :align: center
    :width: 100%
-   :alt: Карты мест в школах, шума транспорта, солнца и открытости, число выполненных критериев у каждого жилого дома и сравнение двух домов
+   :alt: Карты школ, повседневных нужд, шума, солнца, дневного света, открытости и озеленения, число выполненных критериев у каждого жилого дома и сравнение двух домов
 
 ----
 
 Методы
 ------
 
+Доступность
+~~~~~~~~~~~
+
 **Изохроны** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/isochrones.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/isochrones.html>`__).
 ``get_graph_isochrones`` и ``get_stepped_graph_isochrones`` возвращают территорию, достижимую из точек отправления
 за заданное время (мин) или сетевое расстояние (м) по графу ``iduedu.UrbanGraph``: один полигон на точку или
 пояса шириной ``step``. Полигон строится по буферам остаточного расстояния вокруг достижимых узлов, не дальше
 ``off_network_distance`` (150 м) от улиц (``"radius"``), по буферам достижимых улиц (``"ways"``) или по
-объединённым буферам (``"separate"``).
+объединённым буферам (``"separate"``). ``get_isochrone_raster`` даёт время в пути до каждого места плавным растром,
+без поясов, в обход зданий и воды.
 
 **Зоны покрытия** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/coverage.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/coverage.html>`__).
 ``get_graph_coverage`` и ``get_stepped_graph_coverage`` относят каждое место к сервису, до которого сетевая
 стоимость в пределах заданного бюджета минимальна (поиск по обращённому графу, ячейки Вороного узлов графа),
-поэтому зоны не перекрываются. ``get_radius_coverage`` строит зоны без графа, по фиксированному радиусу.
+поэтому зоны не перекрываются. ``get_coverage_raster`` показывает время до ближайшего сервиса без поясов,
+а ``get_radius_coverage`` строит зоны без графа, по фиксированному радиусу.
 
 **Расписания** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/timetable.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html>`__).
-На графе с расписанием (IduEdu 3.6+, GTFS или сгенерированным) изохроны и зоны покрытия принимают время отправления
+На графе с расписанием (GTFS или сгенерированным) изохроны и зоны покрытия принимают время отправления
 или прибытия, временное окно, сводимое медианой или процентилем, и ограничение числа пересадок.
 ``get_isochrone_profile`` показывает, как охват места меняется в течение дня, а ``get_cumulative_opportunities``
 считает сервисы, достижимые из каждого здания, при желании — только открытые ко времени прибытия.
+
+**Повседневные нужды** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/needs.html>`__).
+``get_everyday_needs`` проверяет для каждого здания, живёт ли оно в «15-минутном городе»: какие повседневные нужды
+(продукты, школа, поликлиника, парк, остановка) закрыты в пределах 10 и 15 минут, каких не хватает и за сколько
+собирается весь набор.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png
    :align: center
@@ -100,12 +114,15 @@ Object-oriented Network Analysis Tools
    :width: 100%
    :alt: Показатель обеспеченности жилых зданий и связи здание–школа в пределах и за пределами порога 10 минут
 
+Среда
+~~~~~
+
 **Видимость** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/visibility.html>`__, примеры: `2D <https://iduclub.github.io/ObjectNat/ru/methods/examples/visibility.html>`__,
 `2.5D <https://iduclub.github.io/ObjectNat/ru/methods/examples/viewshed.html>`__). ``get_visibility`` вычисляет точный полигон видимости (изовисту)
 каждого наблюдателя среди препятствий, которые считаются стенами бесконечной высоты, а при
 ``isovist_metrics=True`` — площадь, компактность, окклюзивность, радиальные статистики, смещение центроида
-(drift) и долю видимого круга. ``get_viewshed`` учитывает высоты зданий и рельеф: ячейка сетки видна, если луч
-зрения от глаз наблюдателя (по умолчанию 1,6 м над землёй или над крышей) до ячейки проходит выше всех стен и
+(drift) и долю видимого круга; ``get_isovist_grid`` строит карту этих показателей по территории. ``get_viewshed``
+учитывает высоты зданий и рельеф: ячейка сетки видна, если луч зрения от глаз наблюдателя (по умолчанию 1,6 м над землёй или над крышей) до ячейки проходит выше всех стен и
 поверхности земли. ``get_visibility_catchment`` и ``get_viewshed_catchment`` подсчитывают для каждой ячейки
 число наблюдателей, которые её видят (наблюдателей вдоль улиц размещает ``get_observer_points``); ``rasterize``
 рисует эти числа растром.
@@ -120,8 +137,8 @@ Object-oriented Network Analysis Tools
 источников: прямой путь и отражения с учётом геометрического расхождения, поглощения в воздухе,
 поглощения стенами и ослабления растительностью, а также дифракцию в тень за углами зданий, с энергетическим
 суммированием. Если указать высоты зданий, звук проходит и через крыши во дворы, с рельефом (``terrain``) холмы дают
-звуковую тень, а ``ground_absorption`` добавляет отражение от земли. ``calculate_simplified_noise_frame`` — быстрая
-оценка по маскам видимости и затуханию с расстоянием.
+звуковую тень, а ``ground_absorption`` добавляет отражение от земли. ``get_road_noise`` берёт
+уровни улиц по их классу.
 Подробнее: `вики <https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation>`__.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png
@@ -137,12 +154,20 @@ Object-oriented Network Analysis Tools
 минимум; ``rasterize`` рисует эти величины растром. ``get_facade_insolation`` рассчитывает те же величины для точек на
 фасадах по этажам и проверяет их по нормативу.
 При ``building_details=True`` оба метода учитывают формы крыш, части зданий и приподнятые объёмы по данным OSM,
-а параметр ``trees`` добавляет затенение от крон деревьев.
+а параметр ``trees`` добавляет затенение от крон деревьев. ``get_facade_daylight`` оценивает дневной свет у окон: какую долю
+неба они видят и сколько метров до дома напротив.
 
 .. image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif
    :align: center
    :width: 520
    :alt: Тени жилого района 21 июня, кадры через 15 минут
+
+**Загрязнение воздуха** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/air.html>`__).
+``get_road_emissions`` оценивает выхлоп по трафику. ``simulate_air_pollution`` строит карту его средней концентрации по
+почасовой погоде с учётом улиц между домами, а ``to_no2`` делит оксиды азота на NO2 и NO.
+
+Природа
+~~~~~~~
 
 **Экологический каркас** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/ecology.html>`__, `пример <https://iduclub.github.io/ObjectNat/ru/methods/examples/ecological_network.html>`__).
 ``get_ecological_network`` находит зелёные ядра области, города или района, соединяет их коридорами вдоль воды, улиц и
@@ -150,9 +175,20 @@ Object-oriented Network Analysis Tools
 озеленение с шумом транспорта на уровне улицы, а ``get_housing_environment`` и ``get_problem_areas`` находят жильё в
 плохом окружении и причину.
 
-**Растры.** Результаты на регулярной сетке (приёмники инсоляции и шума, ячейки охвата видимости, поля изовист из
+**Водная сеть и разливы** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/water.html>`__).
+``get_water_network`` оценивает расход рек по карте водотоков и величине стока. ``simulate_spill`` показывает время
+подхода загрязнения и максимальные концентрации в реках, озёрах и прибрежных водах.
+
+Инструменты
+~~~~~~~~~~~
+
+**Растры** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/rasters.html>`__). Результаты на регулярной сетке (приёмники инсоляции и шума, ячейки охвата видимости, поля изовист из
 ``get_isovist_grid``) превращаются в растры функцией ``rasterize``: ``Raster`` можно нарисовать в matplotlib,
 записать в GeoTIFF или показать на веб-карте folium методом ``explore``.
+
+**Векторизация растров и анализ рельефа** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/vectorize.html>`__).
+``get_isolines`` строит изолинии, ``get_isopolygons`` выделяет полосы значений, а ``get_class_polygons`` обводит
+классы по границам ячеек. ``get_slope_aspect`` вычисляет крутизну и направление склона по растру высот.
 
 **Прямой скелет** (`документация <https://iduclub.github.io/ObjectNat/ru/methods/skeleton.html>`__).
 ``get_straight_skeleton`` строит осевые линии полигонов с расстоянием до границы (половиной местной ширины полигона
@@ -173,13 +209,27 @@ Object-oriented Network Analysis Tools
 
     graph = load_example("graph")  # пешком и на общественном транспорте
     schools = load_example("services")
-    isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # минуты
+    isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # минуты
     isochrones.explore()
 
-ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8 или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому
-компилятор для ``pip`` не нужен. Установка из исходного кода (``pip install .``) собирает расширение и требует
+ObjectNat поддерживает Python 3.11–3.14 в Linux, macOS и Windows и устанавливает IduEdu версии 3.8
+или новее. Колёса (wheels) содержат скомпилированное расширение ``objectnat._rust``, поэтому компилятор для ``pip``
+не нужен. Установка из исходного кода (``pip install .``) собирает расширение и требует
 инструментов Rust (`rustup <https://rustup.rs>`__). Для чтения рельефа из GeoTIFF нужен необязательный пакет
 ``rasterio``.
+
+Какие столбцы нужны в таблицах, откуда взять высоты, рельеф и погоду, описано на странице
+`Входные данные <https://iduclub.github.io/ObjectNat/ru/methods/inputs.html>`__.
+
+----
+
+QGIS
+----
+
+Плагин `ObjectNat <https://plugins.qgis.org/plugins/objectnat_qgis/>`__ добавляет изохроны, зоны покрытия, обеспеченность,
+видимость, шум, инсоляцию и осевые линии в панель инструментов анализа QGIS 3.34 и новее, включая QGIS 4. Код писать не
+нужно, интерфейс на русском и английском. В каталоге плагин отмечен как экспериментальный: включите показ
+экспериментальных модулей в настройках окна управления модулями. Подробнее в `описании плагина <https://github.com/IDUclub/ObjectNat/blob/master/qgis_plugin/README.md>`__.
 
 ----
 

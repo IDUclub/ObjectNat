@@ -1,221 +1,309 @@
+:layout: landing
+
 .. meta::
    :title: ObjectNat: isochrones, service provision, visibility, noise and sunlight analysis of cities in Python
    :description: Open-source Python library for urban spatial analysis with GeoPandas: isochrones and coverage on street and public transport networks, service provision, isovists and viewsheds, noise maps, sunlight hours on the ground and facades.
 
 .. toctree::
-    :hidden:
-    :maxdepth: 1
+   :hidden:
 
-    methods/isochrones
-    methods/coverage
-    methods/timetable
-    methods/provision
-    methods/visibility
-    methods/noise
-    methods/insolation
-    methods/ecology
-    methods/rasters
-    methods/skeleton
-    methods/examples/index
-    upgrading
-    renamed
+   start
+   methods/inputs
 
-ObjectNat
-=========
+.. toctree::
+   :hidden:
+   :caption: Accessibility
 
-Object-level network and spatial analysis for cities
-----------------------------------------------------
+   methods/isochrones
+   methods/coverage
+   methods/timetable
+   methods/needs
+   methods/provision
 
-**ObjectNat** is an open-source Python library for spatial analysis of urban objects: buildings, services, street
-observers and noise sources. It is developed by the IDU team at ITMO University.
+.. toctree::
+   :hidden:
+   :caption: Environment
 
-|badge-black| |badge-pypi| |badge-ci| |badge-cov| |badge-license| |badge-github|
+   methods/visibility
+   methods/noise
+   methods/insolation
+   methods/air
 
-.. |badge-black| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://github.com/psf/black
-   :alt: Code style: black
+.. toctree::
+   :hidden:
+   :caption: Nature
 
-.. |badge-pypi| image:: https://img.shields.io/pypi/v/objectnat.svg
-   :target: https://pypi.org/project/objectnat/
-   :alt: PyPI version
+   methods/ecology
+   methods/water
 
-.. |badge-ci| image:: https://github.com/IDUclub/ObjectNat/actions/workflows/quality.yml/badge.svg
-   :target: https://github.com/IDUclub/ObjectNat/actions/workflows/quality.yml
-   :alt: Tests and coverage
+.. toctree::
+   :hidden:
+   :caption: Tools
 
-.. |badge-cov| image:: https://raw.githubusercontent.com/IDUclub/ObjectNat/python-coverage-comment-action-data/badge.svg
-   :target: https://github.com/IDUclub/ObjectNat/tree/python-coverage-comment-action-data
-   :alt: Coverage
+   methods/rasters
+   methods/vectorize
+   methods/skeleton
 
-.. |badge-license| image:: https://img.shields.io/badge/license-BSD--3--Clause-blue.svg
-   :target: https://opensource.org/licenses/BSD-3-Clause
-   :alt: License
+.. toctree::
+   :hidden:
 
-.. |badge-github| image:: https://img.shields.io/badge/GitHub-IDUclub%2FObjectNat-181717?logo=github
-   :target: https://github.com/IDUclub/ObjectNat
-   :alt: GitHub
+   methods/examples/index
 
-----
+.. toctree::
+   :hidden:
+   :caption: Versions
 
-Overview
---------
+   upgrading
+   renamed
 
-ObjectNat works with GeoPandas data and with street graphs (``iduedu.UrbanGraph``) built by
-`IduEdu <https://github.com/IDUclub/IduEdu>`__ from OpenStreetMap and GTFS. Every method page describes what is
-computed, the algorithm, the parameters and outputs with units, an example figure and the limitations.
+.. rst-class:: home
 
-.. list-table::
-   :header-rows: 1
-   :widths: 24 46 30
+City analysis, building by building
+===================================
 
-   * - Method
-     - Result
-     - Functions
-   * - :doc:`methods/isochrones`
-     - Area reachable from origins within a time (min) or distance (m) budget on a graph
-     - :func:`~objectnat.get_graph_isochrones`, :func:`~objectnat.get_stepped_graph_isochrones`
-   * - :doc:`methods/coverage`
-     - Non-overlapping zones served by each service within a budget
-     - :func:`~objectnat.get_graph_coverage`, :func:`~objectnat.get_stepped_graph_coverage`,
-       :func:`~objectnat.get_radius_coverage`
-   * - :doc:`methods/timetable`
-     - Accessibility by time of day on graphs with timetables: daily profiles, opportunities within reach,
-       opening hours
-     - :func:`~objectnat.get_isochrone_profile`, :func:`~objectnat.get_cumulative_opportunities`
-   * - :doc:`methods/provision`
-     - Allocation of building demand to services of limited capacity within a cost threshold
-     - :func:`~objectnat.get_service_provision` and helpers
-   * - :doc:`methods/visibility`
-     - Visibility polygons and isovist metrics (2D), viewsheds over building heights and terrain (2.5D), catchment
-       zones of many observers
-     - :func:`~objectnat.get_visibility`, :func:`~objectnat.get_isovist_grid`, :func:`~objectnat.get_viewshed`,
-       :func:`~objectnat.get_visibility_catchment`, :func:`~objectnat.get_viewshed_catchment`
-   * - :doc:`methods/noise`
-     - Sound levels (dB) around point, line and polygon sources among obstacles and vegetation
-     - :func:`~objectnat.simulate_noise_grid`, :func:`~objectnat.calculate_simplified_noise_frame`
-   * - :doc:`methods/insolation`
-     - Direct sun hours on the ground and on facades per floor, for a day or a period
-     - :func:`~objectnat.get_insolation`, :func:`~objectnat.get_facade_insolation`
-   * - :doc:`methods/ecology`
-     - Green cores, corridors and their breaks for a region, city or district; greenery in view against noise; housing
-       in poor surroundings
-     - :func:`~objectnat.get_ecological_network`, :func:`~objectnat.get_environment_field`,
-       :func:`~objectnat.get_housing_environment`, :func:`~objectnat.get_problem_areas`
-   * - :doc:`methods/rasters`
-     - Grid results as rasters: matplotlib plots, GeoTIFF files, folium web-map overlays
-     - :func:`~objectnat.rasterize`, :class:`~objectnat.Raster`
-   * - :doc:`methods/skeleton`
-     - Straight skeleton of polygons: centre lines with the local width, faces of hipped roofs
-     - :func:`~objectnat.get_straight_skeleton`
+.. container:: home-intro
 
-The computationally intensive parts (exact visibility, 2.5D lines of sight, insolation, receiver-grid noise and
-provision allocation) run in parallel threads in a compiled Rust extension, ``objectnat._rust``; graph searches use
-IduEdu's Numba-accelerated Dijkstra routines. :doc:`methods/examples/index` contains an executable notebook for
-every method, which also opens in Google Colab.
+   ObjectNat is a Python library for GeoPandas users. Give it buildings and a street graph, get maps and tables back.
 
-.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/district_passport_v5.png
-   :alt: Maps of school places, transit noise, sun and open space, the criteria met by every residential building and two buildings compared
-   :align: center
-   :width: 100%
+   .. rst-class:: home-links
 
-   :doc:`methods/examples/district_passport`: five methods for one neighbourhood and what every residential building in it
-   lacks.
+   :doc:`Get started <start>` :doc:`Example notebooks <methods/examples/index>`
 
-AI assistants can read `llms.txt <https://iduclub.github.io/ObjectNat/llms.txt>`__, a list of tasks and the functions
-that solve them, and `llms-full.txt <https://iduclub.github.io/ObjectNat/llms-full.txt>`__ with all method pages.
+.. The maps are drawn by docs/home_maps.py, the layout is in docs/_static/home.css.
 
-----
+.. tab-set::
+   :class: home-questions
 
-Installation
-------------
+   .. tab-item:: How far can you walk in 12 minutes?
 
-::
+      .. image:: home/walk.webp
+         :alt: Walking time from a point among the buildings of a neighbourhood
 
-   pip install objectnat
+      .. container:: home-card
 
-ObjectNat supports Python 3.11–3.14 on Linux, macOS and Windows and installs IduEdu 3.8
-or newer. Wheels contain the compiled extension, so ``pip`` needs no compiler; building from a source checkout requires
-a Rust toolchain (`rustup <https://rustup.rs>`__). Reading GeoTIFF terrain for insolation and viewsheds requires the
-optional ``rasterio`` package. Changes for code written for 2.x are listed in :doc:`upgrading`,
-replacements of functions from 0.x and 1.x in :doc:`renamed`.
+         .. rst-class:: home-scale home-scale-walk
 
-----
+         From 0 to 12 minutes on foot from the black point
 
-Quickstart
-----------
+         .. code-block:: python
 
-:func:`~objectnat.load_example` loads ready data of one district, enough to try every method (requires
-``pip install "objectnat[examples]"``):
+            zones = get_stepped_graph_isochrones(
+                graph, origins=stop,
+                weight_value_cutoff=12, step=2,
+            )
 
-.. code-block:: python
+         :doc:`How isochrones are built <methods/isochrones>`
 
-   from objectnat import get_graph_isochrones, load_example
+   .. tab-item:: Is there a school place for every child?
 
-   graph = load_example("graph")  # walking and public transport
-   schools = load_example("services")
-   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
-   isochrones.explore()
+      .. image:: home/schools.webp
+         :alt: Homes coloured by the share of children with a school place, lines lead to the schools
 
-Graph-based methods take an ``iduedu.UrbanGraph``. IduEdu can download a Geofabrik extract, cut the
-territory out of it and build the graph from the local file instead of the Overpass API:
+      .. container:: home-card
 
-.. code-block:: python
+         .. rst-class:: home-scale home-scale-schools
 
-   import geopandas as gpd
-   import iduedu
-   from iduedu import get_4326_boundary, get_intermodal_graph
-   from shapely.geometry import Point
+         From 0 to 100% of children with a place within 10 minutes
 
-   from objectnat import get_stepped_graph_isochrones
+         .. code-block:: python
 
-   # Vasilyevsky Island district, Saint Petersburg (OSM relation 1114252)
-   with iduedu.use_pbf(osm_id=1114252, region="northwestern-fed-district"):
-       boundary = get_4326_boundary(osm_id=1114252)
-       graph = get_intermodal_graph(territory=boundary, clip_by_territory=True)
+            provision = get_service_provision(
+                buildings=buildings,
+                services=schools,
+                distance_matrix=travel_times,
+                threshold=10,
+            )
 
-   origins = gpd.GeoDataFrame(geometry=[Point(30.2706, 59.9355)], crs=4326)
-   bands = get_stepped_graph_isochrones(
-       graph,
-       gdf_origins=origins,
-       weight_type="time_min",
-       weight_value_cutoff=10,  # minutes
-       step=2,
-       geometry_type="separate",
-   )
+         :doc:`How places are shared <methods/provision>`
 
-Without the ``with`` block the same calls query the Overpass API.
+   .. tab-item:: How loud are the streets and yards?
 
-Methods without a graph take GeoDataFrames directly, for example sun hours among buildings with a storeys column:
+      .. image:: home/noise.webp
+         :alt: Noise of the main streets among the buildings
 
-.. code-block:: python
+      .. container:: home-card
 
-   from objectnat import get_insolation
+         .. rst-class:: home-scale home-scale-noise
 
-   receivers = get_insolation(buildings, "2026-06-21", height_column=None, storeys_column="storeys_count")
+         From 45 to 75 dB, main streets only
 
-Configuration
--------------
+         .. code-block:: python
 
-.. code-block:: python
+            levels = simulate_noise_grid(
+                get_road_noise(streets), buildings,
+                target_noise_db=45, cell_size=6,
+            )
 
-   from objectnat import config
+         :doc:`How sound is simulated <methods/noise>`
 
-   config.change_logger_lvl("INFO")  # hide debug messages
-   config.set_enable_tqdm(False)     # disable progress bars
+   .. tab-item:: How many hours of sun reach the ground?
 
-----
+      .. image:: home/sun.webp
+         :alt: Hours of sun on the ground between the buildings
 
-Contributing, contacts and citation
------------------------------------
+      .. container:: home-card
 
-Issues and pull requests are welcome on `GitHub <https://github.com/IDUclub/ObjectNat>`__; the workflow is described
-in ``CONTRIBUTING.md``.
+         .. rst-class:: home-scale home-scale-sun
 
-- `NCCR <https://actcognitive.org/>`_, National Center for Cognitive Research
-- `IDU <https://idu.itmo.ru/>`_, Institute of Design and Urban Studies
-- `Natalya Chichkova <https://t.me/nancy_nat>`_, project manager
-- `Danila Oleynikov (Donny) <https://t.me/ddonny_dd>`_, lead software engineer
+         From 0 to 14 hours on 22 April
 
-ObjectNat is distributed under the BSD 3-Clause license (``LICENSE.txt``). To cite it, use the metadata in
-`CITATION.cff <https://github.com/IDUclub/ObjectNat/blob/master/CITATION.cff>`__ (on GitHub, **Cite this repository**
-exports it as APA or BibTeX). Publications describing ObjectNat will be listed here.
+         .. code-block:: python
+
+            hours = get_insolation(
+                buildings, "2026-04-22",
+                territory=block, cell_size=2,
+            )
+
+         :doc:`How sunlight is counted <methods/insolation>`
+
+   .. tab-item:: How much can you see around you?
+
+      .. image:: home/view.webp
+         :alt: Share of the surroundings visible from every open place
+
+      .. container:: home-card
+
+         .. rst-class:: home-scale home-scale-view
+
+         From 0 to 30% of the circle within 150 m
+
+         .. code-block:: python
+
+            views = get_isovist_grid(
+                buildings, block,
+                view_distance=150, cell_size=4,
+            )
+
+         :doc:`How visibility is measured <methods/visibility>`
+
+   .. tab-item:: Is it green and quiet around homes?
+
+      .. image:: home/green.webp
+         :alt: Streets with noise and places with greenery in view
+
+      .. container:: home-card
+
+         .. rst-class:: home-scale home-scale-green
+
+         From street noise to greenery in view
+
+         .. code-block:: python
+
+            field = get_environment_field(
+                block, greenery, buildings, streets,
+                trees=trees,
+            )
+
+         :doc:`How surroundings are rated <methods/ecology>`
+
+.. container:: home-groups
+
+   .. container:: home-group
+
+      .. rubric:: Accessibility
+         :heading-level: 2
+
+      What people can reach on foot and by public transport
+
+      :doc:`Isochrones <methods/isochrones>`
+         Area reachable from a point within minutes or metres
+      :doc:`Service coverage <methods/coverage>`
+         Which school or clinic every place belongs to
+      :doc:`Access by time of day <methods/timetable>`
+         How access changes with the timetable during the day
+      :doc:`Everyday needs <methods/needs>`
+         Shops, schools and clinics within a short walk of a home
+      :doc:`Service provision <methods/provision>`
+         Who gets a place when schools and clinics are full
+
+   .. container:: home-group
+
+      .. rubric:: Environment
+         :heading-level: 2
+
+      What people see, hear and breathe next to buildings
+
+      :doc:`Visibility <methods/visibility>`
+         What is seen from a point, between buildings and over them
+      :doc:`Noise <methods/noise>`
+         Sound levels in decibels with echoes and roofs
+      :doc:`Sun and daylight <methods/insolation>`
+         Hours of sun on the ground and facades, light in windows
+      :doc:`Air pollution <methods/air>`
+         Exhaust and chimney smoke in the streets
+
+   .. container:: home-group
+
+      .. rubric:: Nature
+         :heading-level: 2
+
+      How green areas and water hold together
+
+      :doc:`Ecological network <methods/ecology>`
+         Green cores, corridors and the places where they break
+      :doc:`Rivers and spills <methods/water>`
+         How a spill moves down a river or across a bay
+
+   .. container:: home-group
+
+      .. rubric:: Tools
+         :heading-level: 2
+
+      What to do with the results
+
+      :doc:`Rasters <methods/rasters>`
+         GeoTIFF files and layers of a web map
+      :doc:`Contour lines <methods/vectorize>`
+         Isolines, bands of values, slope and aspect
+      :doc:`Centre lines <methods/skeleton>`
+         Axes and widths of streets and rivers, hipped roofs
+
+.. container:: home-start
+
+   .. container:: home-try
+
+      .. rubric:: Try it on a ready district
+         :heading-level: 2
+
+      The example data covers Vasilyevsky Island in Saint Petersburg: buildings, schools, streets and public transport.
+      The maps above are made from it.
+
+      .. code-block:: console
+
+         pip install "objectnat[examples]"
+
+   .. code-block:: python
+
+      from objectnat import get_graph_isochrones, load_example
+
+      graph = load_example("graph")  # walking and public transport
+      schools = load_example("services")
+
+      zones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)
+      zones.explore()
+
+.. container:: home-about
+
+   .. container:: home-column
+
+      .. rubric:: Contacts
+         :heading-level: 2
+
+      Issues and pull requests are welcome on `GitHub <https://github.com/IDUclub/ObjectNat>`__; the workflow is described
+      in ``CONTRIBUTING.md``.
+
+      - `NCCR <https://actcognitive.org/>`_, National Center for Cognitive Research
+      - `IDU <https://idu.itmo.ru/>`_, Institute of Design and Urban Studies
+      - `Natalya Chichkova <https://t.me/nancy_nat>`_, project manager
+      - `Danila Oleynikov (Donny) <https://t.me/ddonny_dd>`_, lead software engineer
+
+   .. container:: home-column
+
+      .. rubric:: License and citation
+         :heading-level: 2
+
+      ObjectNat is distributed under the BSD 3-Clause license (``LICENSE.txt``). To cite it, use the metadata in
+      `CITATION.cff <https://github.com/IDUclub/ObjectNat/blob/master/CITATION.cff>`__ (on GitHub, **Cite this repository**
+      exports it as APA or BibTeX). Publications describing ObjectNat will be listed here.
+
+      Map data: © OpenStreetMap contributors, ESA WorldCover.

@@ -14,8 +14,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-msgid "District passport: five methods for one neighbourhood"
-msgstr "Паспорт квартала: пять методов для одного места"
+# | msgid "District passport: five methods for one neighbourhood"
+msgid "District passport: eight indicators for one neighbourhood"
+msgstr "Паспорт квартала: восемь показателей для одного места"
 
 msgid "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb)"
 msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb)"
@@ -23,8 +24,13 @@ msgstr "[![Open in Colab](https://colab.research.google.com/assets/colab-badge.s
 msgid "Open in Colab"
 msgstr "Открыть в Colab"
 
-msgid "This notebook describes every residential building of a neighbourhood by five indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds."
-msgstr "Ноутбук описывает каждый жилой дом квартала пятью показателями, рассчитанными разными методами ObjectNat, сводит их в одну таблицу и показывает, какие дома проходят все выбранные пороги."
+# | msgid "This notebook describes every residential building of a
+# neighbourhood
+# | by five indicators from different methods of ObjectNat, joins them into
+# one
+# | table and shows which buildings meet all chosen thresholds."
+msgid "This notebook describes every residential building of a neighbourhood by eight indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds."
+msgstr "Ноутбук описывает каждый жилой дом квартала восемью показателями, рассчитанными разными методами ObjectNat, сводит их в одну таблицу и показывает, какие дома проходят все выбранные пороги."
 
 msgid "Question"
 msgstr "Вопрос"
@@ -53,6 +59,15 @@ msgstr "`get_service_provision`"
 msgid "share of demand supplied within 10 minutes"
 msgstr "доля спроса, обеспеченная в пределах 10 минут"
 
+msgid "Are everyday needs met on foot?"
+msgstr "Закрыты ли пешком повседневные нужды?"
+
+msgid "`get_everyday_needs`"
+msgstr "`get_everyday_needs`"
+
+msgid "minutes until all nine needs are met, from groceries to a stop"
+msgstr "за сколько минут закрываются все девять нужд, от продуктов до остановки"
+
 msgid "Is it quiet?"
 msgstr "Тихо ли здесь?"
 
@@ -71,6 +86,17 @@ msgstr "`get_facade_insolation`"
 msgid "share of facade points with 2.5 hours of continuous sun"
 msgstr "доля точек фасада с 2,5 часа непрерывного солнца"
 
+msgid "Do the windows get daylight?"
+msgstr "Хватает ли окнам дневного света?"
+
+# | msgid "`get_facade_insolation`"
+msgid "`get_facade_daylight`"
+msgstr "`get_facade_daylight`"
+
+#, python-format
+msgid "share of windows that get at least 27% of the light of open ground"
+msgstr "доля окон, получающих не меньше 27 % света открытой земли"
+
 msgid "Is the space around open?"
 msgstr "Открыто ли пространство вокруг?"
 
@@ -80,14 +106,31 @@ msgstr "`get_isovist_grid`"
 msgid "share of the surroundings visible from the ground"
 msgstr "доля окружения, видимая с земли"
 
-msgid "The input is a GeoDataFrame of buildings, one of schools and a graph, so the same code works for any city. The last section shows how to get the data for your own area."
-msgstr "На входе GeoDataFrame зданий, GeoDataFrame школ и граф, поэтому тот же код работает для любого города. В последнем разделе показано, как получить данные для своей территории."
+msgid "Is greenery in view?"
+msgstr "Видно ли озеленение?"
 
-msgid "1. Schools: choice and places"
-msgstr "1\\. Школы: выбор и места"
+msgid "`get_environment_field`"
+msgstr "`get_environment_field`"
+
+msgid "greenery seen from the street and the yard, m²"
+msgstr "озеленение, которое видно с улицы и из двора, м²"
+
+# | msgid "The input is a GeoDataFrame of buildings, one of schools and a
+# graph,
+# | so the same code works for any city. The last section shows how to get the
+# | data for your own area."
+msgid "The input is a graph and GeoDataFrames of buildings, schools, places and OpenStreetMap objects, so the same code works for any city. The last section shows how to get the data for your own area."
+msgstr "На входе граф и GeoDataFrame зданий, школ, повседневных мест и объектов OpenStreetMap, поэтому тот же код работает для любого города. В последнем разделе показано, как получить данные для своей территории."
+
+# | msgid "1. Schools: choice and places"
+msgid "1. Schools and everyday needs"
+msgstr "1\\. Школы и повседневные нужды"
 
 msgid "The number of schools within reach says how much choice a family has. Provision also takes into account that the places in every school are limited and shared with the neighbours, so it is computed for the whole district."
 msgstr "Число школ в пределах доступности показывает, насколько широк выбор у семьи. Обеспеченность учитывает и то, что мест в каждой школе ограниченное число и их делят с соседями, поэтому она рассчитывается для всего района."
+
+msgid "The everyday needs are the nine categories of `places`: groceries, food, health, education and so on. The set is complete when the nearest place of every category is reached."
+msgstr "Повседневные нужды — это девять категорий `places`: продукты, еда, здоровье, образование и другие. Набор собран, когда достигнуто ближайшее место каждой категории."
 
 msgid "2. Transit noise"
 msgstr "2\\. Шум транспорта"
@@ -101,8 +144,9 @@ msgstr "2\\. Шум транспорта"
 msgid "The generated timetable gives the number of buses, trolleybuses and trams per hour on every street. A line source of `N` vehicles per hour is `10 lg N` dB louder than one vehicle (here 58 dB at 1 m, an illustrative level). Private cars are not included: add their streets to `sources` in the same way if you have traffic counts. The sound goes around the buildings and over their roofs; 0 storeys means an unknown height in this dataset."
 msgstr "Сгенерированное расписание даёт число автобусов, троллейбусов и трамваев в час на каждой улице. Линейный источник с `N` машинами в час на `10 lg N` дБ громче одной машины (здесь 58 дБ на расстоянии 1 м, условный уровень). Личные автомобили не учтены: если есть данные об интенсивности движения, добавьте улицы в `sources` тем же способом. Звук огибает здания и проходит над их крышами; 0 этажей в этом наборе означает неизвестную высоту."
 
-msgid "3. Sun on the facades"
-msgstr "3\\. Солнце на фасадах"
+# | msgid "3. Sun on the facades"
+msgid "3. Sun and daylight on the facades"
+msgstr "3\\. Солнце и дневной свет на фасадах"
 
 # | msgid "`get_facade_insolation` places points along the walls on every
 # floor.
@@ -112,11 +156,18 @@ msgstr "3\\. Солнце на фасадах"
 msgid "`get_facade_insolation` places points along the walls on every floor. `norm_hours=2.5` marks the points that get at least 2.5 hours of continuous sun on 22 April. `get_insolation` computes the hours of sun on the ground, here only for the map below."
 msgstr "`get_facade_insolation` расставляет точки вдоль стен на каждом этаже. `norm_hours=2.5` отмечает точки, которые 22 апреля получают не меньше 2,5 часа непрерывного солнца. `get_insolation` считает часы солнца на земле, здесь — только для карты ниже."
 
-msgid "4. Open space"
-msgstr "4\\. Открытое пространство"
+msgid "Sunlight depends on the side a wall faces, daylight comes from the whole sky. `get_facade_daylight` gives the share of light that reaches a window from an overcast sky, compared with open ground: 39.6% when nothing stands in front. The British guide BRE BR 209 takes 27% as enough."
+msgstr "Солнце зависит от того, куда смотрит стена, а дневной свет идёт от всего неба. `get_facade_daylight` показывает, какая доля света пасмурного неба доходит до окна по сравнению с открытой землёй: 39,6 %, если перед окном ничего нет. Британское руководство BRE BR 209 считает достаточными 27 %."
+
+# | msgid "4. Open space"
+msgid "4. Open space and greenery"
+msgstr "4\\. Открытое пространство и озеленение"
 
 msgid "`get_isovist_grid` puts an observer into every open cell and measures how much of the disc within 150 m is visible. A building gets the mean of the cells within 15 m of its walls."
 msgstr "`get_isovist_grid` ставит наблюдателя в каждую свободную ячейку и измеряет, какая часть круга радиусом 150 м ему видна. Зданию присваивается среднее по ячейкам не дальше 15 м от его стен."
+
+msgid "`get_environment_field` counts the greenery that is seen between the buildings at eye height: parks, lawns and single trees from OpenStreetMap, and trees that only the satellite land cover shows. Nearer greenery weighs more, and a tree weighs more than a lawn, so the square metres are weighted."
+msgstr "`get_environment_field` считает озеленение, которое видно между зданиями на высоте глаз: парки, газоны и отдельные деревья из OpenStreetMap, а также деревья, которые есть только на спутниковой карте покрова. Близкое озеленение весит больше далёкого, а дерево больше газона, поэтому квадратные метры взвешенные."
 
 msgid "5. Passport"
 msgstr "5\\. Паспорт"
@@ -124,8 +175,18 @@ msgstr "5\\. Паспорт"
 msgid "The thresholds below are examples, not norms: replace them with the requirements of your project."
 msgstr "Пороги ниже — это пример, а не нормы: замените их требованиями своего проекта."
 
-msgid "The upper row of the figure shows what the methods compute: a line leads from a building to every school that has places for its children within 10 minutes. The lower row turns it into the passport; the grey buildings have no schoolchildren, so they are left out. `A` and `B` are two buildings to compare: every line of a row is one building, better values are on the right, and the green part of the row meets the threshold. Put the ids of your own buildings into `compare` and what you see into `finding`."
-msgstr "Верхний ряд рисунка показывает, что считают сами методы: линии ведут от дома к каждой школе, где детям хватило мест в пределах 10 минут. Нижний ряд сводит это в паспорт; в серых зданиях нет школьников, поэтому они не участвуют. `A` и `B` — два дома для сравнения: каждая черта в строке — один дом, лучшие значения справа, а зелёная часть строки отвечает порогу. Подставьте номера своих домов в `compare`, а свой вывод о них — в `finding`."
+# | msgid "The upper row of the figure shows what the methods compute: a line
+# | leads from a building to every school that has places for its children
+# | within 10 minutes. The lower row turns it into the passport; the grey
+# | buildings have no schoolchildren, so they are left out. `A` and `B` are
+# two
+# | buildings to compare: every line of a row is one building, better values
+# are
+# | on the right, and the green part of the row meets the threshold. Put the
+# ids
+# | of your own buildings into `compare` and what you see into `finding`."
+msgid "The upper two rows of the figure show what the methods compute: a line leads from a building to every school that has places for its children within 10 minutes. The lower part turns it into the passport; the grey buildings have no schoolchildren, so they are left out. `A` and `B` are two buildings to compare: every line of a row is one building, better values are on the right, and the green part of the row meets the threshold. Put the ids of your own buildings into `compare` and what you see into `finding`."
+msgstr "Два верхних ряда рисунка показывают, что считают сами методы: линии ведут от дома к каждой школе, где детям хватило мест в пределах 10 минут. Нижняя часть сводит это в паспорт; в серых зданиях нет школьников, поэтому они не участвуют. `A` и `B` — два дома для сравнения: каждая черта в строке — один дом, лучшие значения справа, а зелёная часть строки отвечает порогу. Подставьте номера своих домов в `compare`, а свой вывод о них — в `finding`."
 
 msgid "The table can be sorted, joined to other data or saved for a GIS with `passport.to_file(\"passport.gpkg\")`."
 msgstr "Таблицу можно отсортировать, соединить с другими данными или сохранить для ГИС: `passport.to_file(\"passport.gpkg\")`."
@@ -136,11 +197,22 @@ msgstr "6\\. Своя территория"
 msgid "Replace the example data and `area`; the rest of the code stays the same."
 msgstr "Замените данные примера и `area`; остальной код не меняется."
 
-msgid "`buildings`: footprints with `storeys_count` (or a height column) and `demand`, for example the number of school-age children (buildings without them are left out); `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
-msgstr "`buildings`: контуры зданий с колонкой `storeys_count` (или с высотой) и `demand`, например числом детей школьного возраста (здания без них не участвуют); `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
+# | msgid "`buildings`: footprints with `storeys_count` (or a height column)
+# and
+# | `demand`, for example the number of school-age children (buildings without
+# | them are left out); `iduedu.get_osm_features` downloads footprints from
+# | OpenStreetMap;"
+msgid "`buildings`: footprints with the storeys for `get_building_heights` and `demand`, for example the number of school-age children (buildings without them are left out); `iduedu.get_osm_features` downloads footprints from OpenStreetMap;"
+msgstr "`buildings`: контуры зданий с этажностью для `get_building_heights` и `demand`, например числом детей школьного возраста (здания без них не участвуют); `iduedu.get_osm_features` скачивает контуры из OpenStreetMap;"
 
 msgid "`schools`: points or polygons with `capacity`;"
 msgstr "`schools`: точки или полигоны с колонкой `capacity`;"
+
+msgid "`places`: points or polygons with a `category`; the names of the categories are up to you;"
+msgstr "`places`: точки или полигоны с категорией `category`; названия категорий вы выбираете сами;"
+
+msgid "`osm`: OpenStreetMap objects with their tags as columns, for the greenery;"
+msgstr "`osm`: объекты OpenStreetMap с тегами в столбцах, по ним считается озеленение;"
 
 msgid "`graph` and the travel-time matrix: IduEdu builds them for any OSM relation, as below."
 msgstr "`graph` и матрица времени в пути: IduEdu строит их для любого отношения OSM, как показано ниже."

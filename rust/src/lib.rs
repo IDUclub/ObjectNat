@@ -1,8 +1,11 @@
 //! Python bindings: compiled into the `objectnat._rust` extension module.
 
+pub mod air;
 mod buffers;
 pub mod catchment;
+mod contours;
 mod echoes;
+mod field;
 mod grid;
 pub mod insolation;
 pub mod noise;
@@ -13,6 +16,7 @@ mod skeleton;
 mod straight_skeleton;
 pub mod viewshed;
 pub mod visibility;
+pub mod water;
 
 use numpy::{
     IntoPyArray, PyArray1, PyArray2, PyReadonlyArray1, PyReadonlyArray2, PyReadonlyArrayDyn,
@@ -644,6 +648,7 @@ fn directed_paths<'py>(
 
 /// Vertices to keep of paths over a cost raster so that they run straight; paths are flattened cells.
 #[pyfunction]
+#[pyo3(signature = (cost, cells, offsets, turn, reach, *, n_threads=None))]
 fn straighten_paths<'py>(
     py: Python<'py>,
     cost: PyReadonlyArray2<'py, f32>,
@@ -651,6 +656,7 @@ fn straighten_paths<'py>(
     offsets: PyReadonlyArray1<'py, i64>,
     turn: f64,
     reach: usize,
+    n_threads: Option<usize>,
 ) -> PyResult<Bound<'py, PyArray1<bool>>> {
     let cost = cost.as_array();
     let (size, nx) = (cost.len() as i64, cost.dim().1);
@@ -663,30 +669,109 @@ fn straighten_paths<'py>(
         return Err(PyValueError::new_err("Paths do not fit the raster"));
     }
     let kept: Vec<Vec<bool>> = py.detach(|| {
-        offsets
-            .par_windows(2)
-            .map(|w| {
-                raster::straighten(&cost, nx, &cells[w[0] as usize..w[1] as usize], turn, reach)
-            })
-            .collect()
+        in_pool(n_threads, || {
+            offsets
+                .par_windows(2)
+                .map(|w| {
+                    raster::straighten(&cost, nx, &cells[w[0] as usize..w[1] as usize], turn, reach)
+                })
+                .collect()
+        })
     });
     Ok(kept.concat().into_pyarray(py))
 }
 
 /// Cells at most ``sqrt(limit)`` cells away from a marked cell, centre to centre.
 #[pyfunction]
+#[pyo3(signature = (mask, limit, *, n_threads=None))]
 fn cells_within<'py>(
     py: Python<'py>,
     mask: PyReadonlyArray2<'py, bool>,
     limit: u64,
+    n_threads: Option<usize>,
 ) -> PyResult<Bound<'py, PyArray2<bool>>> {
     let arr = mask.as_array();
     let dim = arr.dim();
     let flat: Vec<bool> = arr.iter().copied().collect();
-    let found = py.detach(|| raster::cells_within(&flat, dim.1, limit));
+    let found = py.detach(|| in_pool(n_threads, || raster::cells_within(&flat, dim.1, limit)));
     let found = numpy::ndarray::Array2::from_shape_vec(dim, found)
         .map_err(|e| PyValueError::new_err(e.to_string()))?;
     Ok(found.into_pyarray(py))
+}
+
+type TravelArrays<'py> = (Bound<'py, PyArray2<f64>>, Option<Bound<'py, PyArray2<i32>>>);
+
+/// March travel times from fixed street cells across open ground, then into buildings.
+///
+/// Args:
+///     seeds: ``(ny, nx)`` float64 street costs, with NaN off streets.
+///     barriers: matching uint8 grid: 0 open, 1 building, 2 impassable off streets.
+///     step: positive finite cost of crossing a cell off the street.
+///     limit: maximum total cost, or positive infinity.
+///     labels: optional matching int32 grid of street labels.
+///
+/// Returns:
+///     ``(cost, labels_or_None)``: unreached cells have NaN cost and, if requested, label -1.
+#[pyfunction]
+#[pyo3(signature = (seeds, barriers, step, limit, *, labels=None))]
+fn travel_field<'py>(
+    py: Python<'py>,
+    seeds: PyReadonlyArray2<'py, f64>,
+    barriers: PyReadonlyArray2<'py, u8>,
+    step: f64,
+    limit: f64,
+    labels: Option<PyReadonlyArray2<'py, i32>>,
+) -> PyResult<TravelArrays<'py>> {
+    let seeds = seeds.as_array();
+    let barriers = barriers.as_array();
+    let labels = labels.as_ref().map(|labels| labels.as_array());
+    let shape = seeds.dim();
+    if barriers.dim() != shape || labels.as_ref().is_some_and(|labels| labels.dim() != shape) {
+        return Err(PyValueError::new_err(
+            "seeds, barriers and labels must have matching shapes",
+        ));
+    }
+    if !step.is_finite() || step <= 0.0 {
+        return Err(PyValueError::new_err("step must be positive and finite"));
+    }
+    if limit.is_nan() || limit == f64::NEG_INFINITY {
+        return Err(PyValueError::new_err(
+            "limit must be finite or positive infinity",
+        ));
+    }
+    if seeds.iter().any(|seed| seed.is_infinite()) {
+        return Err(PyValueError::new_err(
+            "seeds must contain only finite costs or NaN",
+        ));
+    }
+    if barriers.iter().any(|&barrier| barrier > 2) {
+        return Err(PyValueError::new_err(
+            "barriers must contain only 0, 1 or 2",
+        ));
+    }
+    let seeds = seeds.as_standard_layout();
+    let barriers = barriers.as_standard_layout();
+    let labels = labels.as_ref().map(|labels| labels.as_standard_layout());
+    let (cost, labels) = py.detach(|| {
+        field::travel_field(
+            seeds.as_slice().unwrap(),
+            barriers.as_slice().unwrap(),
+            shape.1,
+            step,
+            limit,
+            labels.as_ref().map(|labels| labels.as_slice().unwrap()),
+        )
+    });
+    let cost = numpy::ndarray::Array2::from_shape_vec(shape, cost)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    let labels = labels
+        .map(|labels| numpy::ndarray::Array2::from_shape_vec(shape, labels))
+        .transpose()
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    Ok((
+        cost.into_pyarray(py),
+        labels.map(|labels| labels.into_pyarray(py)),
+    ))
 }
 
 /// Outlines of the 4-connected regions of every non-zero label of a grid.
@@ -1386,76 +1471,6 @@ fn insolation_day_stats_trees<'py>(
     ))
 }
 
-/// Lines of sight: 1 for every target ``(m, 3)`` visible from its eye ``eyes[owner]`` (``(k, 3)``, x y z)
-/// among walls ``(w, 4)`` with absolute roof heights ``tops`` and an optional terrain grid.
-/// ``tops`` accepts ``(w,)`` or ``(w, 2)`` endpoint heights. Keyword-only ``bottoms`` and the four
-/// ``under_*`` arrays describe raised volumes; their encoding is documented by ``insolation_day_stats``.
-#[pyfunction]
-#[pyo3(signature = (eyes, targets, owner, segments, tops, terrain=None, terrain_grid=None, n_threads=None, *, bottoms=None, under_xy=None, under_ring_offsets=None, under_poly_offsets=None, under_z=None))]
-#[allow(clippy::too_many_arguments)]
-fn line_of_sight<'py>(
-    py: Python<'py>,
-    eyes: PyReadonlyArray2<'py, f64>,
-    targets: PyReadonlyArray2<'py, f64>,
-    owner: PyReadonlyArray1<'py, i64>,
-    segments: PyReadonlyArray2<'py, f64>,
-    tops: PyReadonlyArrayDyn<'py, f64>,
-    terrain: Option<PyReadonlyArray2<'py, f64>>,
-    terrain_grid: Option<(f64, f64, f64, f64)>,
-    n_threads: Option<usize>,
-    bottoms: Option<PyReadonlyArray1<'py, f64>>,
-    under_xy: Option<PyReadonlyArray2<'py, f64>>,
-    under_ring_offsets: Option<PyReadonlyArray1<'py, i64>>,
-    under_poly_offsets: Option<PyReadonlyArray1<'py, i64>>,
-    under_z: Option<PyReadonlyArray1<'py, f64>>,
-) -> PyResult<Bound<'py, PyArray1<u8>>> {
-    let (eyes, targets, owner) = (eyes.as_array(), targets.as_array(), owner.as_array());
-    if (eyes.nrows() > 0 && eyes.ncols() != 3)
-        || (targets.nrows() > 0 && targets.ncols() != 3)
-        || owner.len() != targets.nrows()
-        || owner.iter().any(|&k| k < 0 || k as usize >= eyes.nrows())
-    {
-        return Err(PyValueError::new_err(
-            "eyes must be (k, 3), targets (m, 3) with one valid eye index each",
-        ));
-    }
-    let eye_pts: Vec<[f64; 3]> = eyes
-        .rows()
-        .into_iter()
-        .map(|r| [r[0], r[1], r[2]])
-        .collect();
-    let target_pts: Vec<[f64; 3]> = targets
-        .rows()
-        .into_iter()
-        .map(|r| [r[0], r[1], r[2]])
-        .collect();
-    let owner: Vec<usize> = owner.iter().map(|&k| k as usize).collect();
-    let scene = scene_from_arrays(
-        segments,
-        tops,
-        terrain,
-        terrain_grid,
-        bottoms,
-        under_xy,
-        under_ring_offsets,
-        under_poly_offsets,
-        under_z,
-        None,
-    )?;
-    let seen = py.detach(|| {
-        let run = || insolation::line_of_sight(&scene, &eye_pts, &target_pts, &owner);
-        match n_threads {
-            Some(k) if k > 0 => rayon::ThreadPoolBuilder::new()
-                .num_threads(k)
-                .build()
-                .map(|pool| pool.install(run))
-                .unwrap_or_else(|_| run()),
-            _ => run(),
-        }
-    });
-    Ok(seen.into_pyarray(py))
-}
-
 /// Walls and optional raised-volume details as an indexed 2.5D scene.
 #[allow(clippy::too_many_arguments)]
 fn scene_from_arrays(
@@ -1858,8 +1873,398 @@ fn straight_skeletons<'py>(
     ))
 }
 
+/// Width of water along `normals` at points inside it, from the outlines given as segments.
+#[pyfunction]
+#[pyo3(signature = (points, normals, segments, cell, reach, *, n_threads=None))]
+fn water_widths<'py>(
+    py: Python<'py>,
+    points: PyReadonlyArray2<'py, f64>,
+    normals: PyReadonlyArray2<'py, f64>,
+    segments: PyReadonlyArray2<'py, f64>,
+    cell: f64,
+    reach: f64,
+    n_threads: Option<usize>,
+) -> PyResult<Bound<'py, PyArray1<f64>>> {
+    let (p, n, s) = (points.as_array(), normals.as_array(), segments.as_array());
+    if p.ncols() != 2 || n.dim() != p.dim() || s.ncols() != 4 {
+        return Err(PyValueError::new_err(
+            "points and normals must be (n, 2), segments (k, 4)",
+        ));
+    }
+    let two = |a: numpy::ndarray::ArrayView2<f64>| -> Vec<[f64; 2]> {
+        a.rows().into_iter().map(|r| [r[0], r[1]]).collect()
+    };
+    let (p, n) = (two(p), two(n));
+    let s: Vec<[f64; 4]> = s
+        .rows()
+        .into_iter()
+        .map(|r| [r[0], r[1], r[2], r[3]])
+        .collect();
+    Ok(py
+        .detach(|| in_pool(n_threads, || water::across(&p, &n, &s, cell, reach)))
+        .into_pyarray(py))
+}
+
+/// Steady currents of a basin: flow through the west and south sides of cells, steps made and the last change.
+#[pyfunction]
+#[pyo3(signature = (depth, inflow, level, step, stress, coriolis, drag, background, hours, tolerance, *, n_threads=None))]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn water_currents<'py>(
+    py: Python<'py>,
+    depth: PyReadonlyArray2<'py, f64>,
+    inflow: PyReadonlyArray2<'py, f64>,
+    level: PyReadonlyArray2<'py, bool>,
+    step: f64,
+    stress: (f64, f64),
+    coriolis: f64,
+    drag: f64,
+    background: f64,
+    hours: f64,
+    tolerance: f64,
+    n_threads: Option<usize>,
+) -> PyResult<(
+    Bound<'py, PyArray2<f64>>,
+    Bound<'py, PyArray2<f64>>,
+    usize,
+    f64,
+)> {
+    let dim = depth.as_array().dim();
+    if inflow.as_array().dim() != dim || level.as_array().dim() != dim {
+        return Err(PyValueError::new_err(
+            "depth, inflow and level must have one shape",
+        ));
+    }
+    let depth: Vec<f64> = depth.as_array().iter().copied().collect();
+    let inflow: Vec<f64> = inflow.as_array().iter().copied().collect();
+    let level: Vec<bool> = level.as_array().iter().copied().collect();
+    let out = py.detach(|| {
+        in_pool(n_threads, || {
+            water::Basin {
+                nx: dim.1,
+                ny: dim.0,
+                step,
+                depth: &depth,
+                inflow: &inflow,
+                level: &level,
+                stress: [stress.0, stress.1],
+                coriolis,
+                drag,
+                background,
+            }
+            .currents(hours, tolerance)
+        })
+    });
+    let grid = |v: Vec<f64>| {
+        numpy::ndarray::Array2::from_shape_vec(dim, v)
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    };
+    Ok((
+        grid(out.qx)?.into_pyarray(py),
+        grid(out.qy)?.into_pyarray(py),
+        out.steps,
+        out.change,
+    ))
+}
+
+/// Transport of a substance between cells of water; see `water::Cells::run`.
+#[pyfunction]
+#[pyo3(signature = (volume, sides, flow, mixing, behind, release_cell, release, decay, dt, steps, frames, probes, threshold, sharp, *, n_threads=None))]
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn water_transport<'py>(
+    py: Python<'py>,
+    volume: PyReadonlyArray1<'py, f64>,
+    sides: PyReadonlyArray2<'py, u32>,
+    flow: PyReadonlyArray1<'py, f64>,
+    mixing: PyReadonlyArray1<'py, f64>,
+    behind: PyReadonlyArray1<'py, u32>,
+    release_cell: PyReadonlyArray1<'py, i64>,
+    release: PyReadonlyArray2<'py, f64>,
+    decay: f64,
+    dt: f64,
+    steps: usize,
+    frames: Vec<usize>,
+    probes: Vec<usize>,
+    threshold: f64,
+    sharp: bool,
+    n_threads: Option<usize>,
+) -> PyResult<(
+    Vec<Bound<'py, PyArray1<f32>>>,
+    Bound<'py, PyArray2<f32>>,
+    Bound<'py, PyArray2<f32>>,
+    [f64; 5],
+)> {
+    let volume = volume.as_array().to_vec();
+    let n = volume.len();
+    let side = sides.as_array();
+    let (flow, mixing, behind) = (
+        flow.as_array().to_vec(),
+        mixing.as_array().to_vec(),
+        behind.as_array().to_vec(),
+    );
+    let (cells, release) = (release_cell.as_array(), release.as_array());
+    if side.ncols() != 2
+        || side.nrows() != flow.len()
+        || flow.len() != mixing.len()
+        || flow.len() != behind.len()
+    {
+        return Err(PyValueError::new_err(
+            "sides must be (k, 2) with a flow and mixing for each",
+        ));
+    }
+    let (a, b) = (side.column(0).to_vec(), side.column(1).to_vec());
+    if a.iter().any(|c| *c as usize >= n)
+        || b.iter().any(|c| *c != u32::MAX && *c as usize >= n)
+        || cells.iter().any(|c| *c < 0 || *c as usize >= n)
+        || behind.iter().any(|c| *c != u32::MAX && *c as usize >= n)
+        || probes.iter().any(|c| *c >= n)
+        || release.dim() != (cells.len(), 3)
+    {
+        return Err(PyValueError::new_err(
+            "a cell index or the shape of the releases is wrong",
+        ));
+    }
+    let releases: Vec<water::Release> = cells
+        .iter()
+        .zip(release.rows())
+        .map(|(c, r)| water::Release {
+            cell: *c as usize,
+            start: r[0],
+            end: r[1],
+            mass: r[2],
+        })
+        .collect();
+    let (kept, watched) = (
+        frames.iter().filter(|f| (1..=steps).contains(*f)).count(),
+        probes.len(),
+    );
+    let out = py.detach(|| {
+        in_pool(n_threads, || {
+            water::Cells::new(volume, &a, &b, &flow, &mixing, &behind).run(
+                &releases, decay, dt, steps, &frames, &probes, threshold, sharp,
+            )
+        })
+    });
+    let grid = |v: Vec<f32>, rows: usize, columns: usize| {
+        numpy::ndarray::Array2::from_shape_vec((rows, columns), v)
+            .map_err(|e| PyValueError::new_err(e.to_string()))
+    };
+    Ok((
+        [out.peak, out.peak_time, out.arrival, out.dose]
+            .map(|v| v.into_pyarray(py))
+            .into(),
+        grid(out.frames, kept, n)?.into_pyarray(py),
+        grid(out.probes, steps, watched)?.into_pyarray(py),
+        out.balance,
+    ))
+}
+
+/// Vertical spread of plumes for pairs (Obukhov length, mixing height): crosswind-integrated concentration times
+/// friction velocity and plume speed over friction velocity, one row per pair and one column per distance.
+#[pyfunction]
+#[pyo3(signature = (classes, roughness, source, receiver, distance, *, n_threads=None))]
+#[allow(clippy::type_complexity)]
+fn air_plumes<'py>(
+    py: Python<'py>,
+    classes: Vec<(f64, f64)>,
+    roughness: f64,
+    source: (f64, f64),
+    receiver: f64,
+    distance: Vec<f64>,
+    n_threads: Option<usize>,
+) -> PyResult<(Bound<'py, PyArray2<f64>>, Bound<'py, PyArray2<f64>>)> {
+    if distance.is_empty() || distance[0] <= 0.0 || distance.windows(2).any(|d| d[1] <= d[0]) {
+        return Err(PyValueError::new_err("distance must be positive and grow"));
+    }
+    let found = py.detach(|| {
+        in_pool(n_threads, || {
+            air::plumes(&classes, roughness, source, receiver, &distance)
+        })
+    });
+    let part = |k: usize| {
+        numpy::ndarray::Array2::from_shape_fn((classes.len(), distance.len()), |(i, j)| {
+            found[i][j][k]
+        })
+    };
+    Ok((part(0).into_pyarray(py), part(1).into_pyarray(py)))
+}
+
+/// Convolution kernel of `2 n + 1` cells from a polar table (directions to the source by distances).
+#[pyfunction]
+#[pyo3(signature = (table, distance, n, cell, fade=None, *, n_threads=None))]
+fn air_kernel<'py>(
+    py: Python<'py>,
+    table: PyReadonlyArray2<'py, f64>,
+    distance: Vec<f64>,
+    n: usize,
+    cell: f64,
+    fade: Option<(f64, f64, bool)>,
+    n_threads: Option<usize>,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    if table.as_array().ncols() != distance.len()
+        || distance.len() < 2
+        || table.as_array().is_empty()
+    {
+        return Err(PyValueError::new_err(
+            "table needs a column for each of two or more distances",
+        ));
+    }
+    let values = table.as_slice()?;
+    let out = py.detach(|| {
+        in_pool(n_threads, || {
+            let table = air::Polar {
+                values,
+                distance: &distance,
+            };
+            air::kernel(&table, n, cell, fade)
+        })
+    });
+    let side = 2 * n + 1;
+    numpy::ndarray::Array2::from_shape_vec((side, side), out)
+        .map(|a| a.into_pyarray(py))
+        .map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+/// Buildings along roads: distance to them on the left and right, their heights, the built share
+/// of the emptier side and the emission of the street.
+#[pyfunction]
+#[pyo3(signature = (points, along, rate, walls, heights, reach, *, n_threads=None))]
+#[allow(clippy::too_many_arguments)]
+fn air_streets<'py>(
+    py: Python<'py>,
+    points: PyReadonlyArray2<'py, f64>,
+    along: PyReadonlyArray2<'py, f64>,
+    rate: Vec<f64>,
+    walls: PyReadonlyArray2<'py, f64>,
+    heights: Vec<f64>,
+    reach: f64,
+    n_threads: Option<usize>,
+) -> PyResult<Bound<'py, PyArray2<f64>>> {
+    let (p, a, w) = (points.as_array(), along.as_array(), walls.as_array());
+    if p.ncols() != 2 || a.dim() != p.dim() || rate.len() != p.nrows() {
+        return Err(PyValueError::new_err(
+            "points and along must be (n, 2) with n rates",
+        ));
+    }
+    if w.ncols() != 4 || heights.len() != w.nrows() {
+        return Err(PyValueError::new_err("walls must be (k, 4) with k heights"));
+    }
+    let two = |a: numpy::ndarray::ArrayView2<f64>| -> Vec<[f64; 2]> {
+        a.rows().into_iter().map(|r| [r[0], r[1]]).collect()
+    };
+    let (p, a) = (two(p), two(a));
+    let w: Vec<[f64; 4]> = w
+        .rows()
+        .into_iter()
+        .map(|r| [r[0], r[1], r[2], r[3]])
+        .collect();
+    let found = py.detach(|| {
+        in_pool(n_threads, || {
+            air::streets(&p, &a, &rate, &w, &heights, reach)
+        })
+    });
+    Ok(
+        numpy::ndarray::Array2::from_shape_fn((found.len(), 6), |(i, k)| {
+            let s = &found[i];
+            [
+                s.width[0],
+                s.width[1],
+                s.height[0],
+                s.height[1],
+                s.built[0].min(s.built[1]),
+                s.emission,
+            ][k]
+        })
+        .into_pyarray(py),
+    )
+}
+
+fn contour_arrays(py: Python<'_>, paths: Vec<contours::Paths>) -> Vec<RaggedRings<'_>> {
+    paths
+        .into_iter()
+        .map(|paths| {
+            let mut offsets = vec![0];
+            let mut coords = Vec::new();
+            for path in paths {
+                coords.extend(path.into_iter().flatten());
+                offsets.push((coords.len() / 2) as i64);
+            }
+            let xy = numpy::ndarray::Array2::from_shape_vec((coords.len() / 2, 2), coords)
+                .expect("paths contain coordinate pairs");
+            (xy.into_pyarray(py), offsets.into_pyarray(py))
+        })
+        .collect()
+}
+
+#[pyfunction]
+#[pyo3(signature = (values, levels, rings, *, n_threads=None))]
+fn grid_contours<'py>(
+    py: Python<'py>,
+    values: PyReadonlyArray2<'py, f64>,
+    levels: PyReadonlyArray1<'py, f64>,
+    rings: bool,
+    n_threads: Option<usize>,
+) -> PyResult<Vec<RaggedRings<'py>>> {
+    let shape = values.as_array().dim();
+    if shape.0 == 0 || shape.1 == 0 {
+        return Err(PyValueError::new_err("values must be a non-empty grid"));
+    }
+    let values = values.as_slice()?;
+    let levels = levels.as_slice()?;
+    let paths = py.detach(|| {
+        in_pool(n_threads, || {
+            contours::grid(values, shape.0, shape.1, levels, rings)
+        })
+    });
+    Ok(contour_arrays(py, paths))
+}
+
+#[pyfunction]
+#[pyo3(signature = (xy, values, faces, levels, rings, *, n_threads=None))]
+fn triangle_contours<'py>(
+    py: Python<'py>,
+    xy: PyReadonlyArray2<'py, f64>,
+    values: PyReadonlyArray1<'py, f64>,
+    faces: PyReadonlyArray2<'py, usize>,
+    levels: PyReadonlyArray1<'py, f64>,
+    rings: bool,
+    n_threads: Option<usize>,
+) -> PyResult<Vec<RaggedRings<'py>>> {
+    let xy = xy.as_array();
+    let faces = faces.as_array();
+    let values = values.as_slice()?;
+    let levels = levels.as_slice()?;
+    if xy.ncols() != 2 || xy.nrows() != values.len() || faces.ncols() != 4 {
+        return Err(PyValueError::new_err(
+            "expected xy (n, 2), values (n,) and faces (m, 4)",
+        ));
+    }
+    let xy: Vec<_> = xy.rows().into_iter().map(|r| [r[0], r[1]]).collect();
+    let faces: Vec<_> = faces
+        .rows()
+        .into_iter()
+        .map(|r| ([r[0], r[1], r[2]], r[3] as u8))
+        .collect();
+    if faces
+        .iter()
+        .any(|(face, _)| face.iter().any(|&i| i >= xy.len()))
+    {
+        return Err(PyValueError::new_err("triangle vertex index out of bounds"));
+    }
+    let paths = py.detach(|| {
+        in_pool(n_threads, || {
+            contours::triangles(&xy, values, &faces, levels, rings)
+        })
+    });
+    Ok(contour_arrays(py, paths))
+}
+
 #[pymodule]
 fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(air_plumes, m)?)?;
+    m.add_function(wrap_pyfunction!(air_kernel, m)?)?;
+    m.add_function(wrap_pyfunction!(air_streets, m)?)?;
+    m.add_function(wrap_pyfunction!(grid_contours, m)?)?;
+    m.add_function(wrap_pyfunction!(triangle_contours, m)?)?;
     m.add_function(wrap_pyfunction!(straight_skeletons, m)?)?;
     m.add_function(wrap_pyfunction!(keep_point_buffers, m)?)?;
     m.add_function(wrap_pyfunction!(classify_grid, m)?)?;
@@ -1867,7 +2272,6 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(roof_mesh, m)?)?;
     m.add_function(wrap_pyfunction!(insolation_day_stats, m)?)?;
     m.add_function(wrap_pyfunction!(insolation_day_stats_trees, m)?)?;
-    m.add_function(wrap_pyfunction!(line_of_sight, m)?)?;
     m.add_function(wrap_pyfunction!(rasterize_footprints, m)?)?;
     m.add_function(wrap_pyfunction!(viewshed_cells, m)?)?;
     m.add_function(wrap_pyfunction!(viewshed_count_grid, m)?)?;
@@ -1877,9 +2281,13 @@ fn _rust(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(visibility_count_grid, m)?)?;
     m.add_function(wrap_pyfunction!(label_rings, m)?)?;
     m.add_function(wrap_pyfunction!(cells_within, m)?)?;
+    m.add_function(wrap_pyfunction!(travel_field, m)?)?;
     m.add_function(wrap_pyfunction!(straighten_paths, m)?)?;
     m.add_function(wrap_pyfunction!(directed_paths, m)?)?;
     m.add_function(wrap_pyfunction!(provision_allocate, m)?)?;
+    m.add_function(wrap_pyfunction!(water_widths, m)?)?;
+    m.add_function(wrap_pyfunction!(water_currents, m)?)?;
+    m.add_function(wrap_pyfunction!(water_transport, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

@@ -3,9 +3,11 @@ from typing import Any, Iterable, Literal
 import geopandas as gpd
 import pandas as pd
 from iduedu import UrbanGraph
+from shapely.geometry.base import BaseGeometry
 
 from objectnat.methods.accessibility.isochrones import get_graph_isochrones
 from objectnat.methods.accessibility.opportunities import _minutes
+from objectnat.methods.utils.inputs import legacy_arguments
 
 
 def _clock(minutes: float) -> str:
@@ -14,12 +16,13 @@ def _clock(minutes: float) -> str:
     return f"{minutes // 60:02d}:{minutes % 60:02d}"
 
 
+@legacy_arguments(renamed={"gdf_origins": "origins", "zone": "mask"})
 def get_isochrone_profile(
     urban_graph: UrbanGraph,
     *,
     departure_times: Iterable[Any],
     weight_value_cutoff: float,
-    gdf_origins: gpd.GeoDataFrame | None = None,
+    origins: pd.DataFrame | gpd.GeoSeries | None = None,
     origin_nodes: Iterable[Any] | None = None,
     window_min: float | None = 30.0,
     stat: Literal["mean", "median", "min", "max"] | float | None = "median",
@@ -27,7 +30,7 @@ def get_isochrone_profile(
     geometry_type: Literal["radius", "ways", "separate"] = "radius",
     max_transfers: int | None = None,
     min_transfer_min: float | None = None,
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None = None,
+    mask: gpd.GeoDataFrame | gpd.GeoSeries | BaseGeometry | None = None,
     buffer_factor: float = 0.7,
     road_buffer_size: float = 5.0,
     off_network_distance: float | None = 150.0,
@@ -47,10 +50,10 @@ def get_isochrone_profile(
             ``[f"{h:02d}:00" for h in range(6, 24)]``.
         weight_value_cutoff (float):
             Travel time limit of every isochrone, minutes.
-        gdf_origins (gpd.GeoDataFrame, optional):
-            Origins as geometries; alternative to ``origin_nodes``.
+        origins (GeoDataFrame, GeoSeries or DataFrame, optional):
+            Origins as geometries or a table with a graph node column. Alternative to ``origin_nodes``.
         origin_nodes (Iterable, optional):
-            Origin graph node ids; alternative to ``gdf_origins``.
+            Origin graph node ids; alternative to ``origins``.
         window_min (float, optional):
             Width of the departure window that starts at each departure time, minutes (default 30). The costs
             of the departures in the window are combined by ``stat``, which suits generated timetables whose
@@ -58,7 +61,7 @@ def get_isochrone_profile(
         stat (str | float, optional):
             How the costs of a window are combined: ``"median"`` (default), ``"mean"``, ``"min"``, ``"max"``
             or a percentile as a number. The cutoff applies to the combined cost.
-        graph_node_column, geometry_type, zone, buffer_factor, road_buffer_size, off_network_distance, max_workers:
+        graph_node_column, geometry_type, mask, buffer_factor, road_buffer_size, off_network_distance, max_workers:
             As in :func:`get_graph_isochrones`.
         max_transfers (int, optional):
             Largest number of transfers between transit vehicles. ``None`` (default) sets no limit.
@@ -82,11 +85,11 @@ def get_isochrone_profile(
         isochrones = get_graph_isochrones(
             urban_graph,
             weight_value_cutoff=weight_value_cutoff,
-            gdf_origins=gdf_origins,
+            origins=origins,
             origin_nodes=origin_nodes,
             graph_node_column=graph_node_column,
             geometry_type=geometry_type,
-            zone=zone,
+            mask=mask,
             buffer_factor=buffer_factor,
             road_buffer_size=road_buffer_size,
             off_network_distance=off_network_distance,

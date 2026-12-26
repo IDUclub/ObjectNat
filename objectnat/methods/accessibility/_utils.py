@@ -9,11 +9,73 @@ from iduedu import UrbanGraph, multi_source_dijkstra
 from shapely import convex_hull
 from shapely.errors import GEOSException
 
+from objectnat import config
 from objectnat.methods.accessibility._geometry import BufferGroup, buffer_unions, dissolve_cells, point_buffer_group
 from objectnat.methods.utils.geom_utils import overlay_by_value
+from objectnat.methods.utils.inputs import is_metric, read_area, read_layer
 
-SteppedGeometryType = Literal["radius", "ways", "separate"] | None
+SteppedGeometryType = Literal["radius", "ways", "separate", "voronoi"]
 _WALK_ONLY_GRAPH_TYPES = {"intermodal", "walk"}
+
+
+def snap_nodes(nodes: gpd.GeoDataFrame, geometry: gpd.GeoSeries, name: str) -> np.ndarray:
+    """Match representative points to nodes and report distant matches in metres."""
+    if nodes.empty:
+        raise ValueError("urban_graph has no nodes")
+    points = geometry.to_crs(nodes.crs).representative_point()
+    matches = nodes.sindex.nearest(points.array, return_all=False)
+    positions = matches[1][np.argsort(matches[0], kind="stable")]
+    matched = nodes.geometry.iloc[positions]
+    if is_metric(nodes.crs):
+        distances = shapely.distance(points.array, matched.array)
+    else:
+        points, matched = points.to_crs(4326), matched.to_crs(4326)
+        _, _, distances = points.crs.get_geod().inv(
+            points.x.to_numpy(), points.y.to_numpy(), matched.x.to_numpy(), matched.y.to_numpy()
+        )
+    far = distances > 500
+    if far.any():
+        config.logger.warning(
+            f"{name}: {far.sum()} objects are farther than 500 m from the nearest node "
+            f"(largest distance: {distances.max():.0f} m)"
+        )
+    return nodes.index.to_numpy()[positions]
+
+
+def routing_table(urban_graph, table, name, graph_node_column, *, node_ids=None):
+    """Validate a source table and resolve implicit nodes while keeping the input index."""
+    crs = urban_graph.nodes_gdf.crs
+    if table is None:
+        return None, crs
+    if node_ids is not None:
+        raise ValueError(f"Pass either {name.removesuffix('s')}_nodes or {name}, not both")
+    if isinstance(table, gpd.GeoSeries):
+        table = table.to_frame("geometry")
+    if not isinstance(table, pd.DataFrame):
+        raise TypeError(f"{name} must be a GeoDataFrame, GeoSeries or DataFrame")
+    if table.empty:
+        raise ValueError(f"{name} must not be empty")
+    if table.index.has_duplicates:
+        raise ValueError(f"{name}.index must be unique")
+    if isinstance(table, gpd.GeoDataFrame):
+        if graph_node_column not in table:
+            table = read_layer(table, name)
+            if table.empty:
+                raise ValueError(f"{name} has no usable geometries")
+            nodes = snap_nodes(urban_graph.nodes_gdf, table.geometry, name)
+            table = table[["geometry"]].assign(**{graph_node_column: nodes})
+        crs = table.crs or crs
+    if graph_node_column not in table:
+        raise ValueError(f"{name} has no node column {graph_node_column!r}")
+    if not table[graph_node_column].isin(urban_graph.nodes_gdf.index).all():
+        raise ValueError(f"{name}[{graph_node_column!r}] contains missing or unknown graph nodes")
+    return table, crs
+
+
+def check_cutoff(weight_value_cutoff):
+    """Check an optional travel cost limit."""
+    if weight_value_cutoff is not None and not weight_value_cutoff >= 0:
+        raise ValueError(f"weight_value_cutoff must be >= 0, got {weight_value_cutoff}")
 
 
 def check_buffer_args(buffer_factor: float, road_buffer_size: float, off_network_distance: float | None = None) -> None:
@@ -58,24 +120,25 @@ def stepped_accessibility(
     urban_graph: UrbanGraph,
     *,
     source_nodes,
-    gdf_sources,
+    sources,
     graph_node_column: str,
     weight_type: str,
     weight_value_cutoff: float | None,
     step: float | None,
     geometry_type: SteppedGeometryType,
-    zone,
+    mask,
     buffer_factor: float,
     road_buffer_size: float,
     off_network_distance: float | None,
     reverse: bool,
     timetable: dict | None = None,
+    max_workers: int | None = None,
 ) -> gpd.GeoDataFrame:
     """
     Bands of width ``step`` of the cost to the nearest source: stepped isochrones search from the origins
     (``reverse=False``), stepped coverage towards the services (``reverse=True``).
     """
-    if geometry_type is not None and geometry_type not in {"radius", "ways", "separate"}:
+    if geometry_type not in {"radius", "ways", "separate", "voronoi"}:
         raise ValueError(f"Unsupported geometry_type={geometry_type!r}")
     if step is None:
         step = 100.0 if weight_type == "length_meter" else 1.0
@@ -83,10 +146,15 @@ def stepped_accessibility(
         raise ValueError(f"step must be > 0, got {step}")
     check_buffer_args(buffer_factor, road_buffer_size, off_network_distance)
 
+    check_cutoff(weight_value_cutoff)
+    name = "destinations" if reverse else "origins"
+    sources, original_crs = routing_table(urban_graph, sources, name, graph_node_column, node_ids=source_nodes)
+    local_crs = urban_graph.nodes_gdf.crs
+    mask_geom = read_area(mask, "mask", shapely_crs=original_crs, crs=local_crs) if mask is not None else None
     distances = multi_source_dijkstra(
         urban_graph,
         source_nodes=source_nodes,
-        gdf_sources=gdf_sources,
+        gdf_sources=sources,
         graph_node_column=graph_node_column,
         weight=weight_type,
         cutoff=weight_value_cutoff,
@@ -98,8 +166,8 @@ def stepped_accessibility(
     reachable_nodes = pd.DataFrame(
         {"dist": distances[reachable].astype(float)}, index=pd.Index(distances.index[reachable], name="node")
     )
-    if reachable_nodes.empty:
-        return gpd.GeoDataFrame()
+    if reachable_nodes.empty or weight_value_cutoff == 0:
+        return gpd.GeoDataFrame({weight_type: []}, geometry=[], crs=original_crs)
 
     weight_value = float(reachable_nodes["dist"].max()) if weight_value_cutoff is None else float(weight_value_cutoff)
     result = build_stepped_accessibility_geometry(
@@ -109,14 +177,14 @@ def stepped_accessibility(
         weight_value=weight_value,
         weight_type=weight_type,
         step=float(step),
-        local_crs=urban_graph.nodes_gdf.crs,
-        zone=zone,
+        local_crs=local_crs,
+        mask=mask_geom,
         buffer_factor=float(buffer_factor),
         road_buffer_size=float(road_buffer_size),
         off_network_distance=off_network_distance,
+        max_workers=max_workers,
     )
-    original_crs = gdf_sources.crs if gdf_sources is not None else urban_graph.nodes_gdf.crs
-    return result.to_crs(original_crs)
+    return result.rename(columns={"dist": weight_type}).to_crs(original_crs)
 
 
 def geometry_edges(urban_graph: UrbanGraph) -> gpd.GeoDataFrame:
@@ -303,6 +371,7 @@ def build_radius_clip_geometry(
     weight_type: str,
     speed_m_per_min: float | None,
     max_distance: float | None = None,
+    max_workers: int | None = None,
 ):
     group = radius_buffer_group(
         reachable_graph_nodes_gdf,
@@ -311,7 +380,7 @@ def build_radius_clip_geometry(
         speed_m_per_min=speed_m_per_min,
         max_distance=max_distance,
     )
-    return buffer_unions([group])[0]
+    return buffer_unions([group], max_workers=max_workers)[0]
 
 
 def ways_road_buffer_group(
@@ -337,6 +406,7 @@ def build_ways_clip_geometry(
     weight_type: str,
     speed_m_per_min: float | None,
     road_buffer_size: float,
+    max_workers: int | None = None,
 ):
     radius_group = radius_buffer_group(
         reachable_graph_nodes_gdf,
@@ -346,7 +416,9 @@ def build_ways_clip_geometry(
     )
     road_group = ways_road_buffer_group(urban_graph, reachable_graph_nodes_gdf, road_buffer_size)
     _, roads_geom = buffer_unions(
-        [radius_group, road_group], road_masks={1: (0, reachable_graph_nodes_gdf.geometry.to_numpy())}
+        [radius_group, road_group],
+        road_masks={1: (0, reachable_graph_nodes_gdf.geometry.to_numpy())},
+        max_workers=max_workers,
     )
     return roads_geom
 
@@ -401,9 +473,9 @@ def separated_buffer_groups(
     return np.asarray(bands), buffers
 
 
-def _build_separated_dist_polygons(points: gpd.GeoDataFrame, **kwargs) -> gpd.GeoDataFrame:
+def _build_separated_dist_polygons(points: gpd.GeoDataFrame, *, max_workers=None, **kwargs) -> gpd.GeoDataFrame:
     bands, groups = separated_buffer_groups(points, **kwargs)
-    geometries = buffer_unions(groups)
+    geometries = buffer_unions(groups, max_workers=max_workers)
     result = gpd.GeoDataFrame({"dist": bands}, geometry=geometries, crs=points.crs)
     result = result[~result.geometry.is_empty]
     if result.empty:
@@ -421,13 +493,14 @@ def build_stepped_accessibility_geometry(
     weight_type: str,
     step: float,
     local_crs: Any,
-    zone: gpd.GeoDataFrame | gpd.GeoSeries | None,
+    mask,
     buffer_factor: float,
     road_buffer_size: float,
     off_network_distance: float | None = None,
+    max_workers: int | None = None,
 ) -> gpd.GeoDataFrame:
     if reachable_graph_nodes_gdf.empty:
-        return gpd.GeoDataFrame()
+        return gpd.GeoDataFrame({"dist": []}, geometry=[], crs=local_crs)
 
     speed_m_per_min = (
         ReachedEdgeSpeeds(urban_graph).for_nodes(reachable_graph_nodes_gdf.index) if weight_type == "time_min" else None
@@ -442,16 +515,17 @@ def build_stepped_accessibility_geometry(
             step=float(step),
             speed_m_per_min=speed_m_per_min,
             buffer_ratio=buffer_factor,
+            max_workers=max_workers,
         )
-        if zone is not None and not result.empty:
-            result = result.clip(zone.to_crs(local_crs))
+        if mask is not None and not result.empty:
+            result = result.clip(mask, keep_geom_type=True)
         return result
 
-    if geometry_type is None:
-        if zone is None:
+    if geometry_type == "voronoi":
+        if mask is None:
             clip_geom = convex_hull(shapely.multipoints(reachable_graph_nodes_gdf.geometry.to_numpy()))
         else:
-            clip_geom = zone.to_crs(local_crs).union_all()
+            clip_geom = mask
     elif geometry_type == "radius":
         clip_geom = build_radius_clip_geometry(
             reachable_graph_nodes_gdf,
@@ -459,6 +533,7 @@ def build_stepped_accessibility_geometry(
             weight_type=weight_type,
             speed_m_per_min=speed_m_per_min,
             max_distance=off_network_distance,
+            max_workers=max_workers,
         )
     elif geometry_type == "ways":
         clip_geom = build_ways_clip_geometry(
@@ -468,12 +543,15 @@ def build_stepped_accessibility_geometry(
             weight_type=weight_type,
             speed_m_per_min=speed_m_per_min,
             road_buffer_size=road_buffer_size,
+            max_workers=max_workers,
         )
     else:
         raise ValueError(f"Unsupported geometry_type={geometry_type!r}")
 
-    if geometry_type is not None and zone is not None:
-        clip_geom = clip_geom.intersection(zone.to_crs(local_crs).union_all())
+    if geometry_type != "voronoi" and mask is not None:
+        clip_geom = clip_geom.intersection(mask)
+    if clip_geom.area == 0:
+        return gpd.GeoDataFrame({"dist": []}, geometry=[], crs=local_crs)
 
     nodes_for_voronoi = reachable_graph_nodes_gdf.copy()
     # the first band is [0, step]: sources at cost 0 belong to it, not to a band of their own
@@ -487,7 +565,7 @@ def build_stepped_accessibility_geometry(
         nodes_for_voronoi,
         value_column="dist",
         local_crs=local_crs,
-        clip_geom=clip_geom if geometry_type is not None else None,
+        clip_geom=clip_geom if geometry_type != "voronoi" else None,
     )
-    result = dissolve_cells(cells, "dist")
-    return result.clip(clip_geom)
+    result = dissolve_cells(cells, "dist", max_workers=max_workers)
+    return result.clip(clip_geom, keep_geom_type=True)

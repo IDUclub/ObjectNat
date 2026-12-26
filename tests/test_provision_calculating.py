@@ -75,8 +75,8 @@ def _validate(buildings, services, matrix, threshold=10.0):
         services=services,
         distance_matrix=matrix,
         threshold=threshold,
-        buildings_demand_column="demand",
-        services_capacity_column="capacity",
+        demand_column="demand",
+        capacity_column="capacity",
     )
 
 
@@ -276,7 +276,7 @@ def test_calculate_provision_all_distances_out_of_reach(buildings, services, mat
 # --------------------------------------------------------------------------- #
 def test_recalculate_provision_negative_distance(buildings, services, matrix):
     result = _run(buildings, services, matrix)
-    with pytest.raises(ValueError, match="new_max_dist must be >= 0"):
+    with pytest.raises(ValueError, match="threshold must be >= 0"):
         recalculate_provision(result, -1)
 
 

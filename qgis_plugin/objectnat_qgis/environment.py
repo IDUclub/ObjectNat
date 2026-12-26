@@ -16,8 +16,9 @@ from qgis.core import QgsApplication, QgsProcessingException
 
 from .i18n import tr
 
-# 3.3 reads the sparse matrices of IduEdu on pandas 3.1, which a new installation gets
-REQUIREMENTS = ["objectnat>=3.3,<4", "rasterio>=1.4,<2", "pyarrow>=18.1,<26"]
+# worker.py uses the argument names of this major version of ObjectNat
+MAJOR = 4
+REQUIREMENTS = [f"objectnat>={MAJOR},<{MAJOR + 1}", "rasterio>=1.4,<2", "pyarrow>=18.1,<26"]
 MIN_PYTHON = (3, 11)
 WORKER = Path(__file__).with_name("worker.py")
 # GDAL and PROJ settings of QGIS would lead the packages to data files of other versions
@@ -36,6 +37,19 @@ def installed_version() -> str | None:
     for info in packages().glob("objectnat-*.dist-info"):
         return info.name.split("-")[1].removesuffix(".dist")
     return None
+
+
+def problem() -> str:
+    """Why the tools cannot run; empty when they can. Packages of an older plugin stay after its update."""
+    version = installed_version()
+    if version is None:
+        return tr("Run the tool “Install or update ObjectNat” first.")
+    if version.split(".")[0] != str(MAJOR):
+        text = tr(
+            "ObjectNat {} is installed, this plugin needs ObjectNat {}. Run the tool “Install or update ObjectNat”."
+        )
+        return text.format(version, MAJOR)
+    return ""
 
 
 def python() -> str:
@@ -118,6 +132,8 @@ def install(feedback) -> str:
 
 def calculate(job: Path, feedback) -> None:
     """Run the worker with a job file; its lines ``PROGRESS n`` and ``ERROR text`` have a meaning."""
+    if problem():
+        raise QgsProcessingException(problem())
     errors = []
 
     def on_line(line):

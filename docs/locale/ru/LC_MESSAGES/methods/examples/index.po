@@ -35,8 +35,10 @@ msgstr "Содержание"
 msgid ":doc:`district_passport`"
 msgstr ":doc:`district_passport`"
 
-msgid "Five methods for one neighbourhood: schools, provision, transit noise, sun and open space of every building"
-msgstr "Пять методов для одного квартала: школы, обеспеченность, шум транспорта, солнце и открытость у каждого дома"
+# | msgid "Five methods for one neighbourhood: schools, provision, transit
+# | noise, sun and open space of every building"
+msgid "Eight indicators for every building of one neighbourhood: schools and places in them, everyday needs, transit noise, sun, daylight, open space and greenery in view"
+msgstr "Восемь показателей для каждого дома одного квартала: школы и места в них, повседневные нужды, шум транспорта, солнце, дневной свет, открытость и озеленение в поле зрения"
 
 msgid ":doc:`isochrones`"
 msgstr ":doc:`isochrones`"
@@ -86,8 +88,8 @@ msgstr "Области видимости 2.5D с учётом высот зда
 msgid ":doc:`noise`"
 msgstr ":doc:`noise`"
 
-msgid "Receiver-grid noise simulation, wave-front simulation and simplified noise frame"
-msgstr "Шум на сетке приёмников, моделирование волнового фронта и упрощённый шумовой каркас"
+msgid "Noise on a receiver grid with reflections, diffraction, roofs and terrain"
+msgstr "Шум на сетке приёмников с отражениями, дифракцией, крышами и рельефом"
 
 msgid ":doc:`insolation`"
 msgstr ":doc:`insolation`"
@@ -138,8 +140,14 @@ msgstr "Параметры"
 # ``buildings.index``
 # | and columns ``services.index``; - ``\"buildings_3d\"``: buildings and
 # | building parts with OpenStreetMap height and roof tags."
-msgid "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags; - ``\"osm_features\"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their   tags, 800 m around the district; - ``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area."
-msgstr "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags; - ``\"osm_features\"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their   tags, 800 m around the district; - ``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area."
+# | building parts with OpenStreetMap height and roof tags; -
+# | ``\"osm_features\"``: greenery, water, buildings, streets, railways and
+# | trees of OpenStreetMap with their   tags, 800 m around the district; -
+# | ``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the
+# same
+# | area."
+msgid "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags; - ``\"osm_features\"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their   tags, 800 m around the district; - ``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area; - ``\"places\"``: 3208 places of nine everyday needs (``category``: groceries, education, health, transport and   others) from OpenStreetMap."
+msgstr "Which data to load:  - ``\"boundary\"``: border of the district (EPSG:4326); - ``\"buildings\"``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places   needed) and ``is_living``; - ``\"services\"``: 36 schools with ``capacity``; - ``\"trees\"``: vegetation polygons; - ``\"graph\"``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap; - ``\"travel_times\"``: travel times on foot and by public transport in minutes, rows   ``buildings.index`` and columns ``services.index``; - ``\"buildings_3d\"``: buildings and building parts with OpenStreetMap height and roof tags; - ``\"osm_features\"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their   tags, 800 m around the district; - ``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area; - ``\"places\"``: 3208 places of nine everyday needs (``category``: groceries, education, health, transport and   others) from OpenStreetMap."
 
 msgid "Which data to load:"
 msgstr "Какие данные загрузить:"
@@ -171,8 +179,13 @@ msgstr "``\"buildings_3d\"`` — здания и части зданий с те
 msgid "``\"osm_features\"``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their tags, 800 m around the district;"
 msgstr "``\"osm_features\"`` — озеленение, водоёмы, здания, улицы, железные дороги и деревья из OpenStreetMap с тегами в пределах 800 м от района"
 
-msgid "``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area."
-msgstr "``\"land_cover\"`` — классы ESA WorldCover 2021 для той же территории, размер ячейки — 10 м."
+# | msgid "``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of
+# | the same area."
+msgid "``\"land_cover\"``: classes of ESA WorldCover 2021 in 10 m cells of the same area;"
+msgstr "``\"land_cover\"`` — классы ESA WorldCover 2021 для той же территории, размер ячейки — 10 м;"
+
+msgid "``\"places\"``: 3208 places of nine everyday needs (``category``: groceries, education, health, transport and others) from OpenStreetMap."
+msgstr "``\"places\"``: 3208 мест, закрывающих девять повседневных нужд (``category``: продукты, образование, здоровье, транспорт и другие), из OpenStreetMap."
 
 msgid "Returns"
 msgstr "Возвращает"

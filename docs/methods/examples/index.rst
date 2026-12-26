@@ -18,7 +18,8 @@ extract, which can be large.
    * - Notebook
      - Content
    * - :doc:`district_passport`
-     - Five methods for one neighbourhood: schools, provision, transit noise, sun and open space of every building
+     - Eight indicators for every building of one neighbourhood: schools and places in them, everyday needs, transit
+       noise, sun, daylight, open space and greenery in view
    * - :doc:`isochrones`
      - Isochrones and stepped isochrones on an intermodal graph, all geometry types
    * - :doc:`coverage`
@@ -35,7 +36,7 @@ extract, which can be large.
    * - :doc:`viewshed`
      - 2.5D viewsheds over building heights, comparison with 2D visibility, viewshed catchment, terrain
    * - :doc:`noise`
-     - Receiver-grid noise simulation, wave-front simulation and simplified noise frame
+     - Noise on a receiver grid with reflections, diffraction, roofs and terrain
    * - :doc:`insolation`
      - Ground sun hours for a day and a period, terrain, facade insolation per floor with a norm check
    * - :doc:`ecological_network`
@@ -54,7 +55,7 @@ The notebooks load ready data for one district, Vasilyevsky Island in Saint Pete
 
    graph = load_example("graph")  # iduedu.UrbanGraph: walking and public transport
    schools = load_example("services")
-   isochrones = get_graph_isochrones(graph, gdf_origins=schools, weight_value_cutoff=10)  # minutes
+   isochrones = get_graph_isochrones(graph, origins=schools, weight_value_cutoff=10)  # minutes
 
 ``pip install "objectnat[examples]"`` installs the packages needed to read the data and draw the maps.
 

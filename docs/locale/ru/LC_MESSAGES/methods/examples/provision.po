@@ -63,8 +63,12 @@ msgstr "`provision_value` — доля спроса здания, удовлет
 msgid "3. Shorter threshold and clipping"
 msgstr "3\\. Меньший порог и обрезка"
 
-msgid "`recalculate_links` removes flows whose cost exceeds `new_max_dist` and rebuilds the metrics; removed demand is not reallocated. `clip_provision` keeps buildings intersecting a zone, their links and the services they use."
-msgstr "`recalculate_links` удаляет потоки со стоимостью больше `new_max_dist` и пересчитывает показатели; удалённый спрос не перераспределяется. `clip_provision` оставляет здания, пересекающие зону, их связи и сервисы, которыми они пользуются."
+# | msgid "`recalculate_links` removes flows whose cost exceeds `new_max_dist`
+# | and rebuilds the metrics; removed demand is not reallocated.
+# | `clip_provision` keeps buildings intersecting a zone, their links and the
+# | services they use."
+msgid "`recalculate_links` removes flows whose cost exceeds `threshold` and rebuilds the metrics; removed demand is not reallocated. `clip_provision` keeps buildings intersecting a zone, their links and the services they use."
+msgstr "`recalculate_links` удаляет потоки со стоимостью больше `threshold` и пересчитывает показатели; удалённый спрос не перераспределяется. `clip_provision` оставляет здания, пересекающие зону, их связи и сервисы, которыми они пользуются."
 
 msgid "4. Sparse matrices"
 msgstr "4\\. Разреженные матрицы"

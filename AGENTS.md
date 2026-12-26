@@ -100,6 +100,8 @@ objectnat/
     accessibility/   — isochrones + coverage on UrbanGraph
       isochrones.py  — get_graph_isochrones, get_stepped_graph_isochrones
       coverage.py    — get_graph_coverage, get_stepped_graph_coverage
+      needs.py       — get_everyday_needs (nearest place of every category, 15-minute city)
+      surface.py     — get_isochrone_raster, get_coverage_raster: cost of every cell without bands, streets pinned
       radius.py      — get_radius_coverage (graph-free: points + radius + Voronoi)
       _utils.py      — shared geometry builders (Voronoi cells, radius/ways/separate/stepped)
       _geometry.py   — fast GEOS unions behind them: buffers pruned by containment (Rust), unions per spatial
@@ -107,9 +109,10 @@ objectnat/
     provision/       — get_service_provision, recalculate_links, clip_provision, ProvisionResult
                        (provision_calculating.py + provision_result.py + exceptions; _matrix.py reads
                        dense or pandas-sparse OD matrices without densifying them)
-    noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), calculate_simplified_noise_frame,
-                       noise_reduce helpers; simulate_noise is a deprecated name of simulate_noise_grid
-    insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades);
+    noise/           — simulate_noise_grid (Rust receiver grid, heights and terrain), get_road_noise (levels of
+                       streets by OSM class), noise_reduce helpers
+    insolation/      — get_insolation (sun hours on a ground grid), get_facade_insolation (per floor on facades),
+                       get_facade_daylight (sky component and the wall opposite, daylight.py);
                        building details, trees and terrain; NOAA sun position for single days or periods
       _points.py     — native point-in-polygon filters with GEOS fallback for uncertain results
       _trees.py      — expands OSM tree features and prepares crowns with seasonal light attenuation
@@ -119,10 +122,19 @@ objectnat/
       network.py     — land cover masks, resistance, assembly of the network
       _elements.py, _axes.py, _routes.py, _grid.py — cores and nodes, axes along water, corridors, raster helpers
       environment.py — greenery in view against noise in 5 km tiles, homes and problem areas
+    water/           — get_water_network (river discharge and hydraulics), simulate_spill (rivers and open water)
+      network.py     — WaterNetwork from mapped waterways, polygons, runoff and optional gauges
+      spill.py       — SpillResult and OpenWaterSpill: concentrations, arrival times, snapshots and mass balance
+    air/             — get_road_emissions (traffic to exhaust), simulate_air_pollution (mean concentration on a grid)
+      pollution.py   — AirPollution, sources on two grids, extra concentration in streets between buildings
+      _weather.py, _dispersion.py, _chemistry.py — hourly turbulence, mean plume by direction and distance, NO2
     visibility/      — get_visibility (exact visibility polygons, isovist metrics), get_isovist_grid
                        (isovist metrics on a grid), get_viewshed / get_viewshed_catchment (2.5D: lines of sight
                        over building heights and terrain), visibility catchment
     utils/
+      inputs.py      — read_layer, read_area: checks of all input tables; legacy_arguments: old argument names with a warning
+      buildings.py   — get_building_heights and the one rule for heights and storeys
+      trees.py       — TreeSettings: sizes and light of trees without tags
       geom_utils.py  — geometry helpers shared across methods
       examples.py    — load_example: example data of the docs, downloaded once and checked by SHA-256
       scene.py       — 2.5D scene for insolation and viewsheds: building heights, terrain, local CRS
@@ -131,6 +143,7 @@ objectnat/
       raster.py      — Raster (values, transform, crs) and rasterize: grid points of insolation, noise, catchment
                        and isovist grids to rasters (matplotlib, GeoTIFF, folium); grid methods record their grid
                        in attrs; noise takes output="zones" | "receivers" | "both"
+      vectorize.py   — isolines, value bands, class polygons and Horn slope and aspect
 rust/                — Rust crate compiled by maturin into the extension `objectnat._rust` (PyO3, abi3)
   src/visibility.rs  — exact batch visibility polygons (grid index, critical directions, rayon)
   src/provision.rs   — gravity-probabilistic provision allocation on sparse OD entries (rayon)
@@ -139,11 +152,15 @@ rust/                — Rust crate compiled by maturin into the extension `obje
   src/straight_skeleton/ — vendored straight skeleton (MIT)
   src/skeleton.rs    — straight skeletons of many polygons in parallel, flattened for numpy (rayon)
   src/grid.rs        — classifies points against polygons and flags uncertain results for GEOS
+  src/contours.rs    — marching squares and triangles, with contour and ring tracing (rayon)
   src/raster.rs      — distance masks and straight paths with a price of turns for the ecological network
+  src/field.rs       — travel cost off the streets (fast marching), around buildings, for accessibility rasters
   src/viewshed.rs    — footprint rasterization, per-observer visible cells and catchment counts (rayon)
   src/noise.rs       — receiver-grid noise: direct paths and diffraction around one or two building corners
                        (Maekawa / ISO 9613-2), energy sum (rayon)
-  src/echoes.rs      — reflections for noise.rs: chains of up to `reflection_n` walls near the source or the receiver
+  src/echoes.rs      — reflections for noise.rs: chains of up to `reflections` walls near the source or the receiver
+  src/water.rs       — river width measurements, open-water currents and conservative spill transport
+  src/air.rs         — vertical spread of plumes, kernels around a source, buildings along streets
   src/buffers.rs     — point buffers that lie inside a bigger neighbour's polygon (k-d tree), dropped before unions
   src/lib.rs         — Python bindings (`visibility_polygons`, `provision_allocate`, `noise_grid_energy`)
 ```
@@ -161,18 +178,30 @@ There is no pure-Python fallback, so any machine building from source needs Rust
 `qgis_plugin/objectnat_qgis/` (GPL-2.0-or-later, not part of the PyPI package) shows ObjectNat in the Processing toolbox.
 It runs `worker.py` in a separate process with its own packages, because QGIS ships older numpy, scipy and geopandas; see
 `qgis_plugin/README.md`. A change of a public function used in `worker.py` needs a change there (`tests/test_qgis_plugin.py`).
+`.github/workflows/qgis-plugin.yml` sends the version of `metadata.txt` to plugins.qgis.org after a release.
 
 ### Public accessibility API (all keyword-only after the graph)
 
-- `get_graph_isochrones(urban_graph, *, weight_value_cutoff, gdf_origins=..., geometry_type="radius"|"ways"|"separate", ...)`
-- `get_stepped_graph_isochrones(urban_graph, *, geometry_type=None|"radius"|"ways"|"separate", step=..., ...)`
-- `get_graph_coverage(urban_graph, *, gdf_destinations=..., geometry_type=None|"radius"|"ways", ...)`
-- `get_stepped_graph_coverage(urban_graph, *, geometry_type=None|"radius"|"ways"|"separate", step=..., ...)`
+- `get_graph_isochrones(urban_graph, *, weight_value_cutoff, origins=..., geometry_type="radius"|"ways"|"separate", ...)`
+- `get_stepped_graph_isochrones(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
+- `get_graph_coverage(urban_graph, *, destinations=..., geometry_type="voronoi"|"radius"|"ways", ...)`
+- `get_stepped_graph_coverage(urban_graph, *, geometry_type="voronoi"|"radius"|"ways"|"separate", step=..., ...)`
+- `get_isochrone_raster(urban_graph, *, origins=..., buildings=..., barriers=..., cell_size=5, ...)` -> `Raster`
+- `get_coverage_raster(urban_graph, *, destinations=..., ...)` -> `CoverageRaster(cost, zone)`
 
 Coverage runs the search **reversed** (from destinations); isochrones run **outward** from origins. On
 intermodal/walk graphs only pedestrian (`type == "walk"`) edges shape `geometry_type="ways"`, and only their end
 nodes shape any geometry (`select_geometry_nodes` in `_utils.py`): transit route nodes carry the search but their
 distance includes the boarding wait, and several of them can share one stop location.
+
+### Inputs of public functions
+
+The same thing has the same name everywhere: `territory` (where to calculate), `mask` (cuts the result), `cell_size`,
+`observers`, `sources`, `origins`, `destinations`, `buildings`; no `gdf` in names. Read tables with `read_layer` and areas
+with `read_area`, heights with `building_heights` (`height`, else `building:levels`, else `default_height`), terrain with
+`terrain_context` or `read_terrain`. Data problems go to `config.logger.warning`, not to `warnings`. A renamed argument of a
+released function stays accepted through `@legacy_arguments` until the next major version and gets a row in
+`docs/upgrading.rst`. Tables come back in the CRS of the main input, rasters in the local metric CRS.
 
 ### Coding conventions
 
@@ -200,11 +229,19 @@ and move `uv.lock` to the versions that broke it.
 
 English is the source; Russian lives in gettext catalogues `docs/locale/ru/LC_MESSAGES/<page>.po` (pages, notebook
 markdown and the docstrings autodoc shows). `docs/conf.py` sets `locale_dirs`, one catalogue per page and the
-language switch (`docs/_templates/sidebar/lang.html`: the Russian site is the `ru/` subdirectory of the English one).
+language switch (`docs/_ext/navigation.py`: the Russian site is the `ru/` subdirectory of the English one).
 **Whenever English text changes — a page, a notebook text cell, a public docstring — run `docs/i18n.py update`,
 translate every empty or `#, fuzzy` entry (keep markup, roles, literals and links; decimal commas in Russian prose)
 and finish with `docs/i18n.py check`.** Containers of nested lists (`Text:  - a - b`) stay identical to the
 English; the update step keeps them so. `README_RU.rst` mirrors `README.rst`.
+
+### Theme and main page
+
+The site uses the Shibuya theme. `docs/_ext/navigation.py` makes the header menu from the toctrees of `docs/index.rst`
+(a caption becomes a drop-down list), so a new page only needs a toctree entry. The main page is plain reStructuredText
+laid out by `docs/_static/home.css`; `docs/home_maps.py` draws its maps in `docs/home/` from the example data: run it
+again when a method on the main page changes its result. Installation and the table of all functions are in
+`docs/start.rst`. Russian labels of the theme itself are in `docs/locale/ru/LC_MESSAGES/sphinx.po`.
 
 ### Search engines and AI assistants
 

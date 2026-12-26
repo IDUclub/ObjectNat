@@ -47,8 +47,19 @@ msgstr "Полигоны видимости 2D"
 msgid "Method"
 msgstr "Метод"
 
-msgid ":func:`objectnat.get_visibility` returns, for each observer, the part of the view disc (radius ``view_distance`` or the per-observer column ``visibility_distance``, in metres) that is not hidden behind obstacle walls. Obstacles may be polygons (with holes) or lines. Observers and obstacles are reprojected to an estimated UTM zone. Obstacle walls are clipped to the disc, every wall endpoint and wall intersection defines a critical direction, and one ray per angular interval finds the nearest wall. The boundary is therefore exact; no rays are sampled at fixed angles. Observers standing inside an obstacle get an empty polygon."
-msgstr ":func:`objectnat.get_visibility` возвращает для каждого наблюдателя часть круга обзора (радиусом ``view_distance`` или из столбца ``visibility_distance`` для каждого наблюдателя, в метрах), не скрытую за стенами препятствий. Препятствия могут быть полигонами (с дырами) или линиями. Наблюдатели и препятствия перепроецируются в оценённую зону UTM. Стены препятствий обрезаются по кругу, каждый конец стены и каждое пересечение стен задают критическое направление, и один луч на каждый угловой интервал находит ближайшую стену. Поэтому граница точная: лучи с фиксированным шагом по углу не используются. Наблюдатели внутри препятствия получают пустой полигон."
+# | msgid ":func:`objectnat.get_visibility` returns, for each observer, the
+# part
+# | of the view disc (radius ``view_distance`` or the per-observer column
+# | ``visibility_distance``, in metres) that is not hidden behind obstacle
+# | walls. Obstacles may be polygons (with holes) or lines. Observers and
+# | obstacles are reprojected to an estimated UTM zone. Obstacle walls are
+# | clipped to the disc, every wall endpoint and wall intersection defines a
+# | critical direction, and one ray per angular interval finds the nearest
+# wall.
+# | The boundary is therefore exact; no rays are sampled at fixed angles.
+# | Observers standing inside an obstacle get an empty polygon."
+msgid ":func:`objectnat.get_visibility` returns, for each observer, the part of the view disc (radius ``view_distance`` in metres, an argument or a column of the observers) that is not hidden behind obstacle walls. Obstacles may be polygons (with holes) or lines. Observers and obstacles are reprojected to an estimated UTM zone. Obstacle walls are clipped to the disc, every wall endpoint and wall intersection defines a critical direction, and one ray per angular interval finds the nearest wall. The boundary is therefore exact; no rays are sampled at fixed angles. Observers standing inside an obstacle get an empty polygon."
+msgstr ":func:`objectnat.get_visibility` возвращает для каждого наблюдателя часть круга обзора (радиусом ``view_distance`` в метрах — аргумент или столбец наблюдателей), не скрытую за стенами препятствий. Препятствия могут быть полигонами (с дырами) или линиями. Наблюдатели и препятствия перепроецируются в оценённую зону UTM. Стены препятствий обрезаются по кругу, каждый конец стены и каждое пересечение стен задают критическое направление, и один луч на каждый угловой интервал находит ближайшую стену. Поэтому граница точная: лучи с фиксированным шагом по углу не используются. Наблюдатели внутри препятствия получают пустой полигон."
 
 msgid "Isovist metrics"
 msgstr "Метрики изовист"
@@ -152,8 +163,11 @@ msgstr "GeoDataFrame с точечными геометриями мест на�
 msgid "GeoDataFrame with obstacle geometries (Polygon, MultiPolygon, LineString, MultiLineString) in any CRS. If empty or ``None``, no occlusion is applied and visibility is limited only by the view distance."
 msgstr "GeoDataFrame с геометриями препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат. Если он пуст или ``None``, препятствий нет и видимость ограничена только дальностью обзора."
 
-msgid "Global view distance for all points (in metres). Used when the ``\"visibility_distance\"`` column is not present in ``point_from``. If ``None`` and the column is also missing, a ``ValueError`` is raised."
-msgstr "Общая дальность обзора для всех точек (в метрах). Используется, если в ``point_from`` нет столбца ``\"visibility_distance\"``. Если ``None`` и столбца тоже нет, возникает ``ValueError``."
+# | msgid "Global view distance for all points (in metres). Used when the
+# | ``\"visibility_distance\"`` column is not present in ``point_from``. If
+# | ``None`` and the column is also missing, a ``ValueError`` is raised."
+msgid "Fallback view distance in metres for points without a value in the ``view_distance`` column of ``observers``. If ``None`` and the column is also missing, a ``ValueError`` is raised."
+msgstr "Дальность обзора в метрах для точек без значения в столбце ``view_distance`` таблицы ``observers``. Если ``None`` и столбца тоже нет, возникает ``ValueError``."
 
 msgid "Maximum number of threads (``None`` uses all cores)."
 msgstr "Максимальное число потоков (``None`` — все ядра)."
@@ -164,8 +178,14 @@ msgstr "Если ``True``, добавляет к результату столб
 msgid "Returns"
 msgstr "Возвращает"
 
-msgid "GeoDataFrame with the same index and attributes as ``point_from``, but with the geometry column replaced by visibility polygons. The result is returned in the original CRS of ``point_from``. Observers inside an obstacle get an empty polygon."
-msgstr "GeoDataFrame с тем же индексом и атрибутами, что ``point_from``, но со столбцом геометрии, заменённым полигонами видимости. Результат возвращается в исходной системе координат ``point_from``. Наблюдатели внутри препятствия получают пустой полигон."
+# | msgid "GeoDataFrame with the same index and attributes as ``point_from``,
+# | but with the geometry column replaced by visibility polygons. The result
+# is
+# | returned in the original CRS of ``point_from``. Observers inside an
+# obstacle
+# | get an empty polygon."
+msgid "GeoDataFrame with the same index and attributes as ``observers``, but with the geometry column replaced by visibility polygons. The result is returned in the original CRS of ``observers``. Observers inside an obstacle get an empty polygon."
+msgstr "GeoDataFrame с тем же индексом и атрибутами, что ``observers``, но со столбцом геометрии, заменённым полигонами видимости. Результат возвращается в исходной системе координат ``observers``. Наблюдатели внутри препятствия получают пустой полигон."
 
 msgid "Return type"
 msgstr "Тип возвращаемого значения"
@@ -173,23 +193,18 @@ msgstr "Тип возвращаемого значения"
 msgid "Raises"
 msgstr "Исключения"
 
-msgid "If ``point_from`` is not a GeoDataFrame."
-msgstr "Если ``point_from`` не GeoDataFrame."
-
-msgid "If ``point_from`` is empty, has no CRS, or if neither     ``view_distance`` nor the ``\"visibility_distance\"`` column is     provided."
-msgstr "Если ``point_from`` пуст или не имеет системы координат, или если не задан ни     ``view_distance``, ни столбец ``\"visibility_distance\"``."
-
-msgid "Notes"
-msgstr "Примечания"
-
-msgid "If a column named ``\"visibility_distance\"`` is present in ``point_from``, its values are used as per-point view distances and the ``view_distance`` argument is ignored."
-msgstr "Если в ``point_from`` есть столбец ``\"visibility_distance\"``, его значения используются как дальность обзора каждой точки, а аргумент ``view_distance`` игнорируется."
+msgid "If observers have no CRS or contain only non-point geometries, or if a view distance is missing."
+msgstr "Если у наблюдателей нет системы координат или среди них нет точек либо не задана дальность обзора."
 
 msgid "Visibility polygons of one observer and of three observers with different radii"
 msgstr "Полигоны видимости одного наблюдателя и трёх наблюдателей с разными радиусами"
 
-msgid "Left: visibility polygon of one observer within 800 m among the example buildings. Right: three observers with ``visibility_distance`` 300, 500 and 800 m."
-msgstr "Слева: полигон видимости одного наблюдателя в пределах 800 м среди зданий из примера. Справа: три наблюдателя с ``visibility_distance`` 300, 500 и 800 м."
+# | msgid "Left: visibility polygon of one observer within 800 m among the
+# | example buildings. Right: three observers with ``visibility_distance``
+# 300,
+# | 500 and 800 m."
+msgid "Left: visibility polygon of one observer within 800 m among the example buildings. Right: three observers with ``view_distance`` 300, 500 and 800 m."
+msgstr "Слева: полигон видимости одного наблюдателя в пределах 800 м среди зданий из примера. Справа: три наблюдателя с ``view_distance`` 300, 500 и 800 м."
 
 msgid "Isovist field"
 msgstr "Поле изовист"
@@ -203,8 +218,15 @@ msgstr "У поля нет краевого эффекта: значение о�
 msgid "Isovist metrics on a regular grid of observers covering the open ground of an area (an isovist field)."
 msgstr "Метрики изовист на регулярной сетке наблюдателей, покрывающей открытую территорию (поле изовист)."
 
-msgid "An observer is placed at the centre of every ``cell_size`` cell of ``area`` outside the obstacles, and its exact visibility polygon within ``view_distance`` is measured as with ``get_visibility(..., isovist_metrics=True)``. Obstacles outside the area but within ``view_distance`` of it still block the view. :func:`rasterize` turns any metric into a :class:`Raster`, which shows how openness, compactness or occlusion change across the area."
-msgstr "Наблюдатель ставится в центр каждой ячейки размером ``cell_size`` в ``area`` вне препятствий, и его точный полигон видимости в пределах ``view_distance`` измеряется так же, как в ``get_visibility(..., isovist_metrics=True)``. Препятствия за пределами территории, но в пределах ``view_distance`` от неё, тоже закрывают обзор. :func:`rasterize` превращает любую метрику в :class:`Raster`, который показывает, как меняются открытость, компактность или окклюзия по территории."
+# | msgid "An observer is placed at the centre of every ``cell_size`` cell of
+# | ``area`` outside the obstacles, and its exact visibility polygon within
+# | ``view_distance`` is measured as with ``get_visibility(...,
+# | isovist_metrics=True)``. Obstacles outside the area but within
+# | ``view_distance`` of it still block the view. :func:`rasterize` turns any
+# | metric into a :class:`Raster`, which shows how openness, compactness or
+# | occlusion change across the area."
+msgid "An observer is placed at the centre of every ``cell_size`` cell of ``territory`` outside the obstacles, and its exact visibility polygon within ``view_distance`` is measured as with ``get_visibility(..., isovist_metrics=True)``. Obstacles outside the area but within ``view_distance`` of it still block the view. :func:`rasterize` turns any metric into a :class:`Raster`, which shows how openness, compactness or occlusion change across the area."
+msgstr "Наблюдатель ставится в центр каждой ячейки размером ``cell_size`` в ``territory`` вне препятствий, и его точный полигон видимости в пределах ``view_distance`` измеряется так же, как в ``get_visibility(..., isovist_metrics=True)``. Препятствия за пределами территории, но в пределах ``view_distance`` от неё, тоже закрывают обзор. :func:`rasterize` превращает любую метрику в :class:`Raster`, который показывает, как меняются открытость, компактность или окклюзия по территории."
 
 msgid "Obstacle geometries (Polygon, MultiPolygon, LineString, MultiLineString) in any CRS; ``None`` or empty for open ground."
 msgstr "Геометрии препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат; ``None`` или пустой набор для открытой местности."
@@ -221,26 +243,73 @@ msgstr "Шаг наблюдателей в метрах. Время растёт
 msgid "Number of threads (``None`` uses all cores)."
 msgstr "Число потоков (``None`` — все ядра)."
 
-msgid "One observer point per open cell, in the CRS of ``area`` (of ``obstacles`` for a shapely geometry), with the isovist metric columns of :func:`get_visibility`: ``area``, ``perimeter``, ``compactness``, ``occlusivity``, ``n_occlusions``, ``min_radial``, ``max_radial``, ``mean_radial``, ``std_radial``, ``skew_radial``, ``drift``, ``visible_share`` and ``open_share``. ``attrs`` record the grid for :func:`rasterize`."
-msgstr "Одна точка наблюдателя на открытую ячейку в системе координат ``area`` (``obstacles`` для геометрии shapely) со столбцами метрик изовист из :func:`get_visibility`: ``area``, ``perimeter``, ``compactness``, ``occlusivity``, ``n_occlusions``, ``min_radial``, ``max_radial``, ``mean_radial``, ``std_radial``, ``skew_radial``, ``drift``, ``visible_share`` и ``open_share``. ``attrs`` записывают сетку для :func:`rasterize`."
+# | msgid "One observer point per open cell, in the CRS of ``area`` (of
+# | ``obstacles`` for a shapely geometry), with the isovist metric columns of
+# | :func:`get_visibility`: ``area``, ``perimeter``, ``compactness``,
+# | ``occlusivity``, ``n_occlusions``, ``min_radial``, ``max_radial``,
+# | ``mean_radial``, ``std_radial``, ``skew_radial``, ``drift``,
+# | ``visible_share`` and ``open_share``. ``attrs`` record the grid for
+# | :func:`rasterize`."
+msgid "One observer point per open cell, in the CRS of ``territory`` (of ``obstacles`` for a shapely geometry), with the isovist metric columns of :func:`get_visibility`: ``area``, ``perimeter``, ``compactness``, ``occlusivity``, ``n_occlusions``, ``min_radial``, ``max_radial``, ``mean_radial``, ``std_radial``, ``skew_radial``, ``drift``, ``visible_share`` and ``open_share``. ``attrs`` record the grid for :func:`rasterize`."
+msgstr "Одна точка наблюдателя на открытую ячейку в системе координат ``territory`` (``obstacles`` для геометрии shapely) со столбцами метрик изовист из :func:`get_visibility`: ``area``, ``perimeter``, ``compactness``, ``occlusivity``, ``n_occlusions``, ``min_radial``, ``max_radial``, ``mean_radial``, ``std_radial``, ``skew_radial``, ``drift``, ``visible_share`` и ``open_share``. ``attrs`` записывают сетку для :func:`rasterize`."
 
-msgid "If ``area`` has no CRS or is empty, or ``view_distance`` or ``cell_size`` is not positive."
-msgstr "Если у ``area`` нет системы координат или она пуста, либо ``view_distance`` или ``cell_size`` не положительны."
+# | msgid "If ``area`` has no CRS or is empty, or ``view_distance`` or
+# | ``cell_size`` is not positive."
+msgid "If ``territory`` has no CRS or is empty, or ``view_distance`` or ``cell_size`` is not positive."
+msgstr "Если у ``territory`` нет системы координат или она пуста, либо ``view_distance`` или ``cell_size`` не положительны."
 
 msgid "Maps of four isovist metrics"
 msgstr "Карты четырёх метрик изовист"
 
-msgid "``get_isovist_grid(buildings, area, view_distance=200, cell_size=5)`` over a 500 × 500 m area (outlined) and :func:`objectnat.rasterize` of four metrics: the visible share of the 200 m disc, compactness 4πA/P², the total length of occluding edges and drift. Colour scales span the 2nd–98th percentiles. Most of the disc is in view in the open space in the south; compactness is high there and inside closed courtyards; occluding edges are longest where passages between buildings cross; drift is large next to walls that face open space."
-msgstr "``get_isovist_grid(buildings, area, view_distance=200, cell_size=5)`` на территории 500 × 500 м (обведена) и :func:`objectnat.rasterize` четырёх метрик: видимая доля круга радиусом 200 м, компактность 4πA/P², суммарная длина рёбер окклюзии и drift. Цветовые шкалы охватывают 2–98-й процентили. На открытом пространстве на юге видна бо́льшая часть круга; компактность высока там и внутри закрытых дворов; рёбра окклюзии длиннее всего на пересечениях проходов между зданиями; drift велик у стен, обращённых к открытому пространству."
+# | msgid "``get_isovist_grid(buildings, area, view_distance=200,
+# cell_size=5)``
+# | over a 500 × 500 m area (outlined) and :func:`objectnat.rasterize` of four
+# | metrics: the visible share of the 200 m disc, compactness 4πA/P², the
+# total
+# | length of occluding edges and drift. Colour scales span the 2nd–98th
+# | percentiles. Most of the disc is in view in the open space in the south;
+# | compactness is high there and inside closed courtyards; occluding edges
+# are
+# | longest where passages between buildings cross; drift is large next to
+# walls
+# | that face open space."
+msgid "``get_isovist_grid(buildings, territory, view_distance=200, cell_size=5)`` over a 500 × 500 m area (outlined) and :func:`objectnat.rasterize` of four metrics: the visible share of the 200 m disc, compactness 4πA/P², the total length of occluding edges and drift. Colour scales span the 2nd–98th percentiles. Most of the disc is in view in the open space in the south; compactness is high there and inside closed courtyards; occluding edges are longest where passages between buildings cross; drift is large next to walls that face open space."
+msgstr "``get_isovist_grid(buildings, territory, view_distance=200, cell_size=5)`` на территории 500 × 500 м (обведена) и :func:`objectnat.rasterize` четырёх метрик: видимая доля круга радиусом 200 м, компактность 4πA/P², суммарная длина рёбер окклюзии и drift. Цветовые шкалы охватывают 2–98-й процентили. На открытом пространстве на юге видна бо́льшая часть круга; компактность высока там и внутри закрытых дворов; рёбра окклюзии длиннее всего на пересечениях проходов между зданиями; drift велик у стен, обращённых к открытому пространству."
 
 msgid "2.5D viewsheds"
 msgstr "Области видимости 2.5D"
 
-msgid ":func:`objectnat.get_viewshed` uses building heights and terrain. The eye of an observer is ``observer_height`` (default 1.6 m) above the terrain or, for an observer inside a building footprint, above the roof. The area within the view distance is divided into square cells of ``cell_size`` metres. A cell is visible when the straight line from the eye to the cell centre at ``target_height`` above the ground (0 m for the ground surface, about 1.6 m for people's faces) passes above every wall it crosses and above the terrain. Visible cells are merged into one (Multi)Polygon per observer. With ``include_roofs=True`` cells on flat roofs are targets too, at the roof height. Building heights and terrain are specified as for :func:`objectnat.get_insolation` (a height or storeys column; a terrain GeoDataFrame, GeoTIFF or array), and the line-of-sight test shares its Rust implementation with insolation."
-msgstr ":func:`objectnat.get_viewshed` учитывает высоты зданий и рельеф. Глаза наблюдателя находятся на ``observer_height`` (по умолчанию 1,6 м) над рельефом, а у наблюдателя внутри контура здания — над крышей. Территория в пределах дальности обзора делится на квадратные ячейки размером ``cell_size`` метров. Ячейка видна, если прямая от глаз до центра ячейки на высоте ``target_height`` над землёй (0 м для поверхности земли, около 1,6 м для лиц людей) проходит выше каждой пересекаемой стены и выше рельефа. Видимые ячейки объединяются в один (Multi)Polygon на наблюдателя. При ``include_roofs=True`` целями служат и ячейки на плоских крышах, на высоте крыши. Высоты зданий и рельеф задаются так же, как для :func:`objectnat.get_insolation` (столбец высоты или этажности; рельеф как GeoDataFrame, GeoTIFF или массив), а проверка луча зрения использует ту же реализацию на Rust, что и инсоляция."
+# | msgid ":func:`objectnat.get_viewshed` uses building heights and terrain.
+# The
+# | eye of an observer is ``observer_height`` (default 1.6 m) above the
+# terrain
+# | or, for an observer inside a building footprint, above the roof. The area
+# | within the view distance is divided into square cells of ``cell_size``
+# | metres. A cell is visible when the straight line from the eye to the cell
+# | centre at ``target_height`` above the ground (0 m for the ground surface,
+# | about 1.6 m for people's faces) passes above every wall it crosses and
+# above
+# | the terrain. Visible cells are merged into one (Multi)Polygon per
+# observer.
+# | With ``include_roofs=True`` cells on flat roofs are targets too, at the
+# roof
+# | height. Building heights and terrain are specified as for
+# | :func:`objectnat.get_insolation` (a height or storeys column; a terrain
+# | GeoDataFrame, GeoTIFF or array), and the line-of-sight test shares its
+# Rust
+# | implementation with insolation."
+msgid ":func:`objectnat.get_viewshed` uses building heights and terrain. The eye of an observer is ``observer_height`` (default 1.6 m) above the terrain or, for an observer inside a building footprint, above the roof. The area within the view distance is divided into square cells of ``cell_size`` metres. A cell is visible when the straight line from the eye to the cell centre at ``target_height`` above the ground (0 m for the ground surface, about 1.6 m for people's faces) passes above every wall it crosses and above the terrain. Visible cells are merged into one (Multi)Polygon per observer. With ``include_roofs=True`` cells on flat roofs are targets too, at the roof height. Heights are read as in all methods, see :ref:`Building heights <building-heights>` and :ref:`Terrain <terrain>`. The line-of-sight test shares its Rust implementation with insolation."
+msgstr ":func:`objectnat.get_viewshed` учитывает высоты зданий и рельеф. Глаза наблюдателя находятся на ``observer_height`` (по умолчанию 1,6 м) над рельефом, а у наблюдателя внутри контура здания — над крышей. Территория в пределах дальности обзора делится на квадратные ячейки размером ``cell_size`` метров. Ячейка видна, если прямая от глаз до центра ячейки на высоте ``target_height`` над землёй (0 м для поверхности земли, около 1,6 м для лиц людей) проходит выше каждой пересекаемой стены и выше рельефа. Видимые ячейки объединяются в один (Multi)Polygon на наблюдателя. При ``include_roofs=True`` целями служат и ячейки на плоских крышах, на высоте крыши. Высоты читаются как во всех методах, см. :ref:`Высоты зданий <building-heights>` и :ref:`Рельеф <terrain>`. Проверка луча зрения использует ту же реализацию на Rust, что и инсоляция."
 
-msgid "The output keeps the index and attributes of the observers and adds ``visible_area`` (m²) and ``visible_share``, the share of target cells within the view distance that are visible, the 2.5D counterpart of the isovist metric of the same name. ``visibility_distance`` and ``observer_height`` columns override the arguments per observer. Computation time grows with ``(view_distance / cell_size) ** 2`` per observer."
-msgstr "Результат сохраняет индекс и атрибуты наблюдателей и добавляет ``visible_area`` (м²) и ``visible_share`` — долю видимых целевых ячеек в пределах дальности обзора, аналог одноимённой метрики изовисты в 2.5D. Столбцы ``visibility_distance`` и ``observer_height`` заменяют аргументы для отдельных наблюдателей. Время расчёта растёт как ``(view_distance / cell_size) ** 2`` на наблюдателя."
+# | msgid "The output keeps the index and attributes of the observers and adds
+# | ``visible_area`` (m²) and ``visible_share``, the share of target cells
+# | within the view distance that are visible, the 2.5D counterpart of the
+# | isovist metric of the same name. ``visibility_distance`` and
+# | ``observer_height`` columns override the arguments per observer.
+# Computation
+# | time grows with ``(view_distance / cell_size) ** 2`` per observer."
+msgid "The output keeps the index and attributes of the observers and adds ``visible_area`` (m²) and ``visible_share``, the share of target cells within the view distance that are visible, the 2.5D counterpart of the isovist metric of the same name. ``view_distance`` and ``observer_height`` columns override the arguments per observer. Computation time grows with ``(view_distance / cell_size) ** 2`` per observer."
+msgstr "Результат сохраняет индекс и атрибуты наблюдателей и добавляет ``visible_area`` (м²) и ``visible_share`` — долю видимых целевых ячеек в пределах дальности обзора, аналог одноимённой метрики изовисты в 2.5D. Столбцы ``view_distance`` и ``observer_height`` заменяют аргументы для отдельных наблюдателей. Время расчёта растёт как ``(view_distance / cell_size) ** 2`` на наблюдателя."
 
 msgid "For an observer on flat ground whose eye is lower than all surrounding buildings, the viewshed coincides with the 2D visibility polygon up to the cell size. The two differ where buildings are lower than the line of sight: from a roof, from a hill, or when the target is above the ground (``target_height``)."
 msgstr "Для наблюдателя на ровной земле, глаза которого ниже всех окружающих зданий, область видимости совпадает с полигоном видимости 2D с точностью до размера ячейки. Они различаются там, где здания ниже луча зрения: с крыши, с холма или когда цель выше земли (``target_height``)."
@@ -251,17 +320,24 @@ msgstr "Вычисляет видимость 2.5D: землю (и, при не�
 msgid "Unlike :func:`get_visibility`, which treats every obstacle as infinitely high, here a low building or a hill hides only what lies below the line of sight: an observer sees over a garage onto the street behind it, from a hill over the roofs, from a tower far across the district. The area within ``view_distance`` is split into ``cell_size`` cells, and a cell is visible when the straight line from the eye to the cell centre (at ``target_height`` above the ground) passes above every building wall it crosses and above the terrain. Visible cells are merged into one polygon per observer. The eye is ``observer_height`` above the terrain; observers standing inside a building footprint are placed on its roof."
 msgstr "В отличие от :func:`get_visibility`, где каждое препятствие бесконечно высокое, здесь низкое здание или холм скрывает только то, что ниже луча зрения: наблюдатель видит через гараж улицу за ним, с холма — поверх крыш, с башни — далеко через весь район. Территория в пределах ``view_distance`` делится на ячейки размером ``cell_size``, и ячейка видна, если прямая от глаз до центра ячейки (на высоте ``target_height`` над землёй) проходит выше каждой пересекаемой стены здания и выше рельефа. Видимые ячейки объединяются в один полигон на наблюдателя. Глаза находятся на ``observer_height`` над рельефом; наблюдатели внутри контура здания ставятся на его крышу."
 
-msgid "Observer points in any CRS. Optional columns ``visibility_distance`` and ``observer_height`` override ``view_distance`` and ``observer_height`` per point; other attributes are kept."
-msgstr "Точки наблюдения в любой системе координат. Необязательные столбцы ``visibility_distance`` и ``observer_height`` заменяют ``view_distance`` и ``observer_height`` для отдельных точек; остальные атрибуты сохраняются."
+# | msgid "Observer points in any CRS. Optional columns
+# ``visibility_distance``
+# | and ``observer_height`` override ``view_distance`` and ``observer_height``
+# | per point; other attributes are kept."
+msgid "Observer points in any CRS. Optional columns ``view_distance`` and ``observer_height`` override ``view_distance`` and ``observer_height`` per point; other attributes are kept."
+msgstr "Точки наблюдения в любой системе координат. Необязательные столбцы ``view_distance`` и ``observer_height`` заменяют ``view_distance`` и ``observer_height`` для отдельных точек; остальные атрибуты сохраняются."
 
-msgid "Building footprints with heights (see ``height_column``, ``storeys_column``); ``None`` for terrain only."
-msgstr "Контуры зданий с высотами (см. ``height_column``, ``storeys_column``); ``None``, если учитывается только рельеф."
+# | msgid "Building footprints with heights; ``None`` for terrain only."
+msgid "Building footprints with heights; ``None`` or empty for open ground."
+msgstr "Контуры зданий с высотами; ``None`` или пустая таблица для открытой местности."
 
-msgid "View distance in metres, unless ``point_from`` has ``visibility_distance``."
-msgstr "Дальность обзора в метрах, если в ``point_from`` нет ``visibility_distance``."
+# | msgid "View distance in metres, unless ``observers`` has
+# | ``visibility_distance``."
+msgid "Fallback view distance in metres for observers without a value in the ``view_distance`` column."
+msgstr "Дальность обзора в метрах для наблюдателей без значения в столбце ``view_distance``."
 
-msgid "Building heights, as in :func:`get_insolation`."
-msgstr "Высоты зданий, как в :func:`get_insolation`."
+msgid "Height for buildings without height or levels, in metres. Defaults to 9. None skips them. Heights are read as in :func:`get_insolation`."
+msgstr "Высота зданий без высоты и этажности, в метрах. По умолчанию 9. None пропускает их. Высоты читаются как в :func:`get_insolation`."
 
 msgid "Ground heights, as in :func:`get_insolation`; without terrain the ground is flat."
 msgstr "Высоты земли, как в :func:`get_insolation`; без рельефа земля ровная."
@@ -278,11 +354,19 @@ msgstr "Размер ячейки в метрах; время растёт ка�
 msgid "Also return the parts of roofs that can be seen (flat roofs at the building height). Defaults to ``False``: building footprints are left out."
 msgstr "Возвращать также видимые части крыш (плоские крыши на высоте здания). По умолчанию ``False``: контуры зданий исключаются."
 
-msgid "Same index and attributes as ``point_from`` with the geometry replaced by the visible area (cells merged into polygons, an empty polygon when nothing is visible) in the CRS of ``point_from``, plus ``visible_area`` (m²) and ``visible_share`` (the share of the target cells within the view distance that are visible)."
-msgstr "Тот же индекс и атрибуты, что у ``point_from``, с геометрией, заменённой видимой областью (ячейки, объединённые в полигоны, или пустой полигон, если ничего не видно), в системе координат ``point_from``, а также ``visible_area`` (м²) и ``visible_share`` (доля видимых целевых ячеек в пределах дальности обзора)."
+# | msgid "Same index and attributes as ``point_from`` with the geometry
+# | replaced by the visible area (cells merged into polygons, an empty polygon
+# | when nothing is visible) in the CRS of ``point_from``, plus
+# ``visible_area``
+# | (m²) and ``visible_share`` (the share of the target cells within the view
+# | distance that are visible)."
+msgid "Same index and attributes as ``observers`` with the geometry replaced by the visible area (cells merged into polygons, an empty polygon when nothing is visible) in the CRS of ``observers``, plus ``visible_area`` (m²) and ``visible_share`` (the share of the target cells within the view distance that are visible)."
+msgstr "Тот же индекс и атрибуты, что у ``observers``, с геометрией, заменённой видимой областью (ячейки, объединённые в полигоны, или пустой полигон, если ничего не видно), в системе координат ``observers``, а также ``visible_area`` (м²) и ``visible_share`` (доля видимых целевых ячеек в пределах дальности обзора)."
 
-msgid "If ``point_from`` is empty or has no CRS, or no view distance is given."
-msgstr "Если ``point_from`` пуст или не имеет системы координат либо не задана дальность обзора."
+# | msgid "If ``point_from`` is empty or has no CRS, or no view distance is
+# | given."
+msgid "If ``observers`` has no CRS, or no view distance is given."
+msgstr "Если у ``observers`` нет системы координат или не задана дальность обзора."
 
 msgid "2D visibility polygon, street-level viewshed and roof-level viewshed"
 msgstr "Полигон видимости 2D, область видимости с уровня улицы и с крыши"
@@ -332,9 +416,6 @@ msgstr "Точки наблюдения с системой координат."
 msgid "Obstacle geometries (Polygon, MultiPolygon, LineString, MultiLineString) in any CRS. ``None`` or an empty frame means no occlusion."
 msgstr "Геометрии препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат. ``None`` или пустой набор — препятствий нет."
 
-msgid "View distance of every observer, in metres. Used when ``observers`` has no ``\"visibility_distance\"`` column; one of the two is required."
-msgstr "Дальность обзора каждого наблюдателя в метрах. Используется, если у ``observers`` нет столбца ``\"visibility_distance\"``; нужно одно из двух."
-
 msgid "Cell side in metres. Halving it gives four times as many cells, and memory and time grow with them."
 msgstr "Сторона ячейки в метрах. Уменьшение вдвое даёт вчетверо больше ячеек, и с ними растут память и время."
 
@@ -347,8 +428,15 @@ msgstr "Ячейки, которые видит хотя бы один набл�
 msgid "If ``observers`` is not a GeoDataFrame."
 msgstr "Если ``observers`` не GeoDataFrame."
 
-msgid "If ``observers`` is empty or has no CRS, if no view distance is given, if ``cell_size`` is     invalid, if ``weight_column`` is missing or contains negative values, or if the grid would exceed     200 million cells."
-msgstr "Если ``observers`` пуст или не имеет системы координат, если не задана дальность обзора, если ``cell_size``     некорректен, если ``weight_column`` отсутствует или содержит отрицательные значения либо если сетка превысила бы     200 миллионов ячеек."
+# | msgid "If ``observers`` is empty or has no CRS, if no view distance is
+# | given, if ``cell_size`` is     invalid, if ``weight_column`` is missing or
+# | contains negative values, or if the grid would exceed     200 million
+# | cells."
+msgid "If ``observers`` has no CRS, if no view distance is given, if ``cell_size`` is     invalid, if ``weight_column`` is missing or contains negative values, or if the grid would exceed     200 million cells."
+msgstr "Если ``observers`` не имеет системы координат, если не задана дальность обзора, если ``cell_size``     некорректен, если ``weight_column`` отсутствует или содержит отрицательные значения либо если сетка превысила бы     200 миллионов ячеек."
+
+msgid "Notes"
+msgstr "Примечания"
 
 msgid "Visibility is symmetric, so the value of a cell is also the number of observers visible *from* it."
 msgstr "Видимость симметрична, поэтому значение ячейки — это и число наблюдателей, видимых *из* неё."
@@ -359,14 +447,11 @@ msgstr "Подсчитывает для каждого места вокруг �
 msgid "The 2.5D counterpart of :func:`get_visibility_catchment`: every cell around the observers gets the number of observers (or the sum of their weights) whose line of sight to the cell centre at ``target_height`` is clear, as in :func:`get_viewshed`. Observers stand on the ground with their eyes ``observer_height`` above the terrain; observers inside a building footprint are left out. With ``include_roofs`` roof cells are counted too, which shows the roofs and building tops seen from the streets."
 msgstr "Аналог :func:`get_visibility_catchment` в 2.5D: каждая ячейка вокруг наблюдателей получает число наблюдателей (или сумму их весов), луч зрения которых до центра ячейки на высоте ``target_height`` свободен, как в :func:`get_viewshed`. Наблюдатели стоят на земле, глаза на ``observer_height`` над рельефом; наблюдатели внутри контура здания исключаются. С ``include_roofs`` подсчитываются и ячейки крыш, что показывает крыши и верхние части зданий, видимые с улиц."
 
-msgid "Observer points with a CRS, e.g. from :func:`get_observer_points`. Optional columns ``visibility_distance`` and ``observer_height`` override ``view_distance`` and ``observer_height`` per point."
-msgstr "Точки наблюдения с системой координат, например из :func:`get_observer_points`. Необязательные столбцы ``visibility_distance`` и ``observer_height`` заменяют ``view_distance`` и ``observer_height`` для отдельных точек."
-
-msgid "Building footprints with heights; ``None`` for terrain only."
-msgstr "Контуры зданий с высотами; ``None``, если учитывается только рельеф."
-
-msgid "View distance in metres, unless ``observers`` has ``visibility_distance``."
-msgstr "Дальность обзора в метрах, если у ``observers`` нет ``visibility_distance``."
+# | msgid "Observer points with a CRS, e.g. from :func:`get_observer_points`.
+# | Optional columns ``visibility_distance`` and ``observer_height`` override
+# | ``view_distance`` and ``observer_height`` per point."
+msgid "Observer points with a CRS, e.g. from :func:`get_observer_points`. Optional columns ``view_distance`` and ``observer_height`` override ``view_distance`` and ``observer_height`` per point."
+msgstr "Точки наблюдения с системой координат, например из :func:`get_observer_points`. Необязательные столбцы ``view_distance`` и ``observer_height`` заменяют ``view_distance`` и ``observer_height`` для отдельных точек."
 
 msgid "Ground heights, as in :func:`get_insolation`."
 msgstr "Высоты земли, как в :func:`get_insolation`."
@@ -389,8 +474,10 @@ msgstr "Веса наблюдателей, как в :func:`get_visibility_catch
 msgid "The cells seen by at least one observer, as points at the cell centres in the CRS of ``observers``, with ``count`` (and ``weight``), as in :func:`get_visibility_catchment`; :func:`rasterize` turns them into a :class:`Raster`."
 msgstr "Ячейки, которые видит хотя бы один наблюдатель, в виде точек в центрах ячеек в системе координат ``observers`` с ``count`` (и ``weight``), как в :func:`get_visibility_catchment`; :func:`rasterize` превращает их в :class:`Raster`."
 
-msgid "On empty observers, a missing view distance, bad weights or a grid larger than 30 million     cells."
-msgstr "При пустом наборе наблюдателей, отсутствии дальности обзора, некорректных весах либо сетке больше 30 миллионов     ячеек."
+# | msgid "On empty observers, a missing view distance, bad weights or a grid
+# | larger than 30 million     cells."
+msgid "On a missing view distance, bad weights or a grid larger than 30 million     cells."
+msgstr "При отсутствии дальности обзора, некорректных весах либо сетке больше 30 миллионов     ячеек."
 
 msgid "Place observer points evenly along the streets of a graph."
 msgstr "Равномерно размещает точки наблюдения вдоль улиц графа."
@@ -407,8 +494,10 @@ msgstr "Желаемое расстояние между соседними то
 msgid "Points in the CRS of ``urban_graph``, ready for :func:`get_visibility_catchment`."
 msgstr "Точки в системе координат ``urban_graph``, готовые для :func:`get_visibility_catchment`."
 
-msgid "If ``spacing`` is not positive or the graph has no edge geometries."
-msgstr "Если ``spacing`` не положителен или у графа нет геометрии рёбер."
+# | msgid "If ``spacing`` is not positive or the graph has no edge
+# geometries."
+msgid "If ``spacing`` is not positive or the graph has no CRS."
+msgstr "Если ``spacing`` не положителен или у графа нет системы координат."
 
 msgid "2D visibility catchment and 2.5D viewshed catchment"
 msgstr "Охват видимости 2D и охват областей видимости 2.5D"

@@ -2,13 +2,14 @@
 
 import datetime as dt
 
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
 
 from objectnat import config
-from objectnat.methods.utils._building_details import osm_numbers
+from objectnat.methods.utils.buildings import osm_numbers
+from objectnat.methods.utils.inputs import read_layer
+from objectnat.methods.utils.trees import TreeSettings
 
 logger = config.logger
 
@@ -20,14 +21,14 @@ def _month_day(value):
             raise ValueError
         day = dt.date.fromisoformat(f"2000-{value}")
     except (TypeError, ValueError) as exc:
-        raise ValueError("leaf_on must contain two valid MM-DD dates") from exc
+        raise ValueError("tree_settings.leaf_on must contain two valid MM-DD dates") from exc
     return day.month, day.day
 
 
 def leaf_state(days, leaf_on):
     """Inclusive deciduous leaf season, including seasons that cross New Year."""
     if not isinstance(leaf_on, (tuple, list)) or len(leaf_on) != 2:
-        raise ValueError("leaf_on must contain two valid MM-DD dates")
+        raise ValueError("tree_settings.leaf_on must contain two valid MM-DD dates")
     start, end = map(_month_day, leaf_on)
     dates = [(day.month, day.day) for day in days]
     return np.asarray(
@@ -35,8 +36,11 @@ def leaf_state(days, leaf_on):
     )
 
 
-def validate_tree_parameters(height, diameter, base, transmittance, leaf_on, spacing, threshold):
+def validate_tree_parameters(settings: TreeSettings):
     """Validate defaults even for an empty tree frame, before geometry expansion."""
+
+    if not isinstance(settings, TreeSettings):
+        raise TypeError("tree_settings must be a TreeSettings")
 
     def finite_range(value, low, high, open_low=False, open_high=False):
         try:
@@ -49,21 +53,23 @@ def validate_tree_parameters(height, diameter, base, transmittance, leaf_on, spa
         except TypeError:
             return False
 
-    for name, value in (("tree_height", height), ("tree_crown_diameter", diameter), ("tree_spacing", spacing)):
-        if value is not None or name != "tree_spacing":
-            if not finite_range(value, 0, np.inf, open_low=True):
-                raise ValueError(f"{name} must be finite and positive")
-    if not finite_range(base, 0, 1, open_high=True):
-        raise ValueError("tree_crown_base must be finite and in [0, 1)")
+    for name in ("height", "crown_diameter", "spacing"):
+        value = getattr(settings, name)
+        if value is None and name == "spacing":
+            continue
+        if not finite_range(value, 0, np.inf, open_low=True):
+            raise ValueError(f"tree_settings.{name} must be finite and positive")
+    if not finite_range(settings.crown_base, 0, 1, open_high=True):
+        raise ValueError("tree_settings.crown_base must be finite and in [0, 1)")
     try:
-        transmission = np.asarray(transmittance, dtype=float)
+        transmission = np.asarray(settings.transmittance, dtype=float)
     except (TypeError, ValueError) as exc:
-        raise ValueError("tree_transmittance must be a pair in (0, 1]") from exc
+        raise ValueError("tree_settings.transmittance must be a pair in (0, 1]") from exc
     if transmission.shape != (2,) or not np.all(np.isfinite(transmission) & (transmission > 0) & (transmission <= 1)):
-        raise ValueError("tree_transmittance must be a pair in (0, 1]")
-    if not finite_range(threshold, 0, 1):
-        raise ValueError("sunlit_threshold must be finite and in [0, 1]")
-    leaf_state([], leaf_on)
+        raise ValueError("tree_settings.transmittance must be a pair in (0, 1]")
+    if not finite_range(settings.sunlit_threshold, 0, 1):
+        raise ValueError("tree_settings.sunlit_threshold must be finite and in [0, 1]")
+    leaf_state([], settings.leaf_on)
 
 
 def _line_points(lines, spacing):
@@ -98,12 +104,7 @@ def _polygon_points(polygons, spacing):
 
 def _expand(geometries, spacing):
     """Expand multipart inputs; loops are over geometry types/polygons, never individual trees."""
-    source = np.flatnonzero(np.isin(shapely.get_type_id(geometries), [0, 1, 3, 4, 5, 6]))
-    skipped = len(geometries) - len(source)
-    if skipped:
-        logger.warning(f"{skipped} unsupported tree geometries are skipped")
-    parts, parent = shapely.get_parts(np.array(geometries[source], dtype=object, copy=True), return_index=True)
-    parent = source[parent]
+    parts, parent = shapely.get_parts(np.array(geometries, dtype=object, copy=True), return_index=True)
     kind = shapely.get_type_id(parts)
     supported = np.isin(kind, [0, 1, 3]) & ~shapely.is_empty(parts)
     coordinates, owners = [], []
@@ -124,30 +125,29 @@ def _expand(geometries, spacing):
     return np.concatenate(coordinates), np.concatenate(owners)
 
 
-def prepare_trees(scene, trees, footprints, height, diameter, base, transmittance, spacing):
+def prepare_trees(scene, trees, footprints, settings: TreeSettings):
     """Attach packed ``(x, y, z0/zb, r, c/h, mu_on, mu_off, shape)`` crown records to either scene mode."""
-    if not isinstance(trees, gpd.GeoDataFrame) or trees.crs is None:
-        raise ValueError("trees must be a GeoDataFrame with a CRS")
-    rows = trees.to_crs(scene.local_crs)
+    rows = read_layer(trees, "trees", crs=scene.local_crs)
+    base = settings.crown_base
+    transmittance = settings.transmittance
 
     def numbers(column):
         return osm_numbers(rows[column]) if column in rows else np.full(len(rows), np.nan)
 
     heights = numbers("height")
     heights = np.where(np.isnan(heights), numbers("est_height"), heights)
-    heights = np.where(np.isnan(heights), height, heights)
+    heights = np.where(np.isnan(heights), settings.height, heights)
     diameters = numbers("diameter_crown")
-    diameters = np.where(np.isnan(diameters), diameter, diameters)
+    diameters = np.where(np.isnan(diameters), settings.crown_diameter, diameters)
     valid = (heights > 0) & (diameters > 0)
     skipped = int((~valid).sum())
     if skipped:
         logger.warning(f"{skipped} tree features with non-positive height or crown diameter are skipped")
     rows, heights, diameters = rows.iloc[np.flatnonzero(valid)], heights[valid], diameters[valid]
-    steps = diameters if spacing is None else np.full(len(rows), spacing)
+    steps = diameters if settings.spacing is None else np.full(len(rows), settings.spacing)
     xy, owner = _expand(rows.geometry.values, steps)
     if len(xy) and len(footprints):
         polygons = footprints.to_crs(scene.local_crs)
-        polygons = polygons[polygons.geom_type.isin(["Polygon", "MultiPolygon"]) & ~polygons.is_empty]
         inside, _ = shapely.STRtree(polygons.geometry.values).query(shapely.points(xy), predicate="within")
         inside = np.unique(inside)
         if len(inside):

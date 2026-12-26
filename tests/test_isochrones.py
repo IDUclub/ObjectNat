@@ -13,7 +13,7 @@ def test_1point_isochrone_radius(intermodal_osm_1114252, gdf_1point, buildings_d
     weight_value = 15
     isochrones = get_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_1point,
+        origins=gdf_1point,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="radius",
@@ -34,7 +34,7 @@ def test_1point_isochrone_ways(intermodal_osm_1114252, gdf_1point, buildings_dat
     weight_value = 15
     isochrones = get_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_1point,
+        origins=gdf_1point,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="ways",
@@ -55,7 +55,7 @@ def test_3point_isochrone_radius(intermodal_osm_1114252, gdf_3points, buildings_
     weight_value = 8
     isochrones = get_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_3points,
+        origins=gdf_3points,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="radius",
@@ -74,7 +74,7 @@ def test_3point_isochrone_radius(intermodal_osm_1114252, gdf_3points, buildings_
 def test_3point_isochrone_ways(intermodal_osm_1114252, gdf_3points):
     isochrones = get_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_3points,
+        origins=gdf_3points,
         weight_value_cutoff=5,
         weight_type="time_min",
         geometry_type="ways",
@@ -87,7 +87,7 @@ def test_isochrone_stepped_radius(intermodal_osm_1114252, gdf_1point, buildings_
     weight_value = 15
     stepped_iso = get_stepped_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_1point,
+        origins=gdf_1point,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="radius",
@@ -109,7 +109,7 @@ def test_isochrone_stepped_ways(intermodal_osm_1114252, gdf_1point, buildings_da
     weight_value = 15
     stepped_iso = get_stepped_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_1point,
+        origins=gdf_1point,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="ways",
@@ -131,7 +131,7 @@ def test_isochrone_stepped_separate(intermodal_osm_1114252, gdf_1point, building
     weight_value = 15
     stepped_iso = get_stepped_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_1point,
+        origins=gdf_1point,
         weight_value_cutoff=weight_value,
         weight_type="time_min",
         geometry_type="separate",
@@ -151,7 +151,7 @@ def test_isochrone_stepped_separate(intermodal_osm_1114252, gdf_1point, building
 def test_multipoint_in_stepped(intermodal_osm_1114252, gdf_3points):
     stepped_iso = get_stepped_graph_isochrones(
         intermodal_osm_1114252,
-        gdf_origins=gdf_3points,
+        origins=gdf_3points,
         weight_value_cutoff=15,
         weight_type="time_min",
         geometry_type="radius",
@@ -212,7 +212,7 @@ def visualize_stepped_isochrones(stepped_isochrones, point_from, buildings_data,
 
     stepped_isochrones.plot(
         ax=ax,
-        column="dist",
+        column="time_min",
         cmap="viridis",
         alpha=0.7,
         edgecolor="black",

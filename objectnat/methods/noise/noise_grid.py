@@ -1,5 +1,7 @@
 """Receiver-grid noise model computed in ObjectNat's Rust extension."""
 
+from functools import wraps
+from numbers import Integral, Real
 from typing import Literal
 
 import geopandas as gpd
@@ -15,10 +17,11 @@ from objectnat.methods.noise.noise_reduce import (
     _reaches,
     source_values,
 )
+from objectnat.methods.utils.buildings import DEFAULT_HEIGHT, building_heights, osm_numbers
+from objectnat.methods.utils.inputs import check_positive, legacy_arguments, read_area, read_layer
 from objectnat.methods.utils.raster import grid_attrs, grid_zones, resolve_output
 from objectnat.methods.utils.scene import (
     TerrainInput,
-    _building_heights,
     complete_terrain,
     sample_terrain,
     terrain_context,
@@ -50,35 +53,56 @@ def _cut_holes_around_sources(geometries: np.ndarray, points: np.ndarray, radius
     return geometries
 
 
+def _legacy_reflections(function):
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        if "reflection_n" in kwargs:
+            if isinstance(kwargs.get("reflections"), (bool, np.bool_)) and not kwargs.pop("reflections"):
+                kwargs["reflection_n"] = 0
+            count = kwargs["reflection_n"]
+            if isinstance(count, (Real, np.bool_)) and np.isfinite(count) and int(count) == count:
+                kwargs["reflection_n"] = int(count)
+        return function(*args, **kwargs)
+
+    return wrapper
+
+
+@_legacy_reflections
+@legacy_arguments(
+    renamed={
+        "source_points": "sources",
+        "grid_step": "cell_size",
+        "source_position_buffer_r": "source_clearance",
+        "standard_absorb_ratio": "default_absorb_ratio",
+        "reflection_n": "reflections",
+    },
+    buildings="obstacles",
+    terrain=True,
+)
 def simulate_noise_grid(
-    source_points: gpd.GeoDataFrame,
-    obstacles: gpd.GeoDataFrame | None,
+    sources: gpd.GeoDataFrame,
+    obstacles: gpd.GeoDataFrame | None = None,
     source_noise_db: float | None = None,
-    geometric_mean_freq_hz: float | None = None,
+    geometric_mean_freq_hz: float = 1000,
     *,
+    territory: gpd.GeoDataFrame | gpd.GeoSeries | shapely.Geometry | None = None,
     absorb_ratio_column: str | None = None,
-    standard_absorb_ratio: float = 0.05,
+    default_absorb_ratio: float = 0.05,
     trees: gpd.GeoDataFrame | None = None,
     air_temperature: float = 20,
     target_noise_db: float = 40,
     db_sim_step: float = 1,
-    reflections: bool = True,
-    reflection_n: int = 2,
+    reflections: int = 2,
     reflection_max_dist: float = 50.0,
     diffraction: bool = True,
-    height_column: str | None = None,
-    storeys_column: str | None = None,
-    storey_height: float = 3.0,
-    default_height: float | None = None,
+    default_height: float | None = DEFAULT_HEIGHT,
     terrain: TerrainInput | None = None,
-    terrain_height_column: str = "height",
-    terrain_cell: float = 5.0,
     source_height: float = 0.5,
     receiver_height: float = 1.5,
     ground_absorption: float | None = None,
-    grid_step: float = 2.0,
+    cell_size: float = 2.0,
     source_spacing: float | None = None,
-    source_position_buffer_r: float = 0,
+    source_clearance: float = 0,
     output: Literal["zones", "receivers", "both"] = "zones",
     max_workers: int | None = None,
 ) -> gpd.GeoDataFrame | tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
@@ -89,11 +113,10 @@ def simulate_noise_grid(
     from every source along:
 
     * the direct path, when no obstacle blocks it;
-    * reflections from obstacle walls (image-source method), up to ``reflection_n`` on one way;
+    * reflections from obstacle walls (image-source method), up to ``reflections`` on one way;
     * diffraction around one or two corners of an obstacle (vertical building edges) into its shadow, when
       ``diffraction`` is True;
-    * the way over the roofs, for the direct and the reflected sound, when the heights of the obstacles are given
-      (``height_column``, ``storeys_column`` or ``default_height``).
+    * the way over the roofs, for the direct and the reflected sound, when the obstacles have known or assumed heights.
 
     With ``terrain`` sources, receivers and buildings stand on the ground, and hills are in the way of the sound like
     roofs are: for the direct sound, for reflections and around corners.
@@ -113,7 +136,7 @@ def simulate_noise_grid(
     The computation runs in parallel in ObjectNat's Rust extension.
 
     Args:
-        source_points:
+        sources:
             Noise sources. Points are point sources. Lines (roads, railways) are line sources, sampled
             every ``source_spacing`` metres. Polygons (industrial sites, noisy buildings) radiate from
             their outline as line sources. Optional columns ``source_noise_db`` (level at 1 m from the
@@ -124,13 +147,17 @@ def simulate_noise_grid(
         source_noise_db:
             Level at 1 m for sources without a ``source_noise_db`` column, dB.
         geometric_mean_freq_hz:
-            Characteristic frequency for sources without a ``geometric_mean_freq_hz`` column, Hz.
+            Characteristic frequency for sources without a ``geometric_mean_freq_hz`` column, Hz (default 1000).
+        territory:
+            Polygon, GeoSeries or GeoDataFrame that limits the receivers and clips the zones. A shapely polygon
+            is in the CRS of ``sources``. Sources, obstacles and trees outside the territory still affect the sound.
         absorb_ratio_column:
             Column of ``obstacles`` with the sound absorption ratio of each obstacle (0-1).
-        standard_absorb_ratio:
+        default_absorb_ratio:
             Absorption ratio for obstacles without a value. Default 0.05 (concrete).
         trees:
-            Vegetation polygons; sound crossing them is attenuated.
+            Vegetation polygons, tree points and tree rows as lines. Sound crossing vegetation is attenuated.
+            Points and lines are buffered by half their ``diameter_crown`` in metres (default diameter 6 m).
         air_temperature:
             Air temperature, °C.
         target_noise_db:
@@ -138,10 +165,8 @@ def simulate_noise_grid(
         db_sim_step:
             Width of the output level bands, dB.
         reflections:
-            Include reflections from obstacle walls.
-        reflection_n:
-            Largest number of reflections on one way (default 2). The second one matters in yards and narrow streets;
-            further ones add less, and each makes the calculation longer. 0 is the same as ``reflections=False``.
+            Largest number of reflections along a path (default 2). The second one matters in yards and narrow
+            streets. Each extra reflection makes the calculation longer. ``False`` means 0 and ``True`` means 2.
         reflection_max_dist:
             Only walls closer than this to the source or to the receiver reflect, metres (default 50). Larger values
             are slower.
@@ -150,19 +175,13 @@ def simulate_noise_grid(
             corner that the source sees at the edge of an obstacle gets the diffracted sound, and along the
             shadowed side of the obstacle's convex hull the sound also bends around the next corner. Corners
             are the convex vertices of the merged outlines simplified by 0.5 m, and the ends of lines.
-        height_column:
-            Column of ``obstacles`` with their height, m. With heights the sound also goes over the roofs into yards
-            and behind buildings; without them (default) every obstacle is too high for that.
-        storeys_column:
-            Column with the number of storeys, used where the height is missing.
-        storey_height:
-            Height of one storey, m.
         default_height:
-            Height of obstacles without a value, m. Without it nothing gets over them.
-        terrain, terrain_height_column, terrain_cell:
-            Ground heights, as in :func:`get_insolation`; without terrain the ground is flat. Use heights of the bare
-            ground, without buildings and trees: every bump that rises above the line of sight attenuates the sound.
-            Places outside the terrain get the nearest known height.
+            Height in metres of obstacles with neither ``height`` nor ``building:levels`` (3 m per storey).
+            The default is 9 m. With ``None``, sound cannot pass over obstacles of unknown height.
+        terrain:
+            Bare ground heights as a :class:`Raster`, a (values, transform, CRS) tuple, a raster file path,
+            or polygons with a ``height`` column. Without terrain the ground is flat. Places outside the terrain
+            get the nearest known height.
         source_height:
             Height of the sources above the ground, m (default 0.5, road traffic). Used with heights or terrain.
         receiver_height:
@@ -171,7 +190,7 @@ def simulate_noise_grid(
             How soft the ground is, from 0 (asphalt, paving, water) to 1 (grass, soil). The sound reflected by the
             ground adds ``3 (1 - ground_absorption)`` dB, and as much again behind roofs, where the ground reflects
             on both sides. ``None`` (default) leaves the ground out.
-        grid_step:
+        cell_size:
             Receiver spacing in metres; smaller is finer, slower and takes more memory: half the step means four
             times as many receivers. Grids of more than 20 million receivers log a warning.
         source_spacing:
@@ -180,7 +199,7 @@ def simulate_noise_grid(
             law ``source_noise_db - 10 lg d - k d`` (3 dB per doubling of distance). Closer to the line
             than about ``source_spacing`` the individual samples show. Samples of different lines closer than half
             of it are joined into one.
-        source_position_buffer_r:
+        source_clearance:
             Radius in metres cut out of an obstacle or tree that contains a source.
         output:
             ``"zones"`` (default) for the level bands, ``"receivers"`` for the receiver points with their exact
@@ -190,7 +209,7 @@ def simulate_noise_grid(
 
     Returns:
         GeoDataFrame with columns ``noise_level`` (upper bound of each ``db_sim_step`` band, dB) and ``geometry`` (one
-        polygon per band), in the CRS of ``source_points``. With ``output="receivers"`` the receivers, with
+        polygon per band), in the CRS of ``sources``. With ``output="receivers"`` the receivers, with
         ``output="both"`` a tuple ``(bands, receivers)``. The receivers have the exact ``noise_level`` of every
         receiver that hears at least ``target_noise_db``; their ``attrs`` record the grid, so :func:`rasterize` turns
         ``noise_level`` into a :class:`Raster`.
@@ -202,35 +221,66 @@ def simulate_noise_grid(
         in plan, and ways that are both reflected and bent around a corner in plan.
     """
     output = resolve_output(output, "receivers")
-    if source_points is None or len(source_points) == 0:
-        raise ValueError("source_points is empty.")
-    if grid_step <= 0:
-        raise ValueError("grid_step must be > 0.")
-    if db_sim_step <= 0:
-        raise ValueError("db_sim_step must be > 0.")
+    sources = read_layer(sources, "sources")
+    obstacles = _optional_layer(obstacles, "obstacles", ("LineString", "Polygon"))
+    trees = _optional_layer(trees, "trees")
+    for name, value in {
+        "air_temperature": air_temperature,
+        "target_noise_db": target_noise_db,
+        "db_sim_step": db_sim_step,
+        "cell_size": cell_size,
+        "reflection_max_dist": reflection_max_dist,
+        "source_clearance": source_clearance,
+        "source_height": source_height,
+        "receiver_height": receiver_height,
+        "default_absorb_ratio": default_absorb_ratio,
+        "source_spacing": 5.0 if source_spacing is None else source_spacing,
+        "default_height": DEFAULT_HEIGHT if default_height is None else default_height,
+        "ground_absorption": 1.0 if ground_absorption is None else ground_absorption,
+    }.items():
+        if not isinstance(value, Real):
+            raise TypeError(f"{name} must be a number")
+        if not np.isfinite(value):
+            raise ValueError(f"{name} must be finite")
+    spacing = 5.0 if source_spacing is None else source_spacing
+    check_positive(cell_size=cell_size, db_sim_step=db_sim_step, source_spacing=spacing)
+    if default_height is not None:
+        check_positive(default_height=default_height)
     if ground_absorption is not None and not 0 <= ground_absorption <= 1:
         raise ValueError("ground_absorption must be between 0 (hard) and 1 (soft).")
-    if reflection_n < 0 or int(reflection_n) != reflection_n:
-        raise ValueError("reflection_n must be a whole number, 0 or more.")
-    reflection_n = int(reflection_n) if reflections and obstacles is not None and len(obstacles) else 0
-    if source_position_buffer_r < 0:
-        raise ValueError("source_position_buffer_r must be non-negative.")
+    if not 0 <= default_absorb_ratio <= 1:
+        raise ValueError("default_absorb_ratio must be between 0 and 1.")
+    if isinstance(reflections, (bool, np.bool_)):
+        reflections = 2 if reflections else 0
+    elif not isinstance(reflections, Integral):
+        raise TypeError("reflections must be an integer.")
+    if reflections < 0:
+        raise ValueError("reflections must be non-negative.")
+    reflection_n = int(reflections) if obstacles is not None else 0
+    if source_clearance < 0:
+        raise ValueError("source_clearance must be non-negative.")
+    if absorb_ratio_column is not None and obstacles is not None and absorb_ratio_column not in obstacles:
+        raise ValueError(f"obstacles have no absorb_ratio_column {absorb_ratio_column!r}")
 
-    levels = source_values(source_points, "source_noise_db", source_noise_db)
-    freqs = source_values(source_points, "geometric_mean_freq_hz", geometric_mean_freq_hz)
+    original_crs = sources.crs
+    if territory is not None:
+        territory = read_area(territory, "territory", shapely_crs=original_crs, crs=original_crs)
+        if shapely.get_dimensions(territory) != 2:
+            raise ValueError("territory must contain polygonal geometry")
+    if sources.empty:
+        return _empty_result(original_crs, output)
 
-    original_crs = source_points.crs
-    has_obstacles = obstacles is not None and len(obstacles) > 0
-    local_crs, terrain_grid = terrain_context(
-        obstacles if has_obstacles else source_points, source_points, terrain, terrain_height_column, terrain_cell
-    )
-    sources = source_points.to_crs(local_crs)
-    spacing = float(source_spacing) if source_spacing is not None else 5.0
-    if spacing <= 0:
-        raise ValueError("source_spacing must be > 0.")
+    levels = source_values(sources, "source_noise_db", source_noise_db)
+    freqs = source_values(sources, "geometric_mean_freq_hz", geometric_mean_freq_hz)
+    if isinstance(terrain, (gpd.GeoDataFrame, gpd.GeoSeries)):
+        terrain = _optional_layer(terrain, "terrain", ("Polygon",))
+    local_crs, terrain_grid = terrain_context(obstacles if obstacles is not None else sources, sources, terrain)
+    sources = sources.to_crs(local_crs)
+    if territory is not None:
+        territory = gpd.GeoSeries([territory], crs=original_crs).to_crs(local_crs).iloc[0]
     samples = _join_samples(_sample_sources(sources.geometry.values, levels, freqs, spacing), spacing / 2)
     if len(samples["xy"]) == 0:
-        raise ValueError("source_points has no usable geometry.")
+        return _empty_result(original_crs, output)
     xy, levels, freqs = samples["xy"], samples["level"], samples["freq"]
     source_geoms = shapely.points(xy[samples["is_point"]])
 
@@ -260,41 +310,53 @@ def simulate_noise_grid(
     low, high = xy.min(axis=0) - reach.max(), xy.max(axis=0) + reach.max()
     if count > 1:
         low, high = _audible_extent(low, high, xy, levels, air, target_noise_db - ground_db - echo_db, max_workers)
-    x0, y0 = np.floor(low / grid_step) * grid_step
-    x1, y1 = high
-    nx = int(np.floor((x1 - x0) / grid_step)) + 1
-    ny = int(np.floor((y1 - y0) / grid_step)) + 1
-    gx = x0 + np.arange(nx) * grid_step
-    gy = y0 + np.arange(ny) * grid_step
+    cell_size = float(cell_size)
+    first = np.floor(low / cell_size).astype(int)
+    last = np.floor(high / cell_size).astype(int)
+    # Paths can cross the full audible extent even when the receivers are restricted.
+    path_area = shapely.box(*(first * cell_size - cell_size), *(high + cell_size))
+    if territory is not None:
+        if not territory.intersects(path_area):
+            return _empty_result(original_crs, output)
+        bounds = territory.bounds
+        first = np.maximum(first, np.ceil(np.nextafter(np.array(bounds[:2]) / cell_size, -np.inf)).astype(int))
+        last = np.minimum(last, np.floor(np.nextafter(np.array(bounds[2:]) / cell_size, np.inf)).astype(int))
+    nx, ny = last - first + 1
+    if min(nx, ny) <= 0:
+        return _empty_result(original_crs, output)
+    x0, y0 = first * cell_size
+    gx = (first[0] + np.arange(nx)) * cell_size
+    gy = (first[1] + np.arange(ny)) * cell_size
     if nx * ny > MANY_RECEIVERS:
         logger.warning(
-            f"The noise grid has {nx * ny / 1e6:.0f} million receivers ({nx} x {ny}, {(x1 - x0) / 1000:.1f} x "
-            f"{(y1 - y0) / 1000:.1f} km): the calculation may take long and need a lot of memory. "
-            f"Increase grid_step (now {grid_step:g} m) or raise target_noise_db (now {target_noise_db:g} dB)."
+            f"The noise grid has {nx * ny / 1e6:.0f} million receivers ({nx} x {ny}, {nx * cell_size / 1000:.1f} x "
+            f"{ny * cell_size / 1000:.1f} km): the calculation may take long and need a lot of memory. "
+            f"Increase cell_size (now {cell_size:g} m) or raise target_noise_db (now {target_noise_db:g} dB)."
         )
-    area = shapely.box(x0 - grid_step, y0 - grid_step, x1 + grid_step, y1 + grid_step)
 
     if terrain_grid is not None:
         terrain_grid = complete_terrain(terrain_grid)
     tops = None if terrain_grid is None else np.empty(0)  # tops of the walls, for sound over roofs and hills
     # obstacles -> walls with reflection losses
-    if obstacles is not None and len(obstacles):
+    if obstacles is not None:
         obstacles = obstacles.to_crs(local_crs)
-        obstacles = obstacles.iloc[obstacles.sindex.query(area, predicate="intersects")]
+        obstacles = obstacles.iloc[obstacles.sindex.query(path_area, predicate="intersects")]
     if obstacles is not None and len(obstacles):
-        absorb = (
-            obstacles[absorb_ratio_column].fillna(standard_absorb_ratio).to_numpy(dtype=float)
-            if absorb_ratio_column is not None
-            else np.full(len(obstacles), float(standard_absorb_ratio))
-        )
-        obstacle_geoms = _cut_holes_around_sources(obstacles.geometry.values, source_geoms, source_position_buffer_r)
+        absorb = np.full(len(obstacles), float(default_absorb_ratio))
+        if absorb_ratio_column is not None:
+            column = obstacles[absorb_ratio_column]
+            present = column.notna().to_numpy()
+            absorb[present] = pd.to_numeric(column[present], errors="coerce").to_numpy(dtype=float)
+            if not ((0 <= absorb) & (absorb <= 1)).all():
+                raise ValueError(
+                    f"obstacles absorb_ratio_column {absorb_ratio_column!r} must contain numbers in [0, 1]"
+                )
+        obstacle_geoms = _cut_holes_around_sources(obstacles.geometry.values, source_geoms, source_clearance)
         segments, one_sided, owner = geometries_to_segments(obstacle_geoms, return_owner=True)
         wall_loss = -10 * np.log10(np.clip(1 - absorb[owner], 1e-6, 1))
-        if height_column is not None or storeys_column is not None or default_height is not None:
-            heights = _building_heights(obstacles, height_column, storeys_column, storey_height, default_height)
-            tops = np.where(np.isnan(heights), np.inf, heights)[owner]  # of unknown height: nothing gets over it
-        elif terrain_grid is not None:
-            tops = np.full(len(segments), np.inf)
+        heights = building_heights(obstacles, default_height, name="obstacles")
+        if terrain_grid is not None or np.isfinite(heights).any():
+            tops = np.where(np.isnan(heights), np.inf, heights)[owner]
         if terrain_grid is not None:  # buildings stand on the ground at a point inside them, as in the other methods
             at = shapely.get_coordinates(shapely.point_on_surface(obstacles.geometry.values))
             tops = tops + sample_terrain(terrain_grid, at, clamp=True)[owner]
@@ -310,22 +372,36 @@ def simulate_noise_grid(
 
     # vegetation -> boundaries of non-overlapping polygons
     tree_segments = np.empty((0, 4))
-    if trees is not None and len(trees):
+    if trees is not None:
         trees = trees.to_crs(local_crs)
-        trees = trees.iloc[trees.sindex.query(area, predicate="intersects")]
-    if trees is not None and len(trees):
-        tree_geoms = _cut_holes_around_sources(trees.geometry.values, source_geoms, source_position_buffer_r)
+        tree_geoms = trees.geometry.to_numpy(copy=True)
+        buffered = shapely.get_dimensions(tree_geoms) < 2
+        if buffered.any():
+            diameter = osm_numbers(trees["diameter_crown"]) if "diameter_crown" in trees else np.full(len(trees), 6.0)
+            radius = np.where(diameter[buffered] > 0, diameter[buffered] / 2, 3.0)
+            tree_geoms[buffered] = shapely.buffer(tree_geoms[buffered], radius)
+        tree_geoms = tree_geoms[shapely.intersects(tree_geoms, path_area)]
+        tree_geoms = _cut_holes_around_sources(tree_geoms, source_geoms, source_clearance)
         merged = shapely.get_parts(shapely.union_all(tree_geoms))
         merged = merged[shapely.get_type_id(merged) == 3]
         tree_segments, _ = geometries_to_segments(merged)
 
-    active = np.ones(nx * ny, dtype=bool)
-    if len(obstacle_geoms):
-        for first in range(0, ny, max(1, RECEIVER_BLOCK // nx)):  # rows in blocks: no coordinates of the whole grid
-            rows = gy[first : first + max(1, RECEIVER_BLOCK // nx)]
+    active = np.ones((ny, nx), dtype=bool)
+    if territory is not None:
+        shapely.prepare(territory)
+    if len(obstacle_geoms) or territory is not None:
+        block = max(1, RECEIVER_BLOCK // nx)
+        for first_row in range(0, ny, block):
+            rows = gy[first_row : first_row + block]
             xy_rows = np.column_stack([np.tile(gx, len(rows)), np.repeat(rows, nx)])
-            inside, _ = within_pairs(obstacle_geoms, xy_rows, gx=gx, gy=rows, max_workers=max_workers)
-            active[first * nx + inside] = False
+            active_rows = active[first_row : first_row + block].ravel()
+            if territory is not None:
+                active_rows[:] = shapely.intersects_xy(territory, *xy_rows.T)
+            if len(obstacle_geoms):
+                inside, _ = within_pairs(obstacle_geoms, xy_rows, gx=gx, gy=rows, max_workers=max_workers)
+                active_rows[inside] = False
+        if not active.any():
+            return _empty_result(original_crs, output)
 
     # local coordinates keep the kernel's arithmetic precise
     shift = np.array([x0, y0])
@@ -352,8 +428,8 @@ def simulate_noise_grid(
         np.ascontiguousarray(one_sided, dtype=bool),
         np.ascontiguousarray(wall_loss, dtype=float),
         np.ascontiguousarray(shifted_trees, dtype=float),
-        (0.0, 0.0, float(grid_step), nx, ny),
-        active,
+        (0.0, 0.0, float(cell_size), nx, ny),
+        active.ravel(),
         reflection_n=reflection_n,
         reflection_max_dist=float(reflection_max_dist),
         floor_db=float(floor_db),
@@ -378,14 +454,26 @@ def simulate_noise_grid(
     if terrain_grid is not None:
         warn_outside_terrain(terrain_grid, xy_heard)
     if output != "receivers":
-        bands = _level_bands(xy_heard, level, target_noise_db, db_sim_step, grid_step, obstacle_union)
+        bands = _level_bands(xy_heard, level, target_noise_db, db_sim_step, cell_size, obstacle_union, territory)
         bands = gpd.GeoDataFrame(bands, geometry="geometry", crs=local_crs).to_crs(original_crs)
         if output == "zones":
             return bands
     points = gpd.GeoDataFrame({"noise_level": level}, geometry=shapely.points(xy_heard), crs=local_crs)
     points = points.to_crs(original_crs)
-    points.attrs.update(grid_attrs(local_crs, grid_step, (x0, y0)))
+    points.attrs.update(grid_attrs(local_crs, cell_size, (x0, y0)))
     return points if output == "receivers" else (bands, points)
+
+
+def _optional_layer(data, name, kinds=("Point", "LineString", "Polygon")):
+    if data is None or (isinstance(data, (gpd.GeoDataFrame, gpd.GeoSeries)) and data.empty):
+        return None
+    layer = read_layer(data, name, kinds=kinds)
+    return None if layer.empty else layer
+
+
+def _empty_result(crs, output):
+    empty = gpd.GeoDataFrame({"noise_level": np.empty(0)}, geometry=[], crs=crs)
+    return (empty, empty.copy()) if output == "both" else empty
 
 
 def _diffraction_corners(geometries: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -478,7 +566,7 @@ def _line_level_offset(spacing: float) -> float:
 def _sample_sources(geometries: np.ndarray, levels: np.ndarray, freqs: np.ndarray, spacing: float) -> dict:
     """
     Point sources as they are; lines sampled every ``spacing`` metres; polygons radiate from their outline
-    (0.1 m outside, as in calculate_simplified_noise_frame). Line samples get calibrated levels.
+    (0.1 m outside). Line samples get calibrated levels.
     """
     parts, owner = shapely.get_parts(geometries, return_index=True)
     types = shapely.get_type_id(parts)
@@ -489,7 +577,7 @@ def _sample_sources(geometries: np.ndarray, levels: np.ndarray, freqs: np.ndarra
         lines[polygon_mask] = shapely.boundary(shapely.buffer(parts[polygon_mask], 0.1, quad_segs=1))
     lines, line_inner = shapely.get_parts(lines[~point_mask], return_index=True)
     line_owner = owner[~point_mask][line_inner]
-    keep = shapely.get_type_id(lines) == 1
+    keep = np.isin(shapely.get_type_id(lines), (1, 2))
     lines, line_owner = lines[keep], line_owner[keep]
 
     xy = [shapely.get_coordinates(parts[point_mask])]
@@ -582,11 +670,22 @@ def _extent_energy(corner, upper, xy, levels, air):
 
 
 def _level_bands(
-    xy: np.ndarray, level: np.ndarray, target_db: float, step: float, cell: float, obstacles_union
+    xy: np.ndarray, level: np.ndarray, target_db: float, step: float, cell: float, obstacles_union, territory
 ) -> pd.DataFrame:
     """Merge receiver cells into one polygon per level band (labelled by the band's upper bound)."""
     if len(xy) == 0:
         return pd.DataFrame({"noise_level": pd.Series(dtype=float), "geometry": pd.Series(dtype=object)})
     label = target_db + step * np.ceil(np.round((level - target_db) / step, 9))
     zones = grid_zones(xy, label, cell, obstacles_union)[::-1]
-    return pd.DataFrame([{"noise_level": float(value), "geometry": geom} for value, geom in zones])
+    if territory is not None:
+        clipped = []
+        for value, geometry in zones:
+            geometry = geometry.intersection(territory)
+            if geometry.geom_type == "GeometryCollection":
+                geometry = geometry.buffer(0)
+            if not geometry.is_empty and geometry.area > 0:
+                clipped.append((value, geometry))
+        zones = clipped
+    return pd.DataFrame(
+        {"noise_level": np.array([value for value, _ in zones], dtype=float), "geometry": [geom for _, geom in zones]}
+    )

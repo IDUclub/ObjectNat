@@ -1,0 +1,151 @@
+# ru translation of the ObjectNat documentation, see docs/i18n.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ObjectNat VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/IDUclub/ObjectNat/issues\n"
+"POT-Creation-Date: 2026-12-25 15:10+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "15-minute city analysis in Python: everyday needs near every home"
+msgstr "Анализ 15-минутного города в Python: повседневные нужды рядом с каждым домом"
+
+msgid "Find which shops, schools, clinics, parks and stops every building has within a 10 or 15-minute walk, which everyday needs are missing and how long it takes to have the full set."
+msgstr "Какие магазины, школы, поликлиники, парки и остановки есть в 10 или 15 минутах ходьбы от каждого здания, каких повседневных нужд не хватает и за сколько минут собирается весь набор."
+
+msgid "Everyday needs"
+msgstr "Повседневные нужды"
+
+msgid "Overview"
+msgstr "Обзор"
+
+msgid "In a 15-minute city everything needed day to day is a short walk from home. :func:`objectnat.get_everyday_needs` checks this for every building: it takes places sorted into categories (groceries, education, health, parks, stops and so on), finds the way to the nearest place of each category on an ``iduedu.UrbanGraph`` and says how many needs are met within a limit, which ones are missing and how long it takes to have them all."
+msgstr "В 15-минутном городе всё, что нужно изо дня в день, находится недалеко от дома. :func:`objectnat.get_everyday_needs` проверяет это для каждого здания: берёт места, разложенные по категориям (продукты, образование, здоровье, парки, остановки и так далее), находит путь до ближайшего места каждой категории на ``iduedu.UrbanGraph`` и сообщает, сколько нужд закрыто в пределах порога, каких не хватает и за сколько можно собрать все."
+
+msgid "The function answers whether something is near, not whether there is room for everyone. Capacity is the subject of :doc:`provision`; the number of places to choose from is counted by :func:`objectnat.get_cumulative_opportunities`."
+msgstr "Функция отвечает, есть ли что-то рядом, а не хватит ли там места всем. Вместимости посвящена страница :doc:`provision`; число мест, из которых можно выбирать, считает :func:`objectnat.get_cumulative_opportunities`."
+
+msgid "Method"
+msgstr "Метод"
+
+msgid "**Search.** For every category one search runs on the reversed graph from all its places at once and gives every building the cost of the trip to the nearest of them. The time of the calculation depends on the number of categories and the size of the graph, not on the number of buildings."
+msgstr "**Поиск.** Для каждой категории выполняется один поиск на обращённом графе сразу от всех её мест; он даёт каждому зданию стоимость пути до ближайшего из них. Время расчёта зависит от числа категорий и размера графа, а не от числа зданий."
+
+msgid "**Places.** Points are attached to the nearest graph node; on walk and intermodal graphs only nodes of walkable edges are used. A polygon, such as a park or a campus, can be entered from every node within ``entrance_distance`` of it, so a home next to a large park is not sent to its centre."
+msgstr "**Места.** Точки привязываются к ближайшему узлу графа; на пешеходных и интермодальных графах используются только узлы пешеходных рёбер. В полигон, например парк или кампус, можно войти из любого узла не дальше ``entrance_distance`` от него, поэтому дом у большого парка не отправляют в его центр."
+
+msgid "**Full set.** ``to_all_needs`` is the cost at which the last need is met, ``last_need`` names it. A place that has eight needs of nine next door and the ninth 25 minutes away has a full set in 25 minutes."
+msgstr "**Полный набор.** ``to_all_needs`` — стоимость, при которой закрывается последняя нужда, ``last_need`` называет её. Если восемь нужд из девяти закрываются у дома, а девятая в 25 минутах, полный набор собирается за 25 минут."
+
+msgid "**Public transport.** On an intermodal graph the trips include public transport. With a timetable, ``arrival_time``, ``stat``, ``max_transfers``, ``opens_column`` and ``closes_column`` work as in :doc:`timetable`."
+msgstr "**Общественный транспорт.** На интермодальном графе пути включают поездки на общественном транспорте. С расписанием ``arrival_time``, ``stat``, ``max_transfers``, ``opens_column`` и ``closes_column`` работают так же, как описано в :doc:`timetable`."
+
+msgid "Everyday needs met near every building: how many of them are within a short walk, which ones are missing and how long it takes to have the full set, the idea behind the 15-minute city."
+msgstr "Повседневные нужды, закрытые рядом с каждым зданием: сколько их в пешей доступности, каких не хватает и за сколько собирается полный набор — идея 15-минутного города."
+
+msgid "A need is a category of places: groceries, a school, a pharmacy, a park, a stop. For every object of ``origins`` the function finds the cost of the trip to the nearest place of each category. It says whether something is there at all, not whether there is room for everyone: for places in schools or clinics see :func:`get_service_provision`."
+msgstr "Нужда — это категория мест: продукты, школа, аптека, парк, остановка. Для каждого объекта ``origins`` функция находит стоимость пути до ближайшего места каждой категории. Она показывает, есть ли такое место вообще, а не хватит ли его всем: места в школах и поликлиниках рассчитывает :func:`get_service_provision`."
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "IduEdu graph to search on: a walking graph, or an intermodal one to count trips by public transport too."
+msgstr "Граф IduEdu для поиска: пешеходный или интермодальный, если нужно учесть и поездки на общественном транспорте."
+
+msgid "Buildings or other objects to describe. Each is attached to its nearest graph node; on walk and intermodal graphs only nodes of walkable edges are used."
+msgstr "Здания или другие объекты, которые нужно описать. Каждый привязывается к ближайшему узлу графа; на пешеходных и интермодальных графах используются только узлы пешеходных рёбер."
+
+msgid "Places of all categories, points or polygons. Rows without a category are left out."
+msgstr "Места всех категорий, точки или полигоны. Строки без категории пропускаются."
+
+msgid "Column of ``places`` with the need a place meets. Defaults to ``\"category\"``."
+msgstr "Столбец ``places`` с нуждой, которую закрывает место. По умолчанию ``\"category\"``."
+
+msgid "Categories that make up the full set. Defaults to all categories of ``places``. A category without a single place counts as missing everywhere."
+msgstr "Категории, из которых состоит полный набор. По умолчанию все категории ``places``. Категория, для которой нет ни одного места, считается недостающей везде."
+
+msgid "Costs within which a need counts as met, in units of ``weight_type``. Defaults to 10 and 15 minutes."
+msgstr "Стоимости, в пределах которых нужда считается закрытой, в единицах ``weight_type``. По умолчанию 10 и 15 минут."
+
+msgid "Cost of the edges: travel time in minutes (default) or length in metres."
+msgstr "Стоимость рёбер: время в пути в минутах (по умолчанию) или длина в метрах."
+
+msgid "A polygon (a park, a campus) can be entered from every graph node this close to it, in metres, and always from the nearest one. Defaults to 30."
+msgstr "В полигон (парк, кампус) можно войти из любого узла графа не дальше этого расстояния в метрах и всегда из ближайшего узла. По умолчанию 30."
+
+msgid "Arrival at the places on a graph with a timetable, as in :func:`get_cumulative_opportunities`."
+msgstr "Прибытие в места на графе с расписанием, как в :func:`get_cumulative_opportunities`."
+
+msgid "Opening hours of the places, as in :func:`get_cumulative_opportunities`."
+msgstr "Часы работы мест, как в :func:`get_cumulative_opportunities`."
+
+msgid "Returns"
+msgstr "Возвращает"
+
+msgid "A copy of ``origins`` with  - ``to_<need>`` for every need: cost of the trip to the nearest place, NaN when there is no way to any; - ``needs_within_<limit>`` for every limit: number of needs met; - ``to_all_needs``: cost at which the full set is complete, that is the largest of ``to_<need>``; NaN when   some need cannot be met; - ``last_need``: the need that completes the set, or one that cannot be met; - ``missing``: needs not met within the smallest limit, separated by commas; empty when all are met.  ``attrs[\"needs\"]`` lists the needs."
+msgstr "A copy of ``origins`` with  - ``to_<need>`` for every need: cost of the trip to the nearest place, NaN when there is no way to any; - ``needs_within_<limit>`` for every limit: number of needs met; - ``to_all_needs``: cost at which the full set is complete, that is the largest of ``to_<need>``; NaN when   some need cannot be met; - ``last_need``: the need that completes the set, or one that cannot be met; - ``missing``: needs not met within the smallest limit, separated by commas; empty when all are met.  ``attrs[\"needs\"]`` lists the needs."
+
+msgid "A copy of ``origins`` with"
+msgstr "Копия ``origins`` со столбцами"
+
+msgid "``to_<need>`` for every need: cost of the trip to the nearest place, NaN when there is no way to any;"
+msgstr "``to_<need>`` для каждой нужды: стоимость пути до ближайшего места, NaN, если пути нет ни до одного;"
+
+msgid "``needs_within_<limit>`` for every limit: number of needs met;"
+msgstr "``needs_within_<limit>`` для каждого порога: число закрытых нужд;"
+
+msgid "``to_all_needs``: cost at which the full set is complete, that is the largest of ``to_<need>``; NaN when some need cannot be met;"
+msgstr "``to_all_needs``: стоимость, при которой собирается полный набор, то есть наибольшее из ``to_<need>``; NaN, если какую-то нужду закрыть нельзя;"
+
+msgid "``last_need``: the need that completes the set, or one that cannot be met;"
+msgstr "``last_need``: нужда, которая завершает набор, или та, которую закрыть нельзя;"
+
+msgid "``missing``: needs not met within the smallest limit, separated by commas; empty when all are met."
+msgstr "``missing``: нужды, не закрытые в пределах наименьшего порога, через запятую; пусто, если закрыты все."
+
+msgid "``attrs[\"needs\"]`` lists the needs."
+msgstr "``attrs[\"needs\"]`` содержит список нужд."
+
+msgid "Return type"
+msgstr "Тип возвращаемого значения"
+
+msgid "Notes"
+msgstr "Примечания"
+
+msgid "There is one search per need, so the time does not depend on the number of buildings."
+msgstr "Для каждой нужды выполняется один поиск, поэтому время не зависит от числа зданий."
+
+msgid "The way from the building to its graph node is not included; it is usually less than a minute."
+msgstr "Путь от здания до его узла графа не учитывается; обычно он занимает меньше минуты."
+
+msgid "The result is only as complete as the places: a shop missing from the data looks like a missing need."
+msgstr "Результат полон настолько, насколько полны данные о местах: магазин, которого нет в данных, выглядит как недостающая нужда."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Example"
+msgstr "Пример"
+
+msgid "Limitations"
+msgstr "Ограничения"
+
+msgid "A place missing from the data looks like a missing need. OpenStreetMap knows shops and cafes of big cities well and those of small towns worse."
+msgstr "Место, которого нет в данных, выглядит как недостающая нужда. Магазины и кафе больших городов OpenStreetMap знает хорошо, малых городов — хуже."
+
+msgid "Which categories make up the set and what belongs to them is the choice of the user; the result depends on it."
+msgstr "Какие категории входят в набор и что к ним относится, выбирает пользователь; от этого зависит результат."
+
+msgid "The way from the building to its graph node is not included."
+msgstr "Путь от здания до его узла графа не учитывается."
+
+msgid "All places of a category are equal: size, price and quality are not considered."
+msgstr "Все места категории равны: размер, цены и качество не учитываются."
+

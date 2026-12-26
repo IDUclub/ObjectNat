@@ -28,7 +28,7 @@ Method
    ``weight_value_cutoff``.
 3. Voronoi cells are built around the graph nodes, and the cells of the nodes labelled with one service are
    dissolved into its zone.
-4. The zones are clipped to ``zone`` (for example, a city boundary) or, without it, to the concave hull of the
+4. The zones are clipped to ``mask`` (for example, a city boundary) or, without it, to the concave hull of the
    reachable nodes. ``geometry_type="radius"`` additionally clips them to buffers around the reachable nodes by the
    residual distance, at most ``off_network_distance`` (150 m by default, as for isochrones), and
    ``geometry_type="ways"`` to the buffered streets. For ``time_min`` the residual time is converted to a distance
@@ -41,7 +41,7 @@ shape any geometry, as for isochrones.
 Hills lengthen the travel times when the graph has slopes, see :ref:`Slopes <graph-slopes>`.
 
 Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of
-width ``step``: Voronoi cells (``geometry_type=None``), cells clipped to residual-radius buffers or streets
+width ``step``: Voronoi cells (``geometry_type="voronoi"``, the default), cells clipped to residual-radius buffers or streets
 (``"radius"``, ``"ways"``) or independent buffers (``"separate"``).
 
 :func:`objectnat.get_radius_coverage` reprojects the services to a local UTM zone, builds their Voronoi polygons,
@@ -49,19 +49,28 @@ clips them to the union of ``radius``-metre buffers around the services and smoo
 buffer followed by a slightly smaller outward buffer, both proportional to the cube root of the polygon area. The
 smoothing rounds the corners, so zones can be slightly smaller than the clipped Voronoi cells.
 
+:func:`objectnat.get_coverage_raster` gives a smooth travel cost to the nearest service for every cell of a grid, and
+which service it is. Streets and the places between them are treated as in :ref:`smooth-isochrones`.
+
 Outputs
 -------
 
 :func:`objectnat.get_graph_coverage` and :func:`objectnat.get_radius_coverage` return one polygon per service,
 indexed like the input services (join service attributes back by index).
-:func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``dist`` (upper bound of the interval,
-in minutes or metres). All results are in the CRS of the input services.
+:func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``time_min`` or ``length_meter``,
+the upper bound of the interval. These results are in the CRS of the input services.
+:func:`objectnat.get_coverage_raster` returns two rasters in the CRS of the graph, ``cost`` and ``zone``.
 
 .. autofunction:: objectnat.get_graph_coverage
 
 .. autofunction:: objectnat.get_stepped_graph_coverage
 
 .. autofunction:: objectnat.get_radius_coverage
+
+.. autofunction:: objectnat.get_coverage_raster
+
+.. autoclass:: objectnat.CoverageRaster
+   :no-members:
 
 Figures
 -------
@@ -84,6 +93,14 @@ Figures
    graph nodes, clipped to the district with ``zone``) and ``"separate"`` (independent buffers). ``"radius"`` and
    ``"ways"`` clip the same Voronoi bands to the radius buffers or to the buffered streets. Background: pedestrian
    streets of the graph and the district boundary.
+
+.. figure:: https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_raster_v4.png
+   :alt: Time to the nearest school in bands of three minutes and as a smooth raster with zone borders
+   :align: center
+   :width: 100%
+
+   Up to 15 minutes to the nearest school of the example data: :func:`objectnat.get_stepped_graph_coverage` in bands of
+   3 minutes, and :func:`objectnat.get_coverage_raster` with buildings and water. White lines are the borders of the zones.
 
 Limitations
 -----------

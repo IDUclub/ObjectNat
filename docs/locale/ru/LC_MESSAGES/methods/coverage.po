@@ -50,8 +50,21 @@ msgstr "Многоисточниковый поиск Дейкстры выпо�
 msgid "Voronoi cells are built around the graph nodes, and the cells of the nodes labelled with one service are dissolved into its zone."
 msgstr "Вокруг узлов графа строятся ячейки Вороного, и ячейки узлов, помеченных одним сервисом, объединяются в его зону."
 
-msgid "The zones are clipped to ``zone`` (for example, a city boundary) or, without it, to the concave hull of the reachable nodes. ``geometry_type=\"radius\"`` additionally clips them to buffers around the reachable nodes by the residual distance, at most ``off_network_distance`` (150 m by default, as for isochrones), and ``geometry_type=\"ways\"`` to the buffered streets. For ``time_min`` the residual time is converted to a distance with the median speed (``length_meter / time_min``) of edges between reached nodes (walk edges on walk and intermodal graphs). When these edges have usable speeds, unreached parts of the graph do not affect the conversion."
-msgstr "Зоны обрезаются по ``zone`` (например, по границе города), а без него — по вогнутой оболочке достижимых узлов. ``geometry_type=\"radius\"`` дополнительно обрезает их по буферам вокруг достижимых узлов радиусом в остаточное расстояние, но не больше ``off_network_distance`` (по умолчанию 150 м, как для изохрон), а ``geometry_type=\"ways\"`` — по буферам улиц. Для ``time_min`` остаток времени переводится в расстояние по медианной скорости (``length_meter / time_min``) на рёбрах между достигнутыми узлами (на пешеходных и интермодальных графах — на пешеходных рёбрах). Если у этих рёбер есть пригодные скорости, недостигнутые части графа на перевод не влияют."
+# | msgid "The zones are clipped to ``zone`` (for example, a city boundary)
+# or,
+# | without it, to the concave hull of the reachable nodes.
+# | ``geometry_type=\"radius\"`` additionally clips them to buffers around the
+# | reachable nodes by the residual distance, at most ``off_network_distance``
+# | (150 m by default, as for isochrones), and ``geometry_type=\"ways\"`` to
+# the
+# | buffered streets. For ``time_min`` the residual time is converted to a
+# | distance with the median speed (``length_meter / time_min``) of edges
+# | between reached nodes (walk edges on walk and intermodal graphs). When
+# these
+# | edges have usable speeds, unreached parts of the graph do not affect the
+# | conversion."
+msgid "The zones are clipped to ``mask`` (for example, a city boundary) or, without it, to the concave hull of the reachable nodes. ``geometry_type=\"radius\"`` additionally clips them to buffers around the reachable nodes by the residual distance, at most ``off_network_distance`` (150 m by default, as for isochrones), and ``geometry_type=\"ways\"`` to the buffered streets. For ``time_min`` the residual time is converted to a distance with the median speed (``length_meter / time_min``) of edges between reached nodes (walk edges on walk and intermodal graphs). When these edges have usable speeds, unreached parts of the graph do not affect the conversion."
+msgstr "Зоны обрезаются по ``mask`` (например, по границе города), а без него — по вогнутой оболочке достижимых узлов. ``geometry_type=\"radius\"`` дополнительно обрезает их по буферам вокруг достижимых узлов радиусом в остаточное расстояние, но не больше ``off_network_distance`` (по умолчанию 150 м, как для изохрон), а ``geometry_type=\"ways\"`` — по буферам улиц. Для ``time_min`` остаток времени переводится в расстояние по медианной скорости (``length_meter / time_min``) на рёбрах между достигнутыми узлами (на пешеходных и интермодальных графах — на пешеходных рёбрах). Если у этих рёбер есть пригодные скорости, недостигнутые части графа на перевод не влияют."
 
 msgid "On walk and intermodal graphs only pedestrian (``type == \"walk\"``) edges shape ``\"ways\"``, and only their end nodes shape any geometry, as for isochrones."
 msgstr "На пешеходных и интермодальных графах форму ``\"ways\"`` задают только пешеходные рёбра (``type == \"walk\"``), а геометрию любого типа — только их концевые узлы, как и для изохрон."
@@ -59,17 +72,34 @@ msgstr "На пешеходных и интермодальных графах �
 msgid "Hills lengthen the travel times when the graph has slopes, see :ref:`Slopes <graph-slopes>`."
 msgstr "Подъёмы удлиняют время в пути, если в графе есть уклоны, см. :ref:`Уклоны <graph-slopes>`."
 
-msgid "Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of width ``step``: Voronoi cells (``geometry_type=None``), cells clipped to residual-radius buffers or streets (``\"radius\"``, ``\"ways\"``) or independent buffers (``\"separate\"``)."
-msgstr "Ступенчатое покрытие помечает каждый узел стоимостью пути до ближайшего сервиса и строит по одному поясу на интервал стоимости шириной ``step``: ячейки Вороного (``geometry_type=None``), ячейки, обрезанные по буферам остаточного расстояния или по улицам (``\"radius\"``, ``\"ways\"``), или независимые буферы (``\"separate\"``)."
+# | msgid "Stepped coverage labels every node with the cost to its nearest
+# | service and builds one band per cost interval of width ``step``: Voronoi
+# | cells (``geometry_type=None``), cells clipped to residual-radius buffers
+# or
+# | streets (``\"radius\"``, ``\"ways\"``) or independent buffers
+# | (``\"separate\"``)."
+msgid "Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of width ``step``: Voronoi cells (``geometry_type=\"voronoi\"``, the default), cells clipped to residual-radius buffers or streets (``\"radius\"``, ``\"ways\"``) or independent buffers (``\"separate\"``)."
+msgstr "Ступенчатое покрытие помечает каждый узел стоимостью пути до ближайшего сервиса и строит по одному поясу на интервал стоимости шириной ``step``: ячейки Вороного (``geometry_type=\"voronoi\"``, по умолчанию), ячейки, обрезанные по буферам остаточного расстояния или по улицам (``\"radius\"``, ``\"ways\"``), или независимые буферы (``\"separate\"``)."
 
 msgid ":func:`objectnat.get_radius_coverage` reprojects the services to a local UTM zone, builds their Voronoi polygons, clips them to the union of ``radius``-metre buffers around the services and smooths every polygon by an inward buffer followed by a slightly smaller outward buffer, both proportional to the cube root of the polygon area. The smoothing rounds the corners, so zones can be slightly smaller than the clipped Voronoi cells."
 msgstr ":func:`objectnat.get_radius_coverage` перепроецирует сервисы в локальную зону UTM, строит их полигоны Вороного, обрезает их по объединению буферов радиусом ``radius`` метров вокруг сервисов и сглаживает каждый полигон внутренним буфером и следующим за ним чуть меньшим внешним, оба пропорциональны кубическому корню из площади полигона. Сглаживание скругляет углы, поэтому зоны могут быть немного меньше обрезанных ячеек Вороного."
 
+msgid ":func:`objectnat.get_coverage_raster` gives a smooth travel cost to the nearest service for every cell of a grid, and which service it is. Streets and the places between them are treated as in :ref:`smooth-isochrones`."
+msgstr ":func:`objectnat.get_coverage_raster` даёт для каждой ячейки сетки плавную стоимость пути до ближайшего сервиса и показывает, какой это сервис. Улицы и места между ними считаются так же, как в разделе :ref:`smooth-isochrones`."
+
 msgid "Outputs"
 msgstr "Результаты"
 
-msgid ":func:`objectnat.get_graph_coverage` and :func:`objectnat.get_radius_coverage` return one polygon per service, indexed like the input services (join service attributes back by index). :func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``dist`` (upper bound of the interval, in minutes or metres). All results are in the CRS of the input services."
-msgstr ":func:`objectnat.get_graph_coverage` и :func:`objectnat.get_radius_coverage` возвращают по одному полигону на сервис с индексом входных сервисов (атрибуты сервисов присоединяются по индексу). :func:`objectnat.get_stepped_graph_coverage` возвращает полигоны со столбцом ``dist`` (верхняя граница интервала в минутах или метрах). Все результаты — в системе координат входных сервисов."
+# | msgid ":func:`objectnat.get_graph_coverage` and
+# | :func:`objectnat.get_radius_coverage` return one polygon per service,
+# | indexed like the input services (join service attributes back by index).
+# | :func:`objectnat.get_stepped_graph_coverage` returns polygons with the
+# | column ``dist`` (upper bound of the interval, in minutes or metres). All
+# | results are in the CRS of the input services."
+# | column ``time_min`` or ``length_meter``, the upper bound of the interval.
+# | All results are in the CRS of the input services."
+msgid ":func:`objectnat.get_graph_coverage` and :func:`objectnat.get_radius_coverage` return one polygon per service, indexed like the input services (join service attributes back by index). :func:`objectnat.get_stepped_graph_coverage` returns polygons with the column ``time_min`` or ``length_meter``, the upper bound of the interval. These results are in the CRS of the input services. :func:`objectnat.get_coverage_raster` returns two rasters in the CRS of the graph, ``cost`` and ``zone``."
+msgstr ":func:`objectnat.get_graph_coverage` и :func:`objectnat.get_radius_coverage` возвращают по одному полигону на сервис с индексом входных сервисов (атрибуты сервисов присоединяются по индексу). :func:`objectnat.get_stepped_graph_coverage` возвращает полигоны со столбцом ``time_min`` или ``length_meter`` — верхней границей интервала. Эти результаты — в системе координат входных сервисов. :func:`objectnat.get_coverage_raster` возвращает два растра в системе координат графа, ``cost`` и ``zone``."
 
 msgid "Calculate coverage zones of destinations (services) on an urban graph using Dijkstra reachability and Voronoi partitioning."
 msgstr "Рассчитывает зоны покрытия пунктов назначения (сервисов) на городском графе по достижимости Дейкстры и разбиению Вороного."
@@ -89,8 +119,10 @@ msgstr "Строит полигоны Вороного вокруг узлов �
 msgid "Dissolves the reachable Voronoi cells per destination into one zone each."
 msgstr "Объединяет достижимые ячейки Вороного каждого пункта назначения в одну зону."
 
-msgid "Clips the result to ``zone``, to a residual-radius / road geometry (``geometry_type``), or to the concave hull of the reachable nodes."
-msgstr "Обрезает результат по ``zone``, по геометрии остаточного радиуса или улиц (``geometry_type``) или по вогнутой оболочке достижимых узлов."
+# | msgid "Clips the result to ``zone``, to a residual-radius / road geometry
+# | (``geometry_type``), or to the concave hull of the reachable nodes."
+msgid "Clips the result to ``mask``, to a residual-radius / road geometry (``geometry_type``), or to the concave hull of the reachable nodes."
+msgstr "Обрезает результат по ``mask``, по геометрии остаточного радиуса или улиц (``geometry_type``) или по вогнутой оболочке достижимых узлов."
 
 msgid "Parameters"
 msgstr "Параметры"
@@ -101,11 +133,14 @@ msgstr "Городской граф с таблицами узлов (``nodes_gd
 msgid "Destinations the coverage is measured *to*. If the table already contains ``graph_node_column`` those node ids are used directly; otherwise each geometry is snapped to its nearest graph node. Pass either this or ``destination_nodes``."
 msgstr "Пункты назначения, *до* которых измеряется покрытие. Если в таблице уже есть ``graph_node_column``, используются эти идентификаторы узлов; иначе каждая геометрия привязывается к ближайшему узлу графа. Передайте либо этот параметр, либо ``destination_nodes``."
 
-msgid "Node ids of the destinations, used instead of ``gdf_destinations``."
-msgstr "Идентификаторы узлов пунктов назначения, используются вместо ``gdf_destinations``."
+# | msgid "Node ids of the destinations, used instead of
+# ``gdf_destinations``."
+msgid "Node ids of the destinations, used instead of ``destinations``."
+msgstr "Идентификаторы узлов пунктов назначения, используются вместо ``destinations``."
 
-msgid "Name of the column with graph node ids in ``gdf_destinations``."
-msgstr "Имя столбца с идентификаторами узлов графа в ``gdf_destinations``."
+# | msgid "Name of the column with graph node ids in ``gdf_destinations``."
+msgid "Name of the column with graph node ids in ``destinations``."
+msgstr "Имя столбца с идентификаторами узлов графа в ``destinations``."
 
 msgid "Type of edge weight used for path calculation:  - ``\"time_min\"``: edge travel time in minutes - ``\"length_meter\"``: edge length in metres"
 msgstr "Type of edge weight used for path calculation:  - ``\"time_min\"``: edge travel time in minutes - ``\"length_meter\"``: edge length in metres"
@@ -119,14 +154,24 @@ msgstr "``\"time_min\"``: время проезда по ребру в мину�
 msgid "``\"length_meter\"``: edge length in metres"
 msgstr "``\"length_meter\"``: длина ребра в метрах"
 
-msgid "Optional refinement of the coverage shape:  - ``None``: raw Voronoi cells clipped to ``zone`` or the concave hull - ``\"radius\"``: additionally clip to buffers around the reachable nodes   (remaining budget as a distance, at most ``off_network_distance``) - ``\"ways\"``: additionally clip to buffered road geometry inside the   residual radii (walk edges only on intermodal/walk graphs)  Requires ``weight_value_cutoff`` when set."
-msgstr "Optional refinement of the coverage shape:  - ``None``: raw Voronoi cells clipped to ``zone`` or the concave hull - ``\"radius\"``: additionally clip to buffers around the reachable nodes   (remaining budget as a distance, at most ``off_network_distance``) - ``\"ways\"``: additionally clip to buffered road geometry inside the   residual radii (walk edges only on intermodal/walk graphs)  Requires ``weight_value_cutoff`` when set."
+# | msgid "Optional refinement of the coverage shape:  - ``None``: raw Voronoi
+# | cells clipped to ``zone`` or the concave hull - ``\"radius\"``:
+# additionally
+# | clip to buffers around the reachable nodes   (remaining budget as a
+# | distance, at most ``off_network_distance``) - ``\"ways\"``: additionally
+# | clip to buffered road geometry inside the   residual radii (walk edges
+# only
+# | on intermodal/walk graphs)  Requires ``weight_value_cutoff`` when set."
+msgid "Optional refinement of the coverage shape:  - ``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the concave hull - ``\"radius\"``: additionally clip to buffers around the reachable nodes   (remaining budget as a distance, at most ``off_network_distance``) - ``\"ways\"``: additionally clip to buffered road geometry inside the   residual radii (walk edges only on intermodal/walk graphs)  Radius and ways require ``weight_value_cutoff``."
+msgstr "Optional refinement of the coverage shape:  - ``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the concave hull - ``\"radius\"``: additionally clip to buffers around the reachable nodes   (remaining budget as a distance, at most ``off_network_distance``) - ``\"ways\"``: additionally clip to buffered road geometry inside the   residual radii (walk edges only on intermodal/walk graphs)  Radius and ways require ``weight_value_cutoff``."
 
 msgid "Optional refinement of the coverage shape:"
 msgstr "Необязательное уточнение формы зон:"
 
-msgid "``None``: raw Voronoi cells clipped to ``zone`` or the concave hull"
-msgstr "``None``: исходные ячейки Вороного, обрезанные по ``zone`` или по вогнутой оболочке"
+# | msgid "``None``: raw Voronoi cells clipped to ``zone`` or the concave
+# hull"
+msgid "``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the concave hull"
+msgstr "``\"voronoi\"`` (по умолчанию): ячейки Вороного, обрезанные по маске или по вогнутой оболочке"
 
 msgid "``\"radius\"``: additionally clip to buffers around the reachable nodes (remaining budget as a distance, at most ``off_network_distance``)"
 msgstr "``\"radius\"``: дополнительная обрезка по буферам вокруг достижимых узлов (остаток бюджета в виде расстояния, не больше ``off_network_distance``)"
@@ -134,17 +179,18 @@ msgstr "``\"radius\"``: дополнительная обрезка по буф�
 msgid "``\"ways\"``: additionally clip to buffered road geometry inside the residual radii (walk edges only on intermodal/walk graphs)"
 msgstr "``\"ways\"``: дополнительная обрезка по буферам улиц внутри остаточных радиусов (на интермодальных и пешеходных графах только пешеходные рёбра)"
 
-msgid "Requires ``weight_value_cutoff`` when set."
-msgstr "Если задан, требует ``weight_value_cutoff``."
+# | msgid "Requires ``weight_value_cutoff`` when set."
+msgid "Radius and ways require ``weight_value_cutoff``."
+msgstr "``\"radius\"`` и ``\"ways\"`` требуют ``weight_value_cutoff``."
 
 msgid "Maximum path cost, e.g. max travel time or distance. Units depend on ``weight_type``."
 msgstr "Максимальная стоимость пути, например время в пути или расстояние. Единицы зависят от ``weight_type``."
 
-msgid "Boundary polygon to clip the resulting zones. If ``None`` and no ``geometry_type`` is given, the concave hull of the reachable nodes is used."
-msgstr "Полигон границы, по которому обрезаются зоны. Если ``None`` и ``geometry_type`` не задан, используется вогнутая оболочка достижимых узлов."
-
-msgid "Not used by coverage zones; accepted for symmetry with :func:`get_stepped_graph_coverage` (default 0.7)."
-msgstr "Не используется зонами покрытия; принимается для единообразия с :func:`get_stepped_graph_coverage` (по умолчанию 0.7)."
+# | msgid "Boundary polygon to clip the resulting zones. If ``None`` and no
+# | ``geometry_type`` is given, the concave hull of the reachable nodes is
+# | used."
+msgid "Boundary polygon to clip the resulting zones. Bare geometries use the CRS of destinations, or the graph CRS for node ids."
+msgstr "Полигон границы, по которому обрезаются зоны. Геометрия без системы координат считается заданной в системе координат пунктов назначения, а при идентификаторах узлов — графа."
 
 msgid "Buffer applied to graph edges for ``geometry_type=\"ways\"``, in metres (default 5.0)."
 msgstr "Буфер рёбер графа для ``geometry_type=\"ways\"``, в метрах (по умолчанию 5.0)."
@@ -165,11 +211,18 @@ msgstr "Наибольшее число пересадок между транс
 msgid "Shortest time for a transfer between vehicles, minutes. ``None`` (default) uses IduEdu's value."
 msgstr "Наименьшее время пересадки между транспортными средствами, минуты. ``None`` (по умолчанию) — значение IduEdu."
 
+msgid "Number of workers for polygon construction. None uses all cores."
+msgstr "Число потоков для построения полигонов. None — все ядра."
+
 msgid "Returns"
 msgstr "Возвращает"
 
-msgid "One coverage polygon per destination, returned in the CRS of ``gdf_destinations`` (or the graph CRS when node ids are passed). The index matches ``gdf_destinations`` / ``destination_nodes``."
-msgstr "Один полигон покрытия на пункт назначения в системе координат ``gdf_destinations`` (или графа, если переданы идентификаторы узлов). Индекс совпадает с ``gdf_destinations`` / ``destination_nodes``."
+# | msgid "One coverage polygon per destination, returned in the CRS of
+# | ``gdf_destinations`` (or the graph CRS when node ids are passed). The
+# index
+# | matches ``gdf_destinations`` / ``destination_nodes``."
+msgid "One coverage polygon per destination, returned in the CRS of ``destinations`` (or the graph CRS when node ids are passed). The index matches ``destinations`` / ``destination_nodes``."
+msgstr "Один полигон покрытия на пункт назначения в системе координат ``destinations`` (или графа, если переданы идентификаторы узлов). Индекс совпадает с ``destinations`` / ``destination_nodes``."
 
 msgid "Return type"
 msgstr "Тип возвращаемого значения"
@@ -198,8 +251,9 @@ msgstr "Выполняет многоисточниковый поиск Дей�
 msgid "Buckets the nodes into steps and builds banded geometry with the selected ``geometry_type``."
 msgstr "Распределяет узлы по ступеням и строит геометрию поясов с выбранным ``geometry_type``."
 
-msgid "Optionally clips the bands to ``zone``."
-msgstr "При необходимости обрезает пояса по ``zone``."
+# | msgid "Optionally clips the bands to ``zone``."
+msgid "Optionally clips the bands to ``mask``."
+msgstr "При необходимости обрезает пояса по ``mask``."
 
 msgid "City graph with node and edge tables."
 msgstr "Городской граф с таблицами узлов и рёбер."
@@ -207,17 +261,27 @@ msgstr "Городской граф с таблицами узлов и рёбе
 msgid "Destinations the coverage is measured *to*. If the table contains ``graph_node_column`` those ids are used; otherwise geometries are snapped to nearest nodes. Pass either this or ``destination_nodes``."
 msgstr "Пункты назначения, *до* которых измеряется покрытие. Если в таблице есть ``graph_node_column``, используются эти идентификаторы; иначе геометрии привязываются к ближайшим узлам. Передайте либо этот параметр, либо ``destination_nodes``."
 
-msgid "Name of the graph node id column in ``gdf_destinations``."
-msgstr "Имя столбца с идентификаторами узлов графа в ``gdf_destinations``."
+# | msgid "Name of the graph node id column in ``gdf_destinations``."
+msgid "Name of the graph node id column in ``destinations``."
+msgstr "Имя столбца с идентификаторами узлов графа в ``destinations``."
 
-msgid "Method used to build each step's geometry:  - ``None``: Voronoi cells around graph nodes - ``\"radius\"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``) - ``\"ways\"``: Voronoi cells clipped to buffered road geometry   (walk edges only on intermodal/walk graphs) - ``\"separate\"``: independent circular buffers per step"
-msgstr "Method used to build each step's geometry:  - ``None``: Voronoi cells around graph nodes - ``\"radius\"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``) - ``\"ways\"``: Voronoi cells clipped to buffered road geometry   (walk edges only on intermodal/walk graphs) - ``\"separate\"``: independent circular buffers per step"
+# | msgid "Method used to build each step's geometry:  - ``None``: Voronoi
+# cells
+# | around graph nodes - ``\"radius\"``: Voronoi cells clipped to the radius
+# | buffers (see ``off_network_distance``) - ``\"ways\"``: Voronoi cells
+# clipped
+# | to buffered road geometry   (walk edges only on intermodal/walk graphs) -
+# | ``\"separate\"``: independent circular buffers per step"
+msgid "Method used to build each step's geometry:  - ``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the convex hull - ``\"radius\"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``) - ``\"ways\"``: Voronoi cells clipped to buffered road geometry   (walk edges only on intermodal/walk graphs) - ``\"separate\"``: independent circular buffers per step"
+msgstr "Method used to build each step's geometry:  - ``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the convex hull - ``\"radius\"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``) - ``\"ways\"``: Voronoi cells clipped to buffered road geometry   (walk edges only on intermodal/walk graphs) - ``\"separate\"``: independent circular buffers per step"
 
 msgid "Method used to build each step's geometry:"
 msgstr "Способ построения геометрии каждой ступени:"
 
-msgid "``None``: Voronoi cells around graph nodes"
-msgstr "``None``: ячейки Вороного вокруг узлов графа"
+# | msgid "``None``: raw Voronoi cells clipped to ``zone`` or the concave
+# hull"
+msgid "``\"voronoi\"`` (default): Voronoi cells clipped to the mask or the convex hull"
+msgstr "``\"voronoi\"`` (по умолчанию): ячейки Вороного, обрезанные по маске или по выпуклой оболочке"
 
 msgid "``\"radius\"``: Voronoi cells clipped to the radius buffers (see ``off_network_distance``)"
 msgstr "``\"radius\"``: ячейки Вороного, обрезанные по буферам радиуса (см. ``off_network_distance``)"
@@ -231,8 +295,11 @@ msgstr "``\"separate\"``: независимые круговые буферы �
 msgid "Maximum path cost limiting the coverage extent. If ``None``, the farthest reachable node defines the extent."
 msgstr "Максимальная стоимость пути, ограничивающая покрытие. Если ``None``, границу задаёт самый дальний достижимый узел."
 
-msgid "Boundary polygon to clip the resulting stepped zones."
-msgstr "Полигон границы, по которому обрезаются ступенчатые зоны."
+# | msgid "Boundary polygon to clip the resulting zones. If ``None`` and no
+# | ``geometry_type`` is given, the concave hull of the reachable nodes is
+# | used."
+msgid "Boundary polygon to clip the resulting stepped zones. Bare geometries use the CRS of destinations, or the graph CRS for node ids."
+msgstr "Полигон границы, по которому обрезаются ступенчатые зоны. Геометрия без системы координат считается заданной в системе координат пунктов назначения, а при идентификаторах узлов — графа."
 
 msgid "Width of each step, in units of ``weight_type``. Defaults to 100 metres for ``length_meter`` and 1 minute for ``time_min``."
 msgstr "Ширина каждой ступени в единицах ``weight_type``. По умолчанию 100 метров для ``length_meter`` и 1 минута для ``time_min``."
@@ -243,8 +310,12 @@ msgstr "Множитель буфера для ``geometry_type=\"separate\"`` (�
 msgid "Edge buffer for ``geometry_type=\"ways\"``, in metres (default 5.0)."
 msgstr "Буфер рёбер для ``geometry_type=\"ways\"``, в метрах (по умолчанию 5.0)."
 
-msgid "Stepped coverage polygons with a ``dist`` column (the upper bound of each step, in units of ``weight_type``) and ``geometry``, returned in the CRS of ``gdf_destinations`` (or the graph CRS)."
-msgstr "Полигоны ступенчатого покрытия со столбцом ``dist`` (верхняя граница каждой ступени в единицах ``weight_type``) и ``geometry`` в системе координат ``gdf_destinations`` (или графа)."
+# | msgid "Stepped coverage polygons with a ``dist`` column (the upper bound
+# of
+# | each step, in units of ``weight_type``) and ``geometry``, returned in the
+# | CRS of ``gdf_destinations`` (or the graph CRS)."
+msgid "Stepped coverage polygons with a ``time_min`` or ``length_meter`` column (the upper bound of each step) and ``geometry``, returned in the CRS of ``destinations`` (or the graph CRS)."
+msgstr "Полигоны ступенчатого покрытия со столбцом ``time_min`` или ``length_meter`` (верхняя граница каждой ступени) и ``geometry`` в системе координат ``destinations`` (или графа)."
 
 msgid "For a directed graph the search runs on the reversed edges; for an undirected graph on the original symmetric adjacency."
 msgstr "Для ориентированного графа поиск идёт по обращённым рёбрам; для неориентированного — по исходной симметричной смежности."
@@ -258,23 +329,119 @@ msgstr "Рассчитывает зоны покрытия по радиусу �
 msgid "This is a graph-free coverage: zones are built purely from the service points, a fixed radius and a Voronoi partition, with no network involved."
 msgstr "Это покрытие без графа: зоны строятся только по точкам сервисов, фиксированному радиусу и разбиению Вороного, без сети."
 
-msgid "Service points for which coverage zones are calculated."
-msgstr "Точки сервисов, для которых рассчитываются зоны покрытия."
+# | msgid "Service points for which coverage zones are calculated."
+msgid "Service locations for which coverage zones are calculated. Non-point features contribute their vertices."
+msgstr "Точки сервисов, для которых рассчитываются зоны покрытия. У объектов другого типа берутся их вершины."
 
 msgid "Maximum coverage radius in metres."
 msgstr "Максимальный радиус покрытия в метрах."
 
+msgid "Clip to this polygon. Bare geometries use the CRS of destinations."
+msgstr "Полигон, по которому обрезается результат. Геометрия без системы координат считается заданной в системе координат пунктов назначения."
+
 msgid "Number of segments per quarter circle of the buffers (default 32)."
 msgstr "Число сегментов на четверть окружности в буферах (по умолчанию 32)."
 
-msgid "Smoothed coverage zones, one polygon per point, in the CRS of ``gdf_from``."
-msgstr "Сглаженные зоны покрытия, по одному полигону на точку, в системе координат ``gdf_from``."
+# | msgid "Smoothed coverage zones, one polygon per point, in the CRS of
+# | ``gdf_from``."
+msgid "Smoothed coverage zones, one polygon per point, in the CRS of ``destinations``."
+msgstr "Сглаженные зоны покрытия, по одному полигону на точку, в системе координат ``destinations``."
 
 msgid "The calculation runs in a local UTM zone, so ``radius`` is in metres."
 msgstr "Расчёт выполняется в локальной зоне UTM, поэтому ``radius`` задаётся в метрах."
 
 msgid "The zones are smoothed by a slight inward and outward buffer, which rounds their corners."
 msgstr "Зоны сглаживаются небольшим внутренним и внешним буфером, который скругляет их углы."
+
+msgid "Travel time or distance from every cell of a grid to its nearest destination, and which destination that is."
+msgstr "Время в пути или расстояние от каждой ячейки сетки до ближайшего пункта назначения и какой это пункт."
+
+msgid "The raster counterpart of :func:`get_graph_coverage` and :func:`get_stepped_graph_coverage`: a smooth cost instead of bands. Places between the streets are filled as in :func:`get_isochrone_raster`."
+msgstr "Растровый вариант :func:`get_graph_coverage` и :func:`get_stepped_graph_coverage`: плавная стоимость вместо поясов. Места между улицами заполняются так же, как в :func:`get_isochrone_raster`."
+
+# | msgid "Destinations the coverage is measured *to*. If the table contains
+# | ``graph_node_column`` those ids are used; otherwise geometries are snapped
+# | to nearest nodes. Pass either this or ``destination_nodes``."
+msgid "Services the cost is measured to. Ids in ``graph_node_column`` are used if present, otherwise geometries are snapped to the nearest nodes. Pass either this or ``destination_nodes``."
+msgstr "Сервисы, до которых считается стоимость. Если есть столбец ``graph_node_column``, берутся идентификаторы из него, иначе геометрии привязываются к ближайшим узлам. Передайте либо этот параметр, либо ``destination_nodes``."
+
+# | msgid "Name of the column with graph node ids in ``gdf_destinations``."
+# | msgid "Name of the column with graph node ids in ``destinations``."
+msgid "Name of the column with node ids in ``destinations``."
+msgstr "Имя столбца с идентификаторами узлов в ``destinations``."
+
+msgid "``\"time_min\"`` for minutes or ``\"length_meter\"`` for metres."
+msgstr "``\"time_min\"`` для минут или ``\"length_meter\"`` для метров."
+
+msgid "Largest cost. ``None`` covers everything that can reach a destination."
+msgstr "Наибольшая стоимость. ``None`` охватывает всё, откуда можно дойти до пункта назначения."
+
+msgid "Cell side in metres. Yards need 5 m or less, a whole city 10 to 20 m."
+msgstr "Сторона ячейки, м. Для дворов нужно не больше 5 м, для целого города хватает 10–20 м."
+
+msgid "Area of the rasters. Without it the grid surrounds the reached streets."
+msgstr "Территория растров. Без неё сетка охватывает достигнутые улицы."
+
+msgid "Building footprints to walk around, see :func:`get_isochrone_raster`."
+msgstr "Контуры зданий, которые обходят, см. :func:`get_isochrone_raster`."
+
+msgid "Areas nobody walks into, such as water or railway land. Bridges in the graph still cross them."
+msgstr "Участки, куда никто не заходит: вода, полоса железной дороги. Мосты из графа их по-прежнему пересекают."
+
+msgid "Largest distance from a reached street in metres, ``None`` for no limit."
+msgstr "Наибольшее расстояние от достигнутой улицы, м; ``None`` — без ограничения."
+
+# | msgid "Arrival time at the destinations on a graph with a timetable
+# (IduEdu
+# | 3.6+): ``\"HH:MM\"``, or a window ``(start, end)`` / ``(start, end,
+# | step_min)`` of arrivals summarised by ``stat``. Zones then show from where
+# a
+# | destination is reached by that time. ``None`` (default) ignores the
+# | timetable and uses the mean waits stored in the graph."
+msgid "Arrival time on a graph with a timetable: ``\"HH:MM\"`` or a window ``(start, end)`` or ``(start, end, step_min)`` summarised by ``stat``. ``None`` uses the mean waits stored in the graph."
+msgstr "Время прибытия на графе с расписанием: ``\"HH:MM\"`` или окно ``(start, end)`` либо ``(start, end, step_min)``, сводимое по ``stat``. ``None`` использует средние ожидания, сохранённые в графе."
+
+# | msgid "How the costs of an arrival window are combined: ``\"mean\"``
+# (IduEdu
+# | default), ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a
+# | number, e.g. ``85`` for a cost met in 85% of the cases. Only used with a
+# | window."
+msgid "How the costs of an arrival window are combined: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` or a percentile as a number."
+msgstr "Как сводятся стоимости по окну прибытий: ``\"mean\"``, ``\"median\"``, ``\"min\"``, ``\"max\"`` или процентиль числом."
+
+# | msgid "Largest number of transfers between transit vehicles. ``None``
+# | (default) sets no limit."
+msgid "Largest number of transfers between vehicles."
+msgstr "Наибольшее число пересадок между транспортными средствами."
+
+msgid "Shortest time for a transfer, minutes."
+msgstr "Наименьшее время на пересадку, мин."
+
+msgid ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.accessibility.surface.CoverageRaster\\``"
+msgstr ":sphinx_autodoc_typehints_type:`\\:py\\:class\\:\\`\\~objectnat.methods.accessibility.surface.CoverageRaster\\``"
+
+msgid ":class:`CoverageRaster` with the rasters ``cost`` and ``zone`` in the CRS of the graph, ``NaN`` where no destination is reached. ``get_class_polygons(coverage.zone)`` turns the zones into polygons."
+msgstr ":class:`CoverageRaster` с растрами ``cost`` и ``zone`` в системе координат графа, ``NaN`` там, откуда не дойти ни до одного пункта. ``get_class_polygons(coverage.zone)`` превращает зоны в полигоны."
+
+msgid "Raises"
+msgstr "Исключения"
+
+# | msgid "Requires ``weight_value_cutoff`` when set."
+# | msgid "Radius and ways require ``weight_value_cutoff``."
+msgid "No street is reached within ``weight_value_cutoff``."
+msgstr "За ``weight_value_cutoff`` не достигнута ни одна улица."
+
+msgid "Examples"
+msgstr "Примеры"
+
+msgid "Result of :func:`get_coverage_raster`: two rasters on one grid."
+msgstr "Результат :func:`get_coverage_raster`: два растра на одной сетке."
+
+msgid "Travel time (minutes) or distance (metres) from the cell to its nearest destination."
+msgstr "Время в пути (мин) или расстояние (м) от ячейки до ближайшего пункта назначения."
+
+msgid "Position of that destination in the input table: ``destinations.iloc[int(value)]``."
+msgstr "Номер строки этого пункта во входной таблице: ``destinations.iloc[int(value)]``."
 
 msgid "Figures"
 msgstr "Рисунки"
@@ -290,6 +457,12 @@ msgstr "Ступенчатые зоны покрытия для geometry_type No
 
 msgid "Stepped coverage zones up to 15 minutes in bands of 2 minutes: ``geometry_type=None`` (Voronoi cells of the graph nodes, clipped to the district with ``zone``) and ``\"separate\"`` (independent buffers). ``\"radius\"`` and ``\"ways\"`` clip the same Voronoi bands to the radius buffers or to the buffered streets. Background: pedestrian streets of the graph and the district boundary."
 msgstr "Ступенчатые зоны покрытия до 15 минут поясами по 2 минуты: ``geometry_type=None`` (ячейки Вороного узлов графа, обрезанные по району через ``zone``) и ``\"separate\"`` (независимые буферы). ``\"radius\"`` и ``\"ways\"`` обрезают те же пояса Вороного по буферам радиуса или по буферам улиц. Фон: пешеходные улицы графа и граница района."
+
+msgid "Time to the nearest school in bands of three minutes and as a smooth raster with zone borders"
+msgstr "Время до ближайшей школы поясами по три минуты и плавным растром с границами зон"
+
+msgid "Up to 15 minutes to the nearest school of the example data: :func:`objectnat.get_stepped_graph_coverage` in bands of 3 minutes, and :func:`objectnat.get_coverage_raster` with buildings and water. White lines are the borders of the zones."
+msgstr "До 15 минут до ближайшей школы из данных примера: :func:`objectnat.get_stepped_graph_coverage` поясами по 3 минуты и :func:`objectnat.get_coverage_raster` со зданиями и водой. Белые линии — границы зон."
 
 msgid "Limitations"
 msgstr "Ограничения"

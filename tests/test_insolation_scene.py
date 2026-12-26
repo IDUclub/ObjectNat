@@ -12,12 +12,10 @@ from objectnat import get_facade_insolation, get_insolation
 from objectnat.methods.utils import scene as scene_module
 from objectnat.methods.utils._building_details import (
     _exposed_undersides,
-    osm_direction,
     osm_directions,
-    osm_number,
-    osm_numbers,
     polygon_arrays,
 )
+from objectnat.methods.utils.buildings import osm_numbers
 from objectnat.methods.utils.scene import prepare_scene
 
 DATA = Path(__file__).resolve().parents[1] / "docs/methods/examples/examples_data/buildings_osm3d.parquet"
@@ -56,7 +54,7 @@ def _old_exposed(polygons, bottom, eave, raised):
 
 
 @pytest.mark.parametrize("dtype", [object, "float64", "float32", "float16", "Float64", "Int64", bool])
-def test_number_column_matches_scalar(dtype):
+def test_osm_number_and_direction_columns(dtype):
     tricky = [
         None,
         np.nan,
@@ -85,8 +83,33 @@ def test_number_column_matches_scalar(dtype):
     )
     values = pd.Series(tricky if dtype is object else numeric, dtype=dtype)
     before = values.copy(deep=True)
-    for scalar, vector in ((osm_number, osm_numbers), (osm_direction, osm_directions)):
-        np.testing.assert_array_equal(vector(values), [scalar(v) for v in values])
+    if dtype is object:
+        expected = [np.nan] * 6 + [
+            5,
+            5.5,
+            0.5,
+            1,
+            3,
+            0,
+            np.nan,
+            np.nan,
+            np.nan,
+            12,
+            -3.25,
+            float(str(np.float32(1.2345678))),
+            23,
+            np.nan,
+            np.nan,
+        ]
+    elif dtype is bool:
+        expected = [np.nan] * len(values)
+    else:
+        expected = values.to_numpy(dtype=float, na_value=np.nan, copy=True)
+        expected[~np.isfinite(expected)] = np.nan
+    np.testing.assert_array_equal(osm_numbers(values), expected)
+    if dtype is object:
+        expected[-2] = 22.5
+    np.testing.assert_array_equal(osm_directions(values), expected)
     pd.testing.assert_series_equal(values, before)
 
 
@@ -148,21 +171,17 @@ def test_undersides_reference(gap):
     )
 
 
-def test_example_columns_and_geometry_reference():
+def test_example_geometry_reference():
     if not DATA.exists():
         pytest.skip("local OSM 3D example not installed")
     rows = gpd.read_parquet(DATA).explode(index_parts=False)
-    for column in rows.columns.drop("geometry"):
-        values = rows[column]
-        np.testing.assert_array_equal(osm_numbers(values), [osm_number(v) for v in values])
-        np.testing.assert_array_equal(osm_directions(values), [osm_direction(v) for v in values])
     polygons = rows.geometry.to_numpy()
     for actual, expected in zip(polygon_arrays(polygons, [0, 0]), _old_polygon_arrays(polygons, [0, 0])):
         np.testing.assert_array_equal(actual, expected)
     from objectnat.methods.utils._building_details import _heights, _volume_rows
 
     volumes = _volume_rows(rows)
-    bottom, eave, _, _ = _heights(volumes, "height", None, 3.0, 10.0, 30.0)
+    bottom, eave, _, _ = _heights(volumes, 3.0, 10.0, 30.0)
     polygons = volumes.geometry.to_numpy()
     np.testing.assert_array_equal(
         _exposed_undersides(polygons, bottom, eave, bottom > 0),
@@ -199,11 +218,6 @@ def _clip_scene(buildings, *, detailed, reach=None, terrain=None):
         buildings,
         None,
         terrain,
-        "height",
-        5,
-        "height",
-        None,
-        3.0,
         None,
         building_details=detailed,
         reach=reach,
@@ -254,7 +268,7 @@ def test_reach_public_results(monkeypatch, detailed, terrain_enabled, trees_enab
     trees = gpd.GeoDataFrame(geometry=[shapely.Point(X + 5, Y - 5)], crs=CRS) if trees_enabled else None
     call = get_facade_insolation if facade else get_insolation
     kwargs = dict(
-        area=area,
+        territory=area,
         terrain=terrain,
         trees=trees,
         building_details=detailed,
@@ -262,7 +276,7 @@ def test_reach_public_results(monkeypatch, detailed, terrain_enabled, trees_enab
         time_step_min=60,
         day_step=1,
     )
-    kwargs.update({"spacing": 5, "floors": [1, 2]} if facade else {"grid_step": 5})
+    kwargs.update({"spacing": 5, "floors": [1, 2]} if facade else {"cell_size": 5})
     monkeypatch.setattr(scene_module, "_REACH_CLIP_ENABLED", False)
     full = call(buildings, ("2026-03-20", "2026-03-22"), **kwargs)
     monkeypatch.setattr(scene_module, "_REACH_CLIP_ENABLED", True)
@@ -383,7 +397,7 @@ def test_no_reach_without_area_or_positive_facade_cutoff(monkeypatch, facade, el
     buildings = _clip_buildings().iloc[:1]
     area = gpd.GeoSeries([shapely.box(X - 10, Y - 10, X + 20, Y + 20)], crs=CRS) if area_present else None
     call = get_facade_insolation if facade else get_insolation
-    call(buildings, "2026-06-21", area=area, min_sun_elevation=elevation, time_step_min=60)
+    call(buildings, "2026-06-21", territory=area, min_sun_elevation=elevation, time_step_min=60)
     assert calls == [None]
 
 
@@ -456,7 +470,7 @@ def test_envelope_distance_keeps_far_geometry_conservatively(monkeypatch, facade
 def test_envelope_conservative_retention_preserves_results(monkeypatch, detailed):
     buildings = _envelope_buildings()
     area = gpd.GeoSeries([shapely.box(X + 45, Y + 45, X + 46, Y + 46)], crs=CRS)
-    kwargs = dict(area=area, min_sun_elevation=10, time_step_min=60, grid_step=0.5, building_details=detailed)
+    kwargs = dict(territory=area, min_sun_elevation=10, time_step_min=60, cell_size=0.5, building_details=detailed)
     monkeypatch.setattr(scene_module, "_REACH_CLIP_ENABLED", False)
     full = get_insolation(buildings, "2026-06-21", **kwargs)
     monkeypatch.setattr(scene_module, "_REACH_CLIP_ENABLED", True)

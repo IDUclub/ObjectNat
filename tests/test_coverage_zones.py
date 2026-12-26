@@ -14,10 +14,10 @@ def test_stepped_time_min_voronoi(services_data, buildings_data, intermodal_osm_
     step = 2
     result = get_stepped_graph_coverage(
         intermodal_osm_1114252,
-        gdf_destinations=services_data,
-        geometry_type=None,
+        destinations=services_data,
+        geometry_type="voronoi",
         weight_type="time_min",
-        zone=zone,
+        mask=zone,
         step=step,
     )
     assert isinstance(result, gpd.GeoDataFrame)
@@ -36,7 +36,7 @@ def test_stepped_time_min_separate(services_data, buildings_data, intermodal_osm
     step = 2
     result = get_stepped_graph_coverage(
         intermodal_osm_1114252,
-        gdf_destinations=services_data,
+        destinations=services_data,
         geometry_type="separate",
         weight_type="time_min",
         step=step,
@@ -58,10 +58,10 @@ def test_graph_time_min(services_data, buildings_data, intermodal_osm_1114252, b
     weight = 10
     result = get_graph_coverage(
         intermodal_osm_1114252,
-        gdf_destinations=services_data,
+        destinations=services_data,
         weight_type="time_min",
         weight_value_cutoff=weight,
-        zone=zone,
+        mask=zone,
     )
     assert isinstance(result, gpd.GeoDataFrame)
     assert 0 < len(result) <= len(services_data)
@@ -80,7 +80,7 @@ def test_graph_length_meter(services_data, buildings_data, intermodal_osm_111425
     weight = 600
     result = get_graph_coverage(
         intermodal_osm_1114252,
-        gdf_destinations=services_data,
+        destinations=services_data,
         weight_type="length_meter",
         weight_value_cutoff=weight,
     )
@@ -101,7 +101,7 @@ def test_graph_same_crs(services_data, intermodal_osm_1114252):
     services_data = services_data.to_crs(3857)
     result = get_graph_coverage(
         intermodal_osm_1114252,
-        gdf_destinations=services_data,
+        destinations=services_data,
         weight_type="length_meter",
         weight_value_cutoff=600,
     )
@@ -178,7 +178,7 @@ def visualize_stepped_coverage_zones(coverage_gdf, buildings_data, services_data
     buildings_data.plot(ax=ax, edgecolor="gray", facecolor="none", linewidth=0.5)
     coverage_gdf.plot(
         ax=ax,
-        column="dist",
+        column="time_min",
         cmap="viridis",
         alpha=0.7,
         edgecolor="black",
