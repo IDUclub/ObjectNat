@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>15-minute city analysis in Python: everyday needs near every home - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Service Provision" href="provision.html" /><link rel="prev" title="Timetables" href="timetable.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/needs.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="15-minute city analysis in Python: everyday needs near every home" name="title" />
+<meta content="Find which shops, schools, clinics, parks and stops every building has within a 10 or 15-minute walk, which everyday needs are missing and how long it takes to have the full set." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="15-minute city analysis in Python: everyday needs near every home">
+<meta property="og:description" content="Find which shops, schools, clinics, parks and stops every building has within a 10 or 15-minute walk, which everyday needs are missing and how long it takes to have the full set.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/needs.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/needs.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/needs.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/needs.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="#">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/needs.html">English</a></li><li><a href="../ru/methods/needs.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#method">Method</a><ul>
+<li><a class="reference internal" href="#objectnat.get_everyday_needs"><code class="docutils literal notranslate"><span class="pre">get_everyday_needs()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#example">Example</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/needs.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Everyday needs</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/needs.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/needs.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/needs.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/needs.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/needs.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="everyday-needs">
+<h1>Everyday needs<a class="headerlink" href="#everyday-needs" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>In a 15-minute city everything needed day to day is a short walk from home. <a class="reference internal" href="#objectnat.get_everyday_needs" title="objectnat.get_everyday_needs"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_everyday_needs()</span></code></a>
+checks this for every building: it takes places sorted into categories (groceries, education, health, parks, stops
+and so on), finds the way to the nearest place of each category on an <code class="docutils literal notranslate"><span class="pre">iduedu.UrbanGraph</span></code> and says how many needs
+are met within a limit, which ones are missing and how long it takes to have them all.</p>
+<p>The function answers whether something is near, not whether there is room for everyone. Capacity is the subject of
+<a class="reference internal" href="provision.html"><span class="doc">Service Provision</span></a>; the number of places to choose from is counted by <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_cumulative_opportunities()</span></code></a>.</p>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<p><strong>Search.</strong> For every category one search runs on the reversed graph from all its places at once and gives every
+building the cost of the trip to the nearest of them. The time of the calculation depends on the number of categories and
+the size of the graph, not on the number of buildings.</p>
+<p><strong>Places.</strong> Points are attached to the nearest graph node; on walk and intermodal graphs only nodes of walkable edges
+are used. A polygon, such as a park or a campus, can be entered from every node within <code class="docutils literal notranslate"><span class="pre">entrance_distance</span></code> of it, so
+a home next to a large park is not sent to its centre.</p>
+<p><strong>Full set.</strong> <code class="docutils literal notranslate"><span class="pre">to_all_needs</span></code> is the cost at which the last need is met, <code class="docutils literal notranslate"><span class="pre">last_need</span></code> names it. A place that has
+eight needs of nine next door and the ninth 25 minutes away has a full set in 25 minutes.</p>
+<p><strong>Public transport.</strong> On an intermodal graph the trips include public transport. With a timetable, <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code>,
+<code class="docutils literal notranslate"><span class="pre">stat</span></code>, <code class="docutils literal notranslate"><span class="pre">max_transfers</span></code>, <code class="docutils literal notranslate"><span class="pre">opens_column</span></code> and <code class="docutils literal notranslate"><span class="pre">closes_column</span></code> work as in <a class="reference internal" href="timetable.html"><span class="doc">Timetables</span></a>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_everyday_needs">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_everyday_needs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">origins</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">places</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'category'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">needs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(10,</span> <span class="pre">15)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entrance_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opens_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">closes_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/needs.html#get_everyday_needs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_everyday_needs" title="Link to this definition">#</a></dt>
+<dd><p>Everyday needs met near every building: how many of them are within a short walk, which ones are missing and how
+long it takes to have the full set, the idea behind the 15-minute city.</p>
+<p>A need is a category of places: groceries, a school, a pharmacy, a park, a stop. For every object of <code class="docutils literal notranslate"><span class="pre">origins</span></code>
+the function finds the cost of the trip to the nearest place of each category. It says whether something is
+there at all, not whether there is room for everyone: for places in schools or clinics see
+<a class="reference internal" href="provision.html#objectnat.get_service_provision" title="objectnat.get_service_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_service_provision()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code>) – IduEdu graph to search on: a walking graph, or an intermodal one to count trips by public transport too.</p></li>
+<li><p><strong>origins</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code>) – Buildings or other objects to describe. Each is attached to its nearest graph node; on walk and
+intermodal graphs only nodes of walkable edges are used.</p></li>
+<li><p><strong>places</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Places of all categories, points or polygons. Rows without a category are left out.</p></li>
+<li><p><strong>category_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Column of <code class="docutils literal notranslate"><span class="pre">places</span></code> with the need a place meets. Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;category&quot;</span></code>.</p></li>
+<li><p><strong>needs</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable[str]</span></code>, <em>optional</em>) – Categories that make up the full set. Defaults to all categories of <code class="docutils literal notranslate"><span class="pre">places</span></code>. A category without a
+single place counts as missing everywhere.</p></li>
+<li><p><strong>limits</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">Iterable[float]</span></code>, <em>optional</em>) – Costs within which a need counts as met, in units of <code class="docutils literal notranslate"><span class="pre">weight_type</span></code>. Defaults to 10 and 15 minutes.</p></li>
+<li><p><strong>weight_type</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Literal[``</span></code>”time_min”<code class="docutils literal notranslate"><span class="pre">,</span> <span class="pre">``&quot;length_meter&quot;</span></code><code class="xref py py-class docutils literal notranslate"><span class="pre">]</span></code>, <em>optional</em>) – Cost of the edges: travel time in minutes (default) or length in metres.</p></li>
+<li><p><strong>entrance_distance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – A polygon (a park, a campus) can be entered from every graph node this close to it, in metres, and always
+from the nearest one. Defaults to 30.</p></li>
+<li><p><strong>arrival_time</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – Arrival at the places on a graph with a timetable, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+<li><p><strong>stat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>, <code class="docutils literal notranslate"><span class="pre">'median'</span></code>, <code class="docutils literal notranslate"><span class="pre">'min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'max'</span></code>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Arrival at the places on a graph with a timetable, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+<li><p><strong>max_transfers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Arrival at the places on a graph with a timetable, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+<li><p><strong>min_transfer_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Arrival at the places on a graph with a timetable, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+<li><p><strong>opens_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Opening hours of the places, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+<li><p><strong>closes_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Opening hours of the places, as in <a class="reference internal" href="timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A copy of <code class="docutils literal notranslate"><span class="pre">origins</span></code> with</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">to_&lt;need&gt;</span></code> for every need: cost of the trip to the nearest place, NaN when there is no way to any;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">needs_within_&lt;limit&gt;</span></code> for every limit: number of needs met;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">to_all_needs</span></code>: cost at which the full set is complete, that is the largest of <code class="docutils literal notranslate"><span class="pre">to_&lt;need&gt;</span></code>; NaN when
+some need cannot be met;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">last_need</span></code>: the need that completes the set, or one that cannot be met;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">missing</span></code>: needs not met within the smallest limit, separated by commas; empty when all are met.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">attrs[&quot;needs&quot;]</span></code> lists the needs.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>There is one search per need, so the time does not depend on the number of buildings.</p></li>
+<li><p>The way from the building to its graph node is not included; it is usually less than a minute.</p></li>
+<li><p>The result is only as complete as the places: a shop missing from the data looks like a missing need.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_everyday_needs</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">get_everyday_needs</span><span class="p">(</span>
+</span><span data-line="3"><span class="gp">... </span>    <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;graph&quot;</span><span class="p">),</span> <span class="n">origins</span><span class="o">=</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">places</span><span class="o">=</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;places&quot;</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">... </span><span class="p">)</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">no_school</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">result</span><span class="p">[</span><span class="s2">&quot;to_education&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">]</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_everyday_needs</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">graph</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">places</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;graph&quot;</span><span class="p">),</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;places&quot;</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">homes</span> <span class="o">=</span> <span class="n">buildings</span><span class="p">[</span><span class="n">buildings</span><span class="p">[</span><span class="s2">&quot;is_living&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">bool</span><span class="p">)]</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">needs</span> <span class="o">=</span> <span class="n">get_everyday_needs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">homes</span><span class="p">,</span> <span class="n">places</span><span class="o">=</span><span class="n">places</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">))</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">needs</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">&quot;needs_within_10&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;RdYlGn&quot;</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">needs</span><span class="p">[</span><span class="s2">&quot;last_need&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span>       <span class="c1"># what is usually the last to be found</span>
+</span><span data-line="10"><span class="n">needs</span><span class="p">[</span><span class="n">needs</span><span class="p">[</span><span class="s2">&quot;to_education&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">]</span>       <span class="c1"># homes without a school or kindergarten nearby</span>
+</span></pre></div>
+</div>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>A place missing from the data looks like a missing need. OpenStreetMap knows shops and cafes of big cities well
+and those of small towns worse.</p></li>
+<li><p>Which categories make up the set and what belongs to them is the choice of the user; the result depends on it.</p></li>
+<li><p>The way from the building to its graph node is not included.</p></li>
+<li><p>All places of a category are equal: size, price and quality are not considered.</p></li>
+</ul>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="timetable.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Timetables</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="provision.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Service Provision</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

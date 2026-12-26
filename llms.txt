@@ -1,0 +1,99 @@
+# ObjectNat
+
+> ObjectNat is an open-source Python library for spatial analysis of cities on GeoPandas GeoDataFrames: isochrones and coverage zones on walk, drive and public transport networks, service provision with limited capacity, visibility (isovists, viewsheds), noise maps, sunlight hours on the ground and on facades, ecological networks, air pollution from traffic and spills in rivers and open water. The heavy parts run in a compiled Rust extension.
+
+Current version: 4.0.0. Install: `pip install objectnat` (Python 3.11–3.14; Linux, macOS, Windows; wheels need no compiler). License: BSD-3-Clause.
+
+Notes for writing code:
+
+- Import every function from the top level: `from objectnat import get_graph_isochrones`.
+- Inputs and outputs are GeoDataFrames with a CRS. Distances are metres, times are minutes, sound levels are dB.
+- Graph methods take an `iduedu.UrbanGraph` as the first argument, not a NetworkX graph. Build it with IduEdu (installed with ObjectNat): `iduedu.get_walk_graph`, `get_drive_graph` or `get_intermodal_graph` (OpenStreetMap), `get_gtfs_public_transport_graph` (GTFS). All other arguments of graph methods are keyword-only.
+- `territory` is where to calculate, `mask` cuts the result, `cell_size` is the grid step. Both areas take a GeoDataFrame, a GeoSeries or a shapely geometry.
+- Building heights are read from the column `height` (metres), else `building:levels`; other columns go through `get_building_heights` first. Terrain is a `Raster` (`Raster.from_file("dem.tif")`), a path or polygons with `height`.
+- Arguments of 3.x such as `gdf_origins`, `area`, `grid_step`, `point_from` and `height_column` have new names since 4.0. See [upgrading](https://iduclub.github.io/ObjectNat/upgrading.html).
+- Names from versions before 2.0, such as `get_accessibility_isochrones`, `get_visibility_accurate` and `get_clusters_polygon`, no longer exist. See [functions of older versions](https://iduclub.github.io/ObjectNat/renamed.html).
+
+## Tasks and functions
+
+| Task | Function |
+|---|---|
+| Area reachable within a time or distance (isochrone) by foot, car or public transport | `get_graph_isochrones` |
+| Isochrone split into time or distance bands | `get_stepped_graph_isochrones` |
+| Travel time to every place as a smooth raster, without bands | `get_isochrone_raster` |
+| How an isochrone changes over the day on a timetable | `get_isochrone_profile` |
+| Number of schools, jobs or shops reachable from every building | `get_cumulative_opportunities` |
+| Everyday needs met within 10 or 15 minutes of every building, missing ones (15-minute city) | `get_everyday_needs` |
+| Zones served by each facility along the network, without overlaps | `get_graph_coverage`, `get_stepped_graph_coverage` |
+| Time to the nearest facility as a smooth raster | `get_coverage_raster` (returns `CoverageRaster`) |
+| Service zones by straight-line radius, without a graph | `get_radius_coverage` |
+| Demand of buildings allocated to services with limited capacity | `get_service_provision`, `ProvisionResult` |
+| Provision as tables and lines on a map | `get_provision_buildings`, `get_provision_services`, `get_provision_links` |
+| Provision with a shorter threshold or for a part of the area | `recalculate_links`, `clip_provision` |
+| Visibility polygon (isovist) of an observer among buildings | `get_visibility` |
+| Isovist metrics over an area (openness, compactness, occlusivity) | `get_isovist_grid` |
+| Viewshed over building heights and terrain (2.5D) | `get_viewshed` |
+| How many observers see each place | `get_visibility_catchment`, `get_viewshed_catchment` |
+| Observer points along streets | `get_observer_points` |
+| Noise levels of streets by OpenStreetMap road class, as sources of a noise map | `get_road_noise` |
+| Noise map around roads and point sources with reflections, diffraction, vegetation, building heights and terrain | `simulate_noise_grid` |
+| Hours of direct sunlight on the ground (insolation, shadows) | `get_insolation` |
+| Hours of direct sunlight on facades, floor by floor | `get_facade_insolation` |
+| Daylight at windows: share of sky seen (vertical sky component), distance to the building opposite | `get_facade_daylight` |
+| Shade of trees without measurements: size, season, light through crowns | `TreeSettings` |
+| Building heights in metres from height or storeys columns, OpenStreetMap text included | `get_building_heights` |
+| Ecological network of a region, city or district: green cores, corridors and their breaks | `get_ecological_network`, `EcologicalNetwork`, `NetworkScale` |
+| Greenery in view against traffic noise at street level | `get_environment_field`, `EnvironmentField` |
+| Housing in poor surroundings, by home and by district, with the cause | `get_housing_environment`, `get_problem_areas` |
+| River discharge, width, depth and speed from mapped waterways, runoff and optional gauges | `get_water_network`, `WaterNetwork` |
+| Spill arrival times, peak concentrations and mass balance in rivers, lakes and coastal waters | `simulate_spill`, `SpillResult`, `OpenWaterSpill` |
+| Emissions of roads from traffic counts or OpenStreetMap road classes | `get_road_emissions` |
+| Mean air pollution (NO2, NOx or any emitted substance) from roads and chimneys, with street canyons | `simulate_air_pollution`, `AirPollution` |
+| Sample data to try any function: buildings, schools, places of everyday needs, trees, a street and transit graph | `load_example` |
+| Grid result to GeoTIFF, matplotlib or a web map; reading terrain and land cover from GeoTIFF | `rasterize`, `Raster` |
+| Contour lines of a raster or scattered measurements | `get_isolines` |
+| Filled bands of raster or scattered values | `get_isopolygons` |
+| Exact cell outlines by raster class | `get_class_polygons` |
+| Terrain slope and downhill aspect | `get_slope_aspect` |
+| Centre lines and widths of street polygons, hipped roofs | `get_straight_skeleton` |
+
+## Methods
+
+- [Air pollution](https://iduclub.github.io/ObjectNat/methods/air.html): Map annual mean NO2 and other pollutants from road traffic and chimneys with GeoPandas: hourly weather, street canyons between buildings, ozone chemistry.
+- [Coverage Zones](https://iduclub.github.io/ObjectNat/methods/coverage.html): Split a city into the zones served by each school, clinic or shop along the street network, by travel time or distance, without overlaps: get_graph_coverage, get_stepped_graph_coverage and get_radius_coverage.
+- [Ecological network](https://iduclub.github.io/ObjectNat/methods/ecology.html): Build the ecological network of a region, city or district from OpenStreetMap and land cover: green cores, corridors and their breaks. Map greenery in view against traffic noise and find housing in poor surroundings.
+- [Input data](https://iduclub.github.io/ObjectNat/methods/inputs.html): What the tables of ObjectNat need and where to get them: building heights from OpenStreetMap tags, terrain from a GeoTIFF, trees, road noise and emissions, hourly weather, typical values.
+- [Insolation](https://iduclub.github.io/ObjectNat/methods/insolation.html): Compute hours of direct sunlight (insolation) and shadows among buildings, trees and terrain from GeoPandas footprints with heights: ground grids and facades floor by floor, for a day or a period.
+- [Isochrones](https://iduclub.github.io/ObjectNat/methods/isochrones.html): Build isochrones from OpenStreetMap or GTFS networks as GeoDataFrames with get_graph_isochrones and get_stepped_graph_isochrones: time or distance budgets, bands, walk, drive and public transport graphs.
+- [Everyday needs](https://iduclub.github.io/ObjectNat/methods/needs.html): Find which shops, schools, clinics, parks and stops every building has within a 10 or 15-minute walk, which everyday needs are missing and how long it takes to have the full set.
+- [Noise Simulation](https://iduclub.github.io/ObjectNat/methods/noise.html): Simulate noise among buildings and vegetation from GeoPandas data: sound levels in dB on a receiver grid with reflections, diffraction around corners and air absorption, for point, line and polygon sources.
+- [Service Provision](https://iduclub.github.io/ObjectNat/methods/provision.html): Allocate the demand of residential buildings to schools, clinics or parks with limited capacity by a gravity model, and find underserved buildings and overloaded services with get_service_provision.
+- [Rasters](https://iduclub.github.io/ObjectNat/methods/rasters.html): Turn point grids of sunlight hours, noise levels, visibility counts and isovist metrics into rasters with rasterize: matplotlib plots, GeoTIFF files and folium web maps.
+- [Straight Skeleton](https://iduclub.github.io/ObjectNat/methods/skeleton.html): Straight skeleton of GeoPandas polygons with get_straight_skeleton: centre lines of road and river polygons with the local width, and faces of hipped roofs over building outlines in 2D or 3D.
+- [Timetables](https://iduclub.github.io/ObjectNat/methods/timetable.html): Isochrones and cumulative opportunities on GTFS or generated timetables: departure and arrival times, percentiles of a time window, transfer limits, daily profiles and opening hours of services.
+- [Raster vectorization and terrain](https://iduclub.github.io/ObjectNat/methods/vectorize.html): Trace isolines and value bands from a raster or scattered points, turn raster classes into exact cell outlines, and calculate terrain slope and downhill aspect.
+- [Visibility Analysis](https://iduclub.github.io/ObjectNat/methods/visibility.html): Exact visibility polygons (isovists) and their metrics, 2.5D viewsheds over building heights and terrain, and visibility catchment maps of many observers from GeoPandas building footprints.
+- [Water network and spills](https://iduclub.github.io/ObjectNat/methods/water.html): Estimate river discharge from OpenStreetMap and runoff. Simulate a spill in rivers, lakes and coastal waters, and map arrival times and peak concentrations.
+
+## Example notebooks
+
+- [Building-to-service travel-time matrix](https://iduclub.github.io/ObjectNat/methods/examples/calculate_od_matrix.html): This notebook computes the matrix of travel times from the example buildings to the example services on an intermodal graph (walk + public transport) with IduEdu’s od_matrix. A matrix computed this way is the example travel_times of load_example, used in the provision example.
+- [Coverage zones](https://iduclub.github.io/ObjectNat/methods/examples/coverage.html): This notebook builds coverage zones of the example services on an intermodal UrbanGraph: every place is assigned to the service it reaches at the lowest network cost within a budget, so zones do not overlap.
+- [District passport: eight indicators for one neighbourhood](https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html): This notebook describes every residential building of a neighbourhood by eight indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds.
+- [Ecological network of a district](https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html): This notebook answers three questions about Vasilyevsky Island in Saint Petersburg.
+- [Insolation: sun hours on the ground and on facades](https://iduclub.github.io/ObjectNat/methods/examples/insolation.html): This notebook computes hours of direct sunlight among buildings of known height with get_insolation (ground receivers) and get_facade_insolation (facade points per floor).
+- [Isochrones](https://iduclub.github.io/ObjectNat/methods/examples/isochrones.html): This notebook builds isochrones on an intermodal UrbanGraph from IduEdu (walk + public transport).
+- [Noise simulation](https://iduclub.github.io/ObjectNat/methods/examples/noise.html): simulate_noise_grid calculates sound levels on a grid of receivers around point, line and polygon sources: direct paths, reflections, diffraction around building corners, sound over roofs and hills, all added up as energies.
+- [Service provision](https://iduclub.github.io/ObjectNat/methods/examples/provision.html): get_service_provision allocates the demand of buildings to services with limited capacity, given a matrix of travel costs and a normative threshold.
+- [Timetables](https://iduclub.github.io/ObjectNat/methods/examples/timetable.html): On a graph with a timetable (IduEdu 3.6+) the cost of a trip depends on when it starts.
+- [2.5D visibility: viewsheds and viewshed catchment](https://iduclub.github.io/ObjectNat/methods/examples/viewshed.html): get_visibility treats every obstacle as a wall of infinite height. get_viewshed uses building heights and terrain: a grid cell is visible when the line of sight from the observer’s eye to the cell passes above every wall and above the ground.
+- [2D visibility: visibility polygons, isovist metrics and catchment](https://iduclub.github.io/ObjectNat/methods/examples/visibility.html): get_visibility computes the exact visibility polygon (isovist) of each observer within a view distance; obstacles are walls of infinite height.
+
+## More
+
+- [All method pages, signatures and docstrings in one file](https://iduclub.github.io/ObjectNat/llms-full.txt)
+- [Functions of older versions](https://iduclub.github.io/ObjectNat/renamed.html): old names and their replacements
+- [Upgrading to 3.0](https://iduclub.github.io/ObjectNat/upgrading.html)
+- [Source code](https://github.com/IDUclub/ObjectNat)
+- [PyPI](https://pypi.org/project/objectnat/)
+- [IduEdu](https://github.com/IDUclub/IduEdu): street and public transport graphs for ObjectNat

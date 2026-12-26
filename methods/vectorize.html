@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Raster contours, bands, class polygons, slope and aspect in Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Straight Skeleton" href="skeleton.html" /><link rel="prev" title="Rasters" href="rasters.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/vectorize.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Raster contours, bands, class polygons, slope and aspect in Python" name="title" />
+<meta content="Trace isolines and value bands from a raster or scattered points, turn raster classes into exact cell outlines, and calculate terrain slope and downhill aspect." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Raster contours, bands, class polygons, slope and aspect in Python">
+<meta property="og:description" content="Trace isolines and value bands from a raster or scattered points, turn raster classes into exact cell outlines, and calculate terrain slope and downhill aspect.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/vectorize.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/vectorize.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/vectorize.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/vectorize.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="#">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/vectorize.html">English</a></li><li><a href="../ru/methods/vectorize.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#example">Example</a></li>
+<li><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li><a class="reference internal" href="#inputs-and-limitations">Inputs and limitations</a></li>
+<li><a class="reference internal" href="#api">API</a><ul>
+<li><a class="reference internal" href="#objectnat.get_isolines"><code class="docutils literal notranslate"><span class="pre">get_isolines()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_isopolygons"><code class="docutils literal notranslate"><span class="pre">get_isopolygons()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_class_polygons"><code class="docutils literal notranslate"><span class="pre">get_class_polygons()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_slope_aspect"><code class="docutils literal notranslate"><span class="pre">get_slope_aspect()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/vectorize.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Raster vectorization and terrain</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/vectorize.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/vectorize.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/vectorize.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/vectorize.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/vectorize.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="raster-vectorization-and-terrain">
+<h1>Raster vectorization and terrain<a class="headerlink" href="#raster-vectorization-and-terrain" title="Link to this heading">#</a></h1>
+<p>Use <a class="reference internal" href="#objectnat.get_isolines" title="objectnat.get_isolines"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isolines()</span></code></a> for lines of equal elevation, noise level or another continuous value.
+Use <a class="reference internal" href="#objectnat.get_isopolygons" title="objectnat.get_isopolygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isopolygons()</span></code></a> to map ranges of the same values as filled bands.
+Use <a class="reference internal" href="#objectnat.get_class_polygons" title="objectnat.get_class_polygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_class_polygons()</span></code></a> for cell outlines of classes such as land cover.
+<a class="reference internal" href="#objectnat.get_slope_aspect" title="objectnat.get_slope_aspect"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_slope_aspect()</span></code></a> gives the steepness and downhill direction of terrain.</p>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">Raster</span><span class="p">,</span> <span class="n">get_class_polygons</span><span class="p">,</span> <span class="n">get_isolines</span><span class="p">,</span> <span class="n">get_isopolygons</span><span class="p">,</span> <span class="n">get_slope_aspect</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">height</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">108</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mi">112</span><span class="p">],</span> <span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">106</span><span class="p">,</span> <span class="mi">108</span><span class="p">],</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">102</span><span class="p">,</span> <span class="mi">104</span><span class="p">]])</span>
+</span><span data-line="5"><span class="n">terrain</span> <span class="o">=</span> <span class="n">Raster</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="s2">&quot;EPSG:32636&quot;</span><span class="p">)</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">contours</span> <span class="o">=</span> <span class="n">get_isolines</span><span class="p">(</span><span class="n">terrain</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">bands</span> <span class="o">=</span> <span class="n">get_isopolygons</span><span class="p">(</span><span class="n">terrain</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">108</span><span class="p">])</span>
+</span><span data-line="9"><span class="n">classes</span> <span class="o">=</span> <span class="n">get_class_polygons</span><span class="p">(</span><span class="n">terrain</span><span class="o">.</span><span class="n">_replace</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="n">height</span> <span class="o">&gt;=</span> <span class="mi">106</span><span class="p">))</span>
+</span><span data-line="10"><span class="n">slope</span><span class="p">,</span> <span class="n">aspect</span> <span class="o">=</span> <span class="n">get_slope_aspect</span><span class="p">(</span><span class="n">terrain</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
+<p>Values sit at cell centres. Marching squares interpolates each crossing along an edge between
+centres. In a saddle, the mean of the four values decides which corners the lines separate.
+At the raster edge, values extend half a cell. Next to missing cells, interpolation is limited
+to the footprint of valid cells. Boundary edges close polygons and are omitted from isolines.</p>
+<p>A band covers values greater than or equal to its lower bound and below its upper bound. Each
+band is the area at or above the lower bound minus the area at or above the upper bound. With
+explicit levels, the first and last bands extend to negative and positive infinity. With a step,
+the bounds follow <code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">step</span></code> and span the range of the data. A constant surface belongs
+to one band and has no isolines.</p>
+<p>Class polygons follow the cell edges. The cells of one class can form several separate polygons.
+Missing cells leave holes or gaps. A polygon mask can clip any vector result. The minimum
+length or area applies to each remaining part.</p>
+<p>Slope and aspect use Horn’s 3×3 weighted differences with one-sided differences where needed.
+Weights are adjusted for missing neighbours. Elevations are in metres, slope is measured from
+horizontal and aspect is clockwise from grid north. Flat cells have no aspect.</p>
+</section>
+<section id="inputs-and-limitations">
+<h2>Inputs and limitations<a class="headerlink" href="#inputs-and-limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Raster cells can be rectangular and the transform must have no rotation or shear.</p></li>
+<li><p>Point GeoDataFrames with grid metadata are passed through <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a>.
+For scattered points, contours and bands are interpolated on Delaunay triangles over the convex hull
+of finite observations. Class polygons need a regular grid.</p></li>
+<li><p>Gaussian smoothing changes the raster values before tracing and keeps missing cells missing.
+It is available only on a regular grid.</p></li>
+<li><p>Vector results use the CRS of the input. Length and area thresholds use its units.</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_slope_aspect" title="objectnat.get_slope_aspect"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_slope_aspect()</span></code></a> takes terrain in every form that other methods do (<a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Terrain</span></a>)
+and brings terrain in degrees to metres.</p></li>
+</ul>
+</section>
+<section id="api">
+<h2>API<a class="headerlink" href="#api" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_isolines">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_isolines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/vectorize.html#get_isolines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_isolines" title="Link to this definition">#</a></dt>
+<dd><p>Trace lines of equal value from a raster or scattered points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Raster, <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> tuple or point GeoDataFrame.</p></li>
+<li><p><strong>column</strong> – Numeric value column for point input.</p></li>
+<li><p><strong>levels</strong> – Finite values to trace. Pass either <code class="docutils literal notranslate"><span class="pre">levels</span></code> or <code class="docutils literal notranslate"><span class="pre">step</span></code>.</p></li>
+<li><p><strong>step</strong> – Positive interval between levels of the form <code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">step</span></code>.</p></li>
+<li><p><strong>base</strong> – Reference value for equally spaced levels.</p></li>
+<li><p><strong>smooth</strong> – Gaussian sigma in cells for raster values. Zero skips smoothing.</p></li>
+<li><p><strong>min_length</strong> – Minimum length of each line after clipping, in CRS units.</p></li>
+<li><p><strong>mask</strong> – Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the lines to.</p></li>
+<li><p><strong>max_workers</strong> – Number of threads. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>GeoDataFrame with <code class="docutils literal notranslate"><span class="pre">level</span></code> and <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, one line or multiline per non-empty level.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">raster</span> <span class="o">=</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">&quot;EPSG:32636&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">lines</span> <span class="o">=</span> <span class="n">get_isolines</span><span class="p">(</span><span class="n">raster</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">0.5</span><span class="p">])</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_isopolygons">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_isopolygons</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">smooth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/vectorize.html#get_isopolygons"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_isopolygons" title="Link to this definition">#</a></dt>
+<dd><p>Make polygon bands for intervals of a continuous surface.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Raster, <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> tuple or point GeoDataFrame.</p></li>
+<li><p><strong>column</strong> – Numeric value column for point input.</p></li>
+<li><p><strong>levels</strong> – Finite band boundaries. Outer bands extend to infinity.</p></li>
+<li><p><strong>step</strong> – Positive band width. Pass either <code class="docutils literal notranslate"><span class="pre">levels</span></code> or <code class="docutils literal notranslate"><span class="pre">step</span></code>.</p></li>
+<li><p><strong>base</strong> – Reference value for boundaries of the form <code class="docutils literal notranslate"><span class="pre">base</span> <span class="pre">+</span> <span class="pre">k</span> <span class="pre">*</span> <span class="pre">step</span></code>.</p></li>
+<li><p><strong>smooth</strong> – Gaussian sigma in cells for raster values. Zero skips smoothing.</p></li>
+<li><p><strong>min_area</strong> – Minimum area of each polygon after clipping, in squared CRS units.</p></li>
+<li><p><strong>mask</strong> – Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the polygons to.</p></li>
+<li><p><strong>max_workers</strong> – Number of threads. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>GeoDataFrame with <code class="docutils literal notranslate"><span class="pre">lower</span></code>, <code class="docutils literal notranslate"><span class="pre">upper</span></code> and <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, one polygon or multipolygon per non-empty band.
+Each band includes its lower value and excludes its upper value.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">raster</span> <span class="o">=</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">&quot;EPSG:32636&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span> <span class="o">=</span> <span class="n">get_isopolygons</span><span class="p">(</span><span class="n">raster</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">])</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_class_polygons">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_class_polygons</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/vectorize.html#get_class_polygons"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_class_polygons" title="Link to this definition">#</a></dt>
+<dd><p>Trace the exact cell outlines of raster classes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> – Raster, <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> tuple or point GeoDataFrame with grid metadata.</p></li>
+<li><p><strong>column</strong> – Class column for point input. Missing classes are skipped.</p></li>
+<li><p><strong>mask</strong> – Polygon GeoDataFrame, GeoSeries or geometry in the data CRS to clip the polygons to.</p></li>
+<li><p><strong>min_area</strong> – Minimum area of each polygon after clipping, in squared CRS units.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>GeoDataFrame with <code class="docutils literal notranslate"><span class="pre">value</span></code> and <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, one polygon or multipolygon per class.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">raster</span> <span class="o">=</span> <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">&quot;EPSG:32636&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">classes</span> <span class="o">=</span> <span class="n">get_class_polygons</span><span class="p">(</span><span class="n">raster</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_slope_aspect">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_slope_aspect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">terrain</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/vectorize.html#get_slope_aspect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_slope_aspect" title="Link to this definition">#</a></dt>
+<dd><p>Calculate terrain slope and downhill aspect in degrees.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>terrain</strong> – Elevations in metres as a Raster, <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> tuple, raster path or polygons
+with a <code class="docutils literal notranslate"><span class="pre">height</span></code> column. Geographic rasters are reprojected to the local UTM zone.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Two rasters on the projected terrain grid. Slope is measured from horizontal. Aspect is clockwise from
+grid north and is NaN on flat ground. Both outputs are NaN where elevation is missing.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">terrain</span> <span class="o">=</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">]],</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="s2">&quot;EPSG:32636&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">slope</span><span class="p">,</span> <span class="n">aspect</span> <span class="o">=</span> <span class="n">get_slope_aspect</span><span class="p">(</span><span class="n">terrain</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="rasters.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Rasters</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="skeleton.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Straight Skeleton</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

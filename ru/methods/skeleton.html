@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Прямой скелет на Python: осевые линии улиц и вальмовые крыши - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Примеры" href="examples/index.html" /><link rel="prev" title="Векторизация растров и анализ рельефа" href="vectorize.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/skeleton.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Прямой скелет на Python: осевые линии улиц и вальмовые крыши" name="title" translated="True" />
+<meta content="Прямой скелет полигонов GeoPandas функцией get_straight_skeleton: осевые линии полигонов дорог и рек с местной шириной и скаты вальмовых крыш над контурами зданий в 2D и 3D." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Прямой скелет на Python: осевые линии улиц и вальмовые крыши">
+<meta property="og:description" content="Прямой скелет полигонов GeoPandas функцией get_straight_skeleton: осевые линии полигонов дорог и рек с местной шириной и скаты вальмовых крыш над контурами зданий в 2D и 3D.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/skeleton.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/straight_skeleton_examples.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/skeleton.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/skeleton.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/skeleton.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="#">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/skeleton.html">English</a></li><li><a href="../methods/skeleton.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a></li>
+<li><a class="reference internal" href="#id1">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_straight_skeleton"><code class="docutils literal notranslate"><span class="pre">get_straight_skeleton()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/skeleton.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Прямой скелет</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/skeleton.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/skeleton.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/skeleton.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/skeleton.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/skeleton.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="straight-skeleton">
+<h1>Прямой скелет<a class="headerlink" href="#straight-skeleton" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p>Прямой скелет полигона — это след его границы, когда каждое ребро движется внутрь с одной и той же скоростью. Каждое ребро заметает одну грань, грани сходятся вдоль дуг скелета, и каждая точка скелета лежит на известном расстоянии от границы. <a class="reference internal" href="#objectnat.get_straight_skeleton" title="objectnat.get_straight_skeleton"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_straight_skeleton()</span></code></a> возвращает либо дуги, либо грани:</p>
+<ul class="simple">
+<li><p>дуги между внутренними вершинами идут по середине полигона: это <strong>осевые линии</strong> полигонов дорог, рек или коридоров, а удвоенное расстояние до границы — местная ширина;</p></li>
+<li><p>грани — это скаты <strong>вальмовой крыши</strong> над контуром здания; при заданном <code class="docutils literal notranslate"><span class="pre">roof_angle</span></code> они возвращаются в 3D.</p></li>
+</ul>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/straight_skeleton_examples.png"><img alt="Скаты крыш зданий и осевые линии полигона улиц" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/straight_skeleton_examples.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Слева: скаты крыш зданий района из примера, цвет — высота над карнизом при уклоне 30°. Справа: осевые линии полигона улиц (пешеходные пути тестового района с буфером 6 м), цвет — ширина улицы.</span><a class="headerlink" href="#id2" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="method">
+<h2>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h2>
+<p>Полигоны и части MultiPolygon обрабатываются независимо и параллельно в скомпилированном расширении; географическая система координат на время расчёта проецируется в свою зону UTM, поэтому расстояния получаются в метрах. Алгоритм — событийный волновой фронт: каждое ребро движется внутрь с единичной скоростью, а скелет фиксирует, где рёбра исчезают или фронт разделяется. Он справляется с дырами, одновременными событиями (квадраты, правильные и прямоугольные фигуры) и узкими полосами с почти параллельными сторонами. Код на Rust перенесён из пакета <code class="docutils literal notranslate"><span class="pre">geo-straight-skeleton</span></code> (лицензия MIT), который сверен с прямым скелетом CGAL.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">output=&quot;arcs&quot;</span></code>: одна LineString на дугу, с <code class="docutils literal notranslate"><span class="pre">dist_start</span></code> и <code class="docutils literal notranslate"><span class="pre">dist_end</span></code> — расстоянием от границы на её концах. Дуги, которые начинаются в углах полигона (биссектрисы), включаются, если не задано <code class="docutils literal notranslate"><span class="pre">include_bisectors=False</span></code>: тогда остаются только осевые линии.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output=&quot;faces&quot;</span></code>: один Polygon на ребро полигона, с <code class="docutils literal notranslate"><span class="pre">ring</span></code> (0 — внешнее кольцо, затем дыры) и <code class="docutils literal notranslate"><span class="pre">edge</span></code> (номер ребра в кольце). Грани точно покрывают полигон. При <code class="docutils literal notranslate"><span class="pre">roof_angle</span></code> высота каждой вершины равна её расстоянию от границы, умноженному на <code class="docutils literal notranslate"><span class="pre">tan(roof_angle)</span></code>.</p></li>
+</ul>
+<p>Каждая строка сохраняет индекс исходной строки и содержит столбец <code class="docutils literal notranslate"><span class="pre">part</span></code> — номер части MultiPolygon.</p>
+<p>Примечания:</p>
+<ul class="simple">
+<li><p>У полигона с пересекающимися или касающимися рёбрами, кольцом нулевой площади или дырой вне внешнего кольца прямого скелета нет; он пропускается с предупреждением, в котором пропущенные полигоны посчитаны по причинам.</p></li>
+<li><p>Осевая линия полосы обрывается за половину её ширины до конца полосы, там, где сходятся угловые дуги.</p></li>
+<li><p>Небольшие изломы границы дают короткие боковые дуги; их можно отбросить по длине или по расстоянию.</p></li>
+</ul>
+</section>
+<section id="id1">
+<h2>Прямой скелет<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_straight_skeleton">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_straight_skeleton</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygons</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'arcs'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_bisectors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/skeleton.html#get_straight_skeleton"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_straight_skeleton" title="Ссылка на это определение">#</a></dt>
+<dd><p>Рассчитать прямой скелет полигонов: их осевые линии или скаты вальмовой крыши.</p>
+<p>Прямой скелет — это след границы полигона, когда каждое ребро движется внутрь с одной и той же скоростью. Каждое ребро заметает одну грань, грани сходятся вдоль дуг скелета, и каждая вершина скелета лежит на известном расстоянии от границы. Дуги между внутренними вершинами идут по середине полигона: это осевая линия полигона дороги, реки или коридора, а расстояние равно половине его ширины. Грани — это скаты вальмовой крыши над контуром здания. Полигоны обрабатываются параллельно в скомпилированном расширении.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>polygons</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span></code>) – Polygon или MultiPolygon в любой системе координат. Каждая часть MultiPolygon получает свой скелет; строки с геометрией других типов и пустые геометрии пропускаются.</p></li>
+<li><p><strong>output</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'arcs'</span></code>, <code class="docutils literal notranslate"><span class="pre">'faces'</span></code>]</span>) – <p>Что возвращать:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;arcs&quot;</span></code>: одна LineString на дугу скелета, с <code class="docutils literal notranslate"><span class="pre">dist_start</span></code> и <code class="docutils literal notranslate"><span class="pre">dist_end</span></code> — расстоянием от границы полигона на двух концах дуги;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;faces&quot;</span></code>: один Polygon на ребро полигона, с <code class="docutils literal notranslate"><span class="pre">ring</span></code> (0 — внешнее кольцо, затем дыры по порядку) и <code class="docutils literal notranslate"><span class="pre">edge</span></code> (номер ребра в кольце, по его первой точке).</p></li>
+</ul>
+</p></li>
+<li><p><strong>include_bisectors</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Для <code class="docutils literal notranslate"><span class="pre">output=&quot;arcs&quot;</span></code>: возвращать также дуги, которые начинаются в углах полигона. <code class="docutils literal notranslate"><span class="pre">False</span></code> оставляет только дуги между внутренними вершинами — осевые линии.</p></li>
+<li><p><strong>roof_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Для <code class="docutils literal notranslate"><span class="pre">output=&quot;faces&quot;</span></code>: уклон крыши в градусах (от 0 до 90). Тогда грани возвращаются в 3D, а высота точки равна её расстоянию от границы, умноженному на <code class="docutils literal notranslate"><span class="pre">tan(roof_angle)</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Число потоков. По умолчанию — все ядра.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Дуги или грани скелета со столбцом <code class="docutils literal notranslate"><span class="pre">part</span></code> (номер части MultiPolygon, 0 для Polygon) и столбцами, описанными в <code class="docutils literal notranslate"><span class="pre">output</span></code>. Индекс повторяет индекс исходной строки. Возвращаются в системе координат <code class="docutils literal notranslate"><span class="pre">polygons</span></code>; расстояния — в единицах проекционной системы координат, а для географической — в метрах: на время расчёта она проецируется в свою зону UTM.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если у полигонов нет системы координат или параметр некорректен.</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<ul class="simple">
+<li><p>Неправильные полигоны исправляются. Части, для которых скелет построить не удалось, пропускаются с предупреждением.</p></li>
+<li><p>Осевая линия полосы обрывается за половину её ширины до конца полосы, там, где сходятся угловые дуги.</p></li>
+</ul>
+</dd></dl>
+
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="vectorize.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Векторизация растров и анализ рельефа</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="examples/index.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Примеры</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

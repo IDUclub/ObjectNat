@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>River discharge and spill simulation in rivers, lakes and coastal waters in Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Rasters" href="rasters.html" /><link rel="prev" title="Ecological network" href="ecology.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/water.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="River discharge and spill simulation in rivers, lakes and coastal waters in Python" name="title" />
+<meta content="Estimate river discharge from OpenStreetMap and runoff. Simulate a spill in rivers, lakes and coastal waters, and map arrival times and peak concentrations." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="River discharge and spill simulation in rivers, lakes and coastal waters in Python">
+<meta property="og:description" content="Estimate river discharge from OpenStreetMap and runoff. Simulate a spill in rivers, lakes and coastal waters, and map arrival times and peak concentrations.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/water.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/water.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/water.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/water.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="#">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/water.html">English</a></li><li><a href="../ru/methods/water.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#example">Example</a></li>
+<li><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li><a class="reference internal" href="#checks">Checks</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#api">API</a><ul>
+<li><a class="reference internal" href="#objectnat.get_water_network"><code class="docutils literal notranslate"><span class="pre">get_water_network()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.WaterNetwork"><code class="docutils literal notranslate"><span class="pre">WaterNetwork</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.WaterNetwork.reaches"><code class="docutils literal notranslate"><span class="pre">WaterNetwork.reaches</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.WaterNetwork.nodes"><code class="docutils literal notranslate"><span class="pre">WaterNetwork.nodes</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.WaterNetwork.open_water"><code class="docutils literal notranslate"><span class="pre">WaterNetwork.open_water</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.WaterNetwork.territory"><code class="docutils literal notranslate"><span class="pre">WaterNetwork.territory</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#objectnat.simulate_spill"><code class="docutils literal notranslate"><span class="pre">simulate_spill()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult"><code class="docutils literal notranslate"><span class="pre">SpillResult</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.SpillResult.reaches"><code class="docutils literal notranslate"><span class="pre">SpillResult.reaches</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult.open_water"><code class="docutils literal notranslate"><span class="pre">SpillResult.open_water</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult.frames"><code class="docutils literal notranslate"><span class="pre">SpillResult.frames</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult.balance"><code class="docutils literal notranslate"><span class="pre">SpillResult.balance</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult.summary"><code class="docutils literal notranslate"><span class="pre">SpillResult.summary</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.SpillResult.at"><code class="docutils literal notranslate"><span class="pre">SpillResult.at()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#objectnat.OpenWaterSpill"><code class="docutils literal notranslate"><span class="pre">OpenWaterSpill</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.OpenWaterSpill.peak"><code class="docutils literal notranslate"><span class="pre">OpenWaterSpill.peak</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.OpenWaterSpill.arrival_time"><code class="docutils literal notranslate"><span class="pre">OpenWaterSpill.arrival_time</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.OpenWaterSpill.current_x"><code class="docutils literal notranslate"><span class="pre">OpenWaterSpill.current_x</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.OpenWaterSpill.current_y"><code class="docutils literal notranslate"><span class="pre">OpenWaterSpill.current_y</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#references">References</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/water.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Water network and spills</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/water.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/water.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/water.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/water.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/water.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="water-network-and-spills">
+<h1>Water network and spills<a class="headerlink" href="#water-network-and-spills" title="Link to this heading">#</a></h1>
+<p>Where could a spill travel, when could it arrive, and how high could concentrations get?
+<a class="reference internal" href="#objectnat.get_water_network" title="objectnat.get_water_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_water_network()</span></code></a> estimates river flow from mapped waterways and water polygons.
+<a class="reference internal" href="#objectnat.simulate_spill" title="objectnat.simulate_spill"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_spill()</span></code></a> takes one or more release points and returns arrival times, peak concentrations
+and a mass balance. It can also save concentration maps at selected times.</p>
+<section id="example">
+<h2>Example<a class="headerlink" href="#example" title="Link to this heading">#</a></h2>
+<p>This example releases 100 kg into a synthetic river with a mean discharge of 12 m³/s.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineString</span><span class="p">,</span> <span class="n">Point</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_water_network</span><span class="p">,</span> <span class="n">simulate_spill</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">start</span> <span class="o">=</span> <span class="p">(</span><span class="mi">500_000</span><span class="p">,</span> <span class="mi">6_600_000</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="mi">510_000</span><span class="p">,</span> <span class="mi">6_600_000</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">rivers</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">&quot;width&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">12</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">LineString</span><span class="p">([</span><span class="n">start</span><span class="p">,</span> <span class="n">end</span><span class="p">])],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">32636</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">gauges</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">&quot;discharge&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">12</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="n">start</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="n">rivers</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">spills</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">&quot;mass&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="n">start</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="n">rivers</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="n">network</span> <span class="o">=</span> <span class="n">get_water_network</span><span class="p">(</span><span class="n">rivers</span><span class="p">,</span> <span class="n">runoff</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">gauges</span><span class="o">=</span><span class="n">gauges</span><span class="p">)</span>
+</span><span data-line="13"><span class="n">result</span> <span class="o">=</span> <span class="n">simulate_spill</span><span class="p">(</span><span class="n">network</span><span class="p">,</span> <span class="n">spills</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</span><span data-line="14"><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">reaches</span><span class="p">[[</span><span class="s2">&quot;arrival_time&quot;</span><span class="p">,</span> <span class="s2">&quot;peak&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">())</span>
+</span><span data-line="15"><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">balance</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading">#</a></h2>
+<p><strong>Discharge.</strong> Each reach receives runoff from the land grid cells nearest to it, up to 6 km away. Their total area
+times the runoff rate gives the local inflow; <a class="reference internal" href="inputs.html"><span class="doc">Input data</span></a> lists typical rates. A network of hydraulic resistances sends water towards the outlets,
+favouring the direction of OpenStreetMap lines. Optional gauge readings correct the flow in input order.</p>
+<p><strong>River hydraulics.</strong> The model measures width across water polygons where possible, then uses width tags or an
+estimate if no mapped width is available. It estimates the lowland slope from discharge, derives depth from
+Manning’s equation with empirical lower bounds, and divides discharge by cross-sectional area to obtain speed.
+Longitudinal dispersion follows Fischer et al. (1979) <a class="reference internal" href="#fischer1979" id="id1"><span>[Fischer1979]</span></a>. Published comparisons indicate that estimates
+from this formula can differ from measurements by a factor of 4 to 6.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[K = \frac{0.011 U^2 W^2}{H u_*}\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(K\)</span> is dispersion in m²/s, <span class="math notranslate nohighlight">\(U\)</span> is mean flow speed, <span class="math notranslate nohighlight">\(W\)</span> is width,
+<span class="math notranslate nohighlight">\(H\)</span> is depth and <span class="math notranslate nohighlight">\(u_*\)</span> is shear velocity.</p>
+<p><strong>Open water.</strong> Wind, tributary inflows and the Earth’s rotation drive steady, depth-averaged currents.
+Horizontal mixing follows Lawrence et al. (1995) <a class="reference internal" href="#lawrence1995" id="id2"><span>[Lawrence1995]</span></a>.</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[K = 0.00032\,\ell^{1.1}\]</div>
+</div>
+<p>Here <span class="math notranslate nohighlight">\(\ell\)</span> is the mixing length in metres, set to ten times the open-water cell width.
+A floating film also drifts downwind at 3% of the wind speed.</p>
+<p><strong>Transport.</strong> Rivers and open water share one transport scheme of second order in space and time.
+The mass balance closes to numerical precision. The released mass is the sum of what remains in the model,
+what has decayed and what has left the domain.</p>
+</section>
+<section id="checks">
+<h2>Checks<a class="headerlink" href="#checks" title="Link to this heading">#</a></h2>
+<p>Against exact solutions, the error was about 0.5% for transport in an idealized Neva-like river with 250 m cells
+and 0.2% for a wind-driven gyre in a long basin. In a separate check against seven known mean discharges in
+Leningrad Oblast, estimates made without
+gauges were 11% lower on average; the largest difference was 21%.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Flow represents the annual mean. Floods, ice, tides, locks and dams are excluded.</p></li>
+<li><p>The same wind applies everywhere for the whole simulation. Open water has a mixed upper layer with no
+stratification. Lake depth is a rough estimate based on area if <code class="docutils literal notranslate"><span class="pre">mean_depth</span></code> is missing.</p></li>
+<li><p>Map the whole catchment, including parts outside administrative boundaries. Coastlines must reach the edge of the
+territory.</p></li>
+<li><p>The model smooths concentration peaks in small streams. It does not model oil evaporation, sinking or chemical
+reactions beyond decay specified by a half-life.</p></li>
+<li><p>A canal across a watershed can take water from one river to another, depending on small details of the map:
+check such rivers and give them a gauge.</p></li>
+<li><p>Emergency decisions require calibration against local measurements.</p></li>
+</ul>
+</section>
+<section id="api">
+<h2>API<a class="headerlink" href="#api" title="Link to this heading">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_water_network">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_water_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">waterways</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coastline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gauges</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_water_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_open_water_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2000000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reach_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">snap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">catchment_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/network.html#get_water_network"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_water_network" title="Link to this definition">#</a></dt>
+<dd><p>Build a water network from mapped waterways and water polygons.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>waterways</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Lines drawn downstream, with optional <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">width</span></code> (m). May be None if water or a
+territory with coastline is given.</p></li>
+<li><p><strong>water</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Water polygons with optional <code class="docutils literal notranslate"><span class="pre">mean_depth</span></code> (m).</p></li>
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Analysis polygon as a GeoDataFrame, GeoSeries or geometry. A bare geometry uses the CRS of the
+first supplied layer of waterways, water or coastline. By default, the convex hull of the waterways
+(or water polygons when there are no waterways) is buffered by 3 km.</p></li>
+<li><p><strong>coastline</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Directed coastline lines with land on the left.</p></li>
+<li><p><strong>runoff</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Runoff in litres per second per square kilometre. Typical values are 2–4 in dry steppe,
+6–10 on forest-zone plains (8–10 in the Leningrad region) and 15–40 in mountains and on rainy coasts.</p></li>
+<li><p><strong>gauges</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Points with known <code class="docutils literal notranslate"><span class="pre">discharge</span></code> (m³/s). Corrections are applied in row order.</p></li>
+<li><p><strong>open_water_width</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Minimum width of a wide inland water body (m).</p></li>
+<li><p><strong>default_width</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Width (m) where polygons and tags give none. If omitted, hydraulic
+width comes from discharge and the flow solver assumes a width of 6 m.</p></li>
+<li><p><strong>min_open_water_area</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Minimum area of a wide inland water body (m²).</p></li>
+<li><p><strong>reach_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximum spacing between vertices added before connecting reaches (m).</p></li>
+<li><p><strong>snap</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Base distance used when connecting gaps and river mouths (m).</p></li>
+<li><p><strong>catchment_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Spacing of the land grid used to estimate runoff (m).</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Number of threads. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Hydraulics and geometries in the estimated UTM CRS.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#objectnat.WaterNetwork" title="objectnat.WaterNetwork">WaterNetwork</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.WaterNetwork">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">WaterNetwork</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reaches</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_water</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/network.html#WaterNetwork"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.WaterNetwork" title="Link to this definition">#</a></dt>
+<dd><p>Waterways and open water in a shared UTM CRS.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>reaches</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>nodes</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>open_water</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>territory</strong> (<em>BaseGeometry</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.WaterNetwork.reaches">
+<span class="sig-name descname"><span class="pre">reaches</span></span><a class="headerlink" href="#objectnat.WaterNetwork.reaches" title="Link to this definition">#</a></dt>
+<dd><p>Flow-oriented lines with upstream and downstream node indices and their
+length (m), width and depth (m), velocity (m/s), discharge (m³/s) and dispersion (m²/s).
+The <code class="docutils literal notranslate"><span class="pre">kind</span></code> is mapped, lake or gap, and <code class="docutils literal notranslate"><span class="pre">mapped_width</span></code> marks widths from polygons or tags.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.WaterNetwork.nodes">
+<span class="sig-name descname"><span class="pre">nodes</span></span><a class="headerlink" href="#objectnat.WaterNetwork.nodes" title="Link to this definition">#</a></dt>
+<dd><p>Indexed points. The <code class="docutils literal notranslate"><span class="pre">body</span></code> column is the open water index, or -1 for river nodes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.WaterNetwork.open_water">
+<span class="sig-name descname"><span class="pre">open_water</span></span><a class="headerlink" href="#objectnat.WaterNetwork.open_water" title="Link to this definition">#</a></dt>
+<dd><p>Lake and sea polygons with <code class="docutils literal notranslate"><span class="pre">sea</span></code> and <code class="docutils literal notranslate"><span class="pre">mean_depth</span></code> (m) columns.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.WaterNetwork.territory">
+<span class="sig-name descname"><span class="pre">territory</span></span><a class="headerlink" href="#objectnat.WaterNetwork.territory" title="Link to this definition">#</a></dt>
+<dd><p>Domain used to close the sea and find border outlets.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.simulate_spill">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">simulate_spill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">network</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spills</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wind_speed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wind_direction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floating</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">half_life</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">river_cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">250.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixed_layer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/spill.html#simulate_spill"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.simulate_spill" title="Link to this definition">#</a></dt>
+<dd><p>Simulate advection, mixing and decay after one or more releases in water.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>network</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.WaterNetwork" title="objectnat.methods.water.network.WaterNetwork"><code class="xref py py-class docutils literal notranslate"><span class="pre">WaterNetwork</span></code></a></span>) – Water network with reaches oriented along the flow.</p></li>
+<li><p><strong>spills</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Points with <code class="docutils literal notranslate"><span class="pre">mass</span></code> (kg) and optional <code class="docutils literal notranslate"><span class="pre">start</span></code> and <code class="docutils literal notranslate"><span class="pre">release_duration</span></code> (hours).
+The default is an instantaneous release at hour zero.</p></li>
+<li><p><strong>duration</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Simulation duration (hours).</p></li>
+<li><p><strong>wind_speed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Wind speed (m/s).</p></li>
+<li><p><strong>wind_direction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Direction the wind blows from (degrees clockwise from north).</p></li>
+<li><p><strong>floating</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Add surface drift at 3 percent of wind speed.</p></li>
+<li><p><strong>half_life</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Exponential decay half-life (hours). Omit for conservative transport.</p></li>
+<li><p><strong>threshold</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Concentration used to measure arrival (mg/L).</p></li>
+<li><p><strong>frames</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#Ellipsis" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">...</span></code></a>]</span>) – Hours to save, rounded to the nearest simulated time step.</p></li>
+<li><p><strong>river_cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Target minimum length of full river cells (m).</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Cell size of the open-water rasters (m). By default, use 100, 250 or
+500 m depending on the basin area.</p></li>
+<li><p><strong>mixed_layer</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximum thickness of the modeled water column (m).</p></li>
+<li><p><strong>max_distance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximum distance from mapped water for a spill point (m).</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Number of threads. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>River cells, basin rasters, optional snapshots and the mass balance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#objectnat.SpillResult" title="objectnat.SpillResult">SpillResult</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the model parameters are invalid or no spill can be placed on water.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.SpillResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">SpillResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reaches</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_water</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">balance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summary</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/spill.html#SpillResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.SpillResult" title="Link to this definition">#</a></dt>
+<dd><p>River and basin results in the network CRS.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>reaches</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>open_water</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference internal" href="#objectnat.OpenWaterSpill" title="objectnat.methods.water.spill.OpenWaterSpill"><em>OpenWaterSpill</em></a><em>]</em>)</p></li>
+<li><p><strong>frames</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>ndarray</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a><em>]</em><em>]</em><em>]</em>)</p></li>
+<li><p><strong>balance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>)</p></li>
+<li><p><strong>summary</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.SpillResult.reaches">
+<span class="sig-name descname"><span class="pre">reaches</span></span><a class="headerlink" href="#objectnat.SpillResult.reaches" title="Link to this definition">#</a></dt>
+<dd><p>River cells reached by the spill, with peak concentration (mg/L), time
+of peak and arrival (hours), and dose (mg/L × hours).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.SpillResult.open_water">
+<span class="sig-name descname"><span class="pre">open_water</span></span><a class="headerlink" href="#objectnat.SpillResult.open_water" title="Link to this definition">#</a></dt>
+<dd><p>Rasters keyed by the open water index in the network.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.SpillResult.frames">
+<span class="sig-name descname"><span class="pre">frames</span></span><a class="headerlink" href="#objectnat.SpillResult.frames" title="Link to this definition">#</a></dt>
+<dd><p>Concentrations by requested hour, as pairs of arrays for river cells
+and dictionaries of basin rasters.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.SpillResult.balance">
+<span class="sig-name descname"><span class="pre">balance</span></span><a class="headerlink" href="#objectnat.SpillResult.balance" title="Link to this definition">#</a></dt>
+<dd><p>Released, remaining, decayed and exported mass (kg).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.SpillResult.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><a class="headerlink" href="#objectnat.SpillResult.summary" title="Link to this definition">#</a></dt>
+<dd><p>Time step (seconds), number of steps, and total and river cell counts.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="objectnat.SpillResult.at">
+<span class="sig-name descname"><span class="pre">at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hour</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/spill.html#SpillResult.at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.SpillResult.at" title="Link to this definition">#</a></dt>
+<dd><p>Return river concentrations and basin rasters (mg/L) for a requested hour.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>]]</span></p>
+</dd>
+<dt class="field-even">Parameters<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>hour</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.OpenWaterSpill">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">OpenWaterSpill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">peak</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_y</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/water/spill.html#OpenWaterSpill"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.OpenWaterSpill" title="Link to this definition">#</a></dt>
+<dd><p>Spill rasters for one open water body.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>peak</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>arrival_time</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>current_x</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>current_y</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.OpenWaterSpill.peak">
+<span class="sig-name descname"><span class="pre">peak</span></span><a class="headerlink" href="#objectnat.OpenWaterSpill.peak" title="Link to this definition">#</a></dt>
+<dd><p>Peak concentration (mg/L).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.OpenWaterSpill.arrival_time">
+<span class="sig-name descname"><span class="pre">arrival_time</span></span><a class="headerlink" href="#objectnat.OpenWaterSpill.arrival_time" title="Link to this definition">#</a></dt>
+<dd><p>First threshold crossing (hours), with NaN where it was never reached.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.OpenWaterSpill.current_x">
+<span class="sig-name descname"><span class="pre">current_x</span></span><a class="headerlink" href="#objectnat.OpenWaterSpill.current_x" title="Link to this definition">#</a></dt>
+<dd><p>Depth-averaged eastward current (m/s).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.OpenWaterSpill.current_y">
+<span class="sig-name descname"><span class="pre">current_y</span></span><a class="headerlink" href="#objectnat.OpenWaterSpill.current_y" title="Link to this definition">#</a></dt>
+<dd><p>Depth-averaged northward current (m/s).</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<div role="list" class="citation-list">
+<div class="citation" id="fischer1979" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Fischer1979</a><span class="fn-bracket">]</span></span>
+<p>Fischer, H. B., List, E. J., Koh, R. C. Y., Imberger, J., and Brooks, N. H. (1979).
+<a class="reference external" href="https://doi.org/10.1016/C2009-0-22051-4">Mixing in Inland and Coastal Waters</a>. Academic Press.</p>
+</div>
+<div class="citation" id="lawrence1995" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">Lawrence1995</a><span class="fn-bracket">]</span></span>
+<p>Lawrence, G. A., Ashley, K. I., Yonemitsu, N., and Ellis, J. R. (1995).
+<a class="reference external" href="https://doi.org/10.4319/lo.1995.40.8.1519">Natural dispersion in a small lake</a>.
+Limnology and Oceanography, 40(8), 1519–1526.</p>
+</div>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="ecology.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Ecological network</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="rasters.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Rasters</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

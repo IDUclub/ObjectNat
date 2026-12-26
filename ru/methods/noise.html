@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Карты городского шума на Python: уровни звука у дорог и точечных источников - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Инсоляция" href="insolation.html" /><link rel="prev" title="Анализ видимости" href="visibility.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/noise.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Карты городского шума на Python: уровни звука у дорог и точечных источников" name="title" translated="True" />
+<meta content="Моделирование шума среди зданий и зелени по данным GeoPandas: уровни звука в дБ на сетке приёмников с отражениями, дифракцией на углах и поглощением в воздухе для точечных, линейных и площадных источников." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Карты городского шума на Python: уровни звука у дорог и точечных источников">
+<meta property="og:description" content="Моделирование шума среди зданий и зелени по данным GeoPandas: уровни звука в дБ на сетке приёмников с отражениями, дифракцией на углах и поглощением в воздухе для точечных, линейных и площадных источников.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/noise.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/noise.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/noise.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/noise.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="#">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/noise.html">English</a></li><li><a href="../methods/noise.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#receiver-grid-simulation">&#1056;&#1072;&#1089;&#1095;&#1105;&#1090; &#1085;&#1072; &#1089;&#1077;&#1090;&#1082;&#1077; &#1087;&#1088;&#1080;&#1105;&#1084;&#1085;&#1080;&#1082;&#1086;&#1074;</a><ul>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a><ul>
+<li><a class="reference internal" href="#objectnat.simulate_noise_grid"><code class="docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_road_noise"><code class="docutils literal notranslate"><span class="pre">get_road_noise()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#example-notebook">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088; &#1074; &#1085;&#1086;&#1091;&#1090;&#1073;&#1091;&#1082;&#1077;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/noise.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Моделирование шума</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/noise.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/noise.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/noise.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/noise.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/noise.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="noise-simulation">
+<h1>Моделирование шума<a class="headerlink" href="#noise-simulation" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> оценивает уровни звука вокруг <strong>источников</strong> (точек, линий и полигонов) среди <strong>препятствий</strong> (зданий, стен) и растительности. Функция рассчитывает их на регулярной сетке <strong>приёмников</strong> и возвращает полигоны полос уровня или сами приёмники (<code class="docutils literal notranslate"><span class="pre">noise_level</span></code>, дБ).</p>
+<p>У источника есть уровень <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> (дБ в 1 м) и характерная частота <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> (по умолчанию 1000 Гц, где движение громче всего для слуха); оба задаются аргументами или столбцами. Для улиц без измерений <a class="reference internal" href="#objectnat.get_road_noise" title="objectnat.get_road_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_road_noise()</span></code></a> берёт уровень по классу дороги из OpenStreetMap:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_road_noise</span><span class="p">,</span> <span class="n">simulate_noise_grid</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span><span class="n">get_road_noise</span><span class="p">(</span><span class="n">roads</span><span class="p">),</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">district</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="receiver-grid-simulation">
+<h2>Расчёт на сетке приёмников<a class="headerlink" href="#receiver-grid-simulation" title="Ссылка на этот заголовок">#</a></h2>
+<section id="method">
+<h3>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h3>
+<p><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> вычисляет уровень в каждом приёмнике регулярной сетки (шаг <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> метров). Приёмники внутри препятствий пропускаются. Если задана <code class="docutils literal notranslate"><span class="pre">territory</span></code>, рассчитываются только приёмники внутри неё, а источники и здания вокруг всё равно учитываются. Для каждой пары источника и приёмника функция энергетически суммирует</p>
+<ul class="simple">
+<li><p><strong>прямой путь</strong>, если линию между источником и приёмником не перекрывает ни одно препятствие;</p></li>
+<li><p><strong>отражения</strong> от стен препятствий, до <code class="docutils literal notranslate"><span class="pre">reflections</span></code> на одном пути (по умолчанию 2), найденные методом мнимых источников. Стена отражает, если она не дальше <code class="docutils literal notranslate"><span class="pre">reflection_max_dist</span></code> метров (по умолчанию 50) от источника или от приёмника; каждое отражение теряет <code class="docutils literal notranslate"><span class="pre">-10</span> <span class="pre">lg(1</span> <span class="pre">-</span> <span class="pre">a)</span></code> дБ, где <code class="docutils literal notranslate"><span class="pre">a</span></code> — коэффициент поглощения стены (<code class="docutils literal notranslate"><span class="pre">absorb_ratio_column</span></code> или <code class="docutils literal notranslate"><span class="pre">default_absorb_ratio</span></code>, по умолчанию 0,05);</p></li>
+<li><p><strong>дифракцию на вертикальных рёбрах</strong> (<code class="docutils literal notranslate"><span class="pre">diffraction=True</span></code>): угол, который источник видит на краю препятствия, служит вторичным источником для приёмников, скрытых от источника, но видимых из угла. Звук также проходит вдоль затенённой стороны выпуклой оболочки препятствия до следующего угла и огибает его; этот путь доходит до приёмников сразу за зданием;</p></li>
+<li><p><strong>путь через крыши</strong> (высоты: <a class="reference internal" href="inputs.html#building-heights"><span class="std std-ref">Высоты зданий</span></a>): кратчайший путь поверх всего, что стоит между источником и скрытым от него приёмником, для прямого и для отражённого звука. Стена отражает такой путь, только если он встречает её ниже верхнего края. При <code class="docutils literal notranslate"><span class="pre">default_height=None</span></code> через препятствия неизвестной высоты звук не проходит.</p></li>
+</ul>
+<p>Путь вокруг углов или через крыши теряет уровень на геометрическое расхождение и поглощение в воздухе на всей своей длине (через крыши — на длине прямой) и, кроме того, на затухание на экране по ISO 9613-2 без учёта земли, <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">40</span> <span class="pre">C3</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ)</span></code>. Здесь <code class="docutils literal notranslate"><span class="pre">δ</span></code> — разность хода, то есть насколько путь длиннее прямой <code class="docutils literal notranslate"><span class="pre">d</span></code>, а <code class="docutils literal notranslate"><span class="pre">λ</span> <span class="pre">=</span> <span class="pre">c</span> <span class="pre">/</span> <span class="pre">f</span></code> — длина волны на характерной частоте (<code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">331.3</span> <span class="pre">+</span> <span class="pre">0.606</span> <span class="pre">T</span></code> м/с, <code class="docutils literal notranslate"><span class="pre">T</span></code> в °C). Для одного угла <code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">1</span></code>, что даёт формулу Маэкавы <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">20</span> <span class="pre">N)</span></code> с числом Френеля <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ</span></code>; для нескольких рёбер, если между первым и последним <code class="docutils literal notranslate"><span class="pre">e</span></code> метров, <code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span> <span class="pre">/</span> <span class="pre">(1/3</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span></code>. Затухание равно 4,8 дБ на границе тени и не превышает 20 дБ для одного ребра и 25 дБ для нескольких. Углы — выпуклые вершины объединённых контуров препятствий, упрощённых на 0,5 м (соприкасающиеся здания образуют один контур), и концы линий стен.</p>
+<p>Каждый путь длиной <code class="docutils literal notranslate"><span class="pre">r</span></code> (м) теряет <code class="docutils literal notranslate"><span class="pre">20</span> <span class="pre">lg</span> <span class="pre">r</span></code> дБ на геометрическое расхождение и <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">r</span></code> дБ на поглощение в воздухе, где <code class="docutils literal notranslate"><span class="pre">k</span></code> зависит от температуры и частоты; путь через растительность (<code class="docutils literal notranslate"><span class="pre">trees</span></code>) дополнительно теряет зависящую от частоты величину на каждый метр пересечённой листвы. Деревья, заданные точками, — это кроны диаметром <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code> или 6 м, а ряды деревьев — полосы такой же ширины. Линейные источники (дороги, железные дороги) и контуры полигонов (промышленные площадки, шумные здания) разбиваются на точки с шагом <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code> метров (по умолчанию 5 м); каждая точка получает <code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg(π</span> <span class="pre">/</span> <span class="pre">s)</span></code>, чтобы длинная линия следовала закону линейного источника <code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg</span> <span class="pre">d</span> <span class="pre">-</span> <span class="pre">k</span> <span class="pre">d</span></code> (на 3 дБ меньше при удвоении расстояния). Так как энергии складываются, два одинаковых источника дают +3 дБ.</p>
+<p><strong>Земля</strong> тоже отражает звук. <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code> описывает её от 0 (асфальт, плитка, вода) до 1 (трава, грунт): отражённая энергия добавляет <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">ground_absorption)</span></code> дБ, а за крышами вдвое больше, потому что земля отражает по обе стороны здания. По умолчанию земля не учитывается.</p>
+<p>С параметром <code class="docutils literal notranslate"><span class="pre">terrain</span></code> (<a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Рельеф</span></a>) источники, приёмники и здания стоят на <strong>рельефе</strong>, и сама земля может закрывать путь. Она входит в вертикальный разрез пути вместе с крышами: холм, который поднимается выше линии видимости, ослабляет звук как стена той же высоты, причём и прямой звук, и отражения, и пути вокруг углов. Чуть ниже линии видимости ослабление плавно сходит на нет, поэтому на границе тени нет скачка. Ровный уклон только немного удлиняет путь, а низина ничего не отнимает. Модели нужна голая земля: в модели поверхности с деревьями и крышами каждый бугор стал бы препятствием.</p>
+<p>Место может быть шумным потому, что там складывается много источников, каждый из которых в одиночку не был бы слышен. Поэтому каждый источник учитывается дальше, чем до его собственного <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>: всё, что отброшено у нескольких точечных источников, составляет меньше 0,4 дБ.</p>
+<p>Уровни ниже <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code> отбрасываются, остальные группируются в полосы по <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> дБ. <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> — верхняя граница полосы. При <code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code> функция возвращает точки приёмников с точными уровнями вместо полос; при <code class="docutils literal notranslate"><span class="pre">output=&quot;both&quot;</span></code> — и то, и другое.</p>
+<p>Время расчёта пропорционально числу приёмников, умноженному на число точечных источников и точек линий в пределах досягаемости. Каждое следующее отражение удлиняет расчёт. Со звуком через крыши расчёт идёт примерно в два-три раза дольше; точки дорог, которые приёмник видит почти в одном направлении (1°) и почти на одном расстоянии (3 %), используют один общий путь через крыши. Для больших дорожных сетей используйте более крупный <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> или <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code>, ограничьте расчёт аргументом <code class="docutils literal notranslate"><span class="pre">territory</span></code> или поднимите <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.simulate_noise_grid">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">simulate_noise_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obstacles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_noise_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometric_mean_freq_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absorb_ratio_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_absorb_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">air_temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_noise_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">db_sim_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reflections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reflection_max_dist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ground_absorption</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_clearance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'zones'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/noise/noise_grid.html#simulate_noise_grid"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.simulate_noise_grid" title="Ссылка на это определение">#</a></dt>
+<dd><p>Моделирует шум от точечных, линейных и площадных источников на регулярной сетке приёмников.</p>
+<p>Модель построена на сетке приёмников, как инженерные модели шума. Каждый приёмник собирает звуковую энергию от каждого источника по путям:</p>
+<ul class="simple">
+<li><p>прямой путь, если его не перекрывает препятствие;</p></li>
+<li><p>отражения от стен препятствий (метод мнимых источников), до <code class="docutils literal notranslate"><span class="pre">reflections</span></code> на одном пути;</p></li>
+<li><p>дифракция вокруг одного или двух углов препятствия (вертикальных рёбер зданий) в его тень, если <code class="docutils literal notranslate"><span class="pre">diffraction</span></code> равно True;</p></li>
+<li><p>путь через крыши для прямого и отражённого звука, если высоты препятствий известны или приняты по умолчанию.</p></li>
+</ul>
+<p>С <code class="docutils literal notranslate"><span class="pre">terrain</span></code> источники, приёмники и здания стоят на земле, а холмы закрывают путь звуку так же, как крыши: прямому, отражённому и огибающему углы.</p>
+<p>Каждый путь теряет <code class="docutils literal notranslate"><span class="pre">20</span> <span class="pre">lg</span> <span class="pre">r</span></code> (геометрическое расхождение, <code class="docutils literal notranslate"><span class="pre">r</span></code> в метрах), поглощение в воздухе <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">r</span></code> (<code class="docutils literal notranslate"><span class="pre">k</span></code> зависит от температуры и частоты), потерю при отражении <code class="docutils literal notranslate"><span class="pre">-10</span> <span class="pre">lg(1</span> <span class="pre">-</span> <span class="pre">a)</span></code> на каждое отражение (<code class="docutils literal notranslate"><span class="pre">a</span></code> — коэффициент поглощения стены) и, при прохождении через растительность, удельное ослабление, растущее с частотой, умноженное на пересечённую длину. Путь вокруг углов или через крыши теряет ещё и затухание на экране по ISO 9613-2 без учёта земли, <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">40</span> <span class="pre">C3</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ)</span></code>: <code class="docutils literal notranslate"><span class="pre">δ</span></code> — насколько путь длиннее прямой, <code class="docutils literal notranslate"><span class="pre">λ</span></code> — длина волны, <code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">1</span></code> для одного ребра (формула Маэкавы) и <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span> <span class="pre">/</span> <span class="pre">(1/3</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span></code> для нескольких, если между первым и последним <code class="docutils literal notranslate"><span class="pre">e</span></code> метров. Затухание не превышает 20 дБ для одного ребра и 25 дБ для нескольких. С <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code> добавляется звук, отражённый землёй. Пути и источники складываются энергетически, поэтому два одинаковых источника дают +3 дБ. Приёмники внутри препятствий пропускаются. Затем уровни группируются в полосы по <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> дБ и возвращаются полигонами.</p>
+<p>Расчёт выполняется параллельно в расширении ObjectNat на Rust.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Источники шума. Точки — точечные источники. Линии (дороги, железные дороги) — линейные источники, разбитые на точки с шагом <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code> метров. Полигоны (промышленные площадки, шумные здания) излучают по контуру как линейные источники. Необязательные столбцы <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> (уровень в 1 м от точки или линии, дБ) и <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> заменяют одноимённые аргументы для отдельных источников.</p></li>
+<li><p><strong>obstacles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Здания, стены и другие препятствия (полигоны или линии). <code class="docutils literal notranslate"><span class="pre">None</span></code> или пустой набор — свободное поле.</p></li>
+<li><p><strong>source_noise_db</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Уровень в 1 м для источников без столбца <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code>, дБ.</p></li>
+<li><p><strong>geometric_mean_freq_hz</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Характерная частота для источников без столбца <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code>, Гц (по умолчанию 1000).</p></li>
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Geometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Полигон, GeoSeries или GeoDataFrame, который ограничивает приёмники и обрезает зоны. Полигон shapely считается заданным в системе координат <code class="docutils literal notranslate"><span class="pre">sources</span></code>. Источники, препятствия и деревья за пределами территории всё равно влияют на звук.</p></li>
+<li><p><strong>absorb_ratio_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Столбец <code class="docutils literal notranslate"><span class="pre">obstacles</span></code> с коэффициентом звукопоглощения каждого препятствия (0-1).</p></li>
+<li><p><strong>default_absorb_ratio</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Коэффициент поглощения для препятствий без значения. По умолчанию 0.05 (бетон).</p></li>
+<li><p><strong>trees</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Полигоны растительности, точки деревьев и ряды деревьев линиями. Звук, проходящий через растительность, ослабляется. Вокруг точек и линий строится буфер в половину <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code> в метрах (диаметр по умолчанию 6 м).</p></li>
+<li><p><strong>air_temperature</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Температура воздуха, °C.</p></li>
+<li><p><strong>target_noise_db</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Наименьший учитываемый уровень, дБ. Источники действуют до расстояния, на котором их уровень падает до него.</p></li>
+<li><p><strong>db_sim_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Ширина выходных полос уровня, дБ.</p></li>
+<li><p><strong>reflections</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Наибольшее число отражений на одном пути (по умолчанию 2). Второе важно во дворах и на узких улицах. С каждым следующим отражением расчёт идёт дольше. <code class="docutils literal notranslate"><span class="pre">False</span></code> означает 0, <code class="docutils literal notranslate"><span class="pre">True</span></code> — 2.</p></li>
+<li><p><strong>reflection_max_dist</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Отражают только стены ближе этого расстояния к источнику или к приёмнику, метры (по умолчанию 50). Большие значения медленнее.</p></li>
+<li><p><strong>diffraction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Огибание звуком углов препятствий: приёмник, скрытый от источника, но видимый из угла, который источник видит на краю препятствия, получает дифрагированный звук, а вдоль затенённой стороны выпуклой оболочки препятствия звук огибает и следующий угол. Углы — выпуклые вершины объединённых контуров, упрощённых на 0,5 м, и концы линий.</p></li>
+<li><p><strong>default_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Высота в метрах для препятствий без <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> (3 м на этаж). По умолчанию 9 м. При <code class="docutils literal notranslate"><span class="pre">None</span></code> звук не проходит через препятствия неизвестной высоты.</p></li>
+<li><p><strong>terrain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PathLike</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Высоты голой земли: <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, кортеж (значения, transform, CRS), путь к растровому файлу или полигоны со столбцом <code class="docutils literal notranslate"><span class="pre">height</span></code>. Без рельефа земля плоская. Места за пределами рельефа получают ближайшую известную высоту.</p></li>
+<li><p><strong>source_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Высота источников над землёй, м (по умолчанию 0,5, автомобильное движение). Используется вместе с высотами или рельефом.</p></li>
+<li><p><strong>receiver_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Высота приёмников над землёй, м (по умолчанию 1,5, человек). Используется вместе с высотами или рельефом.</p></li>
+<li><p><strong>ground_absorption</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Насколько мягкая земля, от 0 (асфальт, плитка, вода) до 1 (трава, грунт). Звук, отражённый землёй, добавляет <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">ground_absorption)</span></code> дБ и ещё столько же за крышами, где земля отражает по обе стороны. С <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) земля не учитывается.</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Шаг приёмников в метрах; чем он меньше, тем подробнее и медленнее расчёт и тем больше памяти он занимает: при вдвое меньшем шаге приёмников вчетверо больше. Для сеток больше 20 миллионов приёмников в журнал пишется предупреждение.</p></li>
+<li><p><strong>source_spacing</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Шаг точек вдоль линейных и площадных источников, метры (по умолчанию 5). Каждая точка получает <code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg(pi</span> <span class="pre">/</span> <span class="pre">s)</span></code>, чтобы длинная линия следовала закону линейного источника <code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg</span> <span class="pre">d</span> <span class="pre">-</span> <span class="pre">k</span> <span class="pre">d</span></code> (3 дБ на удвоение расстояния). Ближе к линии, чем примерно <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code>, видны отдельные точки. Точки разных линий, которые ближе друг к другу, чем половина этого шага, объединяются в одну.</p></li>
+<li><p><strong>source_clearance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Радиус в метрах, вырезаемый из препятствия или дерева, внутри которого находится источник.</p></li>
+<li><p><strong>output</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'zones'</span></code>, <code class="docutils literal notranslate"><span class="pre">'receivers'</span></code>, <code class="docutils literal notranslate"><span class="pre">'both'</span></code>]</span>) – <code class="docutils literal notranslate"><span class="pre">&quot;zones&quot;</span></code> (по умолчанию) — полосы уровня, <code class="docutils literal notranslate"><span class="pre">&quot;receivers&quot;</span></code> — только точки приёмников с точными уровнями (полигоны полос не строятся), <code class="docutils literal notranslate"><span class="pre">&quot;both&quot;</span></code> — кортеж <code class="docutils literal notranslate"><span class="pre">(bands,</span> <span class="pre">receivers)</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Максимальное число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>, <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame со столбцами <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> (верхняя граница каждой полосы <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code>, дБ) и <code class="docutils literal notranslate"><span class="pre">geometry</span></code> (по одному полигону на полосу) в системе координат <code class="docutils literal notranslate"><span class="pre">sources</span></code>. При <code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code> — приёмники, при <code class="docutils literal notranslate"><span class="pre">output=&quot;both&quot;</span></code> — кортеж <code class="docutils literal notranslate"><span class="pre">(bands,</span> <span class="pre">receivers)</span></code>. Приёмники содержат точный <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> каждого приёмника, где уровень не ниже <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>; их <code class="docutils literal notranslate"><span class="pre">attrs</span></code> записывают сетку, поэтому <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> превращает <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> в <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<p>Чтобы получить уровни за зданиями, задайте высоты и <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code>: без высот внутренние дворы и второй ряд зданий получают только отражённый звук. Звук, пришедший через крышу, стены двора тоже отражают. Не моделируются ветер и перепады температуры, пути вокруг трёх и более углов в плане и пути, которые и отражаются, и огибают угол в плане.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_road_noise">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_road_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">roads</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">class_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'highway'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vehicles_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/noise/road_noise.html#get_road_noise"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_road_noise" title="Ссылка на это определение">#</a></dt>
+<dd><p>Оценивает уровни линейных источников — дорог и трамвайных путей — для <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a>.</p>
+<p>Значения по умолчанию описывают типичное движение по классам OpenStreetMap. Если известны замер и типичная интенсивность для класса, уровень меняется на <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(count</span> <span class="pre">/</span> <span class="pre">typical)</span></code> дБ. Съезды с окончанием <code class="docutils literal notranslate"><span class="pre">_link</span></code> получают значения основного класса.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>roads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Линии дорог или трамвайных путей. Строки, где тег <code class="docutils literal notranslate"><span class="pre">tunnel</span></code> не пуст и не равен <code class="docutils literal notranslate"><span class="pre">&quot;no&quot;</span></code>, не участвуют.</p></li>
+<li><p><strong>class_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Столбец с классом дороги. Для трамвайных линий возьмите столбец со значением <code class="docutils literal notranslate"><span class="pre">&quot;tram&quot;</span></code>.</p></li>
+<li><p><strong>levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Уровни в дБ в 1 м по классам. Заменяют или дополняют значения по умолчанию.</p></li>
+<li><p><strong>vehicles_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Столбец с числом автомобилей в сутки. Поправка считается по положительным замерам. Дороги без замера или без типичной интенсивности для класса получают уровень класса.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Дороги с известными уровнями в исходной системе координат, с <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> в дБ в 1 м и <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code>, равным 1000 Гц.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p>Каждая полоса охватывает <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> дБ; приёмники (<code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code>) содержат точный уровень, а <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> превращает их в непрерывную карту (см. <a class="reference internal" href="rasters.html"><span class="doc">Растры</span></a>).</p>
+<p><strong>Как читать результат.</strong> Модель энергетическая: она возвращает усреднённый по времени уровень звука, то есть величину, которую используют шумовые карты и нормативы, а не мгновенное звуковое давление. Поэтому фаза, волновые фронты и интерференция не вычисляются, и уровень плавно убывает с расстоянием. Прямой звук и отражения распространяются по прямым лучам, поэтому проходят в просветы между зданиями прямыми пучками; отражение — это поле мнимого источника за стеной, ограниченное лучами, которые проходят через стену, а следующая стена отражает уже этот мнимый источник. Там, куда уже приходит прямой звук, одно отражение с коэффициентом поглощения 5 % добавляет не больше 3 дБ. Во дворах, куда звук улицы попадает только через крыши, его отражают стены двора, и там <code class="docutils literal notranslate"><span class="pre">reflections</span></code> важнее всего. Дифракция заполняет тени. На границе тени уровень падает на 4,8 дБ и убывает дальше по мере роста обхода; предел 20 дБ достигается при обходе 2,4 длины волны, то есть 0,4 м на 2 кГц и 1,7 м на 500 Гц. Поэтому на высоких частотах тени глубже, чем на низких. Сразу за зданием звук огибает два угла и приходит с уровнем примерно до 25 дБ ниже уровня в свободном поле. Внутренние дворы и второй ряд за зданием слышат улицу через крыши, поэтому задавайте высоты зданий, если важен уровень там.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">roads</span><span class="p">,</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">),</span> <span class="mi">75</span><span class="p">,</span> <span class="n">ground_absorption</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;receivers&quot;</span>
+</span><span data-line="3"><span class="p">)</span>
+</span></pre></div>
+</div>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png"><img alt="Уровни звука без высот зданий и со звуком через крыши" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Дорога и два точечных источника из примера ниже, <code class="docutils literal notranslate"><span class="pre">target_noise_db=35</span></code>, <code class="docutils literal notranslate"><span class="pre">cell_size=3</span></code>. Слева: с <code class="docutils literal notranslate"><span class="pre">default_height=None</span></code> и без высот во дворах тихо. Справа: высоты по этажности и <code class="docutils literal notranslate"><span class="pre">ground_absorption=0</span></code>.</span><a class="headerlink" href="#id1" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png"><img alt="Уровни звука на ровной земле и с холмом" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Те же источники и здания с параметром <code class="docutils literal notranslate"><span class="pre">terrain</span></code>. Слева — ровная земля. Справа — придуманный холм высотой 12 м (горизонтали через 2 м) рядом с одним из точечных источников, за ним звуковая тень.</span><a class="headerlink" href="#id2" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png"><img alt="Непрерывные уровни в приёмниках и прибавка от отражений и от дифракции" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> для дороги (линейный источник, 80 дБ в 1 м, 1 кГц) и двух точечных источников (95 дБ на 2 кГц, 85 дБ на 500 Гц) среди зданий и растительности из примера, <code class="docutils literal notranslate"><span class="pre">cell_size=2</span></code>, приёмники растеризованы функцией <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">target_noise_db=30</span></code> показывает звук, который доходит до теней. Слева: непрерывные уровни по всем путям. В центре и справа: прибавка уровня от отражений (для сравнения <code class="docutils literal notranslate"><span class="pre">reflections=0</span></code>) и от дифракции (<code class="docutils literal notranslate"><span class="pre">diffraction=False</span></code>); ячейки, куда звук доходит только по этим путям, сравниваются с <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>. Дифракция заполняет тени рядом с пучками и за зданиями возле точечных источников.</span><a class="headerlink" href="#id3" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Ветер и перепады температуры, которые искривляют путь звука, не моделируются. <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> учитывает не больше <code class="docutils literal notranslate"><span class="pre">reflections</span></code> отражений, поэтому занижает уровни в узких дворах, где звук отражается многократно, и дифракцию на одном или двух вертикальных рёбрах в плане, но не пути, которые и отражаются, и огибают угол в плане. Рельеф и отражение от земли учитываются, только если заданы <code class="docutils literal notranslate"><span class="pre">terrain</span></code> и <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code>.</p></li>
+<li><p>Через холмы звук проходит только сверху: вбок, вокруг края холма, он не огибает.</p></li>
+<li><p>Каждый источник описан одним уровнем и одной характерной частотой; спектры не моделируются, и результаты не эквивалентны стандартизованным методам расчёта, таким как ISO 9613-2 или CNOSSOS-EU.</p></li>
+</ul>
+<p>Физика <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> шаг за шагом, с анимациями, объясняется в <a class="reference external" href="https://github.com/IDUclub/ObjectNat/wiki/Симуляция-шумового-распространения">вики проекта</a>; справочник API на этой странице описывает текущее поведение.</p>
+</section>
+<section id="example-notebook">
+<h2>Пример в ноутбуке<a class="headerlink" href="#example-notebook" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="examples/noise.html"><span class="doc">Моделирование шума</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="visibility.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Анализ видимости</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="insolation.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Инсоляция</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

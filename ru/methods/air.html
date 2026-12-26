@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Карта загрязнения воздуха города по трафику и погоде на Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Экологический каркас" href="ecology.html" /><link rel="prev" title="Инсоляция" href="insolation.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/air.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Карта загрязнения воздуха города по трафику и погоде на Python" name="title" translated="True" />
+<meta content="Карты среднегодового NO2 и других веществ от автомобилей и труб с GeoPandas: почасовая погода, улицы между домами, реакции с озоном." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Карта загрязнения воздуха города по трафику и погоде на Python">
+<meta property="og:description" content="Карты среднегодового NO2 и других веществ от автомобилей и труб с GeoPandas: почасовая погода, улицы между домами, реакции с озоном.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/air.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/air.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/air.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/air.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="#">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/air.html">English</a></li><li><a href="../methods/air.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#example">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;</a></li>
+<li><a class="reference internal" href="#how-it-works">&#1050;&#1072;&#1082; &#1101;&#1090;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1072;&#1077;&#1090;</a></li>
+<li><a class="reference internal" href="#checks">&#1055;&#1088;&#1086;&#1074;&#1077;&#1088;&#1082;&#1080;</a></li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#api">API</a><ul>
+<li><a class="reference internal" href="#objectnat.get_road_emissions"><code class="docutils literal notranslate"><span class="pre">get_road_emissions()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.simulate_air_pollution"><code class="docutils literal notranslate"><span class="pre">simulate_air_pollution()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.AirPollution"><code class="docutils literal notranslate"><span class="pre">AirPollution</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.AirPollution.concentration"><code class="docutils literal notranslate"><span class="pre">AirPollution.concentration</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.AirPollution.age"><code class="docutils literal notranslate"><span class="pre">AirPollution.age</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.AirPollution.streets"><code class="docutils literal notranslate"><span class="pre">AirPollution.streets</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.AirPollution.background"><code class="docutils literal notranslate"><span class="pre">AirPollution.background</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.AirPollution.to_no2"><code class="docutils literal notranslate"><span class="pre">AirPollution.to_no2()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#references">&#1051;&#1080;&#1090;&#1077;&#1088;&#1072;&#1090;&#1091;&#1088;&#1072;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/air.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Загрязнение воздуха</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/air.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/air.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/air.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/air.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/air.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="air-pollution">
+<h1>Загрязнение воздуха<a class="headerlink" href="#air-pollution" title="Ссылка на этот заголовок">#</a></h1>
+<p>Сколько выхлопа дорог и труб достаётся людям в среднем за год? <a class="reference internal" href="#objectnat.get_road_emissions" title="objectnat.get_road_emissions"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_road_emissions()</span></code></a> переводит трафик в выбросы. <a class="reference internal" href="#objectnat.simulate_air_pollution" title="objectnat.simulate_air_pollution"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_air_pollution()</span></code></a> рассеивает их по почасовой погоде и добавляет то, что застаивается между домами. Результат содержит растры концентрации, а <a class="reference internal" href="#objectnat.AirPollution.to_no2" title="objectnat.AirPollution.to_no2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">objectnat.AirPollution.to_no2()</span></code></a> делит оксиды азота на NO2 и NO.</p>
+<section id="example">
+<h2>Пример<a class="headerlink" href="#example" title="Ссылка на этот заголовок">#</a></h2>
+<p>Одна улица с домами по обеим сторонам и двое суток придуманной погоды. Для настоящих карт берите целый год: где его взять, показано в разделе <a class="reference internal" href="inputs.html#weather"><span class="std std-ref">Погода</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">LineString</span><span class="p">,</span> <span class="n">box</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_road_emissions</span><span class="p">,</span> <span class="n">simulate_air_pollution</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">500_000</span><span class="p">,</span> <span class="mi">6_600_000</span>
+</span><span data-line="9"><span class="n">roads</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">&quot;aadt&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">15_000</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">LineString</span><span class="p">([(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">800</span><span class="p">,</span> <span class="n">y</span><span class="p">)])],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">32636</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">blocks</span> <span class="o">=</span> <span class="p">[</span><span class="n">box</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">200</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">side</span> <span class="o">-</span> <span class="mi">8</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">500</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">side</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span> <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
+</span><span data-line="11"><span class="n">buildings</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">({</span><span class="s2">&quot;height&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">18</span><span class="p">,</span> <span class="mi">18</span><span class="p">]},</span> <span class="n">geometry</span><span class="o">=</span><span class="n">blocks</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="mi">32636</span><span class="p">)</span>
+</span><span data-line="12"><span class="n">hours</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="s2">&quot;2024-05-01&quot;</span><span class="p">,</span> <span class="n">periods</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="s2">&quot;h&quot;</span><span class="p">)</span>
+</span><span data-line="13"><span class="n">sun</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">((</span><span class="n">hours</span><span class="o">.</span><span class="n">hour</span> <span class="o">-</span> <span class="mi">4</span><span class="p">)</span> <span class="o">/</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">600</span>
+</span><span data-line="14"><span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+</span><span data-line="15">    <span class="p">{</span>
+</span><span data-line="16">        <span class="s2">&quot;wind_speed&quot;</span><span class="p">:</span> <span class="mf">3.0</span><span class="p">,</span>
+</span><span data-line="17">        <span class="s2">&quot;wind_direction&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">180</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">48</span><span class="p">),</span>
+</span><span data-line="18">        <span class="s2">&quot;temperature&quot;</span><span class="p">:</span> <span class="mf">12.0</span><span class="p">,</span>
+</span><span data-line="19">        <span class="s2">&quot;radiation&quot;</span><span class="p">:</span> <span class="n">sun</span><span class="p">,</span>
+</span><span data-line="20">        <span class="s2">&quot;cloud_cover&quot;</span><span class="p">:</span> <span class="mf">40.0</span><span class="p">,</span>
+</span><span data-line="21">        <span class="s2">&quot;mixing_height&quot;</span><span class="p">:</span> <span class="mi">200</span> <span class="o">+</span> <span class="mf">1.5</span> <span class="o">*</span> <span class="n">sun</span><span class="p">,</span>
+</span><span data-line="22">    <span class="p">},</span>
+</span><span data-line="23">    <span class="n">index</span><span class="o">=</span><span class="n">hours</span><span class="p">,</span>
+</span><span data-line="24"><span class="p">)</span>
+</span><span data-line="25">
+</span><span data-line="26"><span class="n">roads</span> <span class="o">=</span> <span class="n">get_road_emissions</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">vehicles_column</span><span class="o">=</span><span class="s2">&quot;aadt&quot;</span><span class="p">)</span>
+</span><span data-line="27"><span class="n">pollution</span> <span class="o">=</span> <span class="n">simulate_air_pollution</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">weather</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="28"><span class="n">no2</span><span class="p">,</span> <span class="n">no</span> <span class="o">=</span> <span class="n">pollution</span><span class="o">.</span><span class="n">to_no2</span><span class="p">(</span><span class="n">ozone</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+</span><span data-line="29"><span class="nb">print</span><span class="p">(</span><span class="n">pollution</span><span class="o">.</span><span class="n">streets</span><span class="p">[[</span><span class="s2">&quot;width&quot;</span><span class="p">,</span> <span class="s2">&quot;height&quot;</span><span class="p">,</span> <span class="s2">&quot;added&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+</span><span data-line="30"><span class="n">no2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrRd&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="how-it-works">
+<h2>Как это работает<a class="headerlink" href="#how-it-works" title="Ссылка на этот заголовок">#</a></h2>
+<p><strong>Выбросы.</strong> Число машин в сутки умножается на то, что легковая и тяжёлая машина выбрасывают на километр. Если подсчётов нет, берётся типичный трафик класса дороги OpenStreetMap. Подойдёт и любое другое вещество: укажите его выброс в столбце <code class="docutils literal notranslate"><span class="pre">emission</span></code>.</p>
+<p><strong>Погода.</strong> По ветру, солнцу, облакам и температуре для каждого часа находятся динамическая скорость <span class="math notranslate nohighlight">\(u_*\)</span> и масштаб Обухова <span class="math notranslate nohighlight">\(L\)</span> <a class="reference internal" href="#holtslag1983" id="id1"><span>[Holtslag1983]</span></a>. Ветер пересчитывается с открытой местности на высоту 60 м и обратно вниз, к шероховатой поверхности города. Города ночью остывают слабо, поэтому застойный слой над ними слабее: ночное охлаждение принято равным 10% от охлаждения на открытой местности, это согласуется с почасовыми измерениями в Берлине.</p>
+<p><strong>Рассеивание.</strong> Распространение по высоте решается численно для каждого класса устойчивости и высоты слоя перемешивания:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[u(z) \frac{\partial C}{\partial x} = \frac{\partial}{\partial z} \left( K(z) \frac{\partial C}{\partial z} \right)\]</div>
+</div>
+<p>Здесь <span class="math notranslate nohighlight">\(u(z)\)</span> – профиль ветра, а <span class="math notranslate nohighlight">\(K(z)\)</span> – коэффициент турбулентной диффузии, который падает до нуля на высоте слоя перемешивания. Выхлоп с самого начала перемешан до 5 м. Вбок струя расширяется от порывов и конвекции, а при слабом ветре блуждает во все стороны. Все часы усредняются в одну карту вокруг источника, и эта карта применяется к каждому источнику.</p>
+<p><strong>Улицы.</strong> Там, где дома стоят с обеих сторон не дальше 40 м от дороги, выхлоп уходит с улицы только через уровень крыш, как в модели SIRANE <a class="reference internal" href="#soulhac2011" id="id2"><span>[Soulhac2011]</span></a>, и с ветром вдоль улицы до ближайшего перекрёстка:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\Delta C = \frac{q}{W \left( 0.29\,u_* + 1.28\,u_* H / 100 \right)}\]</div>
+</div>
+<p>Здесь <span class="math notranslate nohighlight">\(q\)</span> – выброс всех дорог между домами на метр улицы, <span class="math notranslate nohighlight">\(W\)</span> – ширина улицы, <span class="math notranslate nohighlight">\(H\)</span> – средняя высота домов, в метрах. Если на одной стороне есть разрывы, результат умножается на долю её застройки.</p>
+<p><strong>NO2.</strong> Выхлоп состоит в основном из NO. С озоном он превращается в NO2, а солнечный свет идёт в обратную сторону. В расчёт реакции входят среднее время с момента выброса <a class="reference internal" href="#during2011" id="id3"><span>[During2011]</span></a> и озон, солнце и разбавление каждого часа, потому что в тихие часы озон заканчивается. Скорость фотолиза взята из <a class="reference internal" href="#trebs2009" id="id4"><span>[Trebs2009]</span></a>.</p>
+</section>
+<section id="checks">
+<h2>Проверки<a class="headerlink" href="#checks" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>В полевом опыте Prairie Grass 1956 года <a class="reference internal" href="#barad1958" id="id5"><span>[Barad1958]</span></a> расчётные концентрации в среднем на 3,5% ниже измеренных, и 93% из них отличаются не больше чем в два раза. По этим данным выбрана одна постоянная – турбулентное число Шмидта 0,8.</p></li>
+<li><p>В Берлине в 2023 году, с подсчитанным трафиком и 18 станциями, NO2 отличается от измеренного среднегодового на 4,2 мкг/м³ (среднеквадратично), корреляция 0,89. В среднем он занижен на 12%. Ночное охлаждение и формула для улиц выбраны по этим же станциям, поэтому это не независимая проверка.</p></li>
+<li><p>В Санкт-Петербурге в 2020 году, с трафиком по классам дорог, приведённым к официальным суммам, корреляция по 23 станциям 0,76, но уровень NO2 занижен на 38%. NO занижен более чем в четыре раза.</p></li>
+</ul>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Главный источник ошибок – выбросы. Трафик по классу дороги показывает, где дороги загружены, но не уровень: сравните сумму с официальными данными. Отопления, железных дорог, судов и строек нет, пока вы не добавите их как источники.</p></li>
+<li><p>Результат – среднее за весь период. Для коротких пиков, отдельных дней и аварий нужны другие модели.</p></li>
+<li><p>Земля считается плоской, дома не направляют ветер. Во дворах концентрация такая же, как вокруг квартала.</p></li>
+<li><p>Частиц от шин, тормозов и дорожной пыли в коэффициентах выбросов нет.</p></li>
+<li><p>У самой дороги результат зависит от ячейки: ячейка 20 м размывает первые 40 м.</p></li>
+<li><p>Это не нормативный расчёт, и он его не заменяет.</p></li>
+</ul>
+</section>
+<section id="api">
+<h2>API<a class="headerlink" href="#api" title="Ссылка на этот заголовок">#</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_road_emissions">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_road_emissions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">roads</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">vehicles_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heavy_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">class_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'highway'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vehicles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">light_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heavy_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/air/emissions.html#get_road_emissions"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_road_emissions" title="Ссылка на это определение">#</a></dt>
+<dd><p>Оценить выбросы каждой дороги по трафику.</p>
+<p>Выброс равен числу машин в сутки, умноженному на выброс одной машины на километр. Подсчитанный или смоделированный трафик передайте в <code class="docutils literal notranslate"><span class="pre">vehicles_column</span></code>. Без него берётся типичный трафик класса дороги OpenStreetMap: он показывает, где дороги загружены, но уровень может отличаться в 2-3 раза (в Берлине сумма вышла завышенной в 2,7 раза), поэтому приведите результат к известной сумме по городу, если она есть.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>roads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Линии дорог.</p></li>
+<li><p><strong>vehicles_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Столбец с числом всех машин в сутки в том направлении или направлениях, которые обозначает линия. Дороги без значения получают типичный трафик своего класса.</p></li>
+<li><p><strong>heavy_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Столбец с числом тяжёлых машин (тяжелее 3,5 т, автобусы) в сутки. По умолчанию: 12% на автомагистралях, 10% на дорогах класса trunk, 5% на остальных.</p></li>
+<li><p><strong>class_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Столбец с классом <code class="docutils literal notranslate"><span class="pre">highway</span></code> из OpenStreetMap.</p></li>
+<li><p><strong>vehicles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Число машин в сутки по классам дорог вместо встроенных значений. Классы, которых в нём нет, остаются без машин.</p></li>
+<li><p><strong>light_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Выброс одной лёгкой и одной тяжёлой машины, г/км. По умолчанию – округлённые значения оксидов азота (в пересчёте на NO2) для европейского парка начала 2020-х годов.</p></li>
+<li><p><strong>heavy_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Выброс одной лёгкой и одной тяжёлой машины, г/км. По умолчанию – округлённые значения оксидов азота (в пересчёте на NO2) для европейского парка начала 2020-х годов.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Копия <code class="docutils literal notranslate"><span class="pre">roads</span></code> со столбцами <code class="docutils literal notranslate"><span class="pre">vehicles</span></code> (в сутки) и <code class="docutils literal notranslate"><span class="pre">emission</span></code> (кг на км дороги в сутки). Дороги в тоннелях (столбец <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>) ничего не выбрасывают: их выхлоп выходит у порталов.</p>
+</dd>
+</dl>
+<p class="rubric">Примеры</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">roads</span> <span class="o">=</span> <span class="n">get_road_emissions</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">vehicles_column</span><span class="o">=</span><span class="s2">&quot;aadt&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">pollution</span> <span class="o">=</span> <span class="n">simulate_air_pollution</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">weather</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.simulate_air_pollution">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">simulate_air_pollution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weather</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'emission'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release_height_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15000.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hourly_profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roughness</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/air/pollution.html#simulate_air_pollution"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.simulate_air_pollution" title="Ссылка на это определение">#</a></dt>
+<dd><p>Средняя концентрация выброшенного вещества у земли, например оксидов азота от транспорта за год.</p>
+<p>Каждый час погоды даёт турбулентность над городом (динамическую скорость, устойчивость, высоту слоя перемешивания). Распространение загрязнения по высоте следует из профилей ветра и диффузии этого часа и решается численно; вбок струя расширяется от порывов, а при слабом ветре расходится во все стороны. Часы складываются в одну карту вокруг источника, которая применяется ко всем источникам. Между домами выхлоп держится дольше: улица получает добавку, которая зависит от её ширины, высоты домов и выброса.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Дороги (линии) и другие источники (точки, полигоны) с их выбросами.</p></li>
+<li><p><strong>weather</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – Почасовая погода, обычно за целый год, с <code class="docutils literal notranslate"><span class="pre">DatetimeIndex</span></code> (UTC, если часовой пояс не указан) и столбцами <code class="docutils literal notranslate"><span class="pre">wind_speed</span></code> (м/с на высоте 10 м над открытой местностью), <code class="docutils literal notranslate"><span class="pre">wind_direction</span></code> (градусы, откуда дует), <code class="docutils literal notranslate"><span class="pre">temperature</span></code> (°C), <code class="docutils literal notranslate"><span class="pre">radiation</span></code> (солнечная, Вт/м²), <code class="docutils literal notranslate"><span class="pre">cloud_cover</span></code> (%) и <code class="docutils literal notranslate"><span class="pre">mixing_height</span></code> (м). Всё это есть в реанализах погоды, например ERA5.</p></li>
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Полигоны зданий. С ними добавляется загрязнение, застрявшее на улицах.</p></li>
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – GeoDataFrame, GeoSeries или геометрия в системе координат источников. Сетка покрывает охватывающий прямоугольник территории, включая ячейки за пределами полигона. По умолчанию берутся границы источников. Добавляйте источники вокруг территории на расстоянии до <code class="docutils literal notranslate"><span class="pre">radius</span></code>.</p></li>
+<li><p><strong>emission_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Столбец с выбросом: кг на км линии в сутки для линий, кг в сутки для точек и полигонов.</p></li>
+<li><p><strong>release_height_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Столбец с высотой, на которой точки и полигоны выпускают загрязнение, м, вместе с подъёмом горячей струи. Без него, как и у линий, выброс перемешан до 5 м.</p></li>
+<li><p><strong>background</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Концентрация за городом, мкг/м³, прибавляется везде. Для NO2 за пределами крупного города типичный порядок величины — 5–15 мкг/м³.</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Ячейка результата, м. Для улиц берите 5-10 м, для целого города 20-50 м.</p></li>
+<li><p><strong>radius</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Источники дальше этого расстояния от места не учитываются, м.</p></li>
+<li><p><strong>hourly_profile</strong> – 24 числа – относительный выброс линий по часам местного солнечного времени, или <code class="docutils literal notranslate"><span class="pre">&quot;constant&quot;</span></code>. По умолчанию – обычный городской трафик. Точки и полигоны всегда выбрасывают равномерно.</p></li>
+<li><p><strong>default_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Высота в метрах там, где неизвестны и <code class="docutils literal notranslate"><span class="pre">height</span></code>, и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>. По умолчанию 9 м. <code class="docutils literal notranslate"><span class="pre">None</span></code> исключает такие здания.</p></li>
+<li><p><strong>roughness</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Шероховатость города, м: около 0,5 для низкой застройки, 1 для города, 2 для высотных районов.</p></li>
+<li><p><strong>receiver_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Высота над землёй, м.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Число потоков. <code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.AirPollution" title="objectnat.methods.air.pollution.AirPollution"><code class="xref py py-class docutils literal notranslate"><span class="pre">AirPollution</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#objectnat.AirPollution" title="objectnat.AirPollution"><code class="xref py py-class docutils literal notranslate"><span class="pre">AirPollution</span></code></a>. Его растры – в местной метрической системе координат.</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<p>Дома не направляют ветер, дворы загрязнены так же, как воздух вокруг квартала, земля плоская. Результат – среднее за весь период, а не пик. Сначала проверьте выбросы: обычно ошибка больше всего из-за них.</p>
+<p class="rubric">Примеры</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">roads</span> <span class="o">=</span> <span class="n">get_road_emissions</span><span class="p">(</span><span class="n">roads</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">pollution</span> <span class="o">=</span> <span class="n">simulate_air_pollution</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">weather</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">no2</span><span class="p">,</span> <span class="n">no</span> <span class="o">=</span> <span class="n">pollution</span><span class="o">.</span><span class="n">to_no2</span><span class="p">(</span><span class="n">ozone</span><span class="o">=</span><span class="mi">52</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">no2</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrRd&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.AirPollution">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">AirPollution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">concentration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">age</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">streets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_hours</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/air/pollution.html#AirPollution"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.AirPollution" title="Ссылка на это определение">#</a></dt>
+<dd><p>Среднее загрязнение воздуха за период, который охватывает погода.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>concentration</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>age</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>streets</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>background</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>_hours</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.AirPollution.concentration">
+<span class="sig-name descname"><span class="pre">concentration</span></span><a class="headerlink" href="#objectnat.AirPollution.concentration" title="Ссылка на это определение">#</a></dt>
+<dd><p>Средняя концентрация вместе с фоном у земли, мкг/м³.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.AirPollution.age">
+<span class="sig-name descname"><span class="pre">age</span></span><a class="headerlink" href="#objectnat.AirPollution.age" title="Ссылка на это определение">#</a></dt>
+<dd><p>Среднее время с момента выброса местного загрязнения, секунды; <code class="docutils literal notranslate"><span class="pre">NaN</span></code> там, где его нет.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.AirPollution.streets">
+<span class="sig-name descname"><span class="pre">streets</span></span><a class="headerlink" href="#objectnat.AirPollution.streets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Отрезки дорог между домами: <code class="docutils literal notranslate"><span class="pre">width</span></code> (м) – расстояние между домами, <code class="docutils literal notranslate"><span class="pre">height</span></code> (м) – их средняя высота, <code class="docutils literal notranslate"><span class="pre">added</span></code> – концентрация, которая накапливается на улице сверх окружающей, мкг/м³.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.AirPollution.background">
+<span class="sig-name descname"><span class="pre">background</span></span><a class="headerlink" href="#objectnat.AirPollution.background" title="Ссылка на это определение">#</a></dt>
+<dd><p>Фоновая концентрация, мкг/м³.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="objectnat.AirPollution.to_no2">
+<span class="sig-name descname"><span class="pre">to_no2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ozone</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">primary_no2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.12</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/air/pollution.html#AirPollution.to_no2"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.AirPollution.to_no2" title="Ссылка на это определение">#</a></dt>
+<dd><p>Разделить оксиды азота на NO2 и NO.</p>
+<p>Подходит, когда выбросы и фон – это оксиды азота в пересчёте на NO2. Выхлоп состоит в основном из NO, который при встрече с озоном превращается в NO2; солнечный свет возвращает часть обратно. На реакцию отводится время из <code class="docutils literal notranslate"><span class="pre">age</span></code>, а у каждого часа своё разбавление, поэтому NO остаётся у дорог и в тихие часы. Фон считается состоящим только из NO2.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ozone</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.Series.html#pandas.Series" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Series</span></code></a></span>) – Озон за городом, мкг/м³: среднее или почасовой ряд с индексом погоды. Для средних широт типичен порядок величины 40–60 мкг/м³ в среднем за год.</p></li>
+<li><p><strong>primary_no2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Доля NO2 в выхлопе.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Растры средних NO2 и NO, мкг/м³.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="references">
+<h2>Литература<a class="headerlink" href="#references" title="Ссылка на этот заголовок">#</a></h2>
+<div role="list" class="citation-list">
+<div class="citation" id="barad1958" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">Barad1958</a><span class="fn-bracket">]</span></span>
+<p>Barad, M. L. (ed.) (1958). Project Prairie Grass, a field program in diffusion. Geophysical Research
+Papers 59. <a class="reference external" href="https://www.harmo.org/jsirwin/PrairieGrassDiscussion.html">Data and discussion</a>.</p>
+</div>
+<div class="citation" id="during2011" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">During2011</a><span class="fn-bracket">]</span></span>
+<p>Düring, I., Bächlin, W., Ketzel, M., Baum, A., Friedrich, U., and Wurzler, S. (2011).
+<a class="reference external" href="https://doi.org/10.1127/0941-2948/2011/0491">A new simplified NO/NO2 conversion model under consideration of direct NO2-emissions</a>. Meteorologische Zeitschrift, 20(1), 67–73.</p>
+</div>
+<div class="citation" id="holtslag1983" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Holtslag1983</a><span class="fn-bracket">]</span></span>
+<p>Holtslag, A. A. M., and van Ulden, A. P. (1983). A simple scheme for daytime estimates of the surface
+fluxes from routine weather data. Journal of Climate and Applied Meteorology, 22(4), 517–529.</p>
+</div>
+<div class="citation" id="soulhac2011" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id2">Soulhac2011</a><span class="fn-bracket">]</span></span>
+<p>Soulhac, L., Salizzoni, P., Cierco, F.-X., and Perkins, R. (2011).
+<a class="reference external" href="https://doi.org/10.1016/j.atmosenv.2011.07.008">The model SIRANE for atmospheric urban pollutant dispersion; part I, presentation of the model</a>. Atmospheric Environment, 45(39), 7379–7395.</p>
+</div>
+<div class="citation" id="trebs2009" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id4">Trebs2009</a><span class="fn-bracket">]</span></span>
+<p>Trebs, I., et al. (2009). <a class="reference external" href="https://doi.org/10.5194/amt-2-725-2009">Relationship between the NO2 photolysis frequency and the solar global
+irradiance</a>. Atmospheric Measurement Techniques, 2, 725–739.</p>
+</div>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="insolation.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Инсоляция</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="ecology.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Экологический каркас</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

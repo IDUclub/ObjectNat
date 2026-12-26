@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>objectnat.methods.visibility.catchment - ObjectNat</title>
+<link rel="shortcut icon" href="../../../../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../../../genindex.html" /><link rel="search" title="Поиск" href="../../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/_modules/objectnat/methods/visibility/catchment.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../../index.html">
+      <img class="light-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../../start.html">Начало работы</a></li><li class="link"><a href="../../../../methods/inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../../methods/isochrones.html">Изохроны</a></li><li><a href="../../../../methods/coverage.html">Зоны покрытия</a></li><li><a href="../../../../methods/timetable.html">Расписания</a></li><li><a href="../../../../methods/needs.html">Повседневные нужды</a></li><li><a href="../../../../methods/provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../../methods/visibility.html">Анализ видимости</a></li><li><a href="../../../../methods/noise.html">Моделирование шума</a></li><li><a href="../../../../methods/insolation.html">Инсоляция</a></li><li><a href="../../../../methods/air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../../methods/ecology.html">Экологический каркас</a></li><li><a href="../../../../methods/water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../../../../methods/rasters.html">Растры</a></li><li><a href="../../../../methods/vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="../../../../methods/skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="../../../../methods/examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../../../upgrading.html">Переход на новые версии</a></li><li><a href="../../../../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../../_modules/objectnat/methods/visibility/catchment.html">English</a></li><li><a href="../../../../_modules/objectnat/methods/visibility/catchment.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">Код модуля</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">objectnat.methods.visibility.catchment</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Исходный код objectnat.methods.visibility.catchment</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Visibility catchment: how many observers see each place, counted on a grid of cells.&quot;&quot;&quot;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">UrbanGraph</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._rust</span><span class="w"> </span><span class="kn">import</span> <span class="n">visibility_count_grid</span>  <span class="c1"># pylint: disable=no-name-in-module</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.accessibility._utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">geometry_edges</span>
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_positive</span><span class="p">,</span> <span class="n">read_layer</span>
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">grid_attrs</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.visibility._native</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_QUAD_SEGS</span><span class="p">,</span> <span class="n">geometries_to_segments</span>
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.visibility.visibility_analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">observer_values</span><span class="p">,</span> <span class="n">read_observers</span>
+</span><span data-line="15">
+</span><span data-line="16"><span class="n">logger</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">logger</span>
+</span><span data-line="17">
+</span><span data-line="18"><span class="n">MAX_GRID_CELLS</span> <span class="o">=</span> <span class="mi">200_000_000</span>
+</span><span data-line="19">
+</span><span data-line="20">
+<div class="viewcode-block" id="get_visibility_catchment">
+<a class="viewcode-back" href="../../../../methods/visibility.html#objectnat.get_visibility_catchment">[документация]</a>
+</span><span data-line="21"><span class="k">def</span><span class="w"> </span><span class="nf">get_visibility_catchment</span><span class="p">(</span>
+</span><span data-line="22">    <span class="n">observers</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+</span><span data-line="23">    <span class="n">obstacles</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="24">    <span class="n">view_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="25">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="26">    <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+</span><span data-line="27">    <span class="n">weight_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="28">    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="29"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="30"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="31"><span class="sd">    Count, for every place around the observers, how many of them see it (the visibility catchment).</span>
+</span><span data-line="32">
+</span><span data-line="33"><span class="sd">    The area within ``view_distance`` of the observers is split into square cells. A cell counts an observer when</span>
+</span><span data-line="34"><span class="sd">    its centre lies inside the observer&#39;s exact visibility polygon (see :func:`get_visibility`); with</span>
+</span><span data-line="35"><span class="sd">    ``weight_column`` it sums the observers&#39; weights instead. With observers placed densely along streets (see</span>
+</span><span data-line="36"><span class="sd">    :func:`get_observer_points`) the counts show where objects are seen from most often: the visual catchment of</span>
+</span><span data-line="37"><span class="sd">    facades, squares and landmarks. :func:`rasterize` turns the result into a :class:`Raster`.</span>
+</span><span data-line="38">
+</span><span data-line="39"><span class="sd">    Args:</span>
+</span><span data-line="40"><span class="sd">        observers (gpd.GeoDataFrame):</span>
+</span><span data-line="41"><span class="sd">            Observer points with a CRS.</span>
+</span><span data-line="42"><span class="sd">        obstacles (gpd.GeoDataFrame | None):</span>
+</span><span data-line="43"><span class="sd">            Obstacle geometries (Polygon, MultiPolygon, LineString, MultiLineString) in any CRS. ``None`` or an</span>
+</span><span data-line="44"><span class="sd">            empty frame means no occlusion.</span>
+</span><span data-line="45"><span class="sd">        view_distance (float | None, optional):</span>
+</span><span data-line="46"><span class="sd">            Fallback view distance in metres for observers without a value in the ``view_distance`` column.</span>
+</span><span data-line="47"><span class="sd">        cell_size (float, optional):</span>
+</span><span data-line="48"><span class="sd">            Cell side in metres. Halving it gives four times as many cells, and memory and time grow with them.</span>
+</span><span data-line="49"><span class="sd">        weight_column (str | None, optional):</span>
+</span><span data-line="50"><span class="sd">            Column of non-negative observer weights (e.g. pedestrian flow). Cells then sum the weights of the</span>
+</span><span data-line="51"><span class="sd">            observers that see them instead of counting them. Observers with zero or missing weight are</span>
+</span><span data-line="52"><span class="sd">            ignored.</span>
+</span><span data-line="53"><span class="sd">        max_workers (int | None, optional):</span>
+</span><span data-line="54"><span class="sd">            Number of threads (``None`` uses all cores).</span>
+</span><span data-line="55">
+</span><span data-line="56"><span class="sd">    Returns:</span>
+</span><span data-line="57"><span class="sd">        gpd.GeoDataFrame:</span>
+</span><span data-line="58"><span class="sd">            The cells seen by at least one observer, as points at the cell centres in the CRS of ``observers``,</span>
+</span><span data-line="59"><span class="sd">            with ``count`` (the number of observers that see the cell) and, with ``weight_column``, ``weight``</span>
+</span><span data-line="60"><span class="sd">            (the sum of their weights). Cells seen by nobody, including cells inside obstacles, are left out.</span>
+</span><span data-line="61"><span class="sd">            ``attrs`` record the grid, so :func:`rasterize` rebuilds it exactly.</span>
+</span><span data-line="62">
+</span><span data-line="63"><span class="sd">    Raises:</span>
+</span><span data-line="64"><span class="sd">        TypeError: If ``observers`` is not a GeoDataFrame.</span>
+</span><span data-line="65"><span class="sd">        ValueError: If ``observers`` has no CRS, if no view distance is given, if ``cell_size`` is</span>
+</span><span data-line="66"><span class="sd">            invalid, if ``weight_column`` is missing or contains negative values, or if the grid would exceed</span>
+</span><span data-line="67"><span class="sd">            200 million cells.</span>
+</span><span data-line="68">
+</span><span data-line="69"><span class="sd">    Notes:</span>
+</span><span data-line="70"><span class="sd">        Visibility is symmetric, so the value of a cell is also the number of observers visible *from* it.</span>
+</span><span data-line="71"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="72">    <span class="n">check_positive</span><span class="p">(</span><span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="73">    <span class="n">points</span> <span class="o">=</span> <span class="n">read_observers</span><span class="p">(</span><span class="n">observers</span><span class="p">)</span>
+</span><span data-line="74">    <span class="n">original_crs</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="75">    <span class="n">local_crs</span> <span class="o">=</span> <span class="n">original_crs</span> <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="n">points</span><span class="o">.</span><span class="n">estimate_utm_crs</span><span class="p">()</span>
+</span><span data-line="76">    <span class="n">points_local</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="77">    <span class="n">radii</span> <span class="o">=</span> <span class="n">observer_values</span><span class="p">(</span><span class="n">points_local</span><span class="p">,</span> <span class="s2">&quot;view_distance&quot;</span><span class="p">,</span> <span class="n">view_distance</span><span class="p">)</span>
+</span><span data-line="78">    <span class="k">if</span> <span class="n">obstacles</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obstacles</span><span class="p">,</span> <span class="p">(</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">))</span> <span class="ow">and</span> <span class="n">obstacles</span><span class="o">.</span><span class="n">empty</span><span class="p">):</span>
+</span><span data-line="79">        <span class="n">obstacles</span> <span class="o">=</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">obstacles</span><span class="p">,</span> <span class="s2">&quot;obstacles&quot;</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,</span> <span class="s2">&quot;LineString&quot;</span><span class="p">))</span>
+</span><span data-line="80">
+</span><span data-line="81">    <span class="n">weights</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="82">    <span class="k">if</span> <span class="n">weight_column</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="83">        <span class="k">if</span> <span class="n">weight_column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">points_local</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="84">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;weight_column </span><span class="si">{</span><span class="n">weight_column</span><span class="si">!r}</span><span class="s2"> is not a column of observers&quot;</span><span class="p">)</span>
+</span><span data-line="85">        <span class="n">weights</span> <span class="o">=</span> <span class="n">points_local</span><span class="p">[</span><span class="n">weight_column</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">na_value</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span data-line="86">        <span class="k">if</span> <span class="p">(</span><span class="n">weights</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="87">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;weight_column </span><span class="si">{</span><span class="n">weight_column</span><span class="si">!r}</span><span class="s2"> must not hold negative values&quot;</span><span class="p">)</span>
+</span><span data-line="88">        <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan_to_num</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="n">nan</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+</span><span data-line="89">
+</span><span data-line="90">    <span class="n">coords</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_coordinates</span><span class="p">(</span><span class="n">points_local</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="91">    <span class="n">value_name</span> <span class="o">=</span> <span class="s2">&quot;count&quot;</span> <span class="k">if</span> <span class="n">weights</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">&quot;weight&quot;</span>
+</span><span data-line="92">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="93">        <span class="k">return</span> <span class="n">empty_cells</span><span class="p">(</span><span class="n">value_name</span><span class="p">,</span> <span class="n">original_crs</span><span class="p">)</span>
+</span><span data-line="94">
+</span><span data-line="95">    <span class="n">reach</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">radii</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+</span><span data-line="96">    <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">coords</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="n">reach</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span>
+</span><span data-line="97">    <span class="n">y0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">coords</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="n">reach</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span>
+</span><span data-line="98">    <span class="n">nx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">coords</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="n">reach</span> <span class="o">-</span> <span class="n">x0</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">))</span>
+</span><span data-line="99">    <span class="n">ny</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">coords</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="n">reach</span> <span class="o">-</span> <span class="n">y0</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">))</span>
+</span><span data-line="100">    <span class="k">if</span> <span class="n">nx</span> <span class="o">*</span> <span class="n">ny</span> <span class="o">&gt;</span> <span class="n">MAX_GRID_CELLS</span><span class="p">:</span>
+</span><span data-line="101">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="102">            <span class="sa">f</span><span class="s2">&quot;The grid would have </span><span class="si">{</span><span class="n">nx</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ny</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> cells (limit </span><span class="si">{</span><span class="n">MAX_GRID_CELLS</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">); increase cell_size or split the area.&quot;</span>
+</span><span data-line="103">        <span class="p">)</span>
+</span><span data-line="104">
+</span><span data-line="105">    <span class="n">segments</span><span class="p">,</span> <span class="n">one_sided</span> <span class="o">=</span> <span class="n">_obstacle_segments</span><span class="p">(</span><span class="n">obstacles</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">nx</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="n">ny</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">))</span>
+</span><span data-line="106">    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Counting visibility of </span><span class="si">{</span><span class="n">nx</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">ny</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> cells from </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> observers&quot;</span><span class="p">)</span>
+</span><span data-line="107">    <span class="n">counts</span><span class="p">,</span> <span class="n">weight_sums</span> <span class="o">=</span> <span class="n">visibility_count_grid</span><span class="p">(</span>
+</span><span data-line="108">        <span class="n">coords</span><span class="p">,</span>
+</span><span data-line="109">        <span class="n">radii</span><span class="p">,</span>
+</span><span data-line="110">        <span class="n">segments</span><span class="p">,</span>
+</span><span data-line="111">        <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">y0</span><span class="p">)),</span>
+</span><span data-line="112">        <span class="nb">float</span><span class="p">(</span><span class="n">cell_size</span><span class="p">),</span>
+</span><span data-line="113">        <span class="p">(</span><span class="n">ny</span><span class="p">,</span> <span class="n">nx</span><span class="p">),</span>
+</span><span data-line="114">        <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">,</span>
+</span><span data-line="115">        <span class="n">quad_segs</span><span class="o">=</span><span class="n">DEFAULT_QUAD_SEGS</span><span class="p">,</span>
+</span><span data-line="116">        <span class="n">n_threads</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+</span><span data-line="117">        <span class="n">one_sided</span><span class="o">=</span><span class="n">one_sided</span><span class="p">,</span>
+</span><span data-line="118">    <span class="p">)</span>
+</span><span data-line="119">    <span class="k">return</span> <span class="n">cell_points</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">weight_sums</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">y0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">cell_size</span><span class="p">)),</span> <span class="n">local_crs</span><span class="p">,</span> <span class="n">original_crs</span><span class="p">)</span></div>
+
+</span><span data-line="120">
+</span><span data-line="121">
+<div class="viewcode-block" id="get_observer_points">
+<a class="viewcode-back" href="../../../../methods/visibility.html#objectnat.get_observer_points">[документация]</a>
+</span><span data-line="122"><span class="k">def</span><span class="w"> </span><span class="nf">get_observer_points</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">spacing</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">15.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="123"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="124"><span class="sd">    Place observer points evenly along the streets of a graph.</span>
+</span><span data-line="125">
+</span><span data-line="126"><span class="sd">    Each street segment (an edge, counted once for both directions) is split into pieces of about ``spacing``</span>
+</span><span data-line="127"><span class="sd">    metres and gets one point in the middle of every piece, so points never pile up at intersections. Walk and</span>
+</span><span data-line="128"><span class="sd">    intermodal graphs use their pedestrian (``type == &quot;walk&quot;``) edges only.</span>
+</span><span data-line="129">
+</span><span data-line="130"><span class="sd">    Args:</span>
+</span><span data-line="131"><span class="sd">        urban_graph (UrbanGraph):</span>
+</span><span data-line="132"><span class="sd">            Street graph from IduEdu.</span>
+</span><span data-line="133"><span class="sd">        spacing (float, optional):</span>
+</span><span data-line="134"><span class="sd">            Target distance between neighbouring points in metres.</span>
+</span><span data-line="135">
+</span><span data-line="136"><span class="sd">    Returns:</span>
+</span><span data-line="137"><span class="sd">        gpd.GeoDataFrame:</span>
+</span><span data-line="138"><span class="sd">            Points in the CRS of ``urban_graph``, ready for :func:`get_visibility_catchment`.</span>
+</span><span data-line="139">
+</span><span data-line="140"><span class="sd">    Raises:</span>
+</span><span data-line="141"><span class="sd">        ValueError: If ``spacing`` is not positive or the graph has no CRS.</span>
+</span><span data-line="142"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="143">    <span class="n">check_positive</span><span class="p">(</span><span class="n">spacing</span><span class="o">=</span><span class="n">spacing</span><span class="p">)</span>
+</span><span data-line="144">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">UrbanGraph</span><span class="p">):</span>
+</span><span data-line="145">        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;urban_graph must be an UrbanGraph&quot;</span><span class="p">)</span>
+</span><span data-line="146">    <span class="n">edges</span> <span class="o">=</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">geometry_edges</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">),</span> <span class="s2">&quot;urban_graph&quot;</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;LineString&quot;</span><span class="p">,))</span>
+</span><span data-line="147">    <span class="n">crs</span> <span class="o">=</span> <span class="n">edges</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="148">    <span class="k">if</span> <span class="n">edges</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="149">        <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="p">[],</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="150">    <span class="n">local</span> <span class="o">=</span> <span class="n">edges</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">edges</span><span class="o">.</span><span class="n">estimate_utm_crs</span><span class="p">())</span> <span class="k">if</span> <span class="n">crs</span><span class="o">.</span><span class="n">is_geographic</span> <span class="k">else</span> <span class="n">edges</span><span class="o">.</span><span class="n">geometry</span>
+</span><span data-line="151">    <span class="n">lines</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">line_merge</span><span class="p">(</span><span class="n">local</span><span class="o">.</span><span class="n">values</span><span class="p">))</span>
+</span><span data-line="152">    <span class="n">_</span><span class="p">,</span> <span class="n">unique</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">to_wkb</span><span class="p">(</span><span class="n">lines</span><span class="p">),</span> <span class="n">return_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="153">    <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">unique</span><span class="p">)]</span>
+</span><span data-line="154">    <span class="n">lengths</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">length</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span>
+</span><span data-line="155">    <span class="n">pieces</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">lengths</span> <span class="o">/</span> <span class="n">spacing</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</span><span data-line="156">    <span class="n">owner</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">lines</span><span class="p">)),</span> <span class="n">pieces</span><span class="p">)</span>
+</span><span data-line="157">    <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">pieces</span><span class="p">)</span> <span class="o">-</span> <span class="n">pieces</span><span class="p">,</span> <span class="n">pieces</span><span class="p">)</span>
+</span><span data-line="158">    <span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">owner</span><span class="p">))</span> <span class="o">-</span> <span class="n">first</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">pieces</span><span class="p">[</span><span class="n">owner</span><span class="p">]</span>
+</span><span data-line="159">    <span class="n">points</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">line_interpolate_point</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">owner</span><span class="p">],</span> <span class="n">position</span><span class="p">,</span> <span class="n">normalized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="160">    <span class="n">result</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">local</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="161">    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span></div>
+
+</span><span data-line="162">
+</span><span data-line="163">
+</span><span data-line="164"><span class="k">def</span><span class="w"> </span><span class="nf">_obstacle_segments</span><span class="p">(</span><span class="n">obstacles</span><span class="p">,</span> <span class="n">bbox</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+</span><span data-line="165">    <span class="k">if</span> <span class="n">obstacles</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">obstacles</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="166">        <span class="k">return</span> <span class="n">geometries_to_segments</span><span class="p">([])</span>
+</span><span data-line="167">    <span class="n">obstacles_local</span> <span class="o">=</span> <span class="n">obstacles</span><span class="o">.</span><span class="n">cx</span><span class="p">[</span><span class="n">bbox</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">:</span> <span class="n">bbox</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">bbox</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="p">:</span> <span class="n">bbox</span><span class="p">[</span><span class="mi">3</span><span class="p">]]</span>
+</span><span data-line="168">    <span class="k">return</span> <span class="n">geometries_to_segments</span><span class="p">(</span><span class="n">obstacles_local</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="169">
+</span><span data-line="170">
+</span><span data-line="171"><span class="k">def</span><span class="w"> </span><span class="nf">cell_points</span><span class="p">(</span><span class="n">counts</span><span class="p">,</span> <span class="n">weight_sums</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">local_crs</span><span class="p">,</span> <span class="n">crs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="172"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Centres of the cells seen by at least one observer, with their count (and weight sum).&quot;&quot;&quot;</span>
+</span><span data-line="173">    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">cell</span> <span class="o">=</span> <span class="n">grid</span>
+</span><span data-line="174">    <span class="n">j</span><span class="p">,</span> <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">counts</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="175">    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;count&quot;</span><span class="p">:</span> <span class="n">counts</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;int64&quot;</span><span class="p">)}</span>
+</span><span data-line="176">    <span class="k">if</span> <span class="n">weight_sums</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="177">        <span class="n">data</span><span class="p">[</span><span class="s2">&quot;weight&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">weight_sums</span><span class="p">[</span><span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;float64&quot;</span><span class="p">)</span>
+</span><span data-line="178">    <span class="n">points</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="p">(</span><span class="n">j</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell</span><span class="p">)</span>
+</span><span data-line="179">    <span class="n">cells</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="n">points</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">local_crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="180">    <span class="n">cells</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">grid_attrs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">cell</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="n">cell</span><span class="p">)))</span>
+</span><span data-line="181">    <span class="k">return</span> <span class="n">cells</span>
+</span><span data-line="182">
+</span><span data-line="183">
+</span><span data-line="184"><span class="k">def</span><span class="w"> </span><span class="nf">empty_cells</span><span class="p">(</span><span class="n">value_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">crs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="185"><span class="w">    </span><span class="sd">&quot;&quot;&quot;No cell is seen (no usable observer).&quot;&quot;&quot;</span>
+</span><span data-line="186">    <span class="n">columns</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;count&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;int64&quot;</span><span class="p">)}</span>
+</span><span data-line="187">    <span class="k">if</span> <span class="n">value_name</span> <span class="o">==</span> <span class="s2">&quot;weight&quot;</span><span class="p">:</span>
+</span><span data-line="188">        <span class="n">columns</span><span class="p">[</span><span class="s2">&quot;weight&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([],</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;float64&quot;</span><span class="p">)</span>
+</span><span data-line="189">    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([],</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">),</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

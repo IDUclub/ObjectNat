@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>objectnat.methods.utils.raster - ObjectNat</title>
+<link rel="shortcut icon" href="../../../../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../../../genindex.html" /><link rel="search" title="Поиск" href="../../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/_modules/objectnat/methods/utils/raster.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../../index.html">
+      <img class="light-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../../start.html">Начало работы</a></li><li class="link"><a href="../../../../methods/inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../../methods/isochrones.html">Изохроны</a></li><li><a href="../../../../methods/coverage.html">Зоны покрытия</a></li><li><a href="../../../../methods/timetable.html">Расписания</a></li><li><a href="../../../../methods/needs.html">Повседневные нужды</a></li><li><a href="../../../../methods/provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../../methods/visibility.html">Анализ видимости</a></li><li><a href="../../../../methods/noise.html">Моделирование шума</a></li><li><a href="../../../../methods/insolation.html">Инсоляция</a></li><li><a href="../../../../methods/air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../../methods/ecology.html">Экологический каркас</a></li><li><a href="../../../../methods/water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../../../../methods/rasters.html">Растры</a></li><li><a href="../../../../methods/vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="../../../../methods/skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="../../../../methods/examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../../../upgrading.html">Переход на новые версии</a></li><li><a href="../../../../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../../_modules/objectnat/methods/utils/raster.html">English</a></li><li><a href="../../../../_modules/objectnat/methods/utils/raster.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">Код модуля</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">objectnat.methods.utils.raster</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Исходный код objectnat.methods.utils.raster</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Regular-grid results as rasters: arrays with a transform and a CRS, for plots, GeoTIFF files and web maps.&quot;&quot;&quot;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">NamedTuple</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._rust</span><span class="w"> </span><span class="kn">import</span> <span class="n">label_rings</span>  <span class="c1"># pylint: disable=no-name-in-module</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="n">GRID_ATTR</span> <span class="o">=</span> <span class="s2">&quot;grid&quot;</span>
+</span><span data-line="13"><span class="n">MAX_LABEL</span> <span class="o">=</span> <span class="mi">255</span>  <span class="c1"># label_rings takes uint8 labels</span>
+</span><span data-line="14">
+</span><span data-line="15">
+</span><span data-line="16"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_output</span><span class="p">(</span><span class="n">output</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">points</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="17"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Check ``output`` of a grid method: ``&quot;zones&quot;``, ``points`` (e.g. ``&quot;receivers&quot;``) or ``&quot;both&quot;``.&quot;&quot;&quot;</span>
+</span><span data-line="18">    <span class="k">if</span> <span class="n">output</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;zones&quot;</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="s2">&quot;both&quot;</span><span class="p">):</span>
+</span><span data-line="19">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;output must be &quot;zones&quot;, &quot;</span><span class="si">{</span><span class="n">points</span><span class="si">}</span><span class="s1">&quot; or &quot;both&quot;; got </span><span class="si">{</span><span class="n">output</span><span class="si">!r}</span><span class="s1">&#39;</span><span class="p">)</span>
+</span><span data-line="20">    <span class="k">return</span> <span class="n">output</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">def</span><span class="w"> </span><span class="nf">label_zones</span><span class="p">(</span><span class="n">labels</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">origin</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">object</span><span class="p">]:</span>
+</span><span data-line="24"><span class="w">    </span><span class="sd">&quot;&quot;&quot;One (Multi)Polygon per non-zero label of the grid, keyed by label.&quot;&quot;&quot;</span>
+</span><span data-line="25">    <span class="n">coords</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">ring_labels</span> <span class="o">=</span> <span class="n">label_rings</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="26">    <span class="n">ring_index</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ring_labels</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">offsets</span><span class="p">))</span>
+</span><span data-line="27">    <span class="n">rings</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">linearrings</span><span class="p">(</span><span class="n">coords</span><span class="p">,</span> <span class="n">indices</span><span class="o">=</span><span class="n">ring_index</span><span class="p">)</span>
+</span><span data-line="28">    <span class="n">is_exterior</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">is_ccw</span><span class="p">(</span><span class="n">rings</span><span class="p">)</span>
+</span><span data-line="29">    <span class="n">zones</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="30">    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">ring_labels</span><span class="p">):</span>
+</span><span data-line="31">        <span class="n">shells</span> <span class="o">=</span> <span class="n">rings</span><span class="p">[(</span><span class="n">ring_labels</span> <span class="o">==</span> <span class="n">label</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">is_exterior</span><span class="p">]</span>
+</span><span data-line="32">        <span class="n">holes</span> <span class="o">=</span> <span class="n">rings</span><span class="p">[(</span><span class="n">ring_labels</span> <span class="o">==</span> <span class="n">label</span><span class="p">)</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">is_exterior</span><span class="p">]</span>
+</span><span data-line="33">        <span class="n">shell_polys</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">polygons</span><span class="p">(</span><span class="n">shells</span><span class="p">)</span>
+</span><span data-line="34">        <span class="n">hole_lists</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">shells</span><span class="p">))]</span>
+</span><span data-line="35">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">holes</span><span class="p">):</span>
+</span><span data-line="36">            <span class="n">hole_polys</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">polygons</span><span class="p">(</span><span class="n">holes</span><span class="p">)</span>
+</span><span data-line="37">            <span class="n">hole_ids</span><span class="p">,</span> <span class="n">shell_ids</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">STRtree</span><span class="p">(</span><span class="n">shell_polys</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">hole_polys</span><span class="p">,</span> <span class="n">predicate</span><span class="o">=</span><span class="s2">&quot;within&quot;</span><span class="p">)</span>
+</span><span data-line="38">            <span class="c1"># nested shells: a hole belongs to the smallest shell around it</span>
+</span><span data-line="39">            <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">lexsort</span><span class="p">((</span><span class="n">shapely</span><span class="o">.</span><span class="n">area</span><span class="p">(</span><span class="n">shell_polys</span><span class="p">)[</span><span class="n">shell_ids</span><span class="p">],</span> <span class="n">hole_ids</span><span class="p">))</span>
+</span><span data-line="40">            <span class="n">hole_ids</span><span class="p">,</span> <span class="n">shell_ids</span> <span class="o">=</span> <span class="n">hole_ids</span><span class="p">[</span><span class="n">order</span><span class="p">],</span> <span class="n">shell_ids</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="41">            <span class="n">first</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="n">hole_ids</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">hole_ids</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+</span><span data-line="42">            <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">hole_ids</span><span class="p">[</span><span class="n">first</span><span class="p">],</span> <span class="n">shell_ids</span><span class="p">[</span><span class="n">first</span><span class="p">]):</span>
+</span><span data-line="43">                <span class="n">hole_lists</span><span class="p">[</span><span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">holes</span><span class="p">[</span><span class="n">h</span><span class="p">])</span>
+</span><span data-line="44">        <span class="n">polygons</span> <span class="o">=</span> <span class="p">[</span><span class="n">shapely</span><span class="o">.</span><span class="n">Polygon</span><span class="p">(</span><span class="n">shell</span><span class="p">,</span> <span class="n">hole_list</span><span class="p">)</span> <span class="k">for</span> <span class="n">shell</span><span class="p">,</span> <span class="n">hole_list</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">shells</span><span class="p">,</span> <span class="n">hole_lists</span><span class="p">)]</span>
+</span><span data-line="45">        <span class="n">zone</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">MultiPolygon</span><span class="p">(</span><span class="n">polygons</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">polygons</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">polygons</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="46">        <span class="k">if</span> <span class="ow">not</span> <span class="n">zone</span><span class="o">.</span><span class="n">is_valid</span><span class="p">:</span>
+</span><span data-line="47">            <span class="n">zone</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">make_valid</span><span class="p">(</span><span class="n">zone</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;structure&quot;</span><span class="p">,</span> <span class="n">keep_collapsed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="48">        <span class="n">zones</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">label</span><span class="p">)]</span> <span class="o">=</span> <span class="n">zone</span>
+</span><span data-line="49">    <span class="k">return</span> <span class="n">zones</span>
+</span><span data-line="50">
+</span><span data-line="51">
+</span><span data-line="52"><span class="k">def</span><span class="w"> </span><span class="nf">grid_zones</span><span class="p">(</span><span class="n">xy</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cut</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="53"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="54"><span class="sd">    ``(value, (Multi)Polygon)`` for every distinct value of grid points ``xy`` (cell centres ``cell_size`` apart):</span>
+</span><span data-line="55"><span class="sd">    the union of their cells minus ``cut``, ordered by value. Rings are traced on the label grid in Rust.</span>
+</span><span data-line="56"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="57">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="58">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="59">    <span class="n">lo</span> <span class="o">=</span> <span class="n">xy</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="60">    <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">((</span><span class="n">xy</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+</span><span data-line="61">    <span class="n">origin</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">lo</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">lo</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+</span><span data-line="62">    <span class="n">keys</span><span class="p">,</span> <span class="n">codes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">return_inverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="63">    <span class="n">zones</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="64">    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">),</span> <span class="n">MAX_LABEL</span><span class="p">):</span>
+</span><span data-line="65">        <span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">j</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</span><span data-line="66">        <span class="n">chunk</span> <span class="o">=</span> <span class="p">(</span><span class="n">codes</span> <span class="o">&gt;=</span> <span class="n">start</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">codes</span> <span class="o">&lt;</span> <span class="n">start</span> <span class="o">+</span> <span class="n">MAX_LABEL</span><span class="p">)</span>
+</span><span data-line="67">        <span class="n">labels</span><span class="p">[</span><span class="n">j</span><span class="p">[</span><span class="n">chunk</span><span class="p">],</span> <span class="n">i</span><span class="p">[</span><span class="n">chunk</span><span class="p">]]</span> <span class="o">=</span> <span class="n">codes</span><span class="p">[</span><span class="n">chunk</span><span class="p">]</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="68">        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">geometry</span> <span class="ow">in</span> <span class="n">label_zones</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="69">            <span class="k">if</span> <span class="n">cut</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">cut</span><span class="o">.</span><span class="n">is_empty</span><span class="p">:</span>
+</span><span data-line="70">                <span class="n">geometry</span> <span class="o">=</span> <span class="n">geometry</span><span class="o">.</span><span class="n">difference</span><span class="p">(</span><span class="n">cut</span><span class="p">)</span>
+</span><span data-line="71">            <span class="k">if</span> <span class="ow">not</span> <span class="n">geometry</span><span class="o">.</span><span class="n">is_empty</span><span class="p">:</span>
+</span><span data-line="72">                <span class="n">zones</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">keys</span><span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">label</span> <span class="o">-</span> <span class="mi">1</span><span class="p">],</span> <span class="n">geometry</span><span class="p">))</span>
+</span><span data-line="73">    <span class="k">return</span> <span class="n">zones</span>
+</span><span data-line="74">
+</span><span data-line="75">
+</span><span data-line="76"><span class="k">def</span><span class="w"> </span><span class="nf">grid_attrs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">origin</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="77"><span class="w">    </span><span class="sd">&quot;&quot;&quot;``attrs`` entry that lets :func:`rasterize` place grid points exactly: CRS, cell size, one cell centre.&quot;&quot;&quot;</span>
+</span><span data-line="78">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="79">        <span class="n">GRID_ATTR</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="80">            <span class="s2">&quot;crs&quot;</span><span class="p">:</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_wkt</span><span class="p">(),</span>
+</span><span data-line="81">            <span class="s2">&quot;cell_size&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">cell_size</span><span class="p">),</span>
+</span><span data-line="82">            <span class="s2">&quot;origin&quot;</span><span class="p">:</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">])),</span>
+</span><span data-line="83">        <span class="p">}</span>
+</span><span data-line="84">    <span class="p">}</span>
+</span><span data-line="85">
+</span><span data-line="86">
+<div class="viewcode-block" id="Raster">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster">[документация]</a>
+</span><span data-line="87"><span class="k">class</span><span class="w"> </span><span class="nc">Raster</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+</span><span data-line="88"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="89"><span class="sd">    Values on a north-up grid of square cells, as returned by :func:`rasterize` or read from a file with</span>
+</span><span data-line="90"><span class="sd">    :meth:`Raster.from_file`.</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="sd">    It is the tuple ``(values, transform, crs)`` that ``terrain`` arguments accept, so it can be passed back as</span>
+</span><span data-line="93"><span class="sd">    terrain, written with rasterio, or drawn with matplotlib.</span>
+</span><span data-line="94">
+</span><span data-line="95"><span class="sd">    Attributes:</span>
+</span><span data-line="96"><span class="sd">        values: ``(rows, cols)`` array; row 0 is the northern edge, ``NaN`` marks cells without a value.</span>
+</span><span data-line="97"><span class="sd">        transform: Affine coefficients ``(a, b, c, d, e, f)`` as in rasterio and GDAL: the upper-left corner of</span>
+</span><span data-line="98"><span class="sd">            cell ``(row, col)`` is ``x = c + a * col``, ``y = f + e * row`` (``b = d = 0``, ``e = -a``).</span>
+</span><span data-line="99"><span class="sd">        crs: CRS of the grid, a metric one in results of ObjectNat.</span>
+</span><span data-line="100"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="101">
+</span><span data-line="102">    <span class="n">values</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
+</span><span data-line="103">    <span class="n">transform</span><span class="p">:</span> <span class="nb">tuple</span>
+</span><span data-line="104">    <span class="n">crs</span><span class="p">:</span> <span class="n">Any</span>
+</span><span data-line="105">
+<div class="viewcode-block" id="Raster.from_file">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.from_file">[документация]</a>
+</span><span data-line="106">    <span class="nd">@classmethod</span>
+</span><span data-line="107">    <span class="k">def</span><span class="w"> </span><span class="nf">from_file</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">band</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Raster&quot;</span><span class="p">:</span>
+</span><span data-line="108"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="109"><span class="sd">        Read a GeoTIFF or another raster file, for example terrain heights or land cover. Requires rasterio.</span>
+</span><span data-line="110">
+</span><span data-line="111"><span class="sd">        Args:</span>
+</span><span data-line="112"><span class="sd">            path: File or address that rasterio can open.</span>
+</span><span data-line="113"><span class="sd">            territory: Read only the rectangle around it: a GeoDataFrame, a GeoSeries or a shapely geometry in the CRS</span>
+</span><span data-line="114"><span class="sd">                of the file. Large files, such as tiles of ESA WorldCover, need it.</span>
+</span><span data-line="115"><span class="sd">            band: Number of the band, from 1.</span>
+</span><span data-line="116">
+</span><span data-line="117"><span class="sd">        Returns:</span>
+</span><span data-line="118"><span class="sd">            :class:`Raster` in the CRS of the file. Whole numbers without gaps keep their type, otherwise cells without</span>
+</span><span data-line="119"><span class="sd">            data are ``NaN``.</span>
+</span><span data-line="120">
+</span><span data-line="121"><span class="sd">        Examples:</span>
+</span><span data-line="122"><span class="sd">            &gt;&gt;&gt; terrain = Raster.from_file(&quot;dem.tif&quot;, territory=buildings)</span>
+</span><span data-line="123"><span class="sd">            &gt;&gt;&gt; land_cover = Raster.from_file(&quot;ESA_WorldCover_10m_2021_v200_N57E030_Map.tif&quot;, territory=boundary)</span>
+</span><span data-line="124"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="125">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="126">            <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="127">            <span class="kn">from</span><span class="w"> </span><span class="nn">rasterio.windows</span><span class="w"> </span><span class="kn">import</span> <span class="n">Window</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="128">        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="129">            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">&quot;Reading a raster file needs rasterio: pip install rasterio&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="130">        <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
+</span><span data-line="131">            <span class="n">window</span> <span class="o">=</span> <span class="n">Window</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
+</span><span data-line="132">            <span class="k">if</span> <span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="133">                <span class="kn">from</span><span class="w"> </span><span class="nn">.inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_area</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="134">
+</span><span data-line="135">                <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">read_area</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="s2">&quot;territory&quot;</span><span class="p">,</span> <span class="n">shapely_crs</span><span class="o">=</span><span class="n">src</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">src</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="136">                <span class="n">inverse</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="o">~</span><span class="n">src</span><span class="o">.</span><span class="n">transform</span><span class="p">)[:</span><span class="mi">6</span><span class="p">],</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</span><span data-line="137">                <span class="n">corners</span> <span class="o">=</span> <span class="p">[</span><span class="n">inverse</span> <span class="o">@</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span> <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span><span class="n">y0</span><span class="p">,</span> <span class="n">y1</span><span class="p">)]</span>
+</span><span data-line="138">                <span class="n">low</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">corners</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="139">                <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">corners</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">height</span><span class="p">))</span>
+</span><span data-line="140">                <span class="k">if</span> <span class="p">(</span><span class="n">high</span> <span class="o">&lt;=</span> <span class="n">low</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="141">                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not cover the territory&quot;</span><span class="p">)</span>
+</span><span data-line="142">                <span class="n">window</span> <span class="o">=</span> <span class="n">Window</span><span class="p">(</span><span class="o">*</span><span class="n">low</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="o">*</span><span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+</span><span data-line="143">            <span class="n">values</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">band</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">window</span><span class="p">,</span> <span class="n">masked</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="144">            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">is_masked</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+</span><span data-line="145">                <span class="n">values</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">filled</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span data-line="146">            <span class="n">transform</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">window_transform</span><span class="p">(</span><span class="n">window</span><span class="p">))[:</span><span class="mi">6</span><span class="p">])</span>
+</span><span data-line="147">            <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">transform</span><span class="p">,</span> <span class="n">src</span><span class="o">.</span><span class="n">crs</span> <span class="ow">and</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">crs</span><span class="p">))</span></div>
+
+</span><span data-line="148">
+<div class="viewcode-block" id="Raster.from_polygons">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.from_polygons">[документация]</a>
+</span><span data-line="149">    <span class="nd">@classmethod</span>
+</span><span data-line="150">    <span class="k">def</span><span class="w"> </span><span class="nf">from_polygons</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">polygons</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;height&quot;</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Raster&quot;</span><span class="p">:</span>
+</span><span data-line="151"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="152"><span class="sd">        Cells with the value of the polygon they lie in, the largest where polygons overlap: terrain from height zones.</span>
+</span><span data-line="153">
+</span><span data-line="154"><span class="sd">        Args:</span>
+</span><span data-line="155"><span class="sd">            polygons: Polygons in any CRS. A CRS other than metric is replaced by the UTM zone.</span>
+</span><span data-line="156"><span class="sd">            column: Column with the values.</span>
+</span><span data-line="157"><span class="sd">            cell_size: Cell side in metres.</span>
+</span><span data-line="158"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="159">        <span class="kn">from</span><span class="w"> </span><span class="nn">.inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_metric</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="160">        <span class="kn">from</span><span class="w"> </span><span class="nn">.scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">_rasterize_terrain</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="161">
+</span><span data-line="162">        <span class="k">if</span> <span class="n">polygons</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="163">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;polygons must have a CRS&quot;</span><span class="p">)</span>
+</span><span data-line="164">        <span class="n">crs</span> <span class="o">=</span> <span class="n">polygons</span><span class="o">.</span><span class="n">crs</span> <span class="k">if</span> <span class="n">is_metric</span><span class="p">(</span><span class="n">polygons</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span> <span class="k">else</span> <span class="n">polygons</span><span class="o">.</span><span class="n">estimate_utm_crs</span><span class="p">()</span>
+</span><span data-line="165">        <span class="n">z</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">cell</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_rasterize_terrain</span><span class="p">(</span><span class="n">polygons</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;polygons&quot;</span><span class="p">)</span>
+</span><span data-line="166">        <span class="n">left</span><span class="p">,</span> <span class="n">top</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">x0</span> <span class="o">-</span> <span class="n">cell</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">y0</span> <span class="o">+</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">z</span><span class="p">)</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell</span><span class="p">)</span>
+</span><span data-line="167">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">z</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">cell</span><span class="p">,</span> <span class="n">top</span><span class="p">),</span> <span class="n">crs</span><span class="p">)</span></div>
+
+</span><span data-line="168">
+<div class="viewcode-block" id="Raster.to_crs">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.to_crs">[документация]</a>
+</span><span data-line="169">    <span class="k">def</span><span class="w"> </span><span class="nf">to_crs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">crs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;Raster&quot;</span><span class="p">:</span>
+</span><span data-line="170"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="171"><span class="sd">        The raster in another metric CRS, interpolated between the cells: for terrain in degrees. Not for land cover or</span>
+</span><span data-line="172"><span class="sd">        other classes. The new cells are about as large as the old ones.</span>
+</span><span data-line="173"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="174">        <span class="kn">from</span><span class="w"> </span><span class="nn">.scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">_terrain_grid</span><span class="p">,</span> <span class="n">sample_terrain</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="175">
+</span><span data-line="176">        <span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="177">        <span class="n">grid</span> <span class="o">=</span> <span class="n">_terrain_grid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">)</span>
+</span><span data-line="178">        <span class="n">z</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">sx</span><span class="p">,</span> <span class="n">sy</span> <span class="o">=</span> <span class="n">grid</span>
+</span><span data-line="179">        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">z</span><span class="o">.</span><span class="n">shape</span>
+</span><span data-line="180">        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="p">(</span><span class="n">x0</span> <span class="o">-</span> <span class="n">sx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">y0</span> <span class="o">-</span> <span class="n">sy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="p">(</span><span class="n">cols</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">sx</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="p">(</span><span class="n">rows</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">sy</span><span class="p">)</span>
+</span><span data-line="181">        <span class="n">outline</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">segmentize</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="o">*</span><span class="n">low</span><span class="p">,</span> <span class="o">*</span><span class="n">high</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">high</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">low</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">high</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">low</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="mi">32</span><span class="p">)</span>
+</span><span data-line="182">        <span class="n">outline</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">outline</span><span class="p">],</span> <span class="n">crs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="183">        <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="n">outline</span><span class="o">.</span><span class="n">total_bounds</span>
+</span><span data-line="184">        <span class="n">cell</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">outline</span><span class="o">.</span><span class="n">area</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">rows</span> <span class="o">*</span> <span class="n">cols</span><span class="p">)))</span>
+</span><span data-line="185">        <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">maxx</span> <span class="o">-</span> <span class="n">minx</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell</span><span class="p">)),</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">maxy</span> <span class="o">-</span> <span class="n">miny</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell</span><span class="p">)),</span> <span class="mi">2</span><span class="p">)</span>
+</span><span data-line="186">        <span class="n">gx</span><span class="p">,</span> <span class="n">gy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">minx</span> <span class="o">+</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nx</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">-</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell</span><span class="p">)</span>
+</span><span data-line="187">        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">gy</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+</span><span data-line="188">        <span class="n">values</span> <span class="o">=</span> <span class="n">sample_terrain</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]))</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">ny</span><span class="p">,</span> <span class="n">nx</span><span class="p">)</span>
+</span><span data-line="189">        <span class="k">return</span> <span class="n">Raster</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">minx</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">cell</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">maxy</span><span class="p">)),</span> <span class="n">crs</span><span class="p">)</span></div>
+
+</span><span data-line="190">
+</span><span data-line="191">    <span class="nd">@property</span>
+</span><span data-line="192">    <span class="k">def</span><span class="w"> </span><span class="nf">cell_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span data-line="193"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Cell side in metres.&quot;&quot;&quot;</span>
+</span><span data-line="194">        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="195">
+</span><span data-line="196">    <span class="nd">@property</span>
+</span><span data-line="197">    <span class="k">def</span><span class="w"> </span><span class="nf">bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span data-line="198"><span class="w">        </span><span class="sd">&quot;&quot;&quot;``(minx, miny, maxx, maxy)`` of the grid.&quot;&quot;&quot;</span>
+</span><span data-line="199">        <span class="n">a</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform</span>
+</span><span data-line="200">        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+</span><span data-line="201">        <span class="k">return</span> <span class="n">c</span><span class="p">,</span> <span class="n">f</span> <span class="o">+</span> <span class="n">e</span> <span class="o">*</span> <span class="n">rows</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">cols</span><span class="p">,</span> <span class="n">f</span>
+</span><span data-line="202">
+</span><span data-line="203">    <span class="nd">@property</span>
+</span><span data-line="204">    <span class="k">def</span><span class="w"> </span><span class="nf">extent</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+</span><span data-line="205"><span class="w">        </span><span class="sd">&quot;&quot;&quot;``(left, right, bottom, top)``, the ``extent`` argument of ``matplotlib.pyplot.imshow``.&quot;&quot;&quot;</span>
+</span><span data-line="206">        <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="207">        <span class="k">return</span> <span class="n">minx</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxy</span>
+</span><span data-line="208">
+<div class="viewcode-block" id="Raster.plot">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.plot">[документация]</a>
+</span><span data-line="209">    <span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span data-line="210"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="211"><span class="sd">        Draw the raster with ``ax.imshow`` in the CRS of the grid (cells without a value stay transparent).</span>
+</span><span data-line="212">
+</span><span data-line="213"><span class="sd">        Keyword arguments go to ``imshow`` (``cmap``, ``vmin``, ``vmax``, ``alpha``, ...). Layers drawn on the same</span>
+</span><span data-line="214"><span class="sd">        axes must be in :attr:`crs`, e.g. ``buildings.to_crs(raster.crs).plot(ax=ax)``. Requires matplotlib.</span>
+</span><span data-line="215">
+</span><span data-line="216"><span class="sd">        Returns:</span>
+</span><span data-line="217"><span class="sd">            The ``AxesImage``, e.g. for ``fig.colorbar``.</span>
+</span><span data-line="218"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="219">        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="220">
+</span><span data-line="221">        <span class="k">if</span> <span class="n">ax</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="222">            <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">gca</span><span class="p">()</span>
+</span><span data-line="223">        <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">&quot;interpolation&quot;</span><span class="p">,</span> <span class="s2">&quot;nearest&quot;</span><span class="p">)</span>
+</span><span data-line="224">        <span class="n">image</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">extent</span><span class="p">,</span> <span class="n">origin</span><span class="o">=</span><span class="s2">&quot;upper&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="225">        <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;equal&quot;</span><span class="p">)</span>
+</span><span data-line="226">        <span class="k">return</span> <span class="n">image</span></div>
+
+</span><span data-line="227">
+<div class="viewcode-block" id="Raster.to_geotiff">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.to_geotiff">[документация]</a>
+</span><span data-line="228">    <span class="k">def</span><span class="w"> </span><span class="nf">to_geotiff</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">nodata</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="229"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Write a single-band float32 GeoTIFF; cells without a value get ``nodata``. Requires rasterio.&quot;&quot;&quot;</span>
+</span><span data-line="230">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="231">            <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="232">            <span class="kn">from</span><span class="w"> </span><span class="nn">rasterio.transform</span><span class="w"> </span><span class="kn">import</span> <span class="n">Affine</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="233">        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="234">            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">&quot;Writing GeoTIFF needs rasterio: pip install rasterio&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="235">        <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">),</span> <span class="n">nodata</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;float32&quot;</span><span class="p">)</span>
+</span><span data-line="236">        <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
+</span><span data-line="237">            <span class="n">path</span><span class="p">,</span>
+</span><span data-line="238">            <span class="s2">&quot;w&quot;</span><span class="p">,</span>
+</span><span data-line="239">            <span class="n">driver</span><span class="o">=</span><span class="s2">&quot;GTiff&quot;</span><span class="p">,</span>
+</span><span data-line="240">            <span class="n">height</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+</span><span data-line="241">            <span class="n">width</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+</span><span data-line="242">            <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="243">            <span class="n">dtype</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span>
+</span><span data-line="244">            <span class="n">crs</span><span class="o">=</span><span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">to_wkt</span><span class="p">(),</span>
+</span><span data-line="245">            <span class="n">transform</span><span class="o">=</span><span class="n">Affine</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">transform</span><span class="p">[:</span><span class="mi">6</span><span class="p">]),</span>
+</span><span data-line="246">            <span class="n">nodata</span><span class="o">=</span><span class="n">nodata</span><span class="p">,</span>
+</span><span data-line="247">            <span class="n">compress</span><span class="o">=</span><span class="s2">&quot;deflate&quot;</span><span class="p">,</span>
+</span><span data-line="248">        <span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
+</span><span data-line="249">            <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span></div>
+
+</span><span data-line="250">
+<div class="viewcode-block" id="Raster.to_folium">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.to_folium">[документация]</a>
+</span><span data-line="251">    <span class="k">def</span><span class="w"> </span><span class="nf">to_folium</span><span class="p">(</span>
+</span><span data-line="252">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="253">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="254">        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span>
+</span><span data-line="255">        <span class="n">vmin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="256">        <span class="n">vmax</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="257">        <span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.75</span><span class="p">,</span>
+</span><span data-line="258">        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="259">        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="260">    <span class="p">):</span>
+</span><span data-line="261"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="262"><span class="sd">        Colour the raster and return it as a ``folium.raster_layers.ImageOverlay`` for a web map.</span>
+</span><span data-line="263">
+</span><span data-line="264"><span class="sd">        Web maps show images in Web Mercator, so the grid is resampled (nearest cell) to a Mercator grid with</span>
+</span><span data-line="265"><span class="sd">        about the same number of cells before colouring; the overlay then lines up with the base map. Add it</span>
+</span><span data-line="266"><span class="sd">        with ``.add_to(m)``, e.g. to a map from ``GeoDataFrame.explore()``. Requires folium and matplotlib.</span>
+</span><span data-line="267">
+</span><span data-line="268"><span class="sd">        Args:</span>
+</span><span data-line="269"><span class="sd">            cmap: Matplotlib colormap or its name.</span>
+</span><span data-line="270"><span class="sd">            vmin, vmax: Colour scale limits (default: minimum and maximum of the values).</span>
+</span><span data-line="271"><span class="sd">            opacity: Opacity of the overlay, 0-1. Cells without a value are transparent.</span>
+</span><span data-line="272"><span class="sd">            name: Layer name in ``folium.LayerControl``.</span>
+</span><span data-line="273"><span class="sd">            **kwargs: Passed to ``ImageOverlay``.</span>
+</span><span data-line="274"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="275">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="276">            <span class="kn">import</span><span class="w"> </span><span class="nn">folium</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="277">            <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="278">        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="279">            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="s2">&quot;to_folium needs folium and matplotlib: pip install folium matplotlib&quot;</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</span><span data-line="280">
+</span><span data-line="281">        <span class="n">mercator</span><span class="p">,</span> <span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">west</span><span class="p">,</span> <span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">)</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_mercator</span><span class="p">()</span>
+</span><span data-line="282">        <span class="n">finite</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">mercator</span><span class="p">)</span>
+</span><span data-line="283">        <span class="n">lo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="k">if</span> <span class="n">vmin</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">vmin</span>
+</span><span data-line="284">        <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">)</span> <span class="k">if</span> <span class="n">vmax</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">vmax</span>
+</span><span data-line="285">        <span class="n">norm</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="k">if</span> <span class="n">hi</span> <span class="o">&gt;</span> <span class="n">lo</span> <span class="k">else</span> <span class="n">lo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="286">        <span class="n">colormap</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colormaps</span><span class="p">[</span><span class="n">cmap</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cmap</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">cmap</span>
+</span><span data-line="287">        <span class="n">rgba</span> <span class="o">=</span> <span class="n">colormap</span><span class="p">(</span><span class="n">norm</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">finite</span><span class="p">,</span> <span class="n">mercator</span><span class="p">,</span> <span class="n">lo</span><span class="p">)))</span>
+</span><span data-line="288">        <span class="n">rgba</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">finite</span><span class="p">,</span> <span class="n">rgba</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="mf">0.0</span><span class="p">)</span>
+</span><span data-line="289">        <span class="k">return</span> <span class="n">folium</span><span class="o">.</span><span class="n">raster_layers</span><span class="o">.</span><span class="n">ImageOverlay</span><span class="p">(</span>
+</span><span data-line="290">            <span class="n">image</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">rgba</span> <span class="o">*</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="s2">&quot;uint8&quot;</span><span class="p">),</span>
+</span><span data-line="291">            <span class="n">bounds</span><span class="o">=</span><span class="p">[[</span><span class="n">south</span><span class="p">,</span> <span class="n">west</span><span class="p">],</span> <span class="p">[</span><span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">]],</span>
+</span><span data-line="292">            <span class="n">opacity</span><span class="o">=</span><span class="n">opacity</span><span class="p">,</span>
+</span><span data-line="293">            <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="294">            <span class="n">mercator_project</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="295">            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="296">        <span class="p">)</span></div>
+
+</span><span data-line="297">
+<div class="viewcode-block" id="Raster.explore">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.Raster.explore">[документация]</a>
+</span><span data-line="298">    <span class="k">def</span><span class="w"> </span><span class="nf">explore</span><span class="p">(</span>
+</span><span data-line="299">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="300">        <span class="n">m</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="301">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="302">        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span>
+</span><span data-line="303">        <span class="n">vmin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="304">        <span class="n">vmax</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="305">        <span class="n">opacity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.75</span><span class="p">,</span>
+</span><span data-line="306">        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="307">        <span class="n">legend</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="308">        <span class="n">caption</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="309">        <span class="n">tiles</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="310">        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="311">    <span class="p">):</span>
+</span><span data-line="312"><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="313"><span class="sd">        Show the raster on an interactive folium map, like ``GeoDataFrame.explore()``.</span>
+</span><span data-line="314">
+</span><span data-line="315"><span class="sd">        Args:</span>
+</span><span data-line="316"><span class="sd">            m: Existing ``folium.Map`` to add the layer to, e.g. ``buildings.explore()``; a new map centred on the</span>
+</span><span data-line="317"><span class="sd">                raster when ``None``.</span>
+</span><span data-line="318"><span class="sd">            cmap, vmin, vmax, opacity, name: As in :meth:`to_folium`.</span>
+</span><span data-line="319"><span class="sd">            legend: Add a colour bar.</span>
+</span><span data-line="320"><span class="sd">            caption: Colour bar caption (default ``name``).</span>
+</span><span data-line="321"><span class="sd">            tiles: Base map of a new map: a name or URL as in ``folium.Map``, or a ``folium.TileLayer``. Defaults to</span>
+</span><span data-line="322"><span class="sd">                a light grey map (Esri World Light Gray Canvas), whose tiles end at zoom 16 and are stretched beyond.</span>
+</span><span data-line="323"><span class="sd">            **kwargs: Passed to ``folium.Map`` when a new map is created.</span>
+</span><span data-line="324">
+</span><span data-line="325"><span class="sd">        Returns:</span>
+</span><span data-line="326"><span class="sd">            The ``folium.Map``. Requires folium and matplotlib.</span>
+</span><span data-line="327"><span class="sd">        &quot;&quot;&quot;</span>
+</span><span data-line="328">        <span class="kn">import</span><span class="w"> </span><span class="nn">branca.colormap</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="329">        <span class="kn">import</span><span class="w"> </span><span class="nn">folium</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="330">        <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="331">
+</span><span data-line="332">        <span class="n">lo</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmin</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">))</span> <span class="k">if</span> <span class="n">vmin</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">vmin</span><span class="p">)</span>
+</span><span data-line="333">        <span class="n">hi</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">nanmax</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">))</span> <span class="k">if</span> <span class="n">vmax</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">vmax</span><span class="p">)</span>
+</span><span data-line="334">        <span class="n">overlay</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_folium</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">lo</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">hi</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="n">opacity</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="335">        <span class="k">if</span> <span class="n">m</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="336">            <span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">west</span><span class="p">),</span> <span class="p">(</span><span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">)</span> <span class="o">=</span> <span class="n">overlay</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="337">            <span class="k">if</span> <span class="n">tiles</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="338">                <span class="n">tiles</span> <span class="o">=</span> <span class="n">folium</span><span class="o">.</span><span class="n">TileLayer</span><span class="p">(</span><span class="s2">&quot;Esri.WorldGrayCanvas&quot;</span><span class="p">,</span> <span class="n">max_zoom</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">max_native_zoom</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+</span><span data-line="339">            <span class="n">m</span> <span class="o">=</span> <span class="n">folium</span><span class="o">.</span><span class="n">Map</span><span class="p">(</span><span class="n">tiles</span><span class="o">=</span><span class="n">tiles</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="340">            <span class="n">m</span><span class="o">.</span><span class="n">fit_bounds</span><span class="p">([[</span><span class="n">south</span><span class="p">,</span> <span class="n">west</span><span class="p">],</span> <span class="p">[</span><span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">]])</span>
+</span><span data-line="341">        <span class="n">overlay</span><span class="o">.</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</span><span data-line="342">        <span class="k">if</span> <span class="n">legend</span><span class="p">:</span>
+</span><span data-line="343">            <span class="n">colormap</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colormaps</span><span class="p">[</span><span class="n">cmap</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cmap</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">cmap</span>
+</span><span data-line="344">            <span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="n">mpl</span><span class="o">.</span><span class="n">colors</span><span class="o">.</span><span class="n">to_hex</span><span class="p">(</span><span class="n">colormap</span><span class="p">(</span><span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">)]</span>
+</span><span data-line="345">            <span class="n">colour_bar</span> <span class="o">=</span> <span class="n">branca</span><span class="o">.</span><span class="n">colormap</span><span class="o">.</span><span class="n">LinearColormap</span><span class="p">(</span><span class="n">colors</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">lo</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">hi</span> <span class="k">if</span> <span class="n">hi</span> <span class="o">&gt;</span> <span class="n">lo</span> <span class="k">else</span> <span class="n">lo</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="346">            <span class="n">colour_bar</span><span class="o">.</span><span class="n">caption</span> <span class="o">=</span> <span class="n">caption</span> <span class="k">if</span> <span class="n">caption</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="n">name</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+</span><span data-line="347">            <span class="n">colour_bar</span><span class="o">.</span><span class="n">add_to</span><span class="p">(</span><span class="n">m</span><span class="p">)</span>
+</span><span data-line="348">        <span class="k">return</span> <span class="n">m</span></div>
+
+</span><span data-line="349">
+</span><span data-line="350">    <span class="k">def</span><span class="w"> </span><span class="nf">_to_mercator</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]:</span>
+</span><span data-line="351"><span class="w">        </span><span class="sd">&quot;&quot;&quot;Nearest-cell resampling to a north-up EPSG:3857 grid; also its bounds in degrees.&quot;&quot;&quot;</span>
+</span><span data-line="352">        <span class="n">minx</span><span class="p">,</span> <span class="n">miny</span><span class="p">,</span> <span class="n">maxx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="353">        <span class="c1"># the outline, densified: straight grid edges are curves in Mercator</span>
+</span><span data-line="354">        <span class="n">ring</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_coordinates</span><span class="p">(</span>
+</span><span data-line="355">            <span class="n">shapely</span><span class="o">.</span><span class="n">segmentize</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">maxx</span> <span class="o">-</span> <span class="n">minx</span><span class="p">,</span> <span class="n">maxy</span> <span class="o">-</span> <span class="n">miny</span><span class="p">)</span> <span class="o">/</span> <span class="mi">32</span><span class="p">)</span>
+</span><span data-line="356">        <span class="p">)</span>
+</span><span data-line="357">        <span class="n">mx</span><span class="p">,</span> <span class="n">my</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="mi">3857</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">ring</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">ring</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+</span><span data-line="358">        <span class="n">mx0</span><span class="p">,</span> <span class="n">mx1</span><span class="p">,</span> <span class="n">my0</span><span class="p">,</span> <span class="n">my1</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">mx</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">mx</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">my</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">my</span><span class="p">)</span>
+</span><span data-line="359">        <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span>
+</span><span data-line="360">        <span class="n">step</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">((</span><span class="n">mx1</span> <span class="o">-</span> <span class="n">mx0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">my1</span> <span class="o">-</span> <span class="n">my0</span><span class="p">)</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">rows</span> <span class="o">*</span> <span class="n">cols</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</span><span data-line="361">        <span class="n">out_cols</span><span class="p">,</span> <span class="n">out_rows</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">mx1</span> <span class="o">-</span> <span class="n">mx0</span><span class="p">)</span> <span class="o">/</span> <span class="n">step</span><span class="p">)),</span> <span class="mi">1</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">my1</span> <span class="o">-</span> <span class="n">my0</span><span class="p">)</span> <span class="o">/</span> <span class="n">step</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="362">        <span class="n">cx</span> <span class="o">=</span> <span class="n">mx0</span> <span class="o">+</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">out_cols</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">mx1</span> <span class="o">-</span> <span class="n">mx0</span><span class="p">)</span> <span class="o">/</span> <span class="n">out_cols</span>
+</span><span data-line="363">        <span class="n">cy</span> <span class="o">=</span> <span class="n">my1</span> <span class="o">-</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">out_rows</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">my1</span> <span class="o">-</span> <span class="n">my0</span><span class="p">)</span> <span class="o">/</span> <span class="n">out_rows</span>
+</span><span data-line="364">        <span class="n">gx</span><span class="p">,</span> <span class="n">gy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">)</span>
+</span><span data-line="365">        <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="mi">3857</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">gx</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">gy</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
+</span><span data-line="366">        <span class="n">a</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">e</span><span class="p">,</span> <span class="n">f</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">transform</span>
+</span><span data-line="367">        <span class="n">col</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">c</span><span class="p">)</span> <span class="o">/</span> <span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="368">        <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">f</span><span class="p">)</span> <span class="o">/</span> <span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="369">        <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">col</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">col</span> <span class="o">&lt;</span> <span class="n">cols</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&lt;</span> <span class="n">rows</span><span class="p">)</span>
+</span><span data-line="370">        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">out_rows</span> <span class="o">*</span> <span class="n">out_cols</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span data-line="371">        <span class="n">out</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">col</span><span class="p">[</span><span class="n">inside</span><span class="p">]]</span>
+</span><span data-line="372">        <span class="n">to_deg</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="mi">3857</span><span class="p">,</span> <span class="mi">4326</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="373">        <span class="n">west</span><span class="p">,</span> <span class="n">south</span> <span class="o">=</span> <span class="n">to_deg</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">mx0</span><span class="p">,</span> <span class="n">my0</span><span class="p">)</span>
+</span><span data-line="374">        <span class="n">east</span><span class="p">,</span> <span class="n">north</span> <span class="o">=</span> <span class="n">to_deg</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">mx1</span><span class="p">,</span> <span class="n">my1</span><span class="p">)</span>
+</span><span data-line="375">        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">out_rows</span><span class="p">,</span> <span class="n">out_cols</span><span class="p">),</span> <span class="p">(</span><span class="n">south</span><span class="p">,</span> <span class="n">west</span><span class="p">,</span> <span class="n">north</span><span class="p">,</span> <span class="n">east</span><span class="p">)</span></div>
+
+</span><span data-line="376">
+</span><span data-line="377">
+<div class="viewcode-block" id="rasterize">
+<a class="viewcode-back" href="../../../../methods/rasters.html#objectnat.rasterize">[документация]</a>
+</span><span data-line="378"><span class="k">def</span><span class="w"> </span><span class="nf">rasterize</span><span class="p">(</span><span class="n">points</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">column</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Raster</span><span class="p">:</span>
+</span><span data-line="379"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="380"><span class="sd">    Turn grid points with values into a :class:`Raster`, one cell per point.</span>
+</span><span data-line="381">
+</span><span data-line="382"><span class="sd">    Grid points are what the grid methods return: receivers of :func:`get_insolation` and of</span>
+</span><span data-line="383"><span class="sd">    :func:`simulate_noise_grid` (``output=&quot;receivers&quot;`` or ``&quot;both&quot;``), the cells of :func:`get_visibility_catchment`</span>
+</span><span data-line="384"><span class="sd">    and :func:`get_viewshed_catchment` and the points of :func:`get_isovist_grid`. Their</span>
+</span><span data-line="385"><span class="sd">    ``attrs`` record the grid (CRS, cell size, position), so the raster reproduces it exactly in the local metric</span>
+</span><span data-line="386"><span class="sd">    CRS of the calculation, whatever CRS the points were returned in, and also after filtering rows.</span>
+</span><span data-line="387">
+</span><span data-line="388"><span class="sd">    Points without that record (for example, read from a file) require ``cell_size``; they are then placed in their</span>
+</span><span data-line="389"><span class="sd">    own CRS if it is projected, or in an estimated UTM zone, with the first point as a cell centre.</span>
+</span><span data-line="390">
+</span><span data-line="391"><span class="sd">    Args:</span>
+</span><span data-line="392"><span class="sd">        points: Point GeoDataFrame on a regular grid.</span>
+</span><span data-line="393"><span class="sd">        column: Numeric (or boolean) column to put into the cells.</span>
+</span><span data-line="394"><span class="sd">        cell_size: Cell side in metres, for points without grid ``attrs``.</span>
+</span><span data-line="395">
+</span><span data-line="396"><span class="sd">    Returns:</span>
+</span><span data-line="397"><span class="sd">        :class:`Raster` covering the points; cells without a point are ``NaN``.</span>
+</span><span data-line="398">
+</span><span data-line="399"><span class="sd">    Examples:</span>
+</span><span data-line="400"><span class="sd">        &gt;&gt;&gt; receivers = get_insolation(buildings, &quot;2026-03-21&quot;)</span>
+</span><span data-line="401"><span class="sd">        &gt;&gt;&gt; raster = rasterize(receivers, &quot;sun_hours&quot;)</span>
+</span><span data-line="402"><span class="sd">        &gt;&gt;&gt; raster.plot(cmap=&quot;inferno&quot;, vmin=0, vmax=14)</span>
+</span><span data-line="403"><span class="sd">        &gt;&gt;&gt; raster.explore(cmap=&quot;inferno&quot;, vmin=0, vmax=14, name=&quot;sun hours&quot;)</span>
+</span><span data-line="404"><span class="sd">        &gt;&gt;&gt; raster.to_geotiff(&quot;sun_hours.tif&quot;)</span>
+</span><span data-line="405"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="406">    <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">points</span><span class="o">.</span><span class="n">columns</span><span class="p">:</span>
+</span><span data-line="407">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">column</span><span class="si">!r}</span><span class="s2"> is not a column of points&quot;</span><span class="p">)</span>
+</span><span data-line="408">    <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="409">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;points must have a CRS&quot;</span><span class="p">)</span>
+</span><span data-line="410">    <span class="n">grid</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">GRID_ATTR</span><span class="p">)</span>
+</span><span data-line="411">    <span class="k">if</span> <span class="n">grid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">cell_size</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="412">        <span class="n">crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_wkt</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="s2">&quot;crs&quot;</span><span class="p">])</span>
+</span><span data-line="413">        <span class="n">step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="s2">&quot;cell_size&quot;</span><span class="p">])</span>
+</span><span data-line="414">        <span class="n">origin</span> <span class="o">=</span> <span class="n">grid</span><span class="p">[</span><span class="s2">&quot;origin&quot;</span><span class="p">]</span>
+</span><span data-line="415">    <span class="k">elif</span> <span class="n">cell_size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="416">        <span class="k">if</span> <span class="n">cell_size</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="417">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;cell_size must be &gt; 0&quot;</span><span class="p">)</span>
+</span><span data-line="418">        <span class="n">crs</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span> <span class="k">if</span> <span class="n">points</span><span class="o">.</span><span class="n">crs</span><span class="o">.</span><span class="n">is_projected</span> <span class="k">else</span> <span class="n">points</span><span class="o">.</span><span class="n">estimate_utm_crs</span><span class="p">()</span>
+</span><span data-line="419">        <span class="n">step</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="420">        <span class="n">origin</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="421">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="422">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;points carry no grid record in attrs; pass cell_size&quot;</span><span class="p">)</span>
+</span><span data-line="423">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="424">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;points is empty&quot;</span><span class="p">)</span>
+</span><span data-line="425">    <span class="n">xy</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_coordinates</span><span class="p">(</span><span class="n">points</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="426">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">):</span>
+</span><span data-line="427">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;points must hold one point per row&quot;</span><span class="p">)</span>
+</span><span data-line="428">    <span class="k">if</span> <span class="n">origin</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="429">        <span class="n">origin</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="430">    <span class="n">i</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">((</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">step</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="431">    <span class="n">j</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">((</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">step</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="432">    <span class="n">i0</span><span class="p">,</span> <span class="n">j1</span> <span class="o">=</span> <span class="n">i</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span> <span class="n">j</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+</span><span data-line="433">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="n">j1</span> <span class="o">-</span> <span class="n">j</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">i</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">i0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span data-line="434">    <span class="n">values</span><span class="p">[</span><span class="n">j1</span> <span class="o">-</span> <span class="n">j</span><span class="p">,</span> <span class="n">i</span> <span class="o">-</span> <span class="n">i0</span><span class="p">]</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="435">    <span class="n">left</span> <span class="o">=</span> <span class="n">origin</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">i0</span> <span class="o">-</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+</span><span data-line="436">    <span class="n">top</span> <span class="o">=</span> <span class="n">origin</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">j1</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+</span><span data-line="437">    <span class="k">return</span> <span class="n">Raster</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">left</span><span class="p">),</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">step</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">top</span><span class="p">)),</span> <span class="n">crs</span><span class="p">)</span></div>
+
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

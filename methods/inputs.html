@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Input data for ObjectNat: buildings, heights, terrain, trees, weather</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Isochrones" href="isochrones.html" /><link rel="prev" title="Getting started" href="../start.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/inputs.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Input data for ObjectNat: buildings, heights, terrain, trees, weather" name="title" />
+<meta content="What the tables of ObjectNat need and where to get them: building heights from OpenStreetMap tags, terrain from a GeoTIFF, trees, road noise and emissions, hourly weather, typical values." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Input data for ObjectNat: buildings, heights, terrain, trees, weather">
+<meta property="og:description" content="What the tables of ObjectNat need and where to get them: building heights from OpenStreetMap tags, terrain from a GeoTIFF, trees, road noise and emissions, hourly weather, typical values.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/inputs.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/inputs.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/inputs.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/inputs.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="#">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/inputs.html">English</a></li><li><a href="../ru/methods/inputs.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#tables">Tables</a></li>
+<li><a class="reference internal" href="#building-heights">Building heights</a><ul>
+<li><a class="reference internal" href="#objectnat.get_building_heights"><code class="docutils literal notranslate"><span class="pre">get_building_heights()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#terrain">Terrain</a></li>
+<li><a class="reference internal" href="#land-cover">Land cover</a></li>
+<li><a class="reference internal" href="#roads-as-sources">Roads as sources</a></li>
+<li><a class="reference internal" href="#weather">Weather</a></li>
+<li><a class="reference internal" href="#typical-values">Typical values</a></li>
+<li><a class="reference internal" href="#messages">Messages</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/inputs.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Input data</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/inputs.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/inputs.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/inputs.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/inputs.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/inputs.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="input-data">
+<h1>Input data<a class="headerlink" href="#input-data" title="Link to this heading">#</a></h1>
+<p>The same rules hold for all methods.</p>
+<section id="tables">
+<h2>Tables<a class="headerlink" href="#tables" title="Link to this heading">#</a></h2>
+<p>Inputs are GeoDataFrames with a CRS. The layers of one call may have different CRS; ObjectNat brings them to metres
+itself and returns tables in the CRS of the main input. Rows without a geometry are left out and invalid polygons are
+repaired, both with a warning in the log. Input tables are never changed.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">territory</span></code> is where a method calculates. <code class="docutils literal notranslate"><span class="pre">mask</span></code> is a polygon that cuts the finished result. Both take a
+GeoDataFrame, a GeoSeries or a shapely geometry; the latter is in the CRS of the main table.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cell_size</span></code> is the side of a grid cell in metres.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_workers</span></code> limits the threads; by default all cores work.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">iduedu.get_osm_features</span></code> downloads layers with OpenStreetMap tags, and <a class="reference internal" href="examples/index.html#objectnat.load_example" title="objectnat.load_example"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.load_example()</span></code></a> loads ready
+data to try the methods.</p>
+</section>
+<section id="building-heights">
+<span id="id1"></span><h2>Building heights<a class="headerlink" href="#building-heights" title="Link to this heading">#</a></h2>
+<p>Sunlight, viewsheds, noise and air pollution read the height of a building from</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code> in metres;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, the number of storeys, three metres each;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">default_height</span></code> of the method, 9 m unless you change it. The log tells how many buildings got it.</p></li>
+</ol>
+<p>Numbers may be text as in OpenStreetMap: <code class="docutils literal notranslate"><span class="pre">&quot;15</span> <span class="pre">m&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;9,5&quot;</span></code>. Zero means “unknown”. With <code class="docutils literal notranslate"><span class="pre">default_height=None</span></code>
+buildings of unknown height are left out, and in <a class="reference internal" href="noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> no sound gets over them.</p>
+<p>If the columns are called differently or storeys are higher, prepare the table once:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_building_heights</span><span class="p">,</span> <span class="n">get_insolation</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">,</span> <span class="n">storey_height</span><span class="o">=</span><span class="mf">3.2</span><span class="p">)</span>
+</span><span data-line="4"><span class="nb">print</span><span class="p">(</span><span class="n">buildings</span><span class="p">[</span><span class="s2">&quot;height_source&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+</span><span data-line="5"><span class="n">sun</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-03-21&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_building_heights">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_building_heights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">height_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'height'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storeys_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'building:levels'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storey_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/buildings.html#get_building_heights"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_building_heights" title="Link to this definition">#</a></dt>
+<dd><p>Bring the heights of buildings to the form that all methods read: <code class="docutils literal notranslate"><span class="pre">height</span></code> in metres and <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>.</p>
+<p>Methods with building heights (sunlight, viewsheds, noise, air) take <code class="docutils literal notranslate"><span class="pre">height</span></code> of a building, else three metres
+for each of its <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, else their <code class="docutils literal notranslate"><span class="pre">default_height</span></code>. Tables with these two columns, such as buildings
+from OpenStreetMap, need no preparation. Use this function when the columns are called differently, storeys are
+higher or lower, or you want to see which buildings have no height.</p>
+<p>Numbers may be text with a unit or a decimal comma, such as <code class="docutils literal notranslate"><span class="pre">&quot;15</span> <span class="pre">m&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;9,5&quot;</span></code>. Zero and negative
+numbers mean “unknown”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Buildings; other columns stay as they are.</p></li>
+<li><p><strong>height_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Column with the height in metres; <code class="docutils literal notranslate"><span class="pre">None</span></code> if there is none to trust.</p></li>
+<li><p><strong>storeys_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Column with the number of storeys, used where the height is unknown.</p></li>
+<li><p><strong>storey_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Height of one storey in metres.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Height of buildings with neither, in metres. <code class="docutils literal notranslate"><span class="pre">None</span></code> leaves them empty: the methods then use their own
+<code class="docutils literal notranslate"><span class="pre">default_height</span></code> and tell for how many buildings.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>A copy with the numeric columns <code class="docutils literal notranslate"><span class="pre">height</span></code> and <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> and <code class="docutils literal notranslate"><span class="pre">height_source</span></code>:</dt><dd><p><code class="docutils literal notranslate"><span class="pre">&quot;height&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;storeys&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If a named column does not exist or a height is not positive.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">buildings</span><span class="p">[</span><span class="s2">&quot;height_source&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">sun</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-03-21&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+</section>
+<section id="terrain">
+<span id="id2"></span><h2>Terrain<a class="headerlink" href="#terrain" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">terrain</span></code> takes</p>
+<ul class="simple">
+<li><p>a <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">objectnat.Raster</span></code></a> or the tuple <code class="docutils literal notranslate"><span class="pre">(heights,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code>;</p></li>
+<li><p>the path of a GeoTIFF, for example from Copernicus DEM or SRTM (requires <code class="docutils literal notranslate"><span class="pre">rasterio</span></code>);</p></li>
+<li><p>polygons with the column <code class="docutils literal notranslate"><span class="pre">height</span></code>, such as elevation zones, drawn with 5 m cells.</p></li>
+</ul>
+<p>Terrain in degrees is interpolated to metres. For other columns, other cells or a part of a large file make the raster
+yourself:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">Raster</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">terrain</span> <span class="o">=</span> <span class="n">Raster</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;dem.tif&quot;</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">buildings</span><span class="p">)</span>       <span class="c1"># only the part around the buildings</span>
+</span><span data-line="4"><span class="n">terrain</span> <span class="o">=</span> <span class="n">Raster</span><span class="o">.</span><span class="n">from_polygons</span><span class="p">(</span><span class="n">zones</span><span class="p">,</span> <span class="s2">&quot;elevation&quot;</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Use heights of the bare ground. In a surface model the roofs and trees would count twice.</p>
+</section>
+<section id="land-cover">
+<h2>Land cover<a class="headerlink" href="#land-cover" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="ecology.html#objectnat.get_ecological_network" title="objectnat.get_ecological_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_ecological_network()</span></code></a> and <a class="reference internal" href="ecology.html#objectnat.get_environment_field" title="objectnat.get_environment_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_environment_field()</span></code></a> take a land cover raster with the
+classes of <a class="reference external" href="https://esa-worldcover.org/">ESA WorldCover</a>. Its tiles are GeoTIFF files:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">land_cover</span> <span class="o">=</span> <span class="n">Raster</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="s2">&quot;ESA_WorldCover_10m_2021_v200_N57E030_Map.tif&quot;</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">boundary</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="roads-as-sources">
+<h2>Roads as sources<a class="headerlink" href="#roads-as-sources" title="Link to this heading">#</a></h2>
+<p>Traffic counts are rarely at hand. Two functions estimate the sources from the road classes of OpenStreetMap and use
+counts where you have them:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_road_emissions</span><span class="p">,</span> <span class="n">get_road_noise</span><span class="p">,</span> <span class="n">simulate_noise_grid</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span><span class="n">get_road_noise</span><span class="p">(</span><span class="n">roads</span><span class="p">),</span> <span class="n">buildings</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">exhaust</span> <span class="o">=</span> <span class="n">get_road_emissions</span><span class="p">(</span><span class="n">roads</span><span class="p">,</span> <span class="n">vehicles_column</span><span class="o">=</span><span class="s2">&quot;aadt&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Such sources show where it is loud or polluted, not the exact level.</p>
+</section>
+<section id="weather">
+<span id="id3"></span><h2>Weather<a class="headerlink" href="#weather" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="air.html#objectnat.simulate_air_pollution" title="objectnat.simulate_air_pollution"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_air_pollution()</span></code></a> needs a table with one row per hour, best for a whole year. The ERA5 reanalysis
+has all the columns. This example takes them from the <a class="reference external" href="https://open-meteo.com/">Open-Meteo</a> archive, which is free for
+non-commercial use:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">names</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="5">    <span class="s2">&quot;wind_speed_10m&quot;</span><span class="p">:</span> <span class="s2">&quot;wind_speed&quot;</span><span class="p">,</span>             <span class="c1"># m/s, 10 m above open country</span>
+</span><span data-line="6">    <span class="s2">&quot;wind_direction_10m&quot;</span><span class="p">:</span> <span class="s2">&quot;wind_direction&quot;</span><span class="p">,</span>     <span class="c1"># degrees, where the wind blows from</span>
+</span><span data-line="7">    <span class="s2">&quot;temperature_2m&quot;</span><span class="p">:</span> <span class="s2">&quot;temperature&quot;</span><span class="p">,</span>            <span class="c1"># °C</span>
+</span><span data-line="8">    <span class="s2">&quot;shortwave_radiation&quot;</span><span class="p">:</span> <span class="s2">&quot;radiation&quot;</span><span class="p">,</span>         <span class="c1"># sunlight on level ground, W/m²</span>
+</span><span data-line="9">    <span class="s2">&quot;cloud_cover&quot;</span><span class="p">:</span> <span class="s2">&quot;cloud_cover&quot;</span><span class="p">,</span>               <span class="c1"># %</span>
+</span><span data-line="10">    <span class="s2">&quot;boundary_layer_height&quot;</span><span class="p">:</span> <span class="s2">&quot;mixing_height&quot;</span><span class="p">,</span>   <span class="c1"># m</span>
+</span><span data-line="11"><span class="p">}</span>
+</span><span data-line="12"><span class="n">place</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;latitude&quot;</span><span class="p">:</span> <span class="mf">59.94</span><span class="p">,</span> <span class="s2">&quot;longitude&quot;</span><span class="p">:</span> <span class="mf">30.31</span><span class="p">,</span> <span class="s2">&quot;start_date&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-01-01&quot;</span><span class="p">,</span> <span class="s2">&quot;end_date&quot;</span><span class="p">:</span> <span class="s2">&quot;2025-12-31&quot;</span><span class="p">}</span>
+</span><span data-line="13"><span class="n">options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;hourly&quot;</span><span class="p">:</span> <span class="s2">&quot;,&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">names</span><span class="p">),</span> <span class="s2">&quot;wind_speed_unit&quot;</span><span class="p">:</span> <span class="s2">&quot;ms&quot;</span><span class="p">,</span> <span class="s2">&quot;timezone&quot;</span><span class="p">:</span> <span class="s2">&quot;UTC&quot;</span><span class="p">}</span>
+</span><span data-line="14"><span class="n">url</span> <span class="o">=</span> <span class="s2">&quot;https://archive-api.open-meteo.com/v1/archive&quot;</span>
+</span><span data-line="15"><span class="n">hours</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">place</span> <span class="o">|</span> <span class="n">options</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()[</span><span class="s2">&quot;hourly&quot;</span><span class="p">]</span>
+</span><span data-line="16"><span class="n">weather</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">hours</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">names</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;time&quot;</span><span class="p">)</span>
+</span><span data-line="17"><span class="n">weather</span><span class="o">.</span><span class="n">index</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">weather</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="18"><span class="n">weather</span> <span class="o">=</span> <span class="n">weather</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>                      <span class="c1"># the archive has gaps</span>
+</span></pre></div>
+</div>
+</section>
+<section id="typical-values">
+<h2>Typical values<a class="headerlink" href="#typical-values" title="Link to this heading">#</a></h2>
+<p>Rough numbers for a first run. Replace them with local data when the level of the result matters.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 26.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Method</p></th>
+<th class="head"><p>Typical values</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code>, dB at 1 m</p></td>
+<td><p><a class="reference internal" href="noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a></p></td>
+<td><p>residential street 55, main street 70-75, motorway 77</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">background</span></code>, µg/m³ of NO2</p></td>
+<td><p><a class="reference internal" href="air.html#objectnat.simulate_air_pollution" title="objectnat.simulate_air_pollution"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_air_pollution()</span></code></a></p></td>
+<td><p>5-15 outside a large city</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ozone</span></code>, µg/m³</p></td>
+<td><p><a class="reference internal" href="air.html#objectnat.AirPollution.to_no2" title="objectnat.AirPollution.to_no2"><code class="xref py py-meth docutils literal notranslate"><span class="pre">objectnat.AirPollution.to_no2()</span></code></a></p></td>
+<td><p>40-60, yearly mean in middle latitudes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runoff</span></code>, l/s per km²</p></td>
+<td><p><a class="reference internal" href="water.html#objectnat.get_water_network" title="objectnat.get_water_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_water_network()</span></code></a></p></td>
+<td><p>2-4 in dry steppe, 6-10 on wooded plains, 15-40 in mountains and on rainy coasts</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code></p></td>
+<td><p><a class="reference internal" href="noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a></p></td>
+<td><p>0 for asphalt and water, 1 for grass</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="messages">
+<h2>Messages<a class="headerlink" href="#messages" title="Link to this heading">#</a></h2>
+<p>Notes about the data go to the log of ObjectNat. <code class="docutils literal notranslate"><span class="pre">objectnat.config.change_logger_lvl(&quot;ERROR&quot;)</span></code> hides them.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="../start.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Getting started</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="isochrones.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Isochrones</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ecological network of a district - ObjectNat</title>
+<link rel="shortcut icon" href="../../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Upgrading" href="../../upgrading.html" /><link rel="prev" title="Insolation: sun hours on the ground and on facades" href="insolation.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="This notebook answers three questions about Vasilyevsky Island in Saint Petersburg.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Ecological network of a district">
+<meta property="og:description" content="This notebook answers three questions about Vasilyevsky Island in Saint Petersburg.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/examples/ecological_network.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/examples/ecological_network.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../start.html">Getting started</a></li><li class="link"><a href="../inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../isochrones.html">Isochrones</a></li><li><a href="../coverage.html">Coverage Zones</a></li><li><a href="../timetable.html">Timetables</a></li><li><a href="../needs.html">Everyday needs</a></li><li><a href="../provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../visibility.html">Visibility Analysis</a></li><li><a href="../noise.html">Noise Simulation</a></li><li><a href="../insolation.html">Insolation</a></li><li><a href="../air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../ecology.html">Ecological network</a></li><li><a href="../water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../rasters.html">Rasters</a></li><li><a href="../vectorize.html">Raster vectorization and terrain</a></li><li><a href="../skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../upgrading.html">Upgrading</a></li><li><a href="../../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/examples/ecological_network.html">English</a></li><li><a href="../../ru/methods/examples/ecological_network.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#layers">1. Layers</a></li>
+<li><a class="reference internal" href="#cores-corridors-and-breaks">2. Cores, corridors and breaks</a></li>
+<li><a class="reference internal" href="#greenery-in-view-against-noise">3. Greenery in view against noise</a></li>
+<li><a class="reference internal" href="#homes-in-poor-surroundings">4. Homes in poor surroundings</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/examples/ecological_network.ipynb">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Examples</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Ecological network of a district</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/examples/ecological_network.ipynb.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/examples/ecological_network.ipynb.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/examples/ecological_network.ipynb.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/examples/ecological_network.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/examples/ecological_network.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="ecological-network-of-a-district">
+<h1>Ecological network of a district<a class="headerlink" href="#ecological-network-of-a-district" title="Link to this heading">#</a></h1>
+<p><a class="reference external" href="https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/ecological_network.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
+<p>This notebook answers three questions about Vasilyevsky Island in Saint Petersburg:</p>
+<ol class="arabic simple">
+<li><p>Which parks hold the ecological network, how are they connected and where do the connections break?</p></li>
+<li><p>Where is it green and quiet at street level, and where is it not?</p></li>
+<li><p>How much housing stands in poor surroundings, and why?</p></li>
+</ol>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Question</p></th>
+<th class="head"><p>Function</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Cores, nodes, corridors and breaks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_ecological_network</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Greenery in view against traffic noise</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_environment_field</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Surroundings of every home and the cause</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_housing_environment</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Places with the most such homes</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_problem_areas</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">if</span> <span class="s2">&quot;google.colab&quot;</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+</span><span data-line="4">    <span class="o">%</span><span class="k">pip</span> install -q &quot;objectnat[examples]&quot;
+</span><span data-line="5"><span class="c1"># elsewhere: pip install &quot;objectnat[examples]&quot;</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LinearSegmentedColormap</span><span class="p">,</span> <span class="n">ListedColormap</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.lines</span><span class="w"> </span><span class="kn">import</span> <span class="n">Line2D</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="10">    <span class="n">NetworkScale</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">Raster</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">config</span><span class="p">,</span>
+</span><span data-line="13">    <span class="n">get_ecological_network</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">get_environment_field</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">get_housing_environment</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">get_problem_areas</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">load_example</span><span class="p">,</span>
+</span><span data-line="18"><span class="p">)</span>
+</span><span data-line="19">
+</span><span data-line="20"><span class="n">config</span><span class="o">.</span><span class="n">set_enable_tqdm</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="21">
+</span><span data-line="22"><span class="n">osm</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;osm_features&quot;</span><span class="p">)</span>  <span class="c1"># OpenStreetMap objects with their tags; EPSG:32636, metres</span>
+</span><span data-line="23"><span class="n">land_cover</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;land_cover&quot;</span><span class="p">)</span>  <span class="c1"># ESA WorldCover, 10 m cells</span>
+</span><span data-line="24"><span class="n">district</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;boundary&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">osm</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<section id="layers">
+<h2>1. Layers<a class="headerlink" href="#layers" title="Link to this heading">#</a></h2>
+<p>Both methods read OpenStreetMap tags, so the layers are simple selections. <code class="docutils literal notranslate"><span class="pre">iduedu.get_osm_features</span></code> returns the same
+kind of table for any other place. The satellite land cover adds trees and lawns that nobody has mapped.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">polygons</span> <span class="o">=</span> <span class="n">osm</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,</span> <span class="s2">&quot;MultiPolygon&quot;</span><span class="p">])</span>
+</span><span data-line="2"><span class="n">lines</span> <span class="o">=</span> <span class="n">osm</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;LineString&quot;</span><span class="p">,</span> <span class="s2">&quot;MultiLineString&quot;</span><span class="p">])</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">green</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;leisure&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;park&quot;</span><span class="p">,</span> <span class="s2">&quot;garden&quot;</span><span class="p">])</span> <span class="o">|</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;natural&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;wood&quot;</span><span class="p">,</span> <span class="s2">&quot;scrub&quot;</span><span class="p">,</span> <span class="s2">&quot;grassland&quot;</span><span class="p">,</span> <span class="s2">&quot;wetland&quot;</span><span class="p">])</span>
+</span><span data-line="5"><span class="n">green</span> <span class="o">|=</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;landuse&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;forest&quot;</span><span class="p">,</span> <span class="s2">&quot;cemetery&quot;</span><span class="p">,</span> <span class="s2">&quot;recreation_ground&quot;</span><span class="p">,</span> <span class="s2">&quot;meadow&quot;</span><span class="p">,</span> <span class="s2">&quot;allotments&quot;</span><span class="p">])</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">greenery</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="n">green</span><span class="p">]</span>
+</span><span data-line="8"><span class="n">water</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">osm</span><span class="p">[</span><span class="s2">&quot;natural&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="s2">&quot;water&quot;</span><span class="p">)</span> <span class="o">|</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;water&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">())]</span>
+</span><span data-line="9"><span class="n">buildings</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;building&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="10"><span class="n">industry</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;landuse&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;industrial&quot;</span><span class="p">,</span> <span class="s2">&quot;port&quot;</span><span class="p">,</span> <span class="s2">&quot;railway&quot;</span><span class="p">,</span> <span class="s2">&quot;garages&quot;</span><span class="p">])]</span>
+</span><span data-line="11"><span class="n">streets</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">lines</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;highway&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="12"><span class="n">railways</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">lines</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;railway&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="13"><span class="n">waterways</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">lines</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;waterway&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="14"><span class="n">trees</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="n">osm</span><span class="p">[</span><span class="s2">&quot;natural&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;tree_row&quot;</span><span class="p">])]</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="cores-corridors-and-breaks">
+<h2>2. Cores, corridors and breaks<a class="headerlink" href="#cores-corridors-and-breaks" title="Link to this heading">#</a></h2>
+<p>At the district level a core is a park of 4 ha or more. Smaller parks become nodes where many people live far from every
+core. Corridors join them along streets and embankments, never through courtyards unless there is no other way, and with
+as few turns as possible.</p>
+<p>The state of a corridor is the share of greenery in a band 60 m wide, buildings and water left out: at least half
+<strong>holds</strong>, at least a fifth is <strong>weak</strong>, less is <strong>broken</strong>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">network</span> <span class="o">=</span> <span class="n">get_ecological_network</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">district</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">greenery</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">land_cover</span><span class="o">=</span><span class="n">land_cover</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="6">    <span class="n">water</span><span class="o">=</span><span class="n">water</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">waterways</span><span class="o">=</span><span class="n">waterways</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">streets</span><span class="o">=</span><span class="n">streets</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">railways</span><span class="o">=</span><span class="n">railways</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">industry</span><span class="o">=</span><span class="n">industry</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">scale</span><span class="o">=</span><span class="s2">&quot;district&quot;</span><span class="p">,</span>
+</span><span data-line="13"><span class="p">)</span>
+</span><span data-line="14"><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">network</span><span class="o">.</span><span class="n">summary</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">{&#39;cores&#39;: 3,
+</span><span data-line="2"> &#39;core_ha&#39;: 58.55,
+</span><span data-line="3"> &#39;nodes&#39;: 7,
+</span><span data-line="4"> &#39;corridors&#39;: 27,
+</span><span data-line="5"> &#39;axes&#39;: 6,
+</span><span data-line="6"> &#39;cross_links&#39;: 1,
+</span><span data-line="7"> &#39;holds_km&#39;: 9.9,
+</span><span data-line="8"> &#39;weak_km&#39;: 6.9,
+</span><span data-line="9"> &#39;broken_km&#39;: 20.7,
+</span><span data-line="10"> &#39;homes_near_cores&#39;: 0.14,
+</span><span data-line="11"> &#39;homes_near_elements&#39;: 0.51,
+</span><span data-line="12"> &#39;homes_near_network&#39;: 0.87,
+</span><span data-line="13"> &#39;homes_near_network_without_cross_links&#39;: 0.8}
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">STATE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;holds&quot;</span><span class="p">:</span> <span class="s2">&quot;#2e7d32&quot;</span><span class="p">,</span> <span class="s2">&quot;weak&quot;</span><span class="p">:</span> <span class="s2">&quot;#d08a20&quot;</span><span class="p">,</span> <span class="s2">&quot;broken&quot;</span><span class="p">:</span> <span class="s2">&quot;#a8322a&quot;</span><span class="p">}</span>
+</span><span data-line="2"><span class="n">CREDIT</span> <span class="o">=</span> <span class="s2">&quot;© OpenStreetMap contributors, ESA WorldCover&quot;</span>
+</span><span data-line="3"><span class="n">window</span> <span class="o">=</span> <span class="n">district</span><span class="o">.</span><span class="n">total_bounds</span>
+</span><span data-line="4"><span class="n">frame</span> <span class="o">=</span> <span class="n">district</span><span class="o">.</span><span class="n">boundary</span>
+</span><span data-line="5"><span class="c1"># OpenStreetMap has the sea only as a coastline, so its area is taken from the land cover: class 80 is water</span>
+</span><span data-line="6"><span class="n">sea</span> <span class="o">=</span> <span class="n">Raster</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">land_cover</span><span class="o">.</span><span class="n">values</span> <span class="o">==</span> <span class="mi">80</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">),</span> <span class="n">land_cover</span><span class="o">.</span><span class="n">transform</span><span class="p">,</span> <span class="n">land_cover</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">SEA</span> <span class="o">=</span> <span class="n">ListedColormap</span><span class="p">([</span><span class="s2">&quot;#d3e2ea&quot;</span><span class="p">])</span>
+</span><span data-line="8">
+</span><span data-line="9">
+</span><span data-line="10"><span class="k">def</span><span class="w"> </span><span class="nf">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
+</span><span data-line="11">    <span class="n">sea</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">SEA</span><span class="p">)</span>
+</span><span data-line="12">    <span class="n">water</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d3e2ea&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="13">    <span class="n">buildings</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#cfcac4&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="14">    <span class="n">frame</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#777777&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+</span><span data-line="15">    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="n">ylim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]],</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span>
+</span><span data-line="16">    <span class="n">ax</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="n">CREDIT</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">xycoords</span><span class="o">=</span><span class="s2">&quot;axes fraction&quot;</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;right&quot;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;bottom&quot;</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span><span data-line="17">    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="18">
+</span><span data-line="19">
+</span><span data-line="20"><span class="k">def</span><span class="w"> </span><span class="nf">draw_network</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">network</span><span class="p">):</span>
+</span><span data-line="21">    <span class="n">kinds</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">elements</span><span class="p">[</span><span class="s2">&quot;kind&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="s2">&quot;core&quot;</span><span class="p">:</span> <span class="s2">&quot;#4c8c4a&quot;</span><span class="p">,</span> <span class="s2">&quot;node&quot;</span><span class="p">:</span> <span class="s2">&quot;#86b87a&quot;</span><span class="p">})</span>
+</span><span data-line="22">    <span class="n">network</span><span class="o">.</span><span class="n">elements</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">kinds</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</span><span data-line="23">    <span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">STATE</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="24">        <span class="n">part</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">corridors</span><span class="p">[</span><span class="n">network</span><span class="o">.</span><span class="n">corridors</span><span class="p">[</span><span class="s2">&quot;state&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">state</span><span class="p">]</span>
+</span><span data-line="25">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">part</span><span class="p">):</span>
+</span><span data-line="26">            <span class="n">part</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="27">
+</span><span data-line="28">
+</span><span data-line="29"><span class="n">legend</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">&quot;#4c8c4a&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;core&quot;</span><span class="p">),</span> <span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="s2">&quot;#86b87a&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;node&quot;</span><span class="p">)]</span>
+</span><span data-line="30"><span class="n">legend</span> <span class="o">+=</span> <span class="p">[</span><span class="n">Line2D</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;corridor: </span><span class="si">{</span><span class="n">state</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">STATE</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">8.2</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+</span><span data-line="33"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;Ecological network of the district&quot;</span><span class="p">)</span>
+</span><span data-line="34"><span class="n">draw_network</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">network</span><span class="p">)</span>
+</span><span data-line="35"><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">legend</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower left&quot;</span><span class="p">)</span>
+</span><span data-line="36"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/7eb36425b2bee849c1f07f7324a237a54195626bc1622cb9517a1cbff99bf00a.png" class="align-center" src="../../_images/7eb36425b2bee849c1f07f7324a237a54195626bc1622cb9517a1cbff99bf00a.png" />
+</div>
+</div>
+<p>Every size can be changed. With <code class="docutils literal notranslate"><span class="pre">massif_ha=2</span></code> smaller parks are cores as well, so the network gets denser. A whole city
+or a region is built in the same way with <code class="docutils literal notranslate"><span class="pre">scale=&quot;city&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">scale=&quot;region&quot;</span></code>; pass the result as <code class="docutils literal notranslate"><span class="pre">parent</span></code> to the level
+below, and the lower network continues the upper one.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">dense</span> <span class="o">=</span> <span class="n">get_ecological_network</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">district</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">greenery</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">land_cover</span><span class="o">=</span><span class="n">land_cover</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="6">    <span class="n">water</span><span class="o">=</span><span class="n">water</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">waterways</span><span class="o">=</span><span class="n">waterways</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">streets</span><span class="o">=</span><span class="n">streets</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">railways</span><span class="o">=</span><span class="n">railways</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">industry</span><span class="o">=</span><span class="n">industry</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">scale</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">NetworkScale</span><span class="o">.</span><span class="n">district</span><span class="p">(),</span> <span class="n">massif_ha</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+</span><span data-line="13"><span class="p">)</span>
+</span><span data-line="14"><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;4 ha&quot;</span><span class="p">:</span> <span class="n">network</span><span class="p">,</span> <span class="s2">&quot;2 ha&quot;</span><span class="p">:</span> <span class="n">dense</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="15">    <span class="n">km</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">corridors</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;state&quot;</span><span class="p">)[</span><span class="s2">&quot;length_m&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">div</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+</span><span data-line="16">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;cores from </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s1">&#39;cores&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> cores, </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">summary</span><span class="p">[</span><span class="s1">&#39;nodes&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2"> nodes, km </span><span class="si">{</span><span class="n">km</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">cores from 4 ha: 3 cores, 7 nodes, km {&#39;broken&#39;: 21.0, &#39;holds&#39;: 9.9, &#39;weak&#39;: 6.9}
+</span><span data-line="2">cores from 2 ha: 6 cores, 6 nodes, km {&#39;broken&#39;: 20.6, &#39;holds&#39;: 9.5, &#39;weak&#39;: 7.2}
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="greenery-in-view-against-noise">
+<h2>3. Greenery in view against noise<a class="headerlink" href="#greenery-in-view-against-noise" title="Link to this heading">#</a></h2>
+<p>The field compares two things at every place: how much greenery a person sees within 150 m over the buildings, the nearer
+the more it counts, and how loud the traffic is. It runs from -1 (red: nothing green in view, loud) through 0 to 1 (green and quiet).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">field</span> <span class="o">=</span> <span class="n">get_environment_field</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">district</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">district</span><span class="o">.</span><span class="n">envelope</span><span class="p">),</span>  <span class="c1"># the whole picture, not only the district</span>
+</span><span data-line="3">    <span class="n">greenery</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">streets</span><span class="p">,</span>
+</span><span data-line="6">    <span class="n">land_cover</span><span class="o">=</span><span class="n">land_cover</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">water</span><span class="o">=</span><span class="n">water</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">railways</span><span class="o">=</span><span class="n">railways</span><span class="p">,</span>
+</span><span data-line="9">    <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="10"><span class="p">)</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="n">COLORS</span> <span class="o">=</span> <span class="n">LinearSegmentedColormap</span><span class="o">.</span><span class="n">from_list</span><span class="p">(</span><span class="s2">&quot;environment&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;#d98a80&quot;</span><span class="p">,</span> <span class="s2">&quot;#f3e3a1&quot;</span><span class="p">,</span> <span class="s2">&quot;#8dbb84&quot;</span><span class="p">])</span>
+</span><span data-line="13"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">8.2</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+</span><span data-line="14"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;Environment at street level and the network&quot;</span><span class="p">)</span>
+</span><span data-line="15"><span class="n">field</span><span class="o">.</span><span class="n">score</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">COLORS</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="16"><span class="n">draw_network</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">network</span><span class="p">)</span>
+</span><span data-line="17"><span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="n">ylim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+</span><span data-line="18"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/6e3cd2eb49fbd0925137517e46e8bd64e34d80ffa07546cdca311d3782cf50e4.png" class="align-center" src="../../_images/6e3cd2eb49fbd0925137517e46e8bd64e34d80ffa07546cdca311d3782cf50e4.png" />
+</div>
+</div>
+</section>
+<section id="homes-in-poor-surroundings">
+<h2>4. Homes in poor surroundings<a class="headerlink" href="#homes-in-poor-surroundings" title="Link to this heading">#</a></h2>
+<p>The mean colour of a district says little: a large park hides the bare blocks beside it. So the field is read around
+every home, and what is summed up is the floor area of the homes where it is negative. The cause is the want of greenery,
+noise, or both.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">homes</span> <span class="o">=</span> <span class="n">get_housing_environment</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">buildings</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">homes</span> <span class="o">=</span> <span class="n">homes</span><span class="p">[</span><span class="n">homes</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="n">district</span><span class="o">.</span><span class="n">union_all</span><span class="p">())]</span>
+</span><span data-line="3"><span class="n">by_cause</span> <span class="o">=</span> <span class="n">homes</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">homes</span><span class="p">[</span><span class="s2">&quot;cause&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">,</span> <span class="s2">&quot;not poor&quot;</span><span class="p">))[</span><span class="s2">&quot;floor_area&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+</span><span data-line="4"><span class="p">(</span><span class="n">by_cause</span> <span class="o">/</span> <span class="n">by_cause</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">cause
+</span><span data-line="2">both        0.13
+</span><span data-line="3">green       0.45
+</span><span data-line="4">noise       0.01
+</span><span data-line="5">not poor    0.42
+</span><span data-line="6">Name: floor_area, dtype: float64
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">areas</span> <span class="o">=</span> <span class="n">get_problem_areas</span><span class="p">(</span><span class="n">homes</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">400</span><span class="p">)</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mf">8.2</span><span class="p">),</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;constrained&quot;</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;Share of housing in poor surroundings&quot;</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">areas</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">column</span><span class="o">=</span><span class="s2">&quot;poor_share&quot;</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">cmap</span><span class="o">=</span><span class="n">COLORS</span><span class="o">.</span><span class="n">reversed</span><span class="p">(),</span>
+</span><span data-line="9">    <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">alpha</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span>
+</span><span data-line="13">    <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">legend_kwds</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;shrink&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;share of floor area&quot;</span><span class="p">},</span>
+</span><span data-line="16"><span class="p">)</span>
+</span><span data-line="17"><span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="n">ylim</span><span class="o">=</span><span class="n">window</span><span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+</span><span data-line="18"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span><span data-line="19">
+</span><span data-line="20"><span class="n">areas</span><span class="p">[[</span><span class="s2">&quot;floor_area&quot;</span><span class="p">,</span> <span class="s2">&quot;poor_share&quot;</span><span class="p">,</span> <span class="s2">&quot;cause&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/68b851a021c24f9ad3fbbe7ce305faf0a95c6e90beafa3f4d95a9a812c346339.png" class="align-center" src="../../_images/68b851a021c24f9ad3fbbe7ce305faf0a95c6e90beafa3f4d95a9a812c346339.png" />
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>floor_area</th>
+      <th>poor_share</th>
+      <th>cause</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>341299.50</td>
+      <td>1.00</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>349435.33</td>
+      <td>0.87</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>285900.93</td>
+      <td>1.00</td>
+      <td>both</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>298687.06</td>
+      <td>0.94</td>
+      <td>green</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>241524.99</td>
+      <td>1.00</td>
+      <td>green</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">get_problem_areas(homes,</span> <span class="pre">zones)</span></code> sums the same homes by your own polygons, such as districts of a city or towns of a
+region. Breaks of the network that cross such places are the first candidates for new planting.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="insolation.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Insolation: sun hours on the ground and on facades</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../../upgrading.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Upgrading</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

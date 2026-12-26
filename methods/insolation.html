@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sunlight hours on the ground and on facades in Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Air pollution" href="air.html" /><link rel="prev" title="Noise Simulation" href="noise.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/insolation.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Sunlight hours on the ground and on facades in Python" name="title" />
+<meta content="Compute hours of direct sunlight (insolation) and shadows among buildings, trees and terrain from GeoPandas footprints with heights: ground grids and facades floor by floor, for a day or a period." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Sunlight hours on the ground and on facades in Python">
+<meta property="og:description" content="Compute hours of direct sunlight (insolation) and shadows among buildings, trees and terrain from GeoPandas footprints with heights: ground grids and facades floor by floor, for a day or a period.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/insolation.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/insolation.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/insolation.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/insolation.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="#">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/insolation.html">English</a></li><li><a href="../ru/methods/insolation.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#method">Method</a></li>
+<li><a class="reference internal" href="#building-details-from-osm">Building details from OSM</a></li>
+<li><a class="reference internal" href="#trees">Trees</a><ul>
+<li><a class="reference internal" href="#objectnat.TreeSettings"><code class="docutils literal notranslate"><span class="pre">TreeSettings</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.TreeSettings.height"><code class="docutils literal notranslate"><span class="pre">TreeSettings.height</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.crown_diameter"><code class="docutils literal notranslate"><span class="pre">TreeSettings.crown_diameter</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.crown_base"><code class="docutils literal notranslate"><span class="pre">TreeSettings.crown_base</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.transmittance"><code class="docutils literal notranslate"><span class="pre">TreeSettings.transmittance</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.leaf_on"><code class="docutils literal notranslate"><span class="pre">TreeSettings.leaf_on</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.spacing"><code class="docutils literal notranslate"><span class="pre">TreeSettings.spacing</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.sunlit_threshold"><code class="docutils literal notranslate"><span class="pre">TreeSettings.sunlit_threshold</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ground-insolation">Ground insolation</a><ul>
+<li><a class="reference internal" href="#objectnat.get_insolation"><code class="docutils literal notranslate"><span class="pre">get_insolation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#facade-insolation">Facade insolation</a><ul>
+<li><a class="reference internal" href="#objectnat.get_facade_insolation"><code class="docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#daylight-at-windows">Daylight at windows</a><ul>
+<li><a class="reference internal" href="#objectnat.get_facade_daylight"><code class="docutils literal notranslate"><span class="pre">get_facade_daylight()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebook">Example notebook</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/insolation.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Insolation</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/insolation.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/insolation.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/insolation.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/insolation.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/insolation.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="insolation">
+<h1>Insolation<a class="headerlink" href="#insolation" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>Insolation analysis estimates how long a place receives direct sunlight among buildings of known height and,
+optionally, terrain. <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> computes the daily <strong>sun hours</strong> on a regular grid of
+ground receivers; <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> computes them for facade points on every floor of the
+selected buildings. Both functions accept a single day or a period. <a class="reference internal" href="#objectnat.get_facade_daylight" title="objectnat.get_facade_daylight"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_daylight()</span></code></a> measures the
+light of the sky at windows, which does not depend on the date. Typical uses are checks of insolation norms for
+playgrounds and dwellings, comparison of development scenarios, and the placement of planting that needs direct
+sun.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif"><img alt="Ground shadows of a residential district on 21 June, 15-minute frames" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif" style="width: 70%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Sunlit and shaded ground on 21 June 2026 in the example district (Vasilyevsky Island, Saint Petersburg,
+59.96° N), one frame every 15 minutes from sunrise to sunset. The title gives Moscow time (UTC+3) and the sun
+elevation and azimuth.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<p><strong>Sun position.</strong> For every simulated day the sun position is sampled every <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code> minutes (the
+midpoints of the intervals of a local solar day) with the NOAA solar position algorithm, including atmospheric
+refraction; the stated accuracy of the algorithm is about 0.01°. The date and the centre of the area determine the
+sun path, so latitude and season are taken into account. Positions below <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code> (degrees) count as
+no sun.</p>
+<p><strong>Scene.</strong> Buildings are extruded footprints with flat roofs. Their heights and the optional <code class="docutils literal notranslate"><span class="pre">terrain</span></code> are read as in
+all methods, see <a class="reference internal" href="inputs.html#building-heights"><span class="std std-ref">Building heights</span></a> and <a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Terrain</span></a>.</p>
+<p>Buildings stand on the terrain at their footprint, and receivers are placed <code class="docutils literal notranslate"><span class="pre">receiver_height</span></code> above the terrain.
+The calculation runs in a local metric CRS (the raster CRS when a raster is given, otherwise an estimated UTM zone).
+Azimuths are measured from true north and corrected for the difference between true north and grid north
+(meridian convergence).</p>
+<p><strong>Shadow test.</strong> For every receiver and every sun position a ray is cast towards the sun. The receiver is sunlit
+when the ray passes above every building wall it crosses and above the terrain. The ray is followed only while it is
+lower than the highest roof or terrain point of the scene, so rays towards a high sun end early and cost little. The test runs in
+ObjectNat’s Rust extension in parallel over receivers.</p>
+<p><strong>Day statistics.</strong> For each receiver and day the Rust extension returns the number of sunlit time steps and the
+longest uninterrupted sunlit run. These give three quantities, all in hours:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>: mean daily direct sun over the simulated days;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code>: direct sun on the worst simulated day;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>: the longest continuous sunlit period on the worst day (the minimum over days of the
+daily longest run). Insolation norms usually set a minimum for this quantity; SanPiN 1.2.3685-21 (Russia), for
+example, sets the minimum continuous insolation of dwellings and playgrounds.</p></li>
+</ul>
+<p>Time steps are discrete, so every value is a multiple of <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code>.</p>
+<p><strong>Periods.</strong> <code class="docutils literal notranslate"><span class="pre">date=(&quot;2026-04-22&quot;,</span> <span class="pre">&quot;2026-08-22&quot;)</span></code> simulates every <code class="docutils literal notranslate"><span class="pre">day_step</span></code>-th day of the period and its last
+day; the scene is built once.</p>
+</section>
+<section id="building-details-from-osm">
+<h2>Building details from OSM<a class="headerlink" href="#building-details-from-osm" title="Link to this heading">#</a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">building_details=True</span></code> in either insolation function to read optional Simple 3D Buildings (S3DB)
+columns: <code class="docutils literal notranslate"><span class="pre">building:part</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">min_height</span></code>, <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">building:min_level</span></code>,
+<code class="docutils literal notranslate"><span class="pre">roof:shape</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:direction</span></code> and <code class="docutils literal notranslate"><span class="pre">roof:orientation</span></code>.
+Missing columns mean no data. Numeric values accept units, decimal commas and semicolon lists (the first
+number is used). Roof directions accept degrees or the 16 compass points and are corrected from true to grid
+north; <code class="docutils literal notranslate"><span class="pre">roof:orientation=&quot;across&quot;</span></code> turns the default ridge across the longer footprint side.</p>
+<p>Outlines containing parts are replaced by those parts; any uncovered remainder stays a flat volume
+with the outline’s height. An isolated part remains a volume of its own.
+Parts with neither <code class="docutils literal notranslate"><span class="pre">height</span></code> nor <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> inherit the parent outline height or levels;
+if the parent has neither, the part’s configured height fallbacks apply. Bottom and roof tags are not inherited.
+<code class="docutils literal notranslate"><span class="pre">height</span></code> includes the roof; <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> excludes it. The bottom is <code class="docutils literal notranslate"><span class="pre">min_height</span></code> or
+<code class="docutils literal notranslate"><span class="pre">building:min_level</span></code> times 3 m. Roof height is <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, then <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code> times 3 m, then the slope from <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code> or <code class="docutils literal notranslate"><span class="pre">default_roof_angle=30.0</span></code> and the footprint width.
+The slope uses half the shorter side of the minimum rotated rectangle (the full shorter side for skillion).
+Volumes stand on terrain sampled at their representative points. Heights are clamped to keep the eave between
+the bottom and top; volumes with no height above their bottom are skipped with a counted warning.</p>
+<p>Flat, skillion, gabled, hipped, pyramidal and cone roofs, building parts and raised parts with flat undersides
+are modelled exactly. Dome, onion, half-dome and round use planar facets. Half-hipped, side_hipped,
+quadruple_saltbox and mansard use hipped; gambrel and saltbox use gabled; many and unknown shapes use flat.
+Holed or non-star-shaped apex roofs use hipped. Invalid hipped meshes fall back to gabled; approximations and
+fallbacks are counted in a warning. Balconies, loggias, eaves overhangs, dormers, chimneys, parapets and sloped
+undersides are not modelled.</p>
+<p>Ground receivers below raised volumes are retained, so archways can receive sun. Facade points follow the
+volume boundary, including gables, and only occupy heights between the bottom and the local wall top.
+Points inside another volume at the same height are removed. Facade output uses <code class="docutils literal notranslate"><span class="pre">building</span></code> for the parent
+outline label and adds <code class="docutils literal notranslate"><span class="pre">part</span></code> for the input volume row label; floors remain measured from the base ground.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_insolation</span><span class="p">,</span> <span class="n">get_facade_insolation</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">buildings</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="s2">&quot;examples/examples_data/buildings_osm3d.parquet&quot;</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">receivers</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">building_details</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">default_roof_angle</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+</span><span data-line="8"><span class="p">)</span>
+</span><span data-line="9"><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_insolation</span><span class="p">(</span>
+</span><span data-line="10">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">building_details</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span>
+</span><span data-line="11"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">building_details=False</span></code> (the default), the original flat-roof calculation and output columns are retained.</p>
+</section>
+<section id="trees">
+<h2>Trees<a class="headerlink" href="#trees" title="Link to this heading">#</a></h2>
+<p>Both <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> and <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> accept an optional
+<code class="docutils literal notranslate"><span class="pre">trees</span></code> GeoDataFrame, with either value of <code class="docutils literal notranslate"><span class="pre">building_details</span></code>. Its CRS may differ from the buildings’.
+Point/MultiPoint geometries describe individual trees. LineString/MultiLineString geometries become centred
+rows with <code class="docutils literal notranslate"><span class="pre">spacing</span></code> between trunks (by default, the feature’s crown diameter), leaving at least half
+a spacing at either end; a shorter line gets one tree at its midpoint. Polygon/MultiPolygon geometries become
+a hexagonal lattice with that spacing, clipped to the polygon and its holes. Small polygons with no lattice
+points receive one tree at their representative point. Unsupported geometry types are skipped with a warning.</p>
+<p>Optional OSM columns are <code class="docutils literal notranslate"><span class="pre">height</span></code> (or <code class="docutils literal notranslate"><span class="pre">est_height</span></code>), <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> and <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code>.
+Numeric tags accept units, decimal commas and semicolon lists, using the first number. Missing sizes and the
+light that crowns let through come from <code class="docutils literal notranslate"><span class="pre">tree_settings</span></code>, a <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">objectnat.TreeSettings</span></code></a>: by default trees are 10 m
+high with crowns of 6 m. Non-positive values are skipped with a
+counted warning. Trunks stand on the terrain sampled at their position; trunks inside building footprints are
+dropped with a counted warning. Ground receivers under crowns and facade receiver placement are retained.</p>
+<p>Broadleaved crowns are spheroids; needleleaved crowns are upright cones. Mixed and unknown leaf types use
+spheroids. Crowns span from <code class="docutils literal notranslate"><span class="pre">crown_base=0.3</span></code> times the tree height to its top; the base fraction must be
+in [0, 1). Trunks and branch structure are not modelled. These idealised crowns attenuate direct light using
+the exact three-dimensional chord along each receiver-to-sun ray. Beer–Lambert transmission is
+<code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">exp(-sum(mu</span> <span class="pre">*</span> <span class="pre">chord_length))</span></code>, where <code class="docutils literal notranslate"><span class="pre">mu</span> <span class="pre">=</span> <span class="pre">-log(tau)</span> <span class="pre">/</span> <span class="pre">crown_diameter</span></code>. Thus
+<code class="docutils literal notranslate"><span class="pre">transmittance=(0.2,</span> <span class="pre">0.6)</span></code> specifies leaf-on/leaf-off transmission through a full horizontal diameter,
+rather than a fixed multiplier for every intersecting ray. Shorter chords transmit more light, and overlapping
+crowns multiply transmission. Transmittances must be in (0, 1]. Buildings and terrain remain opaque.</p>
+<p>The inclusive deciduous season is <code class="docutils literal notranslate"><span class="pre">leaf_on=(&quot;05-01&quot;,</span> <span class="pre">&quot;10-15&quot;)</span></code>; it may cross New Year, for example
+<code class="docutils literal notranslate"><span class="pre">(&quot;10-01&quot;,</span> <span class="pre">&quot;04-30&quot;)</span></code>. Evergreen trees use leaf-on transmission throughout the year. A missing <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code>
+means deciduous for broadleaved trees and evergreen for needleleaved trees. Explicit <code class="docutils literal notranslate"><span class="pre">deciduous</span></code> and
+<code class="docutils literal notranslate"><span class="pre">evergreen</span></code> override this inference; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code> and <code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> use the deciduous season.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">trees</span></code> supplied (including an empty frame), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> report
+transmittance-weighted hours. <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> counts consecutive sun positions whose transmission
+is at least <code class="docutils literal notranslate"><span class="pre">sunlit_threshold=0.5</span></code> (range [0, 1]); facade orientation still applies. At threshold 0 even
+fully shaded positions count. <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> gives the original mean daily building/terrain-only
+hours, and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> records the retained number of trees after expansion and filtering. An accumulated
+transmission below 1e-6 is treated as zero. With <code class="docutils literal notranslate"><span class="pre">trees=None</span></code> the original calculation, columns and attributes
+are unchanged. Visibility and viewshed methods are unaffected.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeSettings</span><span class="p">,</span> <span class="n">get_insolation</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">receivers</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="4">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">tree_settings</span><span class="o">=</span><span class="n">TreeSettings</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">crown_diameter</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">leaf_on</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;05-10&quot;</span><span class="p">,</span> <span class="s2">&quot;10-01&quot;</span><span class="p">)),</span>
+</span><span data-line="6"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Only direct sunlight is attenuated: diffuse sky light, reflections, detailed foliage and meteorological
+conditions are excluded. Normative insolation calculations usually ignore greenery; trees are optional so
+they can be included for environmental analysis when appropriate.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.TreeSettings">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">TreeSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crown_diameter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crown_base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transmittance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.2,</span> <span class="pre">0.6)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leaf_on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('05-01',</span> <span class="pre">'10-15')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sunlit_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/trees.html#TreeSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.TreeSettings" title="Link to this definition">#</a></dt>
+<dd><p>Trees in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a> and <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>: sizes used where a tree has no tags of its own,
+and the light that passes through crowns. The defaults suit street trees of middle latitudes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>crown_diameter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>crown_base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>transmittance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>)</p></li>
+<li><p><strong>leaf_on</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>sunlit_threshold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.height">
+<span class="sig-name descname"><span class="pre">height</span></span><a class="headerlink" href="#objectnat.TreeSettings.height" title="Link to this definition">#</a></dt>
+<dd><p>Height of a tree in metres, where the tags <code class="docutils literal notranslate"><span class="pre">height</span></code> and <code class="docutils literal notranslate"><span class="pre">est_height</span></code> are missing.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.crown_diameter">
+<span class="sig-name descname"><span class="pre">crown_diameter</span></span><a class="headerlink" href="#objectnat.TreeSettings.crown_diameter" title="Link to this definition">#</a></dt>
+<dd><p>Diameter of the crown in metres, where <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code> is missing.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.crown_base">
+<span class="sig-name descname"><span class="pre">crown_base</span></span><a class="headerlink" href="#objectnat.TreeSettings.crown_base" title="Link to this definition">#</a></dt>
+<dd><p>Where the crown begins, as a fraction of the height, in [0, 1).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.transmittance">
+<span class="sig-name descname"><span class="pre">transmittance</span></span><a class="headerlink" href="#objectnat.TreeSettings.transmittance" title="Link to this definition">#</a></dt>
+<dd><p>Shares of direct light that pass through the middle of a crown with and without leaves, each in
+(0, 1]. Evergreen trees use the first one all year.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.leaf_on">
+<span class="sig-name descname"><span class="pre">leaf_on</span></span><a class="headerlink" href="#objectnat.TreeSettings.leaf_on" title="Link to this definition">#</a></dt>
+<dd><p>First and last day with leaves, <code class="docutils literal notranslate"><span class="pre">&quot;MM-DD&quot;</span></code>. The season may include New Year.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.spacing">
+<span class="sig-name descname"><span class="pre">spacing</span></span><a class="headerlink" href="#objectnat.TreeSettings.spacing" title="Link to this definition">#</a></dt>
+<dd><p>Distance between trees in rows and groves in metres; <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the crown diameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.sunlit_threshold">
+<span class="sig-name descname"><span class="pre">sunlit_threshold</span></span><a class="headerlink" href="#objectnat.TreeSettings.sunlit_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Share of light, in [0, 1], from which a place counts as sunlit in continuous hours.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="ground-insolation">
+<h2>Ground insolation<a class="headerlink" href="#ground-insolation" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> places receivers every <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> metres inside <code class="docutils literal notranslate"><span class="pre">territory</span></code> (by default the
+bounding box of the buildings), outside building footprints. Include the buildings around it in
+<code class="docutils literal notranslate"><span class="pre">buildings</span></code>: their shadows reach into it.</p>
+<p>The result is the receiver points with <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>;
+<code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> is <code class="docutils literal notranslate"><span class="pre">0</span></code> on ground that receives no direct sun on any simulated day. The <code class="docutils literal notranslate"><span class="pre">attrs</span></code> contain the
+simulated <code class="docutils literal notranslate"><span class="pre">days</span></code>, <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code> (the mean time the sun is above <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code>) and the grid, so
+<a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> turns any column into a raster for maps, GeoTIFF files and web maps (see
+<a class="reference internal" href="rasters.html"><span class="doc">Rasters</span></a>). A raster shows the hours as a continuous colour scale; thresholds such as a norm are applied to the
+columns directly, for example <code class="docutils literal notranslate"><span class="pre">receivers[&quot;max_continuous_hours&quot;]</span> <span class="pre">&gt;=</span> <span class="pre">2.5</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_insolation">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_insolation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sun_elevation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/insolation.html#get_insolation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_insolation" title="Link to this definition">#</a></dt>
+<dd><p>Hours of direct sunlight on the ground during a day or a period, among buildings of known height and
+terrain.</p>
+<p>The sun is followed through every simulated day in <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code> steps (NOAA solar position for the
+date and the location of the area, with refraction), so its path changes with latitude and season. For
+every point of a regular grid and every sun position above <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code> a ray is cast towards
+the sun; the point is in the sun when the ray passes above every building wall it crosses and above the
+terrain. By default buildings are extruded footprints with flat roofs standing on the terrain. The result shows how
+many hours each place gets and which places stay in shadow all the time.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Building footprints (Polygon/MultiPolygon) in any CRS. Include the buildings around the area
+of interest too: shadows come from them.</p></li>
+<li><p><strong>date</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">datetime.date</span> <span class="pre">|</span> <span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>) – One day (<code class="docutils literal notranslate"><span class="pre">&quot;2026-06-21&quot;</span></code>) or a period <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>, both days included
+(<code class="docutils literal notranslate"><span class="pre">(&quot;2026-04-22&quot;,</span> <span class="pre">&quot;2026-08-22&quot;)</span></code>). Every day is covered from sunrise to sunset.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Where to place receivers. Shapely geometries are taken in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code>.
+Defaults to the bounding box of the buildings.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Height in metres for buildings with neither height nor building:levels. Defaults to 9.
+None skips those buildings. Heights may be numeric or OSM text. Each level contributes 3 m.</p></li>
+<li><p><strong>building_details</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Read optional OSM S3DB tags: <code class="docutils literal notranslate"><span class="pre">building:part</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">min_height</span></code>, <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>,
+<code class="docutils literal notranslate"><span class="pre">building:min_level</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:shape</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code>,
+<code class="docutils literal notranslate"><span class="pre">roof:direction</span></code> and <code class="docutils literal notranslate"><span class="pre">roof:orientation</span></code>. Defaults to False. Outlines containing parts are
+replaced by their parts; any uncovered remainder stays a flat volume with the outline’s height.
+A part with neither height nor levels inherits the outline height
+or levels, then uses its own configured fallbacks. Bottom and roof tags are not inherited.
+Levels exclude the roof. Receivers below raised volumes are retained.
+Flat, skillion, gabled, hipped, pyramidal and cone roofs, building parts and raised parts with
+flat undersides are exact. Dome, onion, half-dome and round roofs use planar facets;
+half-hipped, side_hipped, quadruple_saltbox and mansard use hipped; gambrel and saltbox use
+gabled; many and unknown shapes use flat. Invalid hipped meshes fall back to gabled;
+holed or non-star-shaped apex roofs fall back to hipped. Balconies, loggias, eaves overhangs,
+dormers, chimneys, parapets and sloped undersides are not modelled.</p></li>
+<li><p><strong>default_roof_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Roof slope in degrees when a non-flat roof has no height, levels or angle. Defaults to 30;
+must be finite and in [0, 90). Used only with <code class="docutils literal notranslate"><span class="pre">building_details=True</span></code>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Ground heights in metres. Accepts a <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, a raster file path, a tuple
+<code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> or polygons with a <code class="docutils literal notranslate"><span class="pre">height</span></code> column. Without terrain the ground is flat.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Receiver spacing in metres. Defaults to 2.</p></li>
+<li><p><strong>time_step_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Time step in minutes; it must divide a day evenly. Defaults to 10.</p></li>
+<li><p><strong>day_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – For a period, simulate every <code class="docutils literal notranslate"><span class="pre">day_step</span></code>-th day (the last day of the period is always
+included). Defaults to 7.</p></li>
+<li><p><strong>min_sun_elevation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Sun positions lower than this (degrees) count as no sun, e.g. to leave out the low morning and
+evening sun as insolation norms do. Defaults to 0.</p></li>
+<li><p><strong>receiver_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Height of the receivers above the ground in metres. Defaults to 0.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Number of threads (<code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores).</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Optional trees in any CRS: Point/MultiPoint (one per point), LineString/MultiLineString
+(centred rows), Polygon/MultiPolygon (clipped hexagonal lattice, including holes; small
+polygons get a representative point). Optional OSM tags <code class="docutils literal notranslate"><span class="pre">height</span></code> (else <code class="docutils literal notranslate"><span class="pre">est_height</span></code>),
+<code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> and <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code> accept missing values; numeric tags
+accept units, decimal commas and semicolon lists. Needleleaved crowns are cones;
+broadleaved, mixed and unknown types are spheroids. Missing cycles are evergreen for
+needleleaved trees, deciduous otherwise; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code>/<code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> use the
+deciduous season. Trees stand on terrain; trunks inside building footprints and features
+with non-positive height/diameter are skipped with counted warnings. Defaults to None,
+preserving the original calculation, columns and attributes in both building modes.</p></li>
+<li><p><strong>tree_settings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight
+threshold. None uses the defaults of <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>Receiver points in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code>; points inside footprints are left out, except
+below raised volumes in details mode. Columns:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>: mean hours of direct sun per day (<code class="docutils literal notranslate"><span class="pre">0</span></code> for ground that gets no direct sun on any
+simulated day);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code>: hours on the worst day;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>: the longest uninterrupted sunlit period on the worst day (the least
+of the daily longest periods), for which insolation norms usually set a minimum.</p></li>
+</ul>
+<p>With <code class="docutils literal notranslate"><span class="pre">trees</span></code>, <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> are transmittance-weighted;
+<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> uses <code class="docutils literal notranslate"><span class="pre">tree_settings.sunlit_threshold</span></code>. <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> is the mean
+building/terrain-only hours, and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> is the retained tree count.
+Receivers under crowns are retained. No trunks, branch structure or diffuse light are modelled.</p>
+<p><code class="docutils literal notranslate"><span class="pre">attrs</span></code> contain <code class="docutils literal notranslate"><span class="pre">days</span></code> (the simulated dates) and <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code> (mean time the sun is
+above <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code>) and record the grid, so <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> turns any column into a
+<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – On missing CRS, a bad time step or period.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – If <code class="docutils literal notranslate"><span class="pre">terrain</span></code> is a file path and <code class="docutils literal notranslate"><span class="pre">rasterio</span></code> is not installed.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v5.png"><img alt="Direct sun hours on 21 March and 21 June" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v5.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Direct sun hours on 21 March and 21 June 2026 in a 500 × 400 m area (outlined), <code class="docutils literal notranslate"><span class="pre">cell_size=2</span></code>,
+<code class="docutils literal notranslate"><span class="pre">time_step_min=10</span></code>, receivers rasterized with <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> on one colour scale. Building heights are <code class="docutils literal notranslate"><span class="pre">storeys_count</span></code> × 3 m.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v3.png"><img alt="Mean sun hours and longest continuous sun over a period" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Period 22 April – 22 August 2026 with <code class="docutils literal notranslate"><span class="pre">day_step=7</span></code> (19 simulated days), receivers rasterized with
+<a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> on one scale. Left: mean daily sun hours. Right: longest continuous sunlit period on
+the worst day.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v3.png"><img alt="Sun hours without and with a ridge south of the area, and their difference" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same area on 21 March on flat ground and with a synthetic ridge running west–east, 50 m high, its crest
+50 m south of the area, given as a <code class="docutils literal notranslate"><span class="pre">(heights,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> array. The low
+equinox sun comes from the south. In the southern 40 m of the area, at the foot of the ridge, receivers lose
+7 h a day on average, and two thirds of them get no direct sun at all; up to 140 m from the southern edge some
+places still lose 1–3 h. A hill under the area itself changes little, because buildings and receivers rise with the
+ground.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="facade-insolation">
+<h2>Facade insolation<a class="headerlink" href="#facade-insolation" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> places points along every wall of the buildings that intersect <code class="docutils literal notranslate"><span class="pre">territory</span></code>
+(outer and courtyard walls) every <code class="docutils literal notranslate"><span class="pre">spacing</span></code> metres, 0.1 m in front of the wall, on every floor at
+<code class="docutils literal notranslate"><span class="pre">window_height</span></code> above the floor level. Walls shared with a neighbouring building get no points. The number of
+floors is <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> when given, otherwise the height divided by <code class="docutils literal notranslate"><span class="pre">storey_height</span></code>. A point counts the sun
+only while the sun is in front of its facade, at least <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code> degrees (horizontal) away from the
+facade plane, and the ray towards the sun is not blocked by other buildings or the terrain. All buildings in
+<code class="docutils literal notranslate"><span class="pre">buildings</span></code> cast shadows, including those outside <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p>
+<p>The result has one point per wall position and floor with <code class="docutils literal notranslate"><span class="pre">building</span></code> (index label of the building), <code class="docutils literal notranslate"><span class="pre">floor</span></code>
+(1 is the ground floor), <code class="docutils literal notranslate"><span class="pre">height</span></code> above the ground, <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (direction the facade faces, degrees
+clockwise from true north), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>. With <code class="docutils literal notranslate"><span class="pre">norm_hours</span></code> it
+also has <code class="docutils literal notranslate"><span class="pre">meets_norm</span></code> (<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span> <span class="pre">&gt;=</span> <span class="pre">norm_hours</span></code>). Grouping the points by <code class="docutils literal notranslate"><span class="pre">building</span></code> and
+<code class="docutils literal notranslate"><span class="pre">floor</span></code> shows which floors and facades fail a norm; comparing runs with and without a planned building shows
+which windows it shades.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_facade_insolation">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_facade_insolation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storey_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sun_elevation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_facade_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_hours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/insolation.html#get_facade_insolation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_facade_insolation" title="Link to this definition">#</a></dt>
+<dd><p>Hours of direct sunlight on building facades, floor by floor: which windows get sun and which do not.</p>
+<p>Calculation points are placed along every wall of the buildings in <code class="docutils literal notranslate"><span class="pre">territory</span></code> (outer walls and courtyard
+walls) every <code class="docutils literal notranslate"><span class="pre">spacing</span></code> metres, on every floor at <code class="docutils literal notranslate"><span class="pre">window_height</span></code> above the floor level, just in
+front of the wall. Walls shared with a neighbouring building get no points. A point is sunlit when the
+sun is in front of its facade, at least <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code> away from the facade plane, and the ray
+towards the sun passes above every other wall and the terrain, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. All
+buildings cast shadows, including those outside <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Building footprints with heights, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>date</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">datetime.date</span> <span class="pre">|</span> <span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>) – One day or a period <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Buildings intersecting it get facade points (shapely geometries in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code>).
+Defaults to all buildings.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Height in metres for buildings with neither height nor building:levels. Defaults to 9.
+None skips those buildings. Heights may be numeric or OSM text.</p></li>
+<li><p><strong>storey_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Height of one storey in metres. Defaults to 3. Buildings without <code class="docutils literal notranslate"><span class="pre">height</span></code> are <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>
+storeys high; those without <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> have as many floors as fit in their height.</p></li>
+<li><p><strong>building_details</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Use OSM S3DB volumes, roofs and raised parts, with the tags, exact shapes, approximations and
+unmodelled details documented in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. Defaults to False. Sample boundary
+wall pieces, including gables, only above the volume bottom and below its interpolated top;
+remove points inside another volume at the same height. Floors are measured from the base
+ground, including for raised parts. <code class="docutils literal notranslate"><span class="pre">building</span></code> identifies the parent outline and <code class="docutils literal notranslate"><span class="pre">part</span></code>
+the input volume row (an isolated part is its own parent).</p></li>
+<li><p><strong>default_roof_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Fallback roof slope in degrees, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. Defaults to 30.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Ground heights in metres. Accepts a <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, a raster file path, a tuple
+<code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> or polygons with a <code class="docutils literal notranslate"><span class="pre">height</span></code> column. Without terrain the ground is flat.</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Distance between points along a wall in metres; shorter walls get one point. Defaults to 3.</p></li>
+<li><p><strong>window_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Height of the points above each floor level in metres. Defaults to 1.2.</p></li>
+<li><p><strong>floors</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence[int]</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Only these floors (1 is the ground floor). Defaults to all floors.</p></li>
+<li><p><strong>time_step_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Sun sampling, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>day_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Sun sampling, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>min_sun_elevation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Sun sampling, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>min_facade_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Sun closer than this angle (degrees, horizontal) to the facade plane does not count. Defaults to
+0: any sun in front of the facade counts.</p></li>
+<li><p><strong>norm_hours</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Required continuous sunlight in hours; adds <code class="docutils literal notranslate"><span class="pre">meets_norm</span></code> (<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span> <span class="pre">&gt;=</span>
+<span class="pre">norm_hours</span></code>).</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Number of threads (<code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores).</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Optional trees in any CRS: Point/MultiPoint (one per point), LineString/MultiLineString
+(centred rows), Polygon/MultiPolygon (clipped hexagonal lattice, including holes; small
+polygons get a representative point). Optional OSM tags <code class="docutils literal notranslate"><span class="pre">height</span></code> (else <code class="docutils literal notranslate"><span class="pre">est_height</span></code>),
+<code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> and <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code> accept missing values; numeric tags
+accept units, decimal commas and semicolon lists. Needleleaved crowns are cones;
+broadleaved, mixed and unknown types are spheroids. Missing cycles are evergreen for
+needleleaved trees, deciduous otherwise; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code>/<code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> use the
+deciduous season. Trees stand on terrain; trunks inside building footprints and features
+with non-positive height/diameter are skipped with counted warnings. Defaults to None,
+preserving the original calculation, columns and attributes in both building modes.</p></li>
+<li><p><strong>tree_settings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight
+threshold. None uses the defaults of <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One point per wall position and floor in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code> with <code class="docutils literal notranslate"><span class="pre">building</span></code> (index label
+of the building), <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code> (above the ground), <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (direction the
+facade faces, degrees clockwise from true north), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> and
+<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> (as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>) and, with <code class="docutils literal notranslate"><span class="pre">norm_hours</span></code>,
+<code class="docutils literal notranslate"><span class="pre">meets_norm</span></code>. With <code class="docutils literal notranslate"><span class="pre">trees</span></code>, hours are weighted by crown transmission, continuous
+periods use <code class="docutils literal notranslate"><span class="pre">tree_settings.sunlit_threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> gives mean building/terrain-only
+hours and <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> gives the retained tree count. Facade placement is unchanged;
+no trunks, branch structure or diffuse light are modelled. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> contain <code class="docutils literal notranslate"><span class="pre">days</span></code> and <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id5">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v3.png"><img alt="Continuous facade insolation on floors 1, 5 and 10 and share of points meeting 2.5 h" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Facade points (<code class="docutils literal notranslate"><span class="pre">spacing=3</span></code>) on 22 April 2026 coloured by the longest continuous sunlit period, for floors 1,
+5 and 10, and the share of points with at least 2.5 h of continuous sun per floor (<code class="docutils literal notranslate"><span class="pre">norm_hours=2.5</span></code>). The
+number of points per floor is given in brackets. The 2.5 h threshold is an example value; use the norm and the
+calculation day that apply to the project.</span><a class="headerlink" href="#id5" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="daylight-at-windows">
+<h2>Daylight at windows<a class="headerlink" href="#daylight-at-windows" title="Link to this heading">#</a></h2>
+<p>A north window gets hardly any direct sun and can still be light: most of the light in a room comes from the sky.
+<a class="reference internal" href="#objectnat.get_facade_daylight" title="objectnat.get_facade_daylight"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_daylight()</span></code></a> takes the same points on facades and measures what the sky gives them, whatever
+the date.</p>
+<p><strong>Vertical sky component.</strong> <code class="docutils literal notranslate"><span class="pre">sky_component</span></code> is the light that reaches a point of a wall directly from an overcast sky,
+in percent of the light on open ground. The sky is the CIE standard overcast sky, three times brighter overhead than at the
+horizon. It is sampled in 72 directions and 24 elevations, chosen so that each gives a wall the same light, and the
+same rays as for the sun check which of them are blocked by buildings and terrain. A wall with nothing in front of it
+gets 39.6 %. The British guide BRE BR 209 takes 27 % as enough for good daylight; it corresponds to a long building
+opposite that rises 25° above the window. It is a guide, not a law, and other countries have their own rules.</p>
+<p><strong>What stands opposite.</strong> <code class="docutils literal notranslate"><span class="pre">facing_distance</span></code> is the distance straight ahead to the first wall that rises above the
+window, <code class="docutils literal notranslate"><span class="pre">obstruction_angle</span></code> the angle above the horizontal of the highest one within <code class="docutils literal notranslate"><span class="pre">facing_range</span></code>.
+Small distances also mean that neighbours look into each other’s windows.</p>
+<p><strong>Trees.</strong> Crowns dim the sky behind them as they dim the sun. <code class="docutils literal notranslate"><span class="pre">leaves</span></code> switches between summer and winter, and
+<code class="docutils literal notranslate"><span class="pre">sky_component_no_trees</span></code> gives the value for buildings alone.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_facade_daylight">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_facade_daylight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storey_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">facing_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leaves</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/daylight.html#get_facade_daylight"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_facade_daylight" title="Link to this definition">#</a></dt>
+<dd><p>Daylight at the windows of buildings, floor by floor: the share of sky they see and the distance to the
+building opposite.</p>
+<p>Sunlight depends on the date and on the side a window faces, daylight comes from the whole sky. The function
+gives the vertical sky component: light that reaches a point of a wall directly from an overcast sky, in percent
+of the light on open ground. A wall with nothing in front of it gets 39.6 %. The British guide BRE BR 209 takes
+27 % as enough for good daylight and looks closer at windows where the building opposite rises more than 25
+degrees above them; other countries have their own rules.</p>
+<p>Points are placed along the walls as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Building footprints with heights, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. All of them block the sky.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Buildings intersecting it get points (shapely geometries in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code>). Defaults to all
+buildings.</p></li>
+<li><p><strong>storey_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Building heights and floors, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>default_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Building heights and floors, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>building_details</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Building parts and roofs from OpenStreetMap tags, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>default_roof_angle</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Building parts and roofs from OpenStreetMap tags, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Ground heights, as in <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Distance between points along a wall in metres; shorter walls get one point. Defaults to 3.</p></li>
+<li><p><strong>window_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Height of the points above each floor level in metres. Defaults to 1.2.</p></li>
+<li><p><strong>floors</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence[int]</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Only these floors (1 is the ground floor). Defaults to all floors.</p></li>
+<li><p><strong>facing_range</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – How far to look for the wall opposite, in metres. Defaults to 100.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Number of threads (<code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores).</p></li>
+<li><p><strong>trees</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Trees that dim the sky behind them, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>. They do not count as something
+opposite.</p></li>
+<li><p><strong>tree_settings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.methods.utils.trees.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Trees that dim the sky behind them, as in <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>. They do not count as something
+opposite.</p></li>
+<li><p><strong>leaves</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Whether deciduous trees have leaves. Defaults to True. <code class="docutils literal notranslate"><span class="pre">tree_settings.leaf_on</span></code> has no effect here.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>One point per wall position and floor in the CRS of <code class="docutils literal notranslate"><span class="pre">buildings</span></code> with <code class="docutils literal notranslate"><span class="pre">building</span></code> (index label of the
+building), <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code> (above the ground), <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (direction the wall faces, degrees
+clockwise from true north) and</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sky_component</span></code>: the vertical sky component, percent, from 0 to 39.6;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">facing_distance</span></code>: distance straight ahead to the first wall that rises above the window, metres;
+NaN when there is none within <code class="docutils literal notranslate"><span class="pre">facing_range</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">obstruction_angle</span></code>: angle above the horizontal of the highest wall straight ahead within
+<code class="docutils literal notranslate"><span class="pre">facing_range</span></code>, degrees; 0 when there is none.</p></li>
+</ul>
+<p>With <code class="docutils literal notranslate"><span class="pre">trees</span></code>, <code class="docutils literal notranslate"><span class="pre">sky_component_no_trees</span></code> is added; with <code class="docutils literal notranslate"><span class="pre">building_details</span></code>, <code class="docutils literal notranslate"><span class="pre">part</span></code>.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The sky is that of the CIE standard overcast day, three times brighter overhead than at the horizon. It is
+sampled in 72 directions and 24 elevations.</p></li>
+<li><p>Light reflected from walls and ground, balconies and the size of windows and rooms are not modelled.</p></li>
+</ul>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_building_heights</span><span class="p">,</span> <span class="n">get_facade_daylight</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">block</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_daylight</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">block</span><span class="p">,</span> <span class="n">floors</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">dark</span> <span class="o">=</span> <span class="n">windows</span><span class="p">[</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">27</span><span class="p">]</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_building_heights</span><span class="p">,</span> <span class="n">get_facade_daylight</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">block</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_daylight</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">block</span><span class="p">)</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">windows</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;floor&quot;</span><span class="p">)[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>     <span class="c1"># how light grows with the floor</span>
+</span><span data-line="8"><span class="n">windows</span><span class="p">[</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">27</span><span class="p">]</span>                 <span class="c1"># windows worth a closer look</span>
+</span></pre></div>
+</div>
+<p>Light reflected from walls and from the ground is not included, nor are balconies and the size of windows and rooms:
+the function compares places and projects, it does not replace a calculation of the daylight inside a room.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Roofs are flat by default; enable <code class="docutils literal notranslate"><span class="pre">building_details</span></code> for the roof shapes and parts described above.
+Optional trees use the idealised crowns described above, without trunks or branch structure.</p></li>
+<li><p>Facade points lie in front of the outer wall surface; window reveals (the wall depth) are not modelled, so the
+sun angles that a deep window opening would cut off still count, unless <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code> excludes them.</p></li>
+<li><p>In sun hours only direct sunlight is counted; diffuse sky light and reflected light are not, and cloud cover is ignored.</p></li>
+<li><p>Results are discrete in time (<code class="docutils literal notranslate"><span class="pre">time_step_min</span></code>) and space (<code class="docutils literal notranslate"><span class="pre">cell_size</span></code>, <code class="docutils literal notranslate"><span class="pre">spacing</span></code>); a continuous period can
+be under- or overestimated by up to one time step at each end.</p></li>
+<li><p>The accuracy of the result is limited by the building heights: heights derived from storey counts can differ from
+surveyed heights by several metres.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Example notebook<a class="headerlink" href="#example-notebook" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="examples/insolation.html"><span class="doc">Insolation: sun hours on the ground and on facades</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="noise.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Noise Simulation</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="air.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Air pollution</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

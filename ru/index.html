@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>ObjectNat: изохроны, обеспеченность сервисами, видимость, шум и инсоляция городов на Python</title>
+<link rel="shortcut icon" href="_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="genindex.html" /><link rel="search" title="Поиск" href="search.html" /><link rel="next" title="Начало работы" href="start.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+<style>
+  .yue {
+    padding-bottom: 2rem;
+  }
+  .yue section:first-of-type h1 {
+    font-size: 4.2rem;
+    margin-top: 3.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .injected,
+  .yue a.headerlink {
+    display: none;
+  }
+  
+</style>
+
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="ObjectNat: изохроны, обеспеченность сервисами, видимость, шум и инсоляция городов на Python" name="title" translated="True" />
+<meta content="Открытая библиотека Python для пространственного анализа города на GeoPandas: изохроны и зоны покрытия по улицам и общественному транспорту, обеспеченность сервисами, изовисты и области видимости, карты шума, инсоляция территории и фасадов." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="ObjectNat: изохроны, обеспеченность сервисами, видимость, шум и инсоляция городов на Python">
+<meta property="og:description" content="Открытая библиотека Python для пространственного анализа города на GeoPandas: изохроны и зоны покрытия по улицам и общественному транспорту, обеспеченность сервисами, изовисты и области видимости, карты шума, инсоляция территории и фасадов.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/">
+<meta name="google-site-verification" content="0Uep6Vr3I-8r7WTz3JTBorFfsgREcQXDZejmQYR4mqw">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "ObjectNat", "description": "Открытая библиотека Python для пространственного анализа города на GeoPandas: изохроны и зоны покрытия по улицам и общественному транспорту, обеспеченность сервисами, изовисты и области видимости, карты шума, инсоляция территории и фасадов.", "url": "https://iduclub.github.io/ObjectNat/", "codeRepository": "https://github.com/IDUclub/ObjectNat", "programmingLanguage": "Python", "license": "https://opensource.org/licenses/BSD-3-Clause", "version": "4.0.0", "sameAs": ["https://pypi.org/project/objectnat/"]}</script>
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="#">
+      <img class="light-logo" src="_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Начало работы</a></li><li class="link"><a href="methods/inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="methods/isochrones.html">Изохроны</a></li><li><a href="methods/coverage.html">Зоны покрытия</a></li><li><a href="methods/timetable.html">Расписания</a></li><li><a href="methods/needs.html">Повседневные нужды</a></li><li><a href="methods/provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="methods/visibility.html">Анализ видимости</a></li><li><a href="methods/noise.html">Моделирование шума</a></li><li><a href="methods/insolation.html">Инсоляция</a></li><li><a href="methods/air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="methods/ecology.html">Экологический каркас</a></li><li><a href="methods/water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="methods/rasters.html">Растры</a></li><li><a href="methods/vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="methods/skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="methods/examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="upgrading.html">Переход на новые версии</a></li><li><a href="renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../">English</a></li><li><a href="index.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div><div class="sy-container mx-auto body">
+    <main class="sy-content mx-auto pt-12 px-6 xl:px-12 break-words">
+      <article class="yue" role="main">
+        <div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<div class="toctree-wrapper compound">
+</div>
+<section class="home" id="city-analysis-building-by-building">
+<h1>Анализ города с точностью до дома<a class="headerlink" href="#city-analysis-building-by-building" title="Ссылка на этот заголовок">#</a></h1>
+<div class="home-intro docutils container">
+<p>ObjectNat — библиотека Python для тех, кто работает с GeoPandas. На входе здания и граф улиц, на выходе карты и таблицы.</p>
+<p class="home-links"><a class="reference internal" href="start.html"><span class="doc">Начать работу</span></a> <a class="reference internal" href="methods/examples/index.html"><span class="doc">Примеры в блокнотах</span></a></p>
+</div>
+<div class="sd-tab-set home-questions docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Куда можно дойти за 12 минут?</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<img alt="Время пешком от точки среди зданий квартала" src="_images/walk.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-walk">От 0 до 12 минут пешком от чёрной точки</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">zones</span> <span class="o">=</span> <span class="n">get_stepped_graph_isochrones</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">stop</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="4"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/isochrones.html"><span class="doc">Как строятся изохроны</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Всем ли детям хватает мест в школе?</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<img alt="Дома раскрашены по доле детей, которым хватило места в школе, линии ведут к школам" src="_images/schools.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-schools">От 0 до 100 % детей с местом не дальше 10 минут</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">provision</span> <span class="o">=</span> <span class="n">get_service_provision</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">services</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">distance_matrix</span><span class="o">=</span><span class="n">travel_times</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">threshold</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+</span><span data-line="6"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/provision.html"><span class="doc">Как распределяются места</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-2" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" for="sd-tab-item-2">
+Насколько шумно на улицах и во дворах?</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<img alt="Шум главных улиц среди зданий" src="_images/noise.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-noise">От 45 до 75 дБ, только главные улицы</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">get_road_noise</span><span class="p">(</span><span class="n">streets</span><span class="p">),</span> <span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">target_noise_db</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>
+</span><span data-line="4"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/noise.html"><span class="doc">Как рассчитывается шум</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" for="sd-tab-item-3">
+Сколько часов солнца получает земля?</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<img alt="Часы солнца на земле между зданиями" src="_images/sun.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-sun">От 0 до 14 часов 22 апреля</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">hours</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-04-22&quot;</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">territory</span><span class="o">=</span><span class="n">block</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="4"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/insolation.html"><span class="doc">Как считается инсоляция</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-4" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" for="sd-tab-item-4">
+Много ли видно вокруг?</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
+<img alt="Доля окружения, видимая из каждой открытой точки" src="_images/view.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-view">От 0 до 30 % круга радиусом 150 м</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">views</span> <span class="o">=</span> <span class="n">get_isovist_grid</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">buildings</span><span class="p">,</span> <span class="n">block</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">view_distance</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+</span><span data-line="4"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/visibility.html"><span class="doc">Как измеряется видимость</span></a></p>
+</div>
+</div>
+<input id="sd-tab-item-5" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" for="sd-tab-item-5">
+Зелено ли и тихо у домов?</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
+<img alt="Шумные улицы и места, откуда видно озеленение" src="_images/green.webp" />
+<div class="home-card docutils container">
+<p class="home-scale home-scale-green">От уличного шума до озеленения в поле зрения</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">field</span> <span class="o">=</span> <span class="n">get_environment_field</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">block</span><span class="p">,</span> <span class="n">greenery</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">streets</span><span class="p">,</span>
+</span><span data-line="3">    <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="4"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><a class="reference internal" href="methods/ecology.html"><span class="doc">Как оценивается среда у домов</span></a></p>
+</div>
+</div>
+</div>
+<div class="home-groups docutils container">
+<div class="home-group docutils container">
+<h2 class="rubric">Доступность</h2>
+<p>Куда можно добраться пешком и на общественном транспорте</p>
+<dl class="simple">
+<dt><a class="reference internal" href="methods/isochrones.html"><span class="doc">Изохроны</span></a></dt><dd><p>Территория, достижимая из точки за заданное время или расстояние</p>
+</dd>
+<dt><a class="reference internal" href="methods/coverage.html"><span class="doc">Зоны покрытия</span></a></dt><dd><p>К какой школе или поликлинике ближе каждое место</p>
+</dd>
+<dt><a class="reference internal" href="methods/timetable.html"><span class="doc">Доступность по времени суток</span></a></dt><dd><p>Как доступность меняется в течение дня по расписанию транспорта</p>
+</dd>
+<dt><a class="reference internal" href="methods/needs.html"><span class="doc">Повседневные нужды</span></a></dt><dd><p>Магазины, школы и поликлиники в нескольких минутах от дома</p>
+</dd>
+<dt><a class="reference internal" href="methods/provision.html"><span class="doc">Обеспеченность сервисами</span></a></dt><dd><p>Кому хватит места, если школы и поликлиники заполнены</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Среда</h2>
+<p>Что люди видят и слышат рядом с домом и чем дышат</p>
+<dl class="simple">
+<dt><a class="reference internal" href="methods/visibility.html"><span class="doc">Видимость</span></a></dt><dd><p>Что видно из точки между зданиями и поверх них</p>
+</dd>
+<dt><a class="reference internal" href="methods/noise.html"><span class="doc">Шум</span></a></dt><dd><p>Уровни звука в децибелах с учётом отражений и крыш</p>
+</dd>
+<dt><a class="reference internal" href="methods/insolation.html"><span class="doc">Солнце и дневной свет</span></a></dt><dd><p>Часы солнца на земле и фасадах, свет в окнах</p>
+</dd>
+<dt><a class="reference internal" href="methods/air.html"><span class="doc">Загрязнение воздуха</span></a></dt><dd><p>Выхлопы машин и дым труб на улицах</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Природа</h2>
+<p>Как связаны озеленение и вода</p>
+<dl class="simple">
+<dt><a class="reference internal" href="methods/ecology.html"><span class="doc">Экологический каркас</span></a></dt><dd><p>Зелёные ядра, коридоры и места, где они прерываются</p>
+</dd>
+<dt><a class="reference internal" href="methods/water.html"><span class="doc">Реки и разливы</span></a></dt><dd><p>Как загрязнение движется по реке или заливу</p>
+</dd>
+</dl>
+</div>
+<div class="home-group docutils container">
+<h2 class="rubric">Инструменты</h2>
+<p>Что делать с результатами дальше</p>
+<dl class="simple">
+<dt><a class="reference internal" href="methods/rasters.html"><span class="doc">Растры</span></a></dt><dd><p>Файлы GeoTIFF и слои веб-карты</p>
+</dd>
+<dt><a class="reference internal" href="methods/vectorize.html"><span class="doc">Изолинии</span></a></dt><dd><p>Изолинии, полосы значений, крутизна и экспозиция склонов</p>
+</dd>
+<dt><a class="reference internal" href="methods/skeleton.html"><span class="doc">Осевые линии</span></a></dt><dd><p>Оси и ширина улиц и рек, вальмовые крыши</p>
+</dd>
+</dl>
+</div>
+</div>
+<div class="home-start docutils container">
+<div class="home-try docutils container">
+<h2 class="rubric">Попробуйте на готовом районе</h2>
+<p>В примерах есть данные Васильевского острова в Санкт-Петербурге: здания, школы, улицы и общественный транспорт. Карты выше построены по ним.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="go">pip install &quot;objectnat[examples]&quot;</span>
+</span></pre></div>
+</div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_graph_isochrones</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">graph</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;graph&quot;</span><span class="p">)</span>  <span class="c1"># walking and public transport</span>
+</span><span data-line="4"><span class="n">schools</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;services&quot;</span><span class="p">)</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">zones</span> <span class="o">=</span> <span class="n">get_graph_isochrones</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">zones</span><span class="o">.</span><span class="n">explore</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="home-about docutils container">
+<div class="home-column docutils container">
+<h2 class="rubric">Контакты</h2>
+<p>Задачи (issues) и пул-реквесты принимаются на <a class="reference external" href="https://github.com/IDUclub/ObjectNat">GitHub</a>; порядок работы описан в <code class="docutils literal notranslate"><span class="pre">CONTRIBUTING.md</span></code>.</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://actcognitive.org/">NCCR</a>, Национальный центр когнитивных разработок</p></li>
+<li><p><a class="reference external" href="https://idu.itmo.ru/">IDU</a>, Институт дизайна и урбанистики</p></li>
+<li><p><a class="reference external" href="https://t.me/nancy_nat">Наталья Чичкова</a>, руководитель проекта</p></li>
+<li><p><a class="reference external" href="https://t.me/ddonny_dd">Данила Олейников (Donny)</a>, ведущий разработчик</p></li>
+</ul>
+</div>
+<div class="home-column docutils container">
+<h2 class="rubric">Лицензия и цитирование</h2>
+<p>ObjectNat распространяется по лицензии BSD 3-Clause (<code class="docutils literal notranslate"><span class="pre">LICENSE.txt</span></code>). Для цитирования используйте метаданные из <a class="reference external" href="https://github.com/IDUclub/ObjectNat/blob/master/CITATION.cff">CITATION.cff</a> (на GitHub кнопка <strong>Cite this repository</strong> экспортирует их в формате APA или BibTeX). Публикации об ObjectNat будут перечислены здесь.</p>
+<p>Данные карт: © участники OpenStreetMap, ESA WorldCover.</p>
+</div>
+</div>
+</section>
+
+      </article>
+      
+
+
+    </main>
+  </div><footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

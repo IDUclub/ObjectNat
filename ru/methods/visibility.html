@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Изовисты и области видимости на Python: анализ видимости в застройке - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Моделирование шума" href="noise.html" /><link rel="prev" title="Обеспеченность сервисами" href="provision.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/visibility.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Изовисты и области видимости на Python: анализ видимости в застройке" name="title" translated="True" />
+<meta content="Точные полигоны видимости (изовисты) и их метрики, области видимости 2.5D с учётом высот зданий и рельефа и карты видимости для множества наблюдателей по контурам зданий GeoPandas." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Изовисты и области видимости на Python: анализ видимости в застройке">
+<meta property="og:description" content="Точные полигоны видимости (изовисты) и их метрики, области видимости 2.5D с учётом высот зданий и рельефа и карты видимости для множества наблюдателей по контурам зданий GeoPandas.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/visibility.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_polygons_v2.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/visibility.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/visibility.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/visibility.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="#">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/visibility.html">English</a></li><li><a href="../methods/visibility.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#d-visibility-polygons">&#1055;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; 2D</a><ul>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a></li>
+<li><a class="reference internal" href="#isovist-metrics">&#1052;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_visibility"><code class="docutils literal notranslate"><span class="pre">get_visibility()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#isovist-field">&#1055;&#1086;&#1083;&#1077; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_isovist_grid"><code class="docutils literal notranslate"><span class="pre">get_isovist_grid()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#d-viewsheds">&#1054;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; 2.5D</a><ul>
+<li><a class="reference internal" href="#id1">&#1052;&#1077;&#1090;&#1086;&#1076;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_viewshed"><code class="docutils literal notranslate"><span class="pre">get_viewshed()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#visibility-catchment">&#1054;&#1093;&#1074;&#1072;&#1090; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a><ul>
+<li><a class="reference internal" href="#id2">&#1052;&#1077;&#1090;&#1086;&#1076;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_visibility_catchment"><code class="docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_viewshed_catchment"><code class="docutils literal notranslate"><span class="pre">get_viewshed_catchment()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_observer_points"><code class="docutils literal notranslate"><span class="pre">get_observer_points()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#example-notebooks">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099; &#1074; &#1085;&#1086;&#1091;&#1090;&#1073;&#1091;&#1082;&#1072;&#1093;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/visibility.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Анализ видимости</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/visibility.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/visibility.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/visibility.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/visibility.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/visibility.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="visibility-analysis">
+<h1>Анализ видимости<a class="headerlink" href="#visibility-analysis" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p>Анализ видимости определяет, какие части городского пространства видит <strong>наблюдатель</strong>, а при агрегировании по множеству наблюдателей — как часто видно каждое место. В ObjectNat есть две модели:</p>
+<ul class="simple">
+<li><p><strong>Видимость 2D</strong> (<a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility()</span></code></a>, <a class="reference internal" href="#objectnat.get_isovist_grid" title="objectnat.get_isovist_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_isovist_grid()</span></code></a>, <a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility_catchment()</span></code></a>): каждое препятствие — стена бесконечной высоты. Результат для одного наблюдателя — его <strong>полигон видимости</strong> (изовиста), векторный полигон, граница которого вычисляется точно.</p></li>
+<li><p><strong>Видимость 2.5D</strong> (<a class="reference internal" href="#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed()</span></code></a>, <a class="reference internal" href="#objectnat.get_viewshed_catchment" title="objectnat.get_viewshed_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed_catchment()</span></code></a>): у зданий есть высота, а рельеф может поднимать землю. Результат для одного наблюдателя — его <strong>область видимости</strong>: ячейки сетки, до которых луч зрения от глаз свободен, объединённые в один (Multi)Polygon на наблюдателя. Её контур идёт по ячейкам, поэтому точность равна <code class="docutils literal notranslate"><span class="pre">cell_size</span></code>.</p></li>
+</ul>
+<p>Функции <strong>охвата</strong> подсчитывают для каждой ячейки сетки наблюдателей, которые её видят; результат рисуется растром. <a class="reference internal" href="#objectnat.get_observer_points" title="objectnat.get_observer_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_observer_points()</span></code></a> размещает наблюдателей вдоль улиц графа IduEdu. Все расчёты выполняются в параллельных потоках в расширении ObjectNat на Rust.</p>
+<p>Результаты на сетке отвечают на два разных вопроса, и их значения имеют разные единицы. <strong>Поле изовист</strong> (<a class="reference internal" href="#objectnat.get_isovist_grid" title="objectnat.get_isovist_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_isovist_grid()</span></code></a>) описывает, что видит наблюдатель, стоящий в каждой ячейке, например видимую долю круга обзора: оно смотрит из места наружу. <strong>Охват</strong> подсчитывает наблюдателей, которые видят каждую ячейку: он смотрит на место со стороны улиц. Его единица — число наблюдателей (или сумма их весов) и в 2D, и в 2.5D. У середины большой площади видимая доля высокая, а охват низкий, если к ней ведёт мало улиц.</p>
+</section>
+<section id="d-visibility-polygons">
+<h2>Полигоны видимости 2D<a class="headerlink" href="#d-visibility-polygons" title="Ссылка на этот заголовок">#</a></h2>
+<section id="method">
+<h3>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h3>
+<p><a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility()</span></code></a> возвращает для каждого наблюдателя часть круга обзора (радиусом <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> в метрах — аргумент или столбец наблюдателей), не скрытую за стенами препятствий. Препятствия могут быть полигонами (с дырами) или линиями. Наблюдатели и препятствия перепроецируются в оценённую зону UTM. Стены препятствий обрезаются по кругу, каждый конец стены и каждое пересечение стен задают критическое направление, и один луч на каждый угловой интервал находит ближайшую стену. Поэтому граница точная: лучи с фиксированным шагом по углу не используются. Наблюдатели внутри препятствия получают пустой полигон.</p>
+</section>
+<section id="isovist-metrics">
+<h3>Метрики изовист<a class="headerlink" href="#isovist-metrics" title="Ссылка на этот заголовок">#</a></h3>
+<p>Изовиста — это полигон видимости одного наблюдателя. При <code class="docutils literal notranslate"><span class="pre">isovist_metrics=True</span></code> функция <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility()</span></code></a> описывает каждую изовисту показателями ниже (Benedikt 1979; Turner et al. 2001; Batty 2001): сколько видит наблюдатель, какую форму имеет видимая область и сколько пространства скрыто за углами. Длины — в метрах, площади — в квадратных метрах; наблюдатели внутри препятствия получают <code class="docutils literal notranslate"><span class="pre">NaN</span></code>.</p>
+<p>Граница изовисты состоит из рёбер трёх видов: видимых частей стен, дуг <strong>границы дальности обзора</strong> (окружности радиусом <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>) и <strong>рёбер окклюзии</strong>. Ребро окклюзии лежит на луче зрения, проходящем мимо угла здания. За углом луч продолжается в пространство, которого наблюдатель не видит, поэтому ребро отделяет видимую область от скрытой.</p>
+<p>Примеры в таблице даны для дальности обзора R = 200 м и трёх простых мест: чистого поля без препятствий, середины прямой улицы шириной 20 м между сплошными стенами и закрытого квадратного двора 40 × 40 м.</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 20.0%" />
+<col style="width: 44.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Столбцы</p></th>
+<th class="head"><p>Что измеряют</p></th>
+<th class="head"><p>Примеры</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">area</span></code>, <code class="docutils literal notranslate"><span class="pre">visible_share</span></code></p></td>
+<td><p>Сколько видит наблюдатель: площадь изовисты и её отношение к площади круга обзора π R².</p></td>
+<td><p>Поле: <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> = 1. Улица: полоса примерно 20 × 400 м, поэтому <code class="docutils literal notranslate"><span class="pre">area</span></code> ≈ 8000 м², а <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> ≈ 0,06.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">perimeter</span></code>, <code class="docutils literal notranslate"><span class="pre">compactness</span></code></p></td>
+<td><p>Длина границы изовисты и 4πA/P² — сравнение формы с кругом: 1 для круга, около 0 для длинной узкой или звездообразной формы.</p></td>
+<td><p>Поле: 1. Двор изнутри: π/4 ≈ 0,79. Улица: ≈ 0,14.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_occlusions</span></code>, <code class="docutils literal notranslate"><span class="pre">occlusivity</span></code></p></td>
+<td><p>Число рёбер окклюзии и их суммарная длина: мимо скольких углов смотрит наблюдатель и как далеко за ними тянется скрытое пространство.</p></td>
+<td><p>Поле, улица и двор: 0, ничего не скрыто. Одно здание в поле: два ребра, стороны его «тени». Пересечения узких проходов между зданиями: большие значения.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">min_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">max_radial</span></code></p></td>
+<td><p>Расстояние от наблюдателя до ближайшей точки границы, обычно до ближайшей стены, и длина самого дальнего луча зрения.</p></td>
+<td><p>Улица: 10 м (стены) и 200 м (вдоль улицы).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">std_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">skew_radial</span></code></p></td>
+<td><p>Расстояние от наблюдателя до конца взгляда (стены, ребра окклюзии или границы дальности обзора) по всем направлениям: его среднее, стандартное отклонение и асимметрия. Они интегрируются точно по каждому ребру границы.</p></td>
+<td><p>Поле: среднее 200 м, стандартное отклонение 0. Улица: среднее ≈ 30 м, стандартное отклонение ≈ 41 м; асимметрия положительна, потому что немногие длинные взгляды вдоль улицы выделяются среди множества коротких взглядов в стены.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drift</span></code></p></td>
+<td><p>Расстояние от наблюдателя до центроида изовисты: 0, когда видимая область уравновешена вокруг наблюдателя, и большое значение, когда она в основном лежит с одной стороны.</p></td>
+<td><p>Центр двора: 0. У середины одной из стен двора: 20 м.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">open_share</span></code></p></td>
+<td><p>Доля длины границы, лежащая на границе дальности обзора, то есть не на стенах и не на рёбрах окклюзии.</p></td>
+<td><p>Поле: 1. Двор: 0. Улица: два торца полосы, 40 м из 840 м границы, ≈ 0,05.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Метрики почти не увеличивают время расчёта видимости (около 0,8 с на 5000 полигонов видимости с 450 000 вершин в сумме).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_visibility">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_visibility</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obstacles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">view_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">isovist_metrics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/visibility_analysis.html#get_visibility"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_visibility" title="Ссылка на это определение">#</a></dt>
+<dd><p>Вычисляет полигоны видимости для одной или многих точек наблюдения.</p>
+<p>Каждый наблюдатель получает точную видимую область в пределах дальности обзора: круг обзора за вычетом всего, что скрыто за стенами препятствий. Для расчёта точки и препятствия перепроецируются в локально оценённую проецированную систему координат (обычно UTM), а наблюдатели обрабатываются параллельно в расширении ObjectNat на Rust.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>observers</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – GeoDataFrame с точечными геометриями мест наблюдения. Должен иметь корректную систему координат. Все дополнительные атрибуты сохраняются в результате.</p></li>
+<li><p><strong>obstacles</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – GeoDataFrame с геометриями препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат. Если он пуст или <code class="docutils literal notranslate"><span class="pre">None</span></code>, препятствий нет и видимость ограничена только дальностью обзора.</p></li>
+<li><p><strong>view_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Дальность обзора в метрах для точек без значения в столбце <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> таблицы <code class="docutils literal notranslate"><span class="pre">observers</span></code>. Если <code class="docutils literal notranslate"><span class="pre">None</span></code> и столбца тоже нет, возникает <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Максимальное число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+<li><p><strong>isovist_metrics</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Если <code class="docutils literal notranslate"><span class="pre">True</span></code>, добавляет к результату столбцы метрик изовист, измеренные в метрах в локальной системе координат: <code class="docutils literal notranslate"><span class="pre">area</span></code>, <code class="docutils literal notranslate"><span class="pre">perimeter</span></code>, <code class="docutils literal notranslate"><span class="pre">compactness</span></code> (4πA/P², 1 для полного круга), <code class="docutils literal notranslate"><span class="pre">occlusivity</span></code> (суммарная длина рёбер окклюзии), <code class="docutils literal notranslate"><span class="pre">n_occlusions</span></code>, <code class="docutils literal notranslate"><span class="pre">min_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">max_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">mean_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">std_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">skew_radial</span></code> (моменты расстояния до границы по всем направлениям, интегрированные точно), <code class="docutils literal notranslate"><span class="pre">drift</span></code> (расстояние от наблюдателя до центроида), <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> (площадь / площадь круга обзора) и <code class="docutils literal notranslate"><span class="pre">open_share</span></code> (доля границы на границе дальности обзора). Наблюдатели внутри препятствия получают NaN.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>GeoDataFrame с тем же индексом и атрибутами, что <code class="docutils literal notranslate"><span class="pre">observers</span></code>, но со столбцом геометрии, заменённым полигонами видимости. Результат возвращается в исходной системе координат <code class="docutils literal notranslate"><span class="pre">observers</span></code>. Наблюдатели внутри препятствия получают пустой полигон.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если у наблюдателей нет системы координат или среди них нет точек либо не задана дальность обзора.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_polygons_v2.png"><img alt="Полигоны видимости одного наблюдателя и трёх наблюдателей с разными радиусами" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_polygons_v2.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Слева: полигон видимости одного наблюдателя в пределах 800 м среди зданий из примера. Справа: три наблюдателя с <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> 300, 500 и 800 м.</span><a class="headerlink" href="#id3" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="isovist-field">
+<h3>Поле изовист<a class="headerlink" href="#isovist-field" title="Ссылка на этот заголовок">#</a></h3>
+<p><a class="reference internal" href="#objectnat.get_isovist_grid" title="objectnat.get_isovist_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_isovist_grid()</span></code></a> строит карту метрик по территории. Функция ставит наблюдателя в центр каждой ячейки размером <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> вне препятствий, вычисляет точную изовисту каждого наблюдателя и её метрики и возвращает наблюдателей как точки со столбцами метрик. Препятствия за пределами территории, но в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> от неё, тоже закрывают обзор. Каждое значение точно для своего наблюдателя; сетка задаёт только то, где стоят наблюдатели. <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> превращает любую метрику в растр (см. <a class="reference internal" href="rasters.html"><span class="doc">Растры</span></a>), который показывает для каждого места, что увидел бы стоящий там наблюдатель. Время пропорционально числу наблюдателей: поле ниже, 7889 наблюдателей с дальностью обзора 200 м, рассчитывается за 0,7 с.</p>
+<p>У поля нет краевого эффекта: значение описывает только своего наблюдателя, а здания за пределами территории учитываются. Для наблюдателей, расставленных иначе, например вдоль улиц, те же метрики вычисляет <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_observer_points</span><span class="p">,</span> <span class="n">get_visibility</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">observers</span> <span class="o">=</span> <span class="n">get_observer_points</span><span class="p">(</span><span class="n">walk_graph</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>            <span class="c1"># a point every 15 m along the streets</span>
+</span><span data-line="4"><span class="n">metrics</span> <span class="o">=</span> <span class="n">get_visibility</span><span class="p">(</span><span class="n">observers</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">view_distance</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">isovist_metrics</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">metrics</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">observers</span><span class="o">.</span><span class="n">geometry</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">column</span><span class="o">=</span><span class="s2">&quot;visible_share&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_isovist_grid">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_isovist_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">obstacles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">view_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/visibility_analysis.html#get_isovist_grid"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_isovist_grid" title="Ссылка на это определение">#</a></dt>
+<dd><p>Метрики изовист на регулярной сетке наблюдателей, покрывающей открытую территорию (поле изовист).</p>
+<p>Наблюдатель ставится в центр каждой ячейки размером <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> в <code class="docutils literal notranslate"><span class="pre">territory</span></code> вне препятствий, и его точный полигон видимости в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> измеряется так же, как в <code class="docutils literal notranslate"><span class="pre">get_visibility(...,</span> <span class="pre">isovist_metrics=True)</span></code>. Препятствия за пределами территории, но в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> от неё, тоже закрывают обзор. <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> превращает любую метрику в <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, который показывает, как меняются открытость, компактность или окклюзия по территории.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>obstacles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Геометрии препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат; <code class="docutils literal notranslate"><span class="pre">None</span></code> или пустой набор для открытой местности.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely.Geometry</span></code>) – Покрываемая территория. Геометрия shapely считается заданной в системе координат <code class="docutils literal notranslate"><span class="pre">obstacles</span></code>.</p></li>
+<li><p><strong>view_distance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Дальность обзора каждого наблюдателя в метрах. По умолчанию 200.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Шаг наблюдателей в метрах. Время растёт как <code class="docutils literal notranslate"><span class="pre">(area</span> <span class="pre">/</span> <span class="pre">cell_size²)</span> <span class="pre">*</span> <span class="pre">view_distance</span></code>. По умолчанию 5.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Одна точка наблюдателя на открытую ячейку в системе координат <code class="docutils literal notranslate"><span class="pre">territory</span></code> (<code class="docutils literal notranslate"><span class="pre">obstacles</span></code> для геометрии shapely) со столбцами метрик изовист из <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">area</span></code>, <code class="docutils literal notranslate"><span class="pre">perimeter</span></code>, <code class="docutils literal notranslate"><span class="pre">compactness</span></code>, <code class="docutils literal notranslate"><span class="pre">occlusivity</span></code>, <code class="docutils literal notranslate"><span class="pre">n_occlusions</span></code>, <code class="docutils literal notranslate"><span class="pre">min_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">max_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">mean_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">std_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">skew_radial</span></code>, <code class="docutils literal notranslate"><span class="pre">drift</span></code>, <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> и <code class="docutils literal notranslate"><span class="pre">open_share</span></code>. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> записывают сетку для <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если у <code class="docutils literal notranslate"><span class="pre">territory</span></code> нет системы координат или она пуста, либо <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> или <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> не положительны.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_isovist_field_v2.png"><img alt="Карты четырёх метрик изовист" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_isovist_field_v2.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">get_isovist_grid(buildings,</span> <span class="pre">territory,</span> <span class="pre">view_distance=200,</span> <span class="pre">cell_size=5)</span></code> на территории 500 × 500 м (обведена) и <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> четырёх метрик: видимая доля круга радиусом 200 м, компактность 4πA/P², суммарная длина рёбер окклюзии и drift. Цветовые шкалы охватывают 2–98-й процентили. На открытом пространстве на юге видна бо́льшая часть круга; компактность высока там и внутри закрытых дворов; рёбра окклюзии длиннее всего на пересечениях проходов между зданиями; drift велик у стен, обращённых к открытому пространству.</span><a class="headerlink" href="#id4" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="d-viewsheds">
+<h2>Области видимости 2.5D<a class="headerlink" href="#d-viewsheds" title="Ссылка на этот заголовок">#</a></h2>
+<section id="id1">
+<h3>Метод<a class="headerlink" href="#id1" title="Ссылка на этот заголовок">#</a></h3>
+<p><a class="reference internal" href="#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed()</span></code></a> учитывает высоты зданий и рельеф. Глаза наблюдателя находятся на <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> (по умолчанию 1,6 м) над рельефом, а у наблюдателя внутри контура здания — над крышей. Территория в пределах дальности обзора делится на квадратные ячейки размером <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> метров. Ячейка видна, если прямая от глаз до центра ячейки на высоте <code class="docutils literal notranslate"><span class="pre">target_height</span></code> над землёй (0 м для поверхности земли, около 1,6 м для лиц людей) проходит выше каждой пересекаемой стены и выше рельефа. Видимые ячейки объединяются в один (Multi)Polygon на наблюдателя. При <code class="docutils literal notranslate"><span class="pre">include_roofs=True</span></code> целями служат и ячейки на плоских крышах, на высоте крыши. Высоты читаются как во всех методах, см. <a class="reference internal" href="inputs.html#building-heights"><span class="std std-ref">Высоты зданий</span></a> и <a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Рельеф</span></a>. Проверка луча зрения использует ту же реализацию на Rust, что и инсоляция.</p>
+<p>Результат сохраняет индекс и атрибуты наблюдателей и добавляет <code class="docutils literal notranslate"><span class="pre">visible_area</span></code> (м²) и <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> — долю видимых целевых ячеек в пределах дальности обзора, аналог одноимённой метрики изовисты в 2.5D. Столбцы <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> и <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> заменяют аргументы для отдельных наблюдателей. Время расчёта растёт как <code class="docutils literal notranslate"><span class="pre">(view_distance</span> <span class="pre">/</span> <span class="pre">cell_size)</span> <span class="pre">**</span> <span class="pre">2</span></code> на наблюдателя.</p>
+<p>Для наблюдателя на ровной земле, глаза которого ниже всех окружающих зданий, область видимости совпадает с полигоном видимости 2D с точностью до размера ячейки. Они различаются там, где здания ниже луча зрения: с крыши, с холма или когда цель выше земли (<code class="docutils literal notranslate"><span class="pre">target_height</span></code>).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_viewshed">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_viewshed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">view_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observer_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_roofs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/viewshed.html#get_viewshed"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_viewshed" title="Ссылка на это определение">#</a></dt>
+<dd><p>Вычисляет видимость 2.5D: землю (и, при необходимости, крыши), которую каждый наблюдатель видит с высоты своих глаз среди зданий известной высоты и рельефа.</p>
+<p>В отличие от <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a>, где каждое препятствие бесконечно высокое, здесь низкое здание или холм скрывает только то, что ниже луча зрения: наблюдатель видит через гараж улицу за ним, с холма — поверх крыш, с башни — далеко через весь район. Территория в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> делится на ячейки размером <code class="docutils literal notranslate"><span class="pre">cell_size</span></code>, и ячейка видна, если прямая от глаз до центра ячейки (на высоте <code class="docutils literal notranslate"><span class="pre">target_height</span></code> над землёй) проходит выше каждой пересекаемой стены здания и выше рельефа. Видимые ячейки объединяются в один полигон на наблюдателя. Глаза находятся на <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> над рельефом; наблюдатели внутри контура здания ставятся на его крышу.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>observers</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Точки наблюдения в любой системе координат. Необязательные столбцы <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> и <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> заменяют <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> и <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> для отдельных точек; остальные атрибуты сохраняются.</p></li>
+<li><p><strong>buildings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Контуры зданий с высотами; <code class="docutils literal notranslate"><span class="pre">None</span></code> или пустая таблица для открытой местности.</p></li>
+<li><p><strong>view_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Дальность обзора в метрах для наблюдателей без значения в столбце <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высота зданий без высоты и этажности, в метрах. По умолчанию 9. None пропускает их. Высоты читаются как в <a class="reference internal" href="insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высоты земли, как в <a class="reference internal" href="insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>; без рельефа земля ровная.</p></li>
+<li><p><strong>observer_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота глаз над рельефом (или над крышей) в метрах. По умолчанию 1.6.</p></li>
+<li><p><strong>target_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота над землёй того, на что смотрят, в метрах: 0 для самой земли, 1.6, чтобы видеть лица людей, больше — для верхних частей объектов. По умолчанию 0.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Размер ячейки в метрах; время растёт как <code class="docutils literal notranslate"><span class="pre">(view_distance</span> <span class="pre">/</span> <span class="pre">cell_size)</span> <span class="pre">**</span> <span class="pre">2</span></code>. По умолчанию 2.</p></li>
+<li><p><strong>include_roofs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Возвращать также видимые части крыш (плоские крыши на высоте здания). По умолчанию <code class="docutils literal notranslate"><span class="pre">False</span></code>: контуры зданий исключаются.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Тот же индекс и атрибуты, что у <code class="docutils literal notranslate"><span class="pre">observers</span></code>, с геометрией, заменённой видимой областью (ячейки, объединённые в полигоны, или пустой полигон, если ничего не видно), в системе координат <code class="docutils literal notranslate"><span class="pre">observers</span></code>, а также <code class="docutils literal notranslate"><span class="pre">visible_area</span></code> (м²) и <code class="docutils literal notranslate"><span class="pre">visible_share</span></code> (доля видимых целевых ячеек в пределах дальности обзора).</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если у <code class="docutils literal notranslate"><span class="pre">observers</span></code> нет системы координат или не задана дальность обзора.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id5">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/viewshed_vs_visibility_v2.png"><img alt="Полигон видимости 2D, область видимости с уровня улицы и с крыши" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/viewshed_vs_visibility_v2.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Один наблюдатель на улице: полигон видимости 2D (слева) и область видимости 2.5D с глазами на высоте 1,6 м (в центре), обе по 2,8 га в пределах 300 м (пунктирная окружность). Справа: наблюдатель на краю крыши 17-этажного здания, <code class="docutils literal notranslate"><span class="pre">include_roofs=True</span></code>; область видимости охватывает 9,6 га земли и крыш. Оттенки серого показывают высоту зданий; <code class="docutils literal notranslate"><span class="pre">cell_size=2</span></code>.</span><a class="headerlink" href="#id5" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="visibility-catchment">
+<h2>Охват видимости<a class="headerlink" href="#visibility-catchment" title="Ссылка на этот заголовок">#</a></h2>
+<section id="id2">
+<h3>Метод<a class="headerlink" href="#id2" title="Ссылка на этот заголовок">#</a></h3>
+<p><a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility_catchment()</span></code></a> отвечает на вопрос <em>из скольких мест видно это место?</em> Функция берёт набор наблюдателей, например пешеходов через каждые 15 м вдоль улиц, и для каждого небольшого участка территории считает, сколько из них его видят:</p>
+<ol class="arabic simple">
+<li><p><strong>Наблюдатели.</strong> <a class="reference internal" href="#objectnat.get_observer_points" title="objectnat.get_observer_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_observer_points()</span></code></a> расставляет их вдоль улиц графа: делит каждое ребро улицы (на пешеходных и интермодальных графах — каждое пешеходное ребро) на отрезки длиной около <code class="docutils literal notranslate"><span class="pre">spacing</span></code> метров и ставит точку в середину каждого отрезка. Подойдут любые точки.</p></li>
+<li><p><strong>Сетка.</strong> Территория в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> от наблюдателей делится на квадратные ячейки размером <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> метров.</p></li>
+<li><p><strong>Подсчёт.</strong> Для каждого наблюдателя вычисляется полигон видимости, как в <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_visibility()</span></code></a>, и каждая ячейка, центр которой лежит внутри него, получает ещё одного наблюдателя (или вес наблюдателя из <code class="docutils literal notranslate"><span class="pre">weight_column</span></code>, например пешеходный поток). Поэтому значение ячейки — это число наблюдателей, которые её видят. Полигоны только подсчитываются и не возвращаются, что экономит память.</p></li>
+<li><p><strong>Результат.</strong> Ячейки, которые видит хотя бы один наблюдатель, возвращаются точками в центрах ячеек с их <code class="docutils literal notranslate"><span class="pre">count</span></code> (и <code class="docutils literal notranslate"><span class="pre">weight</span></code>); ячейки внутри зданий и ячейки, которые никто не видит, исключаются. <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> возвращает их на сетку — получается растр, который показывает значения непрерывной цветовой шкалой.</p></li>
+</ol>
+<p>Например, при наблюдателях через 15 м и дальности обзора 250 м площадь, на которую выходят несколько улиц, видят сто наблюдателей и больше, а закрытый двор — лишь несколько наблюдателей внутри него.</p>
+<p><strong>Расставляйте наблюдателей шире анализируемой территории.</strong> Ячейку у края территории видят и наблюдатели за её пределами, на расстоянии до <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>. Если наблюдатели заканчиваются на границе территории, счёт у границы получается заниженным. Расставьте наблюдателей по территории, расширенной на <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>, и обрежьте результат по самой территории.</p>
+<p>Время и память растут с числом ячеек. Значения выражены в числе наблюдателей, поэтому две территории или два сценария с одинаковым шагом наблюдателей можно рисовать в одной цветовой шкале. Видимость симметрична, поэтому значение ячейки — это и число наблюдателей, видимых из этой ячейки.</p>
+<p><a class="reference internal" href="#objectnat.get_viewshed_catchment" title="objectnat.get_viewshed_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed_catchment()</span></code></a> — аналог в 2.5D: ячейка засчитывает наблюдателя, если луч зрения от его глаз до цели в ячейке свободен, как в <a class="reference internal" href="#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed()</span></code></a>. Наблюдатели внутри контуров зданий исключаются. Контуры зданий растеризуются один раз, а лучи зрения всех наблюдателей подсчитываются в расширении на Rust. При <code class="docutils literal notranslate"><span class="pre">include_roofs=True</span></code> подсчитываются и ячейки крыш; с уровня улицы крыши видны только там, где рельеф или <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> поднимает глаза выше них.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_visibility_catchment">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_visibility_catchment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obstacles</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">view_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/catchment.html#get_visibility_catchment"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_visibility_catchment" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подсчитывает для каждого места вокруг наблюдателей, сколько из них его видят (охват видимости).</p>
+<p>Территория в пределах <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> от наблюдателей делится на квадратные ячейки. Ячейка засчитывает наблюдателя, если её центр лежит внутри его точного полигона видимости (см. <a class="reference internal" href="#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a>); с <code class="docutils literal notranslate"><span class="pre">weight_column</span></code> она суммирует веса наблюдателей. Если наблюдатели густо расставлены вдоль улиц (см. <a class="reference internal" href="#objectnat.get_observer_points" title="objectnat.get_observer_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_observer_points()</span></code></a>), значения показывают, откуда объекты видны чаще всего: визуальный охват фасадов, площадей и ориентиров. <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> превращает результат в <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>observers</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Точки наблюдения с системой координат.</p></li>
+<li><p><strong>obstacles</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Геометрии препятствий (Polygon, MultiPolygon, LineString, MultiLineString) в любой системе координат. <code class="docutils literal notranslate"><span class="pre">None</span></code> или пустой набор — препятствий нет.</p></li>
+<li><p><strong>view_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Дальность обзора в метрах для наблюдателей без значения в столбце <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Сторона ячейки в метрах. Уменьшение вдвое даёт вчетверо больше ячеек, и с ними растут память и время.</p></li>
+<li><p><strong>weight_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Столбец неотрицательных весов наблюдателей (например, пешеходного потока). Тогда ячейки суммируют веса видящих их наблюдателей вместо подсчёта. Наблюдатели с нулевым или отсутствующим весом игнорируются.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ячейки, которые видит хотя бы один наблюдатель, в виде точек в центрах ячеек в системе координат <code class="docutils literal notranslate"><span class="pre">observers</span></code> со столбцом <code class="docutils literal notranslate"><span class="pre">count</span></code> (число наблюдателей, которые видят ячейку) и, при <code class="docutils literal notranslate"><span class="pre">weight_column</span></code>, <code class="docutils literal notranslate"><span class="pre">weight</span></code> (сумма их весов). Ячейки, которые никто не видит, в том числе внутри препятствий, исключаются. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> записывают сетку, поэтому <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> точно её восстанавливает.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">observers</span></code> не GeoDataFrame.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">observers</span></code> не имеет системы координат, если не задана дальность обзора, если <code class="docutils literal notranslate"><span class="pre">cell_size</span></code>     некорректен, если <code class="docutils literal notranslate"><span class="pre">weight_column</span></code> отсутствует или содержит отрицательные значения либо если сетка превысила бы     200 миллионов ячеек.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<p>Видимость симметрична, поэтому значение ячейки — это и число наблюдателей, видимых <em>из</em> неё.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_viewshed_catchment">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_viewshed_catchment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">observers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">view_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observer_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_roofs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/viewshed.html#get_viewshed_catchment"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_viewshed_catchment" title="Ссылка на это определение">#</a></dt>
+<dd><p>Подсчитывает для каждого места вокруг наблюдателей, сколько из них его видят, среди зданий известной высоты и рельефа (охват видимости 2.5D).</p>
+<p>Аналог <a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a> в 2.5D: каждая ячейка вокруг наблюдателей получает число наблюдателей (или сумму их весов), луч зрения которых до центра ячейки на высоте <code class="docutils literal notranslate"><span class="pre">target_height</span></code> свободен, как в <a class="reference internal" href="#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_viewshed()</span></code></a>. Наблюдатели стоят на земле, глаза на <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> над рельефом; наблюдатели внутри контура здания исключаются. С <code class="docutils literal notranslate"><span class="pre">include_roofs</span></code> подсчитываются и ячейки крыш, что показывает крыши и верхние части зданий, видимые с улиц.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>observers</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Точки наблюдения с системой координат, например из <a class="reference internal" href="#objectnat.get_observer_points" title="objectnat.get_observer_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_observer_points()</span></code></a>. Необязательные столбцы <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> и <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> заменяют <code class="docutils literal notranslate"><span class="pre">view_distance</span></code> и <code class="docutils literal notranslate"><span class="pre">observer_height</span></code> для отдельных точек.</p></li>
+<li><p><strong>buildings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Контуры зданий с высотами; <code class="docutils literal notranslate"><span class="pre">None</span></code> или пустая таблица для открытой местности.</p></li>
+<li><p><strong>view_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Дальность обзора в метрах для наблюдателей без значения в столбце <code class="docutils literal notranslate"><span class="pre">view_distance</span></code>.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высота зданий без высоты и этажности, в метрах. По умолчанию 9. None пропускает их. Высоты читаются как в <a class="reference internal" href="insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высоты земли, как в <a class="reference internal" href="insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>observer_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота глаз над рельефом в метрах. По умолчанию 1.6.</p></li>
+<li><p><strong>target_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота над землёй того, на что смотрят, в метрах. По умолчанию 0.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Сторона ячейки в метрах. По умолчанию 5.</p></li>
+<li><p><strong>include_roofs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Подсчитывать и ячейки крыш. По умолчанию <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p><strong>weight_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Веса наблюдателей, как в <a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a>.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Ячейки, которые видит хотя бы один наблюдатель, в виде точек в центрах ячеек в системе координат <code class="docutils literal notranslate"><span class="pre">observers</span></code> с <code class="docutils literal notranslate"><span class="pre">count</span></code> (и <code class="docutils literal notranslate"><span class="pre">weight</span></code>), как в <a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a>; <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> превращает их в <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – При отсутствии дальности обзора, некорректных весах либо сетке больше 30 миллионов     ячеек.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_observer_points">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_observer_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/visibility/catchment.html#get_observer_points"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_observer_points" title="Ссылка на это определение">#</a></dt>
+<dd><p>Равномерно размещает точки наблюдения вдоль улиц графа.</p>
+<p>Каждый отрезок улицы (ребро, учтённое один раз для обоих направлений) делится на части длиной около <code class="docutils literal notranslate"><span class="pre">spacing</span></code> метров, и в середину каждой части ставится одна точка, поэтому точки не скапливаются на перекрёстках. На пешеходных и интермодальных графах используются только пешеходные рёбра (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">==</span> <span class="pre">&quot;walk&quot;</span></code>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code>) – Граф улиц из IduEdu.</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Желаемое расстояние между соседними точками в метрах.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Точки в системе координат <code class="docutils literal notranslate"><span class="pre">urban_graph</span></code>, готовые для <a class="reference internal" href="#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">spacing</span></code> не положителен или у графа нет системы координат.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id6">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_catchment_v4.png"><img alt="Охват видимости 2D и охват областей видимости 2.5D" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/visibility_catchment_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Число наблюдателей, которые видят каждую ячейку: 1805 наблюдателей на открытой территории не дальше 12 м от зданий, расставленных по показанной территории, расширенной на дальность обзора, <code class="docutils literal notranslate"><span class="pre">view_distance=250</span></code>, <code class="docutils literal notranslate"><span class="pre">cell_size=4</span></code>; значения растеризованы функцией <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> в одной цветовой шкале. Слева: 2D. Справа: 2.5D с <code class="docutils literal notranslate"><span class="pre">target_height=10</span></code> — число наблюдателей, которые видят точку на высоте 10 м над землёй. Такую точку видно поверх зданий ниже луча зрения, поэтому её видит больше наблюдателей.</span><a class="headerlink" href="#id6" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Видимость 2D не учитывает высоты и рельеф: низкие стены, заборы и гаражи закрывают обзор так же, как высокие здания, а холмы не закрывают. Если местность неровная, используйте <a class="reference internal" href="#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed()</span></code></a> и <a class="reference internal" href="#objectnat.get_viewshed_catchment" title="objectnat.get_viewshed_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_viewshed_catchment()</span></code></a>.</p></li>
+<li><p>Области видимости 2.5D используют плоские крыши и вертикальные стены; деревья, уличная мебель и скатные крыши не моделируются. Результаты дискретны с шагом <code class="docutils literal notranslate"><span class="pre">cell_size</span></code>.</p></li>
+<li><p>Ни одна модель не учитывает состояние атмосферы, освещение и остроту зрения наблюдателя; ячейка видна, если геометрический луч зрения свободен в пределах дальности обзора.</p></li>
+</ul>
+</section>
+<section id="example-notebooks">
+<h2>Примеры в ноутбуках<a class="headerlink" href="#example-notebooks" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="examples/visibility.html"><span class="doc">Видимость 2D: полигоны видимости, метрики изовист и охват</span></a> (видимость 2D, метрики изовист, охват) и <a class="reference internal" href="examples/viewshed.html"><span class="doc">Видимость 2.5D: области видимости и их охват</span></a> (области видимости 2.5D и их охват).</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="provision.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Обеспеченность сервисами</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="noise.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Моделирование шума</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>objectnat.methods.insolation.insolation - ObjectNat</title>
+<link rel="shortcut icon" href="../../../../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../../../../genindex.html" /><link rel="search" title="Search" href="../../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/_modules/objectnat/methods/insolation/insolation.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../../index.html">
+      <img class="light-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../../start.html">Getting started</a></li><li class="link"><a href="../../../../methods/inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../../methods/isochrones.html">Isochrones</a></li><li><a href="../../../../methods/coverage.html">Coverage Zones</a></li><li><a href="../../../../methods/timetable.html">Timetables</a></li><li><a href="../../../../methods/needs.html">Everyday needs</a></li><li><a href="../../../../methods/provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../../methods/visibility.html">Visibility Analysis</a></li><li><a href="../../../../methods/noise.html">Noise Simulation</a></li><li><a href="../../../../methods/insolation.html">Insolation</a></li><li><a href="../../../../methods/air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../../methods/ecology.html">Ecological network</a></li><li><a href="../../../../methods/water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../../../../methods/rasters.html">Rasters</a></li><li><a href="../../../../methods/vectorize.html">Raster vectorization and terrain</a></li><li><a href="../../../../methods/skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="../../../../methods/examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../../../upgrading.html">Upgrading</a></li><li><a href="../../../../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../_modules/objectnat/methods/insolation/insolation.html">English</a></li><li><a href="../../../../ru/_modules/objectnat/methods/insolation/insolation.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">Module code</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">objectnat.methods.insolation.insolation</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Source code for objectnat.methods.insolation.insolation</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Direct-sun hours on the ground among buildings and terrain, computed in ObjectNat&#39;s Rust extension.&quot;&quot;&quot;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="8"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._rust</span><span class="w"> </span><span class="kn">import</span> <span class="n">insolation_day_stats</span>  <span class="c1"># pylint: disable=no-name-in-module</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.insolation</span><span class="w"> </span><span class="kn">import</span> <span class="n">_points</span>
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.insolation._sun</span><span class="w"> </span><span class="kn">import</span> <span class="n">day_samples</span><span class="p">,</span> <span class="n">solar_position</span>
+</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.insolation._trees</span><span class="w"> </span><span class="kn">import</span> <span class="n">leaf_state</span><span class="p">,</span> <span class="n">prepare_trees</span><span class="p">,</span> <span class="n">validate_tree_parameters</span>
+</span><span data-line="16"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.buildings</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_HEIGHT</span><span class="p">,</span> <span class="n">STOREY_HEIGHT</span><span class="p">,</span> <span class="n">osm_numbers</span>
+</span><span data-line="17"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_positive</span><span class="p">,</span> <span class="n">legacy_arguments</span><span class="p">,</span> <span class="n">read_area</span><span class="p">,</span> <span class="n">read_layer</span>
+</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">grid_attrs</span>
+</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.scene</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="20">    <span class="n">Scene</span><span class="p">,</span>
+</span><span data-line="21">    <span class="n">TerrainInput</span><span class="p">,</span>
+</span><span data-line="22">    <span class="n">area_geometry</span><span class="p">,</span>
+</span><span data-line="23">    <span class="n">grid_north_azimuth</span><span class="p">,</span>
+</span><span data-line="24">    <span class="n">kernel_scene</span><span class="p">,</span>
+</span><span data-line="25">    <span class="n">prepare_scene</span><span class="p">,</span>
+</span><span data-line="26">    <span class="n">terrain_context</span><span class="p">,</span>
+</span><span data-line="27"><span class="p">)</span>
+</span><span data-line="28"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.trees</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeSettings</span>
+</span><span data-line="29">
+</span><span data-line="30"><span class="n">logger</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">logger</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="n">DateInput</span> <span class="o">=</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span> <span class="o">|</span> <span class="nb">str</span>
+</span><span data-line="33">
+</span><span data-line="34">
+<div class="viewcode-block" id="get_insolation">
+<a class="viewcode-back" href="../../../../methods/insolation.html#objectnat.get_insolation">[docs]</a>
+</span><span data-line="35"><span class="nd">@legacy_arguments</span><span class="p">(</span>
+</span><span data-line="36">    <span class="n">renamed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;area&quot;</span><span class="p">:</span> <span class="s2">&quot;territory&quot;</span><span class="p">,</span> <span class="s2">&quot;grid_step&quot;</span><span class="p">:</span> <span class="s2">&quot;cell_size&quot;</span><span class="p">},</span> <span class="n">buildings</span><span class="o">=</span><span class="s2">&quot;buildings&quot;</span><span class="p">,</span> <span class="n">terrain</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="kc">True</span>
+</span><span data-line="37"><span class="p">)</span>
+</span><span data-line="38"><span class="k">def</span><span class="w"> </span><span class="nf">get_insolation</span><span class="p">(</span>
+</span><span data-line="39">    <span class="n">buildings</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+</span><span data-line="40">    <span class="n">date</span><span class="p">:</span> <span class="n">DateInput</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DateInput</span><span class="p">,</span> <span class="n">DateInput</span><span class="p">],</span>
+</span><span data-line="41">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="42">    <span class="n">territory</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">shapely</span><span class="o">.</span><span class="n">Geometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="43">    <span class="n">default_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DEFAULT_HEIGHT</span><span class="p">,</span>
+</span><span data-line="44">    <span class="n">building_details</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="45">    <span class="n">default_roof_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span>
+</span><span data-line="46">    <span class="n">terrain</span><span class="p">:</span> <span class="n">TerrainInput</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="47">    <span class="n">trees</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="48">    <span class="n">tree_settings</span><span class="p">:</span> <span class="n">TreeSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="49">    <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">2.0</span><span class="p">,</span>
+</span><span data-line="50">    <span class="n">time_step_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">,</span>
+</span><span data-line="51">    <span class="n">day_step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">7</span><span class="p">,</span>
+</span><span data-line="52">    <span class="n">min_sun_elevation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+</span><span data-line="53">    <span class="n">receiver_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+</span><span data-line="54">    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="55"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="56"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="57"><span class="sd">    Hours of direct sunlight on the ground during a day or a period, among buildings of known height and</span>
+</span><span data-line="58"><span class="sd">    terrain.</span>
+</span><span data-line="59">
+</span><span data-line="60"><span class="sd">    The sun is followed through every simulated day in ``time_step_min`` steps (NOAA solar position for the</span>
+</span><span data-line="61"><span class="sd">    date and the location of the area, with refraction), so its path changes with latitude and season. For</span>
+</span><span data-line="62"><span class="sd">    every point of a regular grid and every sun position above ``min_sun_elevation`` a ray is cast towards</span>
+</span><span data-line="63"><span class="sd">    the sun; the point is in the sun when the ray passes above every building wall it crosses and above the</span>
+</span><span data-line="64"><span class="sd">    terrain. By default buildings are extruded footprints with flat roofs standing on the terrain. The result shows how</span>
+</span><span data-line="65"><span class="sd">    many hours each place gets and which places stay in shadow all the time.</span>
+</span><span data-line="66">
+</span><span data-line="67"><span class="sd">    Args:</span>
+</span><span data-line="68"><span class="sd">        buildings (gpd.GeoDataFrame):</span>
+</span><span data-line="69"><span class="sd">            Building footprints (Polygon/MultiPolygon) in any CRS. Include the buildings around the area</span>
+</span><span data-line="70"><span class="sd">            of interest too: shadows come from them.</span>
+</span><span data-line="71"><span class="sd">        date (datetime.date | str | tuple):</span>
+</span><span data-line="72"><span class="sd">            One day (``&quot;2026-06-21&quot;``) or a period ``(start, end)``, both days included</span>
+</span><span data-line="73"><span class="sd">            (``(&quot;2026-04-22&quot;, &quot;2026-08-22&quot;)``). Every day is covered from sunrise to sunset.</span>
+</span><span data-line="74"><span class="sd">        territory (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):</span>
+</span><span data-line="75"><span class="sd">            Where to place receivers. Shapely geometries are taken in the CRS of ``buildings``.</span>
+</span><span data-line="76"><span class="sd">            Defaults to the bounding box of the buildings.</span>
+</span><span data-line="77"><span class="sd">        default_height (float | None, optional):</span>
+</span><span data-line="78"><span class="sd">            Height in metres for buildings with neither height nor building:levels. Defaults to 9.</span>
+</span><span data-line="79"><span class="sd">            None skips those buildings. Heights may be numeric or OSM text. Each level contributes 3 m.</span>
+</span><span data-line="80"><span class="sd">        building_details (bool, optional):</span>
+</span><span data-line="81"><span class="sd">            Read optional OSM S3DB tags: ``building:part``, ``height``, ``min_height``, ``building:levels``,</span>
+</span><span data-line="82"><span class="sd">            ``building:min_level``, ``roof:shape``, ``roof:height``, ``roof:levels``, ``roof:angle``,</span>
+</span><span data-line="83"><span class="sd">            ``roof:direction`` and ``roof:orientation``. Defaults to False. Outlines containing parts are</span>
+</span><span data-line="84"><span class="sd">            replaced by their parts; any uncovered remainder stays a flat volume with the outline&#39;s height.</span>
+</span><span data-line="85"><span class="sd">            A part with neither height nor levels inherits the outline height</span>
+</span><span data-line="86"><span class="sd">            or levels, then uses its own configured fallbacks. Bottom and roof tags are not inherited.</span>
+</span><span data-line="87"><span class="sd">            Levels exclude the roof. Receivers below raised volumes are retained.</span>
+</span><span data-line="88"><span class="sd">            Flat, skillion, gabled, hipped, pyramidal and cone roofs, building parts and raised parts with</span>
+</span><span data-line="89"><span class="sd">            flat undersides are exact. Dome, onion, half-dome and round roofs use planar facets;</span>
+</span><span data-line="90"><span class="sd">            half-hipped, side_hipped, quadruple_saltbox and mansard use hipped; gambrel and saltbox use</span>
+</span><span data-line="91"><span class="sd">            gabled; many and unknown shapes use flat. Invalid hipped meshes fall back to gabled;</span>
+</span><span data-line="92"><span class="sd">            holed or non-star-shaped apex roofs fall back to hipped. Balconies, loggias, eaves overhangs,</span>
+</span><span data-line="93"><span class="sd">            dormers, chimneys, parapets and sloped undersides are not modelled.</span>
+</span><span data-line="94"><span class="sd">        default_roof_angle (float, optional):</span>
+</span><span data-line="95"><span class="sd">            Roof slope in degrees when a non-flat roof has no height, levels or angle. Defaults to 30;</span>
+</span><span data-line="96"><span class="sd">            must be finite and in [0, 90). Used only with ``building_details=True``.</span>
+</span><span data-line="97"><span class="sd">        terrain (TerrainInput | None, optional):</span>
+</span><span data-line="98"><span class="sd">            Ground heights in metres. Accepts a :class:`Raster`, a raster file path, a tuple</span>
+</span><span data-line="99"><span class="sd">            ``(values, transform, crs)`` or polygons with a ``height`` column. Without terrain the ground is flat.</span>
+</span><span data-line="100"><span class="sd">        cell_size (float, optional):</span>
+</span><span data-line="101"><span class="sd">            Receiver spacing in metres. Defaults to 2.</span>
+</span><span data-line="102"><span class="sd">        time_step_min (float, optional):</span>
+</span><span data-line="103"><span class="sd">            Time step in minutes; it must divide a day evenly. Defaults to 10.</span>
+</span><span data-line="104"><span class="sd">        day_step (int, optional):</span>
+</span><span data-line="105"><span class="sd">            For a period, simulate every ``day_step``-th day (the last day of the period is always</span>
+</span><span data-line="106"><span class="sd">            included). Defaults to 7.</span>
+</span><span data-line="107"><span class="sd">        min_sun_elevation (float, optional):</span>
+</span><span data-line="108"><span class="sd">            Sun positions lower than this (degrees) count as no sun, e.g. to leave out the low morning and</span>
+</span><span data-line="109"><span class="sd">            evening sun as insolation norms do. Defaults to 0.</span>
+</span><span data-line="110"><span class="sd">        receiver_height (float, optional):</span>
+</span><span data-line="111"><span class="sd">            Height of the receivers above the ground in metres. Defaults to 0.</span>
+</span><span data-line="112"><span class="sd">        max_workers (int | None, optional):</span>
+</span><span data-line="113"><span class="sd">            Number of threads (``None`` uses all cores).</span>
+</span><span data-line="114"><span class="sd">        trees (gpd.GeoDataFrame | None, optional):</span>
+</span><span data-line="115"><span class="sd">            Optional trees in any CRS: Point/MultiPoint (one per point), LineString/MultiLineString</span>
+</span><span data-line="116"><span class="sd">            (centred rows), Polygon/MultiPolygon (clipped hexagonal lattice, including holes; small</span>
+</span><span data-line="117"><span class="sd">            polygons get a representative point). Optional OSM tags ``height`` (else ``est_height``),</span>
+</span><span data-line="118"><span class="sd">            ``diameter_crown``, ``leaf_type`` and ``leaf_cycle`` accept missing values; numeric tags</span>
+</span><span data-line="119"><span class="sd">            accept units, decimal commas and semicolon lists. Needleleaved crowns are cones;</span>
+</span><span data-line="120"><span class="sd">            broadleaved, mixed and unknown types are spheroids. Missing cycles are evergreen for</span>
+</span><span data-line="121"><span class="sd">            needleleaved trees, deciduous otherwise; ``semi_deciduous``/``semi_evergreen`` use the</span>
+</span><span data-line="122"><span class="sd">            deciduous season. Trees stand on terrain; trunks inside building footprints and features</span>
+</span><span data-line="123"><span class="sd">            with non-positive height/diameter are skipped with counted warnings. Defaults to None,</span>
+</span><span data-line="124"><span class="sd">            preserving the original calculation, columns and attributes in both building modes.</span>
+</span><span data-line="125"><span class="sd">        tree_settings (TreeSettings | None, optional):</span>
+</span><span data-line="126"><span class="sd">            Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight</span>
+</span><span data-line="127"><span class="sd">            threshold. None uses the defaults of :class:`TreeSettings`.</span>
+</span><span data-line="128">
+</span><span data-line="129"><span class="sd">    Returns:</span>
+</span><span data-line="130"><span class="sd">        gpd.GeoDataFrame:</span>
+</span><span data-line="131"><span class="sd">            Receiver points in the CRS of ``buildings``; points inside footprints are left out, except</span>
+</span><span data-line="132"><span class="sd">            below raised volumes in details mode. Columns:</span>
+</span><span data-line="133">
+</span><span data-line="134"><span class="sd">            - ``sun_hours``: mean hours of direct sun per day (``0`` for ground that gets no direct sun on any</span>
+</span><span data-line="135"><span class="sd">              simulated day);</span>
+</span><span data-line="136"><span class="sd">            - ``min_sun_hours``: hours on the worst day;</span>
+</span><span data-line="137"><span class="sd">            - ``max_continuous_hours``: the longest uninterrupted sunlit period on the worst day (the least</span>
+</span><span data-line="138"><span class="sd">              of the daily longest periods), for which insolation norms usually set a minimum.</span>
+</span><span data-line="139">
+</span><span data-line="140"><span class="sd">            With ``trees``, ``sun_hours`` and ``min_sun_hours`` are transmittance-weighted;</span>
+</span><span data-line="141"><span class="sd">            ``max_continuous_hours`` uses ``tree_settings.sunlit_threshold``. ``sun_hours_no_trees`` is the mean</span>
+</span><span data-line="142"><span class="sd">            building/terrain-only hours, and ``attrs[&quot;trees&quot;]`` is the retained tree count.</span>
+</span><span data-line="143"><span class="sd">            Receivers under crowns are retained. No trunks, branch structure or diffuse light are modelled.</span>
+</span><span data-line="144">
+</span><span data-line="145"><span class="sd">            ``attrs`` contain ``days`` (the simulated dates) and ``day_length_hours`` (mean time the sun is</span>
+</span><span data-line="146"><span class="sd">            above ``min_sun_elevation``) and record the grid, so :func:`rasterize` turns any column into a</span>
+</span><span data-line="147"><span class="sd">            :class:`Raster`.</span>
+</span><span data-line="148">
+</span><span data-line="149"><span class="sd">    Raises:</span>
+</span><span data-line="150"><span class="sd">        ValueError: On missing CRS, a bad time step or period.</span>
+</span><span data-line="151"><span class="sd">        ImportError: If ``terrain`` is a file path and ``rasterio`` is not installed.</span>
+</span><span data-line="152"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="153">    <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">settings</span> <span class="o">=</span> <span class="n">_read_scene_inputs</span><span class="p">(</span>
+</span><span data-line="154">        <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">tree_settings</span>
+</span><span data-line="155">    <span class="p">)</span>
+</span><span data-line="156">    <span class="n">check_positive</span><span class="p">(</span><span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">,</span> <span class="n">time_step_min</span><span class="o">=</span><span class="n">time_step_min</span><span class="p">)</span>
+</span><span data-line="157">    <span class="n">days</span> <span class="o">=</span> <span class="n">_simulated_days</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">day_step</span><span class="p">)</span>
+</span><span data-line="158">    <span class="k">if</span> <span class="p">(</span><span class="n">territory</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">buildings</span><span class="o">.</span><span class="n">empty</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">territory</span><span class="o">.</span><span class="n">is_empty</span><span class="p">):</span>
+</span><span data-line="159">        <span class="k">return</span> <span class="n">_empty_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="160">    <span class="n">context</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="161">    <span class="n">reach</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="162">    <span class="n">precomputed_sun</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="163">    <span class="k">if</span> <span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="164">        <span class="n">context</span> <span class="o">=</span> <span class="n">terrain_context</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">)</span>
+</span><span data-line="165">        <span class="n">clip_area</span> <span class="o">=</span> <span class="n">area_geometry</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">context</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="166">        <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">clip_area</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="167">        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">([</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">])):</span>
+</span><span data-line="168">            <span class="n">precomputed_sun</span> <span class="o">=</span> <span class="n">_sun_positions</span><span class="p">(</span>
+</span><span data-line="169">                <span class="n">days</span><span class="p">,</span> <span class="n">context</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">y0</span> <span class="o">+</span> <span class="n">y1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">time_step_min</span><span class="p">,</span> <span class="n">min_sun_elevation</span>
+</span><span data-line="170">            <span class="p">)</span>
+</span><span data-line="171">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">precomputed_sun</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+</span><span data-line="172">                <span class="n">reach</span> <span class="o">=</span> <span class="p">(</span><span class="n">clip_area</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">precomputed_sun</span><span class="p">[</span><span class="mi">0</span><span class="p">][:,</span> <span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()))</span>
+</span><span data-line="173">    <span class="n">scene</span> <span class="o">=</span> <span class="n">prepare_scene</span><span class="p">(</span>
+</span><span data-line="174">        <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">default_height</span><span class="p">,</span> <span class="n">building_details</span><span class="p">,</span> <span class="n">default_roof_angle</span><span class="p">,</span>
+</span><span data-line="175">        <span class="n">reach</span><span class="o">=</span><span class="n">reach</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span> <span class="n">_context</span><span class="o">=</span><span class="n">context</span><span class="p">,</span>
+</span><span data-line="176">    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+</span><span data-line="177">    <span class="k">if</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="178">        <span class="n">scene</span> <span class="o">=</span> <span class="n">prepare_trees</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+</span><span data-line="179">    <span class="n">blds</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">blds</span>
+</span><span data-line="180">    <span class="n">area_geom</span> <span class="o">=</span> <span class="n">clip_area</span> <span class="k">if</span> <span class="n">context</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">area_geometry</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="n">blds</span><span class="p">,</span> <span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="181">    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">area_geom</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="182">    <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">([</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">])):</span>
+</span><span data-line="183">        <span class="k">return</span> <span class="n">_empty_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="184">    <span class="n">gx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">x0</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">x1</span> <span class="o">+</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="185">    <span class="n">gy</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">y0</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">y1</span> <span class="o">+</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="186">    <span class="n">receivers</span><span class="p">,</span> <span class="n">rxy</span> <span class="o">=</span> <span class="n">_points</span><span class="o">.</span><span class="n">grid_receivers</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">area_geom</span><span class="p">,</span> <span class="n">gx</span><span class="p">,</span> <span class="n">gy</span><span class="p">,</span> <span class="n">receiver_height</span><span class="p">,</span> <span class="n">max_workers</span><span class="p">)</span>
+</span><span data-line="187">
+</span><span data-line="188">    <span class="n">suns</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="189">        <span class="n">precomputed_sun</span>
+</span><span data-line="190">        <span class="k">if</span> <span class="n">precomputed_sun</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span data-line="191">        <span class="k">else</span> <span class="n">_sun_positions</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">y0</span> <span class="o">+</span> <span class="n">y1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">time_step_min</span><span class="p">,</span> <span class="n">min_sun_elevation</span><span class="p">)</span>
+</span><span data-line="192">    <span class="p">)</span>
+</span><span data-line="193">    <span class="n">xyz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">rxy</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">ground_at</span><span class="p">(</span><span class="n">rxy</span><span class="p">)</span> <span class="o">+</span> <span class="n">receiver_height</span><span class="p">])</span>
+</span><span data-line="194">    <span class="n">stats</span> <span class="o">=</span> <span class="n">_day_stats</span><span class="p">(</span>
+</span><span data-line="195">        <span class="n">scene</span><span class="p">,</span>
+</span><span data-line="196">        <span class="n">xyz</span><span class="p">,</span>
+</span><span data-line="197">        <span class="n">suns</span><span class="p">,</span>
+</span><span data-line="198">        <span class="n">offsets</span><span class="p">,</span>
+</span><span data-line="199">        <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+</span><span data-line="200">        <span class="n">days</span><span class="o">=</span><span class="n">days</span><span class="p">,</span>
+</span><span data-line="201">        <span class="n">leaf_on</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">leaf_on</span><span class="p">,</span>
+</span><span data-line="202">        <span class="n">sunlit_threshold</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">sunlit_threshold</span><span class="p">,</span>
+</span><span data-line="203">    <span class="p">)</span>
+</span><span data-line="204">    <span class="n">counts</span><span class="p">,</span> <span class="n">longest</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">stats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="205">
+</span><span data-line="206">    <span class="n">step_h</span> <span class="o">=</span> <span class="n">time_step_min</span> <span class="o">/</span> <span class="mf">60.0</span>
+</span><span data-line="207">    <span class="n">sun_hours</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span>
+</span><span data-line="208">    <span class="n">attrs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;days&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="p">],</span> <span class="s2">&quot;day_length_hours&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">offsets</span><span class="p">)))</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">}</span>
+</span><span data-line="209">    <span class="n">points</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+</span><span data-line="210">        <span class="p">{</span>
+</span><span data-line="211">            <span class="s2">&quot;sun_hours&quot;</span><span class="p">:</span> <span class="n">sun_hours</span><span class="p">,</span>
+</span><span data-line="212">            <span class="s2">&quot;min_sun_hours&quot;</span><span class="p">:</span> <span class="n">counts</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">,</span>
+</span><span data-line="213">            <span class="s2">&quot;max_continuous_hours&quot;</span><span class="p">:</span> <span class="n">longest</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">,</span>
+</span><span data-line="214">        <span class="p">},</span>
+</span><span data-line="215">        <span class="n">geometry</span><span class="o">=</span><span class="n">receivers</span><span class="p">,</span>
+</span><span data-line="216">        <span class="n">crs</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span>
+</span><span data-line="217">    <span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="218">    <span class="k">if</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="219">        <span class="n">points</span><span class="p">[</span><span class="s2">&quot;sun_hours_no_trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span>
+</span><span data-line="220">        <span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">trees</span><span class="p">)</span>
+</span><span data-line="221">    <span class="n">points</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span>
+</span><span data-line="222">    <span class="n">points</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">grid_attrs</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">,</span> <span class="p">(</span><span class="n">gx</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">gy</span><span class="p">[</span><span class="mi">0</span><span class="p">])))</span>
+</span><span data-line="223">    <span class="k">return</span> <span class="n">points</span></div>
+
+</span><span data-line="224">
+</span><span data-line="225">
+<div class="viewcode-block" id="get_facade_insolation">
+<a class="viewcode-back" href="../../../../methods/insolation.html#objectnat.get_facade_insolation">[docs]</a>
+</span><span data-line="226"><span class="nd">@legacy_arguments</span><span class="p">(</span><span class="n">renamed</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;area&quot;</span><span class="p">:</span> <span class="s2">&quot;territory&quot;</span><span class="p">},</span> <span class="n">buildings</span><span class="o">=</span><span class="s2">&quot;buildings&quot;</span><span class="p">,</span> <span class="n">terrain</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="227"><span class="k">def</span><span class="w"> </span><span class="nf">get_facade_insolation</span><span class="p">(</span>
+</span><span data-line="228">    <span class="n">buildings</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span>
+</span><span data-line="229">    <span class="n">date</span><span class="p">:</span> <span class="n">DateInput</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">DateInput</span><span class="p">,</span> <span class="n">DateInput</span><span class="p">],</span>
+</span><span data-line="230">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="231">    <span class="n">territory</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">shapely</span><span class="o">.</span><span class="n">Geometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="232">    <span class="n">storey_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">STOREY_HEIGHT</span><span class="p">,</span>
+</span><span data-line="233">    <span class="n">default_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DEFAULT_HEIGHT</span><span class="p">,</span>
+</span><span data-line="234">    <span class="n">building_details</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="235">    <span class="n">default_roof_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">30.0</span><span class="p">,</span>
+</span><span data-line="236">    <span class="n">terrain</span><span class="p">:</span> <span class="n">TerrainInput</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="237">    <span class="n">spacing</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span><span class="p">,</span>
+</span><span data-line="238">    <span class="n">window_height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.2</span><span class="p">,</span>
+</span><span data-line="239">    <span class="n">floors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="240">    <span class="n">time_step_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span><span class="p">,</span>
+</span><span data-line="241">    <span class="n">day_step</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">7</span><span class="p">,</span>
+</span><span data-line="242">    <span class="n">min_sun_elevation</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+</span><span data-line="243">    <span class="n">min_facade_angle</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span>
+</span><span data-line="244">    <span class="n">norm_hours</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="245">    <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="246">    <span class="n">trees</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="247">    <span class="n">tree_settings</span><span class="p">:</span> <span class="n">TreeSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="248"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">:</span>
+</span><span data-line="249"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="250"><span class="sd">    Hours of direct sunlight on building facades, floor by floor: which windows get sun and which do not.</span>
+</span><span data-line="251">
+</span><span data-line="252"><span class="sd">    Calculation points are placed along every wall of the buildings in ``territory`` (outer walls and courtyard</span>
+</span><span data-line="253"><span class="sd">    walls) every ``spacing`` metres, on every floor at ``window_height`` above the floor level, just in</span>
+</span><span data-line="254"><span class="sd">    front of the wall. Walls shared with a neighbouring building get no points. A point is sunlit when the</span>
+</span><span data-line="255"><span class="sd">    sun is in front of its facade, at least ``min_facade_angle`` away from the facade plane, and the ray</span>
+</span><span data-line="256"><span class="sd">    towards the sun passes above every other wall and the terrain, as in :func:`get_insolation`. All</span>
+</span><span data-line="257"><span class="sd">    buildings cast shadows, including those outside ``territory``.</span>
+</span><span data-line="258">
+</span><span data-line="259"><span class="sd">    Args:</span>
+</span><span data-line="260"><span class="sd">        buildings (gpd.GeoDataFrame):</span>
+</span><span data-line="261"><span class="sd">            Building footprints with heights, as in :func:`get_insolation`.</span>
+</span><span data-line="262"><span class="sd">        date (datetime.date | str | tuple):</span>
+</span><span data-line="263"><span class="sd">            One day or a period ``(start, end)``, as in :func:`get_insolation`.</span>
+</span><span data-line="264"><span class="sd">        territory (gpd.GeoDataFrame | gpd.GeoSeries | shapely geometry | None, optional):</span>
+</span><span data-line="265"><span class="sd">            Buildings intersecting it get facade points (shapely geometries in the CRS of ``buildings``).</span>
+</span><span data-line="266"><span class="sd">            Defaults to all buildings.</span>
+</span><span data-line="267"><span class="sd">        default_height (float | None, optional):</span>
+</span><span data-line="268"><span class="sd">            Height in metres for buildings with neither height nor building:levels. Defaults to 9.</span>
+</span><span data-line="269"><span class="sd">            None skips those buildings. Heights may be numeric or OSM text.</span>
+</span><span data-line="270"><span class="sd">        storey_height (float, optional):</span>
+</span><span data-line="271"><span class="sd">            Height of one storey in metres. Defaults to 3. Buildings without ``height`` are ``building:levels``</span>
+</span><span data-line="272"><span class="sd">            storeys high; those without ``building:levels`` have as many floors as fit in their height.</span>
+</span><span data-line="273"><span class="sd">        building_details (bool, optional):</span>
+</span><span data-line="274"><span class="sd">            Use OSM S3DB volumes, roofs and raised parts, with the tags, exact shapes, approximations and</span>
+</span><span data-line="275"><span class="sd">            unmodelled details documented in :func:`get_insolation`. Defaults to False. Sample boundary</span>
+</span><span data-line="276"><span class="sd">            wall pieces, including gables, only above the volume bottom and below its interpolated top;</span>
+</span><span data-line="277"><span class="sd">            remove points inside another volume at the same height. Floors are measured from the base</span>
+</span><span data-line="278"><span class="sd">            ground, including for raised parts. ``building`` identifies the parent outline and ``part``</span>
+</span><span data-line="279"><span class="sd">            the input volume row (an isolated part is its own parent).</span>
+</span><span data-line="280"><span class="sd">        default_roof_angle (float, optional):</span>
+</span><span data-line="281"><span class="sd">            Fallback roof slope in degrees, as in :func:`get_insolation`. Defaults to 30.</span>
+</span><span data-line="282"><span class="sd">        terrain (TerrainInput | None, optional):</span>
+</span><span data-line="283"><span class="sd">            Ground heights in metres. Accepts a :class:`Raster`, a raster file path, a tuple</span>
+</span><span data-line="284"><span class="sd">            ``(values, transform, crs)`` or polygons with a ``height`` column. Without terrain the ground is flat.</span>
+</span><span data-line="285"><span class="sd">        spacing (float, optional):</span>
+</span><span data-line="286"><span class="sd">            Distance between points along a wall in metres; shorter walls get one point. Defaults to 3.</span>
+</span><span data-line="287"><span class="sd">        window_height (float, optional):</span>
+</span><span data-line="288"><span class="sd">            Height of the points above each floor level in metres. Defaults to 1.2.</span>
+</span><span data-line="289"><span class="sd">        floors (Sequence[int] | None, optional):</span>
+</span><span data-line="290"><span class="sd">            Only these floors (1 is the ground floor). Defaults to all floors.</span>
+</span><span data-line="291"><span class="sd">        time_step_min, day_step, min_sun_elevation:</span>
+</span><span data-line="292"><span class="sd">            Sun sampling, as in :func:`get_insolation`.</span>
+</span><span data-line="293"><span class="sd">        min_facade_angle (float, optional):</span>
+</span><span data-line="294"><span class="sd">            Sun closer than this angle (degrees, horizontal) to the facade plane does not count. Defaults to</span>
+</span><span data-line="295"><span class="sd">            0: any sun in front of the facade counts.</span>
+</span><span data-line="296"><span class="sd">        norm_hours (float | None, optional):</span>
+</span><span data-line="297"><span class="sd">            Required continuous sunlight in hours; adds ``meets_norm`` (``max_continuous_hours &gt;=</span>
+</span><span data-line="298"><span class="sd">            norm_hours``).</span>
+</span><span data-line="299"><span class="sd">        max_workers (int | None, optional):</span>
+</span><span data-line="300"><span class="sd">            Number of threads (``None`` uses all cores).</span>
+</span><span data-line="301"><span class="sd">        trees (gpd.GeoDataFrame | None, optional):</span>
+</span><span data-line="302"><span class="sd">            Optional trees in any CRS: Point/MultiPoint (one per point), LineString/MultiLineString</span>
+</span><span data-line="303"><span class="sd">            (centred rows), Polygon/MultiPolygon (clipped hexagonal lattice, including holes; small</span>
+</span><span data-line="304"><span class="sd">            polygons get a representative point). Optional OSM tags ``height`` (else ``est_height``),</span>
+</span><span data-line="305"><span class="sd">            ``diameter_crown``, ``leaf_type`` and ``leaf_cycle`` accept missing values; numeric tags</span>
+</span><span data-line="306"><span class="sd">            accept units, decimal commas and semicolon lists. Needleleaved crowns are cones;</span>
+</span><span data-line="307"><span class="sd">            broadleaved, mixed and unknown types are spheroids. Missing cycles are evergreen for</span>
+</span><span data-line="308"><span class="sd">            needleleaved trees, deciduous otherwise; ``semi_deciduous``/``semi_evergreen`` use the</span>
+</span><span data-line="309"><span class="sd">            deciduous season. Trees stand on terrain; trunks inside building footprints and features</span>
+</span><span data-line="310"><span class="sd">            with non-positive height/diameter are skipped with counted warnings. Defaults to None,</span>
+</span><span data-line="311"><span class="sd">            preserving the original calculation, columns and attributes in both building modes.</span>
+</span><span data-line="312"><span class="sd">        tree_settings (TreeSettings | None, optional):</span>
+</span><span data-line="313"><span class="sd">            Default crown dimensions, light transmittance, leaf season, tree spacing and continuous sunlight</span>
+</span><span data-line="314"><span class="sd">            threshold. None uses the defaults of :class:`TreeSettings`.</span>
+</span><span data-line="315">
+</span><span data-line="316"><span class="sd">    Returns:</span>
+</span><span data-line="317"><span class="sd">        gpd.GeoDataFrame:</span>
+</span><span data-line="318"><span class="sd">            One point per wall position and floor in the CRS of ``buildings`` with ``building`` (index label</span>
+</span><span data-line="319"><span class="sd">            of the building), ``floor``, ``height`` (above the ground), ``facade_azimuth`` (direction the</span>
+</span><span data-line="320"><span class="sd">            facade faces, degrees clockwise from true north), ``sun_hours``, ``min_sun_hours`` and</span>
+</span><span data-line="321"><span class="sd">            ``max_continuous_hours`` (as in :func:`get_insolation`) and, with ``norm_hours``,</span>
+</span><span data-line="322"><span class="sd">            ``meets_norm``. With ``trees``, hours are weighted by crown transmission, continuous</span>
+</span><span data-line="323"><span class="sd">            periods use ``tree_settings.sunlit_threshold``, ``sun_hours_no_trees`` gives mean building/terrain-only</span>
+</span><span data-line="324"><span class="sd">            hours and ``attrs[&quot;trees&quot;]`` gives the retained tree count. Facade placement is unchanged;</span>
+</span><span data-line="325"><span class="sd">            no trunks, branch structure or diffuse light are modelled. ``attrs`` contain ``days`` and ``day_length_hours``.</span>
+</span><span data-line="326"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="327">    <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">settings</span> <span class="o">=</span> <span class="n">_read_scene_inputs</span><span class="p">(</span>
+</span><span data-line="328">        <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">tree_settings</span>
+</span><span data-line="329">    <span class="p">)</span>
+</span><span data-line="330">    <span class="n">check_positive</span><span class="p">(</span><span class="n">spacing</span><span class="o">=</span><span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="o">=</span><span class="n">storey_height</span><span class="p">,</span> <span class="n">time_step_min</span><span class="o">=</span><span class="n">time_step_min</span><span class="p">)</span>
+</span><span data-line="331">    <span class="n">days</span> <span class="o">=</span> <span class="n">_simulated_days</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">day_step</span><span class="p">)</span>
+</span><span data-line="332">    <span class="n">empty_options</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="333">        <span class="s2">&quot;facade&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="334">        <span class="s2">&quot;details&quot;</span><span class="p">:</span> <span class="n">building_details</span><span class="p">,</span>
+</span><span data-line="335">        <span class="s2">&quot;trees&quot;</span><span class="p">:</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="336">        <span class="s2">&quot;norm&quot;</span><span class="p">:</span> <span class="n">norm_hours</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="337">    <span class="p">}</span>
+</span><span data-line="338">    <span class="k">if</span> <span class="n">buildings</span><span class="o">.</span><span class="n">empty</span> <span class="ow">or</span> <span class="p">(</span><span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">territory</span><span class="o">.</span><span class="n">is_empty</span><span class="p">):</span>
+</span><span data-line="339">        <span class="k">return</span> <span class="n">_empty_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="o">**</span><span class="n">empty_options</span><span class="p">)</span>
+</span><span data-line="340">    <span class="n">context</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="341">    <span class="n">reach</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="342">    <span class="k">if</span> <span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">min_sun_elevation</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="343">        <span class="n">context</span> <span class="o">=</span> <span class="n">terrain_context</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">)</span>
+</span><span data-line="344">        <span class="n">clip_area</span> <span class="o">=</span> <span class="n">area_geometry</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">context</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="345">        <span class="n">reach</span> <span class="o">=</span> <span class="p">(</span><span class="n">clip_area</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">min_sun_elevation</span><span class="p">))))</span>
+</span><span data-line="346">    <span class="n">scene</span> <span class="o">=</span> <span class="n">prepare_scene</span><span class="p">(</span>
+</span><span data-line="347">        <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">default_height</span><span class="p">,</span> <span class="n">building_details</span><span class="p">,</span> <span class="n">default_roof_angle</span><span class="p">,</span>
+</span><span data-line="348">        <span class="n">storey_height</span><span class="o">=</span><span class="n">storey_height</span><span class="p">,</span> <span class="n">reach</span><span class="o">=</span><span class="n">reach</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span> <span class="n">_context</span><span class="o">=</span><span class="n">context</span><span class="p">,</span> <span class="n">_facade_reach</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="349">    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+</span><span data-line="350">    <span class="k">if</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="351">        <span class="n">scene</span> <span class="o">=</span> <span class="n">prepare_trees</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
+</span><span data-line="352">    <span class="n">blds</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">blds</span>
+</span><span data-line="353">    <span class="n">pxy</span><span class="p">,</span> <span class="n">pnormal</span><span class="p">,</span> <span class="n">powner</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">_facade_receivers</span><span class="p">(</span>
+</span><span data-line="354">        <span class="n">scene</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span>
+</span><span data-line="355">    <span class="p">)</span>
+</span><span data-line="356">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pxy</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="357">        <span class="k">return</span> <span class="n">_empty_insolation</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="o">**</span><span class="n">empty_options</span><span class="p">)</span>
+</span><span data-line="358">
+</span><span data-line="359">    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span> <span class="o">=</span> <span class="n">pxy</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="360">    <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">pxy</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="361">    <span class="n">suns</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="n">_sun_positions</span><span class="p">(</span>
+</span><span data-line="362">        <span class="n">days</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span> <span class="p">(</span><span class="n">x0</span> <span class="o">+</span> <span class="n">x1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">y0</span> <span class="o">+</span> <span class="n">y1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">time_step_min</span><span class="p">,</span> <span class="n">min_sun_elevation</span>
+</span><span data-line="363">    <span class="p">)</span>
+</span><span data-line="364">    <span class="n">xyz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">pxy</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">base</span><span class="p">[</span><span class="n">powner</span><span class="p">]</span> <span class="o">+</span> <span class="n">height</span><span class="p">])</span>
+</span><span data-line="365">    <span class="n">stats</span> <span class="o">=</span> <span class="n">_day_stats</span><span class="p">(</span>
+</span><span data-line="366">        <span class="n">scene</span><span class="p">,</span> <span class="n">xyz</span><span class="p">,</span> <span class="n">suns</span><span class="p">,</span> <span class="n">offsets</span><span class="p">,</span> <span class="n">normals</span><span class="o">=</span><span class="n">pnormal</span><span class="p">,</span> <span class="n">min_facing</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">min_facade_angle</span><span class="p">)),</span>
+</span><span data-line="367">        <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span> <span class="n">days</span><span class="o">=</span><span class="n">days</span><span class="p">,</span> <span class="n">leaf_on</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">leaf_on</span><span class="p">,</span> <span class="n">sunlit_threshold</span><span class="o">=</span><span class="n">settings</span><span class="o">.</span><span class="n">sunlit_threshold</span><span class="p">,</span>
+</span><span data-line="368">    <span class="p">)</span>  <span class="c1"># fmt: skip</span>
+</span><span data-line="369">    <span class="n">counts</span><span class="p">,</span> <span class="n">longest</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">stats</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="370">
+</span><span data-line="371">    <span class="n">step_h</span> <span class="o">=</span> <span class="n">time_step_min</span> <span class="o">/</span> <span class="mf">60.0</span>
+</span><span data-line="372">    <span class="n">result</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+</span><span data-line="373">        <span class="p">{</span>
+</span><span data-line="374">            <span class="s2">&quot;building&quot;</span><span class="p">:</span> <span class="n">blds</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">powner</span><span class="p">]</span> <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">blds</span><span class="p">[</span><span class="s2">&quot;parent&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">powner</span><span class="p">],</span>
+</span><span data-line="375">            <span class="s2">&quot;floor&quot;</span><span class="p">:</span> <span class="n">floor</span><span class="p">,</span>
+</span><span data-line="376">            <span class="s2">&quot;height&quot;</span><span class="p">:</span> <span class="n">height</span><span class="p">,</span>
+</span><span data-line="377">            <span class="s2">&quot;facade_azimuth&quot;</span><span class="p">:</span> <span class="n">_facade_azimuth</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">pxy</span><span class="p">,</span> <span class="n">pnormal</span><span class="p">),</span>
+</span><span data-line="378">            <span class="s2">&quot;sun_hours&quot;</span><span class="p">:</span> <span class="n">counts</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">,</span>
+</span><span data-line="379">            <span class="s2">&quot;min_sun_hours&quot;</span><span class="p">:</span> <span class="n">counts</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">,</span>
+</span><span data-line="380">            <span class="s2">&quot;max_continuous_hours&quot;</span><span class="p">:</span> <span class="n">longest</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">,</span>
+</span><span data-line="381">        <span class="p">},</span>
+</span><span data-line="382">        <span class="n">geometry</span><span class="o">=</span><span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">pxy</span><span class="p">),</span>
+</span><span data-line="383">        <span class="n">crs</span><span class="o">=</span><span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span>
+</span><span data-line="384">    <span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="385">    <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="386">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;part&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">blds</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">powner</span><span class="p">]</span>
+</span><span data-line="387">    <span class="k">if</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="388">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;sun_hours_no_trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">stats</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">step_h</span>
+</span><span data-line="389">        <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">trees</span><span class="p">)</span>
+</span><span data-line="390">    <span class="k">if</span> <span class="n">norm_hours</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="391">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;meets_norm&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;max_continuous_hours&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">norm_hours</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1e-9</span>
+</span><span data-line="392">    <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+</span><span data-line="393">        <span class="p">{</span><span class="s2">&quot;days&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">days</span><span class="p">],</span> <span class="s2">&quot;day_length_hours&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">offsets</span><span class="p">)))</span> <span class="o">*</span> <span class="n">step_h</span><span class="p">}</span>
+</span><span data-line="394">    <span class="p">)</span>
+</span><span data-line="395">    <span class="k">return</span> <span class="n">result</span></div>
+
+</span><span data-line="396">
+</span><span data-line="397">
+</span><span data-line="398"><span class="k">def</span><span class="w"> </span><span class="nf">_read_scene_inputs</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">tree_settings</span><span class="p">):</span>
+</span><span data-line="399">    <span class="n">buildings</span> <span class="o">=</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;buildings&quot;</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,))</span>
+</span><span data-line="400">    <span class="k">if</span> <span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="401">        <span class="n">territory</span> <span class="o">=</span> <span class="n">read_area</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="s2">&quot;territory&quot;</span><span class="p">,</span> <span class="n">shapely_crs</span><span class="o">=</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">buildings</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="402">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">terrain</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">):</span>
+</span><span data-line="403">        <span class="n">terrain</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">terrain</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">terrain</span><span class="p">,</span> <span class="s2">&quot;terrain&quot;</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,))</span>
+</span><span data-line="404">        <span class="k">if</span> <span class="n">terrain</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">terrain</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="405">            <span class="n">terrain</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="406">    <span class="k">if</span> <span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="407">        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="p">(</span><span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">,</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">))</span> <span class="ow">and</span> <span class="n">trees</span><span class="o">.</span><span class="n">empty</span><span class="p">):</span>
+</span><span data-line="408">            <span class="n">trees</span> <span class="o">=</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="s2">&quot;trees&quot;</span><span class="p">)</span>
+</span><span data-line="409">        <span class="k">if</span> <span class="n">trees</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+</span><span data-line="410">            <span class="n">trees</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="411">    <span class="n">settings</span> <span class="o">=</span> <span class="n">TreeSettings</span><span class="p">()</span> <span class="k">if</span> <span class="n">tree_settings</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">tree_settings</span>
+</span><span data-line="412">    <span class="n">validate_tree_parameters</span><span class="p">(</span><span class="n">settings</span><span class="p">)</span>
+</span><span data-line="413">    <span class="k">return</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">terrain</span><span class="p">,</span> <span class="n">trees</span><span class="p">,</span> <span class="n">settings</span>
+</span><span data-line="414">
+</span><span data-line="415">
+</span><span data-line="416"><span class="k">def</span><span class="w"> </span><span class="nf">_empty_insolation</span><span class="p">(</span><span class="n">crs</span><span class="p">,</span> <span class="n">days</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">facade</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">details</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+</span><span data-line="417">    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">&quot;nothing to calculate: check the buildings, their heights, the territory and the spacing&quot;</span><span class="p">)</span>
+</span><span data-line="418">    <span class="n">columns</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="419">    <span class="k">if</span> <span class="n">facade</span><span class="p">:</span>
+</span><span data-line="420">        <span class="n">columns</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">building</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">),</span> <span class="n">floor</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">),</span> <span class="n">height</span><span class="o">=</span><span class="p">[],</span> <span class="n">facade_azimuth</span><span class="o">=</span><span class="p">[])</span>
+</span><span data-line="421">    <span class="n">columns</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">sun_hours</span><span class="o">=</span><span class="p">[],</span> <span class="n">min_sun_hours</span><span class="o">=</span><span class="p">[],</span> <span class="n">max_continuous_hours</span><span class="o">=</span><span class="p">[])</span>
+</span><span data-line="422">    <span class="n">result</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">geometry</span><span class="o">=</span><span class="p">[],</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="423">    <span class="k">if</span> <span class="n">details</span><span class="p">:</span>
+</span><span data-line="424">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;part&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">)</span>
+</span><span data-line="425">    <span class="k">if</span> <span class="n">trees</span><span class="p">:</span>
+</span><span data-line="426">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;sun_hours_no_trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="427">        <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;trees&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="428">    <span class="k">if</span> <span class="n">norm</span><span class="p">:</span>
+</span><span data-line="429">        <span class="n">result</span><span class="p">[</span><span class="s2">&quot;meets_norm&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+</span><span data-line="430">    <span class="n">result</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;days&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">day</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">days</span><span class="p">]</span>
+</span><span data-line="431">    <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="432">
+</span><span data-line="433">
+</span><span data-line="434"><span class="k">def</span><span class="w"> </span><span class="nf">_facade_receivers</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">territory</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="435"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Window points of the buildings in ``territory``: xy, outward normals, row in ``scene.blds``, floor, height.&quot;&quot;&quot;</span>
+</span><span data-line="436">    <span class="n">blds</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">blds</span>
+</span><span data-line="437">    <span class="n">targets</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">blds</span><span class="p">))</span>
+</span><span data-line="438">    <span class="k">if</span> <span class="n">territory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">blds</span><span class="p">):</span>
+</span><span data-line="439">        <span class="n">area</span> <span class="o">=</span> <span class="n">area_geometry</span><span class="p">(</span><span class="n">territory</span><span class="p">,</span> <span class="n">blds</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="440">        <span class="n">target_geometries</span> <span class="o">=</span> <span class="n">blds</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span> <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">blds</span><span class="p">[</span><span class="s2">&quot;parent_geometry&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</span><span data-line="441">        <span class="n">targets</span> <span class="o">=</span> <span class="n">targets</span><span class="p">[</span><span class="n">shapely</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">target_geometries</span><span class="p">,</span> <span class="n">area</span><span class="p">)]</span>
+</span><span data-line="442">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">targets</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="443">        <span class="n">nothing</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+</span><span data-line="444">        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)),</span> <span class="n">nothing</span><span class="p">,</span> <span class="n">nothing</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="445">    <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="446">        <span class="k">return</span> <span class="n">_detailed_facade_points</span><span class="p">(</span>
+</span><span data-line="447">            <span class="n">scene</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span>
+</span><span data-line="448">        <span class="p">)</span>
+</span><span data-line="449">    <span class="k">return</span> <span class="n">_simple_facade_points</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">)</span>
+</span><span data-line="450">
+</span><span data-line="451">
+</span><span data-line="452"><span class="k">def</span><span class="w"> </span><span class="nf">_facade_azimuth</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">normals</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+</span><span data-line="453"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Direction the facades face, degrees clockwise from true north.&quot;&quot;&quot;</span>
+</span><span data-line="454">    <span class="n">centre</span> <span class="o">=</span> <span class="p">(</span><span class="n">xy</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">xy</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
+</span><span data-line="455">    <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span> <span class="mi">4326</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="o">*</span><span class="n">centre</span><span class="p">)</span>
+</span><span data-line="456">    <span class="n">north</span> <span class="o">=</span> <span class="n">grid_north_azimuth</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span>
+</span><span data-line="457">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mod</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arctan2</span><span class="p">(</span><span class="n">normals</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">normals</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]))</span> <span class="o">+</span> <span class="n">north</span><span class="p">,</span> <span class="mi">360</span><span class="p">)</span>
+</span><span data-line="458">
+</span><span data-line="459">
+</span><span data-line="460"><span class="k">def</span><span class="w"> </span><span class="nf">_simple_facade_points</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">):</span>
+</span><span data-line="461"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Original flat-roof facade receiver placement.&quot;&quot;&quot;</span>
+</span><span data-line="462">    <span class="n">blds</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">blds</span>
+</span><span data-line="463">    <span class="n">xy</span><span class="p">,</span> <span class="n">normals</span><span class="p">,</span> <span class="n">owner</span> <span class="o">=</span> <span class="n">_facade_points</span><span class="p">(</span><span class="n">blds</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">targets</span><span class="p">],</span> <span class="n">spacing</span><span class="p">)</span>
+</span><span data-line="464">    <span class="n">owner</span> <span class="o">=</span> <span class="n">targets</span><span class="p">[</span><span class="n">owner</span><span class="p">]</span>
+</span><span data-line="465">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">):</span>
+</span><span data-line="466">        <span class="n">on_neighbour</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">STRtree</span><span class="p">(</span><span class="n">blds</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">xy</span><span class="p">),</span> <span class="n">predicate</span><span class="o">=</span><span class="s2">&quot;within&quot;</span><span class="p">)</span>
+</span><span data-line="467">        <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+</span><span data-line="468">        <span class="n">keep</span><span class="p">[</span><span class="n">on_neighbour</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="469">        <span class="n">xy</span><span class="p">,</span> <span class="n">normals</span><span class="p">,</span> <span class="n">owner</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">normals</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">owner</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+</span><span data-line="470">
+</span><span data-line="471">    <span class="n">storeys</span> <span class="o">=</span> <span class="n">osm_numbers</span><span class="p">(</span><span class="n">blds</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;building:levels&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">blds</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)))</span>
+</span><span data-line="472">    <span class="n">storeys</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">storeys</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">storeys</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">building_height</span> <span class="o">/</span> <span class="n">storey_height</span><span class="p">))</span>
+</span><span data-line="473">    <span class="n">floor_counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">storeys</span><span class="p">[</span><span class="n">owner</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</span><span data-line="474">    <span class="n">point_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)),</span> <span class="n">floor_counts</span><span class="p">)</span>
+</span><span data-line="475">    <span class="n">floor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">floor_counts</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+</span><span data-line="476">    <span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">storey_height</span> <span class="o">+</span> <span class="n">window_height</span>
+</span><span data-line="477">    <span class="n">keep</span> <span class="o">=</span> <span class="n">height</span> <span class="o">&lt;</span> <span class="n">scene</span><span class="o">.</span><span class="n">building_height</span><span class="p">[</span><span class="n">owner</span><span class="p">[</span><span class="n">point_idx</span><span class="p">]]</span>
+</span><span data-line="478">    <span class="k">if</span> <span class="n">floors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="479">        <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">floor</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">floors</span><span class="p">))</span>
+</span><span data-line="480">    <span class="n">point_idx</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">point_idx</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">floor</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">height</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+</span><span data-line="481">    <span class="n">pxy</span><span class="p">,</span> <span class="n">pnormal</span><span class="p">,</span> <span class="n">powner</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">point_idx</span><span class="p">],</span> <span class="n">normals</span><span class="p">[</span><span class="n">point_idx</span><span class="p">],</span> <span class="n">owner</span><span class="p">[</span><span class="n">point_idx</span><span class="p">]</span>
+</span><span data-line="482">    <span class="k">return</span> <span class="n">pxy</span><span class="p">,</span> <span class="n">pnormal</span><span class="p">,</span> <span class="n">powner</span><span class="p">,</span> <span class="n">floor</span><span class="p">,</span> <span class="n">height</span>
+</span><span data-line="483">
+</span><span data-line="484">
+</span><span data-line="485"><span class="k">def</span><span class="w"> </span><span class="nf">_detailed_facade_points</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">spacing</span><span class="p">,</span> <span class="n">storey_height</span><span class="p">,</span> <span class="n">window_height</span><span class="p">,</span> <span class="n">floors</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="486"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Facade windows on boundary pieces, bounded vertically by each volume and its neighbours.&quot;&quot;&quot;</span>
+</span><span data-line="487">    <span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils._building_details</span><span class="w"> </span><span class="kn">import</span> <span class="n">_facade_boundaries</span>  <span class="c1"># pylint: disable=import-outside-toplevel</span>
+</span><span data-line="488">
+</span><span data-line="489">    <span class="n">walls</span><span class="p">,</span> <span class="n">normals</span> <span class="o">=</span> <span class="n">_facade_boundaries</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">targets</span><span class="p">)</span>
+</span><span data-line="490">    <span class="n">segments</span><span class="p">,</span> <span class="n">tops</span><span class="p">,</span> <span class="n">owner</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">segments</span><span class="p">[</span><span class="n">walls</span><span class="p">],</span> <span class="n">scene</span><span class="o">.</span><span class="n">tops</span><span class="p">[</span><span class="n">walls</span><span class="p">],</span> <span class="n">scene</span><span class="o">.</span><span class="n">owner</span><span class="p">[</span><span class="n">walls</span><span class="p">]</span>
+</span><span data-line="491">    <span class="n">vec</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[:,</span> <span class="mi">2</span><span class="p">:]</span> <span class="o">-</span> <span class="n">segments</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span>
+</span><span data-line="492">    <span class="n">count</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">vec</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">spacing</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="493">    <span class="n">wall</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">walls</span><span class="p">)),</span> <span class="n">count</span><span class="p">)</span>
+</span><span data-line="494">    <span class="n">start</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="o">-</span> <span class="n">count</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
+</span><span data-line="495">    <span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">wall</span><span class="p">))</span> <span class="o">-</span> <span class="n">start</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">count</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span>
+</span><span data-line="496">    <span class="n">xy</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="n">wall</span><span class="p">,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">position</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">vec</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.1</span> <span class="o">*</span> <span class="n">normals</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span>
+</span><span data-line="497">    <span class="n">wall_top</span> <span class="o">=</span> <span class="n">tops</span><span class="p">[</span><span class="n">wall</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">position</span> <span class="o">*</span> <span class="p">(</span><span class="n">tops</span><span class="p">[</span><span class="n">wall</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">tops</span><span class="p">[</span><span class="n">wall</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+</span><span data-line="498">    <span class="n">point_owner</span> <span class="o">=</span> <span class="n">owner</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span>
+</span><span data-line="499">    <span class="n">storeys</span> <span class="o">=</span> <span class="n">osm_numbers</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">blds</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;building:levels&quot;</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">blds</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)))[</span><span class="n">point_owner</span><span class="p">]</span>
+</span><span data-line="500">    <span class="c1"># Where levels are unknown, include windows in a partial top storey if they fit under the gable.</span>
+</span><span data-line="501">    <span class="n">estimated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">scene</span><span class="o">.</span><span class="n">building_height</span><span class="p">[</span><span class="n">point_owner</span><span class="p">]</span> <span class="o">-</span> <span class="n">window_height</span><span class="p">)</span> <span class="o">/</span> <span class="n">storey_height</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="502">    <span class="n">counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">storeys</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">storeys</span><span class="p">,</span> <span class="n">estimated</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+</span><span data-line="503">    <span class="n">point</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">xy</span><span class="p">)),</span> <span class="n">counts</span><span class="p">)</span>
+</span><span data-line="504">    <span class="n">floor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">point</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">-</span> <span class="n">counts</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="505">    <span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="n">floor</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">storey_height</span> <span class="o">+</span> <span class="n">window_height</span>
+</span><span data-line="506">    <span class="n">powner</span> <span class="o">=</span> <span class="n">point_owner</span><span class="p">[</span><span class="n">point</span><span class="p">]</span>
+</span><span data-line="507">    <span class="n">z</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">base</span><span class="p">[</span><span class="n">powner</span><span class="p">]</span> <span class="o">+</span> <span class="n">height</span>
+</span><span data-line="508">    <span class="n">keep</span> <span class="o">=</span> <span class="p">(</span><span class="n">height</span> <span class="o">&gt;</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span><span class="p">[</span><span class="s2">&quot;B&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="n">powner</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">z</span> <span class="o">&lt;</span> <span class="n">wall_top</span><span class="p">[</span><span class="n">point</span><span class="p">])</span>
+</span><span data-line="509">    <span class="k">if</span> <span class="n">floors</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="510">        <span class="n">keep</span> <span class="o">&amp;=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">floor</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">floors</span><span class="p">))</span>
+</span><span data-line="511">    <span class="n">bottom</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">base</span> <span class="o">+</span> <span class="n">scene</span><span class="o">.</span><span class="n">volumes</span><span class="p">[</span><span class="s2">&quot;B&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</span><span data-line="512">    <span class="n">top</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">base</span> <span class="o">+</span> <span class="n">scene</span><span class="o">.</span><span class="n">building_height</span>
+</span><span data-line="513">    <span class="k">if</span> <span class="n">_points</span><span class="o">.</span><span class="n">_USE_NATIVE_POINTS</span><span class="p">:</span>  <span class="c1"># pylint: disable=protected-access</span>
+</span><span data-line="514">        <span class="c1"># Classify a wall position once, then check only its associated floor range per neighbour.</span>
+</span><span data-line="515">        <span class="n">inside</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">_points</span><span class="o">.</span><span class="n">within_pairs</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">blds</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">max_workers</span><span class="o">=</span><span class="n">max_workers</span><span class="p">)</span>
+</span><span data-line="516">        <span class="n">pair_counts</span> <span class="o">=</span> <span class="n">counts</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span>
+</span><span data-line="517">        <span class="n">pair</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">inside</span><span class="p">)),</span> <span class="n">pair_counts</span><span class="p">)</span>
+</span><span data-line="518">        <span class="n">local_floor</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pair</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">pair_counts</span><span class="p">)</span> <span class="o">-</span> <span class="n">pair_counts</span><span class="p">,</span> <span class="n">pair_counts</span><span class="p">)</span>
+</span><span data-line="519">        <span class="n">receiver</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">counts</span><span class="p">)</span> <span class="o">-</span> <span class="n">counts</span><span class="p">)[</span><span class="n">inside</span><span class="p">[</span><span class="n">pair</span><span class="p">]]</span> <span class="o">+</span> <span class="n">local_floor</span>
+</span><span data-line="520">        <span class="n">neighbour</span> <span class="o">=</span> <span class="n">other</span><span class="p">[</span><span class="n">pair</span><span class="p">]</span>
+</span><span data-line="521">        <span class="n">blocked</span> <span class="o">=</span> <span class="p">(</span><span class="n">neighbour</span> <span class="o">!=</span> <span class="n">powner</span><span class="p">[</span><span class="n">receiver</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">bottom</span><span class="p">[</span><span class="n">neighbour</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z</span><span class="p">[</span><span class="n">receiver</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">receiver</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">top</span><span class="p">[</span><span class="n">neighbour</span><span class="p">])</span>
+</span><span data-line="522">        <span class="n">keep</span><span class="p">[</span><span class="n">receiver</span><span class="p">[</span><span class="n">blocked</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="523">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="524">        <span class="n">inside</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">STRtree</span><span class="p">(</span><span class="n">scene</span><span class="o">.</span><span class="n">blds</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">point</span><span class="p">]),</span> <span class="n">predicate</span><span class="o">=</span><span class="s2">&quot;within&quot;</span><span class="p">)</span>
+</span><span data-line="525">        <span class="n">blocked</span> <span class="o">=</span> <span class="p">(</span><span class="n">other</span> <span class="o">!=</span> <span class="n">powner</span><span class="p">[</span><span class="n">inside</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">bottom</span><span class="p">[</span><span class="n">other</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">z</span><span class="p">[</span><span class="n">inside</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">z</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">top</span><span class="p">[</span><span class="n">other</span><span class="p">])</span>
+</span><span data-line="526">        <span class="n">keep</span><span class="p">[</span><span class="n">inside</span><span class="p">[</span><span class="n">blocked</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="527">    <span class="k">return</span> <span class="n">xy</span><span class="p">[</span><span class="n">point</span><span class="p">[</span><span class="n">keep</span><span class="p">]],</span> <span class="n">normals</span><span class="p">[</span><span class="n">wall</span><span class="p">[</span><span class="n">point</span><span class="p">[</span><span class="n">keep</span><span class="p">]]],</span> <span class="n">powner</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">floor</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">height</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span>
+</span><span data-line="528">
+</span><span data-line="529">
+</span><span data-line="530"><span class="k">def</span><span class="w"> </span><span class="nf">_sun_positions</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">local_crs</span><span class="p">,</span> <span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">time_step_min</span><span class="p">,</span> <span class="n">min_sun_elevation</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+</span><span data-line="531"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Sun directions in grid coordinates ``(t, 3)`` [dx, dy, tan(elevation)] of all days, and day offsets.</span>
+</span><span data-line="532"><span class="sd">    True north differs from grid north away from the projection&#39;s central meridian.&quot;&quot;&quot;</span>
+</span><span data-line="533">    <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">,</span> <span class="mi">4326</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">)</span>
+</span><span data-line="534">    <span class="n">grid_north</span> <span class="o">=</span> <span class="n">grid_north_azimuth</span><span class="p">(</span><span class="n">local_crs</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">lat</span><span class="p">)</span>
+</span><span data-line="535">    <span class="n">suns</span><span class="p">,</span> <span class="n">offsets</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="536">    <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">days</span><span class="p">:</span>
+</span><span data-line="537">        <span class="n">azimuth</span><span class="p">,</span> <span class="n">elevation</span> <span class="o">=</span> <span class="n">solar_position</span><span class="p">(</span><span class="n">day_samples</span><span class="p">(</span><span class="n">day</span><span class="p">,</span> <span class="n">lon</span><span class="p">,</span> <span class="n">time_step_min</span><span class="p">),</span> <span class="n">lat</span><span class="p">,</span> <span class="n">lon</span><span class="p">)</span>
+</span><span data-line="538">        <span class="n">up</span> <span class="o">=</span> <span class="n">elevation</span> <span class="o">&gt;</span> <span class="nb">max</span><span class="p">(</span><span class="n">min_sun_elevation</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</span><span data-line="539">        <span class="n">angle</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">azimuth</span><span class="p">[</span><span class="n">up</span><span class="p">]</span> <span class="o">-</span> <span class="n">grid_north</span><span class="p">)</span>
+</span><span data-line="540">        <span class="n">suns</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">angle</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">radians</span><span class="p">(</span><span class="n">elevation</span><span class="p">[</span><span class="n">up</span><span class="p">]))]))</span>
+</span><span data-line="541">        <span class="n">offsets</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">offsets</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">up</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+</span><span data-line="542">    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="n">suns</span><span class="p">),</span> <span class="n">offsets</span>
+</span><span data-line="543">
+</span><span data-line="544">
+</span><span data-line="545"><span class="k">def</span><span class="w"> </span><span class="nf">_day_stats</span><span class="p">(</span>
+</span><span data-line="546">    <span class="n">scene</span><span class="p">:</span> <span class="n">Scene</span><span class="p">,</span>
+</span><span data-line="547">    <span class="n">xyz</span><span class="p">,</span>
+</span><span data-line="548">    <span class="n">suns</span><span class="p">,</span>
+</span><span data-line="549">    <span class="n">offsets</span><span class="p">,</span>
+</span><span data-line="550">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="551">    <span class="n">normals</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="552">    <span class="n">min_facing</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+</span><span data-line="553">    <span class="n">max_workers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="554">    <span class="n">days</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="555">    <span class="n">leaf_on</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;05-01&quot;</span><span class="p">,</span> <span class="s2">&quot;10-15&quot;</span><span class="p">),</span>
+</span><span data-line="556">    <span class="n">leaves</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span data-line="557">    <span class="n">sunlit_threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="558"><span class="p">):</span>
+</span><span data-line="559"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Per point and day: sunlit sun positions and the longest sunlit run (Rust kernel, local coordinates).&quot;&quot;&quot;</span>
+</span><span data-line="560">    <span class="n">shift</span> <span class="o">=</span> <span class="n">xyz</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">xyz</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="561">    <span class="n">segments</span><span class="p">,</span> <span class="n">tops</span><span class="p">,</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="n">kernel_scene</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">shift</span><span class="p">)</span>
+</span><span data-line="562">    <span class="k">if</span> <span class="n">normals</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="563">        <span class="n">kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">normals</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">normals</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">min_facing</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">min_facing</span><span class="p">))</span>
+</span><span data-line="564">    <span class="n">local</span> <span class="o">=</span> <span class="n">xyz</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="565">    <span class="n">local</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="n">shift</span>
+</span><span data-line="566">    <span class="k">if</span> <span class="n">scene</span><span class="o">.</span><span class="n">trees</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="567">        <span class="c1"># pylint: disable-next=import-outside-toplevel,no-name-in-module</span>
+</span><span data-line="568">        <span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._rust</span><span class="w"> </span><span class="kn">import</span> <span class="n">insolation_day_stats_trees</span>
+</span><span data-line="569">
+</span><span data-line="570">        <span class="n">crowns</span> <span class="o">=</span> <span class="n">scene</span><span class="o">.</span><span class="n">trees</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="571">        <span class="n">crowns</span><span class="p">[:,</span> <span class="p">:</span><span class="mi">2</span><span class="p">]</span> <span class="o">-=</span> <span class="n">shift</span>
+</span><span data-line="572">        <span class="k">return</span> <span class="n">insolation_day_stats_trees</span><span class="p">(</span>
+</span><span data-line="573">            <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+</span><span data-line="574">            <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">suns</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+</span><span data-line="575">            <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">offsets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+</span><span data-line="576">            <span class="n">segments</span><span class="p">,</span>
+</span><span data-line="577">            <span class="n">tops</span><span class="p">,</span>
+</span><span data-line="578">            <span class="n">crowns</span><span class="p">,</span>
+</span><span data-line="579">            <span class="n">leaf_state</span><span class="p">(</span><span class="n">days</span><span class="p">,</span> <span class="n">leaf_on</span><span class="p">)</span> <span class="k">if</span> <span class="n">leaves</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">leaves</span><span class="p">,</span>
+</span><span data-line="580">            <span class="n">sunlit_threshold</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">sunlit_threshold</span><span class="p">),</span>
+</span><span data-line="581">            <span class="n">n_threads</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+</span><span data-line="582">            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="583">        <span class="p">)</span>
+</span><span data-line="584">    <span class="k">return</span> <span class="n">insolation_day_stats</span><span class="p">(</span>
+</span><span data-line="585">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">local</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+</span><span data-line="586">        <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">suns</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span>
+</span><span data-line="587">        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">offsets</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span>
+</span><span data-line="588">        <span class="n">segments</span><span class="p">,</span>
+</span><span data-line="589">        <span class="n">tops</span><span class="p">,</span>
+</span><span data-line="590">        <span class="n">n_threads</span><span class="o">=</span><span class="n">max_workers</span><span class="p">,</span>
+</span><span data-line="591">        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="592">    <span class="p">)</span>
+</span><span data-line="593">
+</span><span data-line="594">
+</span><span data-line="595"><span class="k">def</span><span class="w"> </span><span class="nf">_facade_points</span><span class="p">(</span><span class="n">geometries</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">spacing</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">):</span>
+</span><span data-line="596"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Points along every wall of the polygons, ``offset`` metres in front of it, with the wall&#39;s outward</span>
+</span><span data-line="597"><span class="sd">    unit normal and the index of the polygon.&quot;&quot;&quot;</span>
+</span><span data-line="598">    <span class="n">parts</span><span class="p">,</span> <span class="n">part_owner</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_parts</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">orient_polygons</span><span class="p">(</span><span class="n">geometries</span><span class="p">),</span> <span class="n">return_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="599">    <span class="n">rings</span><span class="p">,</span> <span class="n">ring_part</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+</span><span data-line="600">    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">part</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">parts</span><span class="p">):</span>
+</span><span data-line="601">        <span class="k">for</span> <span class="n">ring</span> <span class="ow">in</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">exterior</span><span class="p">,</span> <span class="o">*</span><span class="n">part</span><span class="o">.</span><span class="n">interiors</span><span class="p">]:</span>
+</span><span data-line="602">            <span class="n">rings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ring</span><span class="p">)</span>
+</span><span data-line="603">            <span class="n">ring_part</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">k</span><span class="p">)</span>
+</span><span data-line="604">    <span class="n">coords</span><span class="p">,</span> <span class="n">ring_idx</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_coordinates</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rings</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">object</span><span class="p">),</span> <span class="n">return_index</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="605">    <span class="n">same</span> <span class="o">=</span> <span class="n">ring_idx</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="n">ring_idx</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="606">    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">wall_owner</span> <span class="o">=</span> <span class="n">coords</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">same</span><span class="p">],</span> <span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">:][</span><span class="n">same</span><span class="p">],</span> <span class="n">part_owner</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">ring_part</span><span class="p">)[</span><span class="n">ring_idx</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">same</span><span class="p">]]]</span>
+</span><span data-line="607">    <span class="n">vec</span> <span class="o">=</span> <span class="n">b</span> <span class="o">-</span> <span class="n">a</span>
+</span><span data-line="608">    <span class="n">length</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">vec</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">vec</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+</span><span data-line="609">    <span class="n">ok</span> <span class="o">=</span> <span class="n">length</span> <span class="o">&gt;</span> <span class="mf">1e-6</span>
+</span><span data-line="610">    <span class="n">a</span><span class="p">,</span> <span class="n">vec</span><span class="p">,</span> <span class="n">length</span><span class="p">,</span> <span class="n">wall_owner</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">vec</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">length</span><span class="p">[</span><span class="n">ok</span><span class="p">],</span> <span class="n">wall_owner</span><span class="p">[</span><span class="n">ok</span><span class="p">]</span>
+</span><span data-line="611">    <span class="n">normal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">vec</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">vec</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]])</span> <span class="o">/</span> <span class="n">length</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>  <span class="c1"># right of a CCW exterior / CW hole</span>
+</span><span data-line="612">    <span class="n">count</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">length</span> <span class="o">/</span> <span class="n">spacing</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="613">    <span class="n">wall</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)),</span> <span class="n">count</span><span class="p">)</span>
+</span><span data-line="614">    <span class="n">position</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">count</span><span class="p">])</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="615">    <span class="n">xy</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span> <span class="o">+</span> <span class="n">position</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">vec</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span> <span class="o">+</span> <span class="n">offset</span> <span class="o">*</span> <span class="n">normal</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span>
+</span><span data-line="616">    <span class="k">return</span> <span class="n">xy</span><span class="p">,</span> <span class="n">normal</span><span class="p">[</span><span class="n">wall</span><span class="p">],</span> <span class="n">wall_owner</span><span class="p">[</span><span class="n">wall</span><span class="p">]</span>
+</span><span data-line="617">
+</span><span data-line="618">
+</span><span data-line="619"><span class="k">def</span><span class="w"> </span><span class="nf">_simulated_days</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="n">day_step</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="p">]:</span>
+</span><span data-line="620">    <span class="k">def</span><span class="w"> </span><span class="nf">as_date</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+</span><span data-line="621">        <span class="k">return</span> <span class="n">dt</span><span class="o">.</span><span class="n">date</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">value</span>
+</span><span data-line="622">
+</span><span data-line="623">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">date</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">)):</span>
+</span><span data-line="624">        <span class="k">return</span> <span class="p">[</span><span class="n">as_date</span><span class="p">(</span><span class="n">date</span><span class="p">)]</span>
+</span><span data-line="625">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">date</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+</span><span data-line="626">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;a period must be (start, end)&quot;</span><span class="p">)</span>
+</span><span data-line="627">    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">as_date</span><span class="p">(</span><span class="n">date</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">as_date</span><span class="p">(</span><span class="n">date</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="628">    <span class="k">if</span> <span class="n">end</span> <span class="o">&lt;</span> <span class="n">start</span><span class="p">:</span>
+</span><span data-line="629">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;the period ends before it starts&quot;</span><span class="p">)</span>
+</span><span data-line="630">    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">day_step</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="631">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;day_step must be at least 1&quot;</span><span class="p">)</span>
+</span><span data-line="632">    <span class="n">days</span> <span class="o">=</span> <span class="p">[</span><span class="n">start</span> <span class="o">+</span> <span class="n">dt</span><span class="o">.</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span><span class="o">.</span><span class="n">days</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">day_step</span><span class="p">))]</span>
+</span><span data-line="633">    <span class="k">if</span> <span class="n">days</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">end</span><span class="p">:</span>
+</span><span data-line="634">        <span class="n">days</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+</span><span data-line="635">    <span class="k">return</span> <span class="n">days</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

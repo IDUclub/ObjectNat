@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>objectnat.methods.accessibility.surface - ObjectNat</title>
+<link rel="shortcut icon" href="../../../../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../../../genindex.html" /><link rel="search" title="Поиск" href="../../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/_modules/objectnat/methods/accessibility/surface.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../../index.html">
+      <img class="light-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../../start.html">Начало работы</a></li><li class="link"><a href="../../../../methods/inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../../methods/isochrones.html">Изохроны</a></li><li><a href="../../../../methods/coverage.html">Зоны покрытия</a></li><li><a href="../../../../methods/timetable.html">Расписания</a></li><li><a href="../../../../methods/needs.html">Повседневные нужды</a></li><li><a href="../../../../methods/provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../../methods/visibility.html">Анализ видимости</a></li><li><a href="../../../../methods/noise.html">Моделирование шума</a></li><li><a href="../../../../methods/insolation.html">Инсоляция</a></li><li><a href="../../../../methods/air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../../methods/ecology.html">Экологический каркас</a></li><li><a href="../../../../methods/water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../../../../methods/rasters.html">Растры</a></li><li><a href="../../../../methods/vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="../../../../methods/skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="../../../../methods/examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../../../upgrading.html">Переход на новые версии</a></li><li><a href="../../../../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../../_modules/objectnat/methods/accessibility/surface.html">English</a></li><li><a href="../../../../_modules/objectnat/methods/accessibility/surface.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">Код модуля</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">objectnat.methods.accessibility.surface</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Исходный код objectnat.methods.accessibility.surface</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Travel cost of every place as a raster: continuous isochrones and coverage without bands.&quot;&quot;&quot;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">NamedTuple</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="8"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">UrbanGraph</span><span class="p">,</span> <span class="n">multi_source_dijkstra</span><span class="p">,</span> <span class="n">multi_source_dijkstra_nearest_source</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGeometry</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._rust</span><span class="w"> </span><span class="kn">import</span> <span class="n">cells_within</span><span class="p">,</span> <span class="n">travel_field</span>  <span class="c1"># pylint: disable=no-name-in-module</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.accessibility._utils</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="14">    <span class="n">ReachedEdgeSpeeds</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">check_cutoff</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">geometry_edges</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">routing_table</span><span class="p">,</span>
+</span><span data-line="18">    <span class="n">timetable_kwargs</span><span class="p">,</span>
+</span><span data-line="19"><span class="p">)</span>
+</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.ecology._grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">cover</span>
+</span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.inputs</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_positive</span><span class="p">,</span> <span class="n">read_area</span><span class="p">,</span> <span class="n">read_layer</span>
+</span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">Raster</span>
+</span><span data-line="23">
+</span><span data-line="24"><span class="n">BUILDING</span><span class="p">,</span> <span class="n">CLOSED</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span>  <span class="c1"># codes of travel_field: entered last, never entered</span>
+</span><span data-line="25">
+</span><span data-line="26">
+<div class="viewcode-block" id="CoverageRaster">
+<a class="viewcode-back" href="../../../../methods/coverage.html#objectnat.CoverageRaster">[документация]</a>
+</span><span data-line="27"><span class="k">class</span><span class="w"> </span><span class="nc">CoverageRaster</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
+</span><span data-line="28"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="29"><span class="sd">    Result of :func:`get_coverage_raster`: two rasters on one grid.</span>
+</span><span data-line="30">
+</span><span data-line="31"><span class="sd">    Attributes:</span>
+</span><span data-line="32"><span class="sd">        cost: Travel time (minutes) or distance (metres) from the cell to its nearest destination.</span>
+</span><span data-line="33"><span class="sd">        zone: Position of that destination in the input table: ``destinations.iloc[int(value)]``.</span>
+</span><span data-line="34"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="35">
+</span><span data-line="36">    <span class="n">cost</span><span class="p">:</span> <span class="n">Raster</span>
+</span><span data-line="37">    <span class="n">zone</span><span class="p">:</span> <span class="n">Raster</span></div>
+
+</span><span data-line="38">
+</span><span data-line="39">
+</span><span data-line="40"><span class="k">def</span><span class="w"> </span><span class="nf">_street_points</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">spacing</span><span class="p">):</span>
+</span><span data-line="41"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Points along the lines at most ``spacing`` apart, with the line of each and the share of its length.&quot;&quot;&quot;</span>
+</span><span data-line="42">    <span class="n">count</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">shapely</span><span class="o">.</span><span class="n">length</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">/</span> <span class="n">spacing</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="43">    <span class="n">line</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">count</span><span class="p">)),</span> <span class="n">count</span><span class="p">)</span>
+</span><span data-line="44">    <span class="n">share</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">line</span><span class="p">))</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">count</span><span class="p">)</span> <span class="o">-</span> <span class="n">count</span><span class="p">,</span> <span class="n">count</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="n">count</span><span class="p">[</span><span class="n">line</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="45">    <span class="n">points</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">line_interpolate_point</span><span class="p">(</span><span class="n">lines</span><span class="p">[</span><span class="n">line</span><span class="p">],</span> <span class="n">share</span><span class="p">,</span> <span class="n">normalized</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="46">    <span class="k">return</span> <span class="n">shapely</span><span class="o">.</span><span class="n">get_coordinates</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="n">line</span><span class="p">,</span> <span class="n">share</span>
+</span><span data-line="47">
+</span><span data-line="48">
+</span><span data-line="49"><span class="k">def</span><span class="w"> </span><span class="nf">_ends_cost</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">reverse</span><span class="p">):</span>
+</span><span data-line="50"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Cost at both ends of the edges, infinite at an end that the edge cannot be walked from.&quot;&quot;&quot;</span>
+</span><span data-line="51">    <span class="n">nodes</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="52">    <span class="n">at_node</span> <span class="o">=</span> <span class="n">cost</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="53">    <span class="n">at_node</span><span class="p">[</span><span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">at_node</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+</span><span data-line="54">    <span class="n">from_start</span><span class="p">,</span> <span class="n">from_end</span> <span class="o">=</span> <span class="n">at_node</span><span class="p">[</span><span class="n">nodes</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">edges</span><span class="p">[</span><span class="s2">&quot;u&quot;</span><span class="p">])],</span> <span class="n">at_node</span><span class="p">[</span><span class="n">nodes</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">edges</span><span class="p">[</span><span class="s2">&quot;v&quot;</span><span class="p">])]</span>
+</span><span data-line="55">    <span class="k">if</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">is_directed</span><span class="p">:</span>
+</span><span data-line="56">        <span class="n">column</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">edge_direction_column</span>
+</span><span data-line="57">        <span class="n">one_way</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">edges</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">edges</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+</span><span data-line="58">        <span class="c1"># a one-way street is entered at its start on the way out and left at its end on the way in</span>
+</span><span data-line="59">        <span class="p">(</span><span class="n">from_start</span> <span class="k">if</span> <span class="n">reverse</span> <span class="k">else</span> <span class="n">from_end</span><span class="p">)[</span><span class="n">one_way</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+</span><span data-line="60">    <span class="k">return</span> <span class="n">from_start</span><span class="p">,</span> <span class="n">from_end</span>
+</span><span data-line="61">
+</span><span data-line="62">
+</span><span data-line="63"><span class="k">def</span><span class="w"> </span><span class="nf">_along_streets</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">ends</span><span class="p">,</span> <span class="n">zone</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">spacing</span><span class="p">):</span>
+</span><span data-line="64"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Points along the edges with the cost there, from whichever end is cheaper.&quot;&quot;&quot;</span>
+</span><span data-line="65">    <span class="n">xy</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">share</span> <span class="o">=</span> <span class="n">_street_points</span><span class="p">(</span><span class="n">edges</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">spacing</span><span class="p">)</span>
+</span><span data-line="66">    <span class="n">weight</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="n">weight</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)[</span><span class="n">edge</span><span class="p">]</span>
+</span><span data-line="67">    <span class="n">forward</span><span class="p">,</span> <span class="n">backward</span> <span class="o">=</span> <span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">edge</span><span class="p">]</span> <span class="o">+</span> <span class="n">share</span> <span class="o">*</span> <span class="n">weight</span><span class="p">,</span> <span class="n">ends</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">edge</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">share</span><span class="p">)</span> <span class="o">*</span> <span class="n">weight</span>
+</span><span data-line="68">    <span class="n">zones</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="69">    <span class="k">if</span> <span class="n">zone</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="70">        <span class="n">nodes</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">index</span>
+</span><span data-line="71">        <span class="n">at_node</span> <span class="o">=</span> <span class="n">zone</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</span><span data-line="72">        <span class="n">at_ends</span> <span class="o">=</span> <span class="p">[</span><span class="n">at_node</span><span class="p">[</span><span class="n">nodes</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">edges</span><span class="p">[</span><span class="n">end</span><span class="p">])][</span><span class="n">edge</span><span class="p">]</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="s2">&quot;uv&quot;</span><span class="p">]</span>
+</span><span data-line="73">        <span class="n">zones</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">forward</span> <span class="o">&lt;=</span> <span class="n">backward</span><span class="p">,</span> <span class="o">*</span><span class="n">at_ends</span><span class="p">)</span>
+</span><span data-line="74">    <span class="k">return</span> <span class="n">xy</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">backward</span><span class="p">),</span> <span class="n">zones</span>
+</span><span data-line="75">
+</span><span data-line="76">
+</span><span data-line="77"><span class="k">def</span><span class="w"> </span><span class="nf">_street_cells</span><span class="p">(</span><span class="n">xy</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">zones</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">metre</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+</span><span data-line="78"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Cheapest street point of every cell, with the step from it to the centre of the cell.&quot;&quot;&quot;</span>
+</span><span data-line="79">    <span class="n">col</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">grid</span><span class="o">.</span><span class="n">x0</span><span class="p">)</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="80">    <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">grid</span><span class="o">.</span><span class="n">y0</span><span class="p">)</span> <span class="o">/</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+</span><span data-line="81">    <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">col</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">col</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
+</span><span data-line="82">    <span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">xy</span><span class="p">,</span> <span class="n">cost</span> <span class="o">=</span> <span class="n">col</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">xy</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">cost</span><span class="p">[</span><span class="n">inside</span><span class="p">]</span>
+</span><span data-line="83">    <span class="n">centre</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">([</span><span class="n">grid</span><span class="o">.</span><span class="n">x0</span> <span class="o">+</span> <span class="p">(</span><span class="n">col</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">y0</span> <span class="o">+</span> <span class="p">(</span><span class="n">row</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">])</span>
+</span><span data-line="84">    <span class="n">cost</span> <span class="o">=</span> <span class="n">cost</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">centre</span> <span class="o">-</span> <span class="n">xy</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="p">)</span> <span class="o">*</span> <span class="n">metre</span>
+</span><span data-line="85">    <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">cost</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">&quot;stable&quot;</span><span class="p">)</span>  <span class="c1"># the last write into a cell is the cheapest</span>
+</span><span data-line="86">    <span class="n">cell</span> <span class="o">=</span> <span class="p">(</span><span class="n">row</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span> <span class="o">+</span> <span class="n">col</span><span class="p">)[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="87">    <span class="n">seeds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
+</span><span data-line="88">    <span class="n">seeds</span><span class="p">[</span><span class="n">cell</span><span class="p">]</span> <span class="o">=</span> <span class="n">cost</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="89">    <span class="n">labels</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="90">    <span class="k">if</span> <span class="n">zones</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="91">        <span class="n">labels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+</span><span data-line="92">        <span class="n">labels</span><span class="p">[</span><span class="n">cell</span><span class="p">]</span> <span class="o">=</span> <span class="n">zones</span><span class="p">[</span><span class="n">inside</span><span class="p">][</span><span class="n">order</span><span class="p">]</span>
+</span><span data-line="93">        <span class="n">labels</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span>
+</span><span data-line="94">    <span class="k">return</span> <span class="n">seeds</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">labels</span>
+</span><span data-line="95">
+</span><span data-line="96">
+</span><span data-line="97"><span class="k">def</span><span class="w"> </span><span class="nf">_surface</span><span class="p">(</span>
+</span><span data-line="98">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="99">    <span class="n">cost</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span>
+</span><span data-line="100">    <span class="n">zone</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="101">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="102">    <span class="n">weight_value_cutoff</span><span class="p">,</span>
+</span><span data-line="103">    <span class="n">cell_size</span><span class="p">,</span>
+</span><span data-line="104">    <span class="n">mask</span><span class="p">,</span>
+</span><span data-line="105">    <span class="n">buildings</span><span class="p">,</span>
+</span><span data-line="106">    <span class="n">barriers</span><span class="p">,</span>
+</span><span data-line="107">    <span class="n">off_network_distance</span><span class="p">,</span>
+</span><span data-line="108">    <span class="n">reverse</span><span class="p">,</span>
+</span><span data-line="109"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Raster</span><span class="p">,</span> <span class="n">Raster</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="110"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Cost of the cells of a grid around the reached streets, and the zone each cell belongs to.&quot;&quot;&quot;</span>
+</span><span data-line="111">    <span class="n">crs</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="112">    <span class="n">limit</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">weight_value_cutoff</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">weight_value_cutoff</span><span class="p">)</span>
+</span><span data-line="113">    <span class="n">reach</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">off_network_distance</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">off_network_distance</span><span class="p">)</span>
+</span><span data-line="114">    <span class="n">metre</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># cost of a metre off the street</span>
+</span><span data-line="115">    <span class="k">if</span> <span class="n">cost</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;time_min&quot;</span><span class="p">:</span>
+</span><span data-line="116">        <span class="n">metre</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">ReachedEdgeSpeeds</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">)</span><span class="o">.</span><span class="n">for_nodes</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">cost</span><span class="p">)])</span>
+</span><span data-line="117">
+</span><span data-line="118">    <span class="n">edges</span> <span class="o">=</span> <span class="n">geometry_edges</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">)</span>
+</span><span data-line="119">    <span class="n">edges</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="o">~</span><span class="p">(</span><span class="n">edges</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span> <span class="o">|</span> <span class="n">edges</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">is_empty</span><span class="p">)]</span>
+</span><span data-line="120">    <span class="n">ends</span> <span class="o">=</span> <span class="n">_ends_cost</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">cost</span><span class="p">,</span> <span class="n">reverse</span><span class="p">)</span>
+</span><span data-line="121">    <span class="n">walked</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="o">*</span><span class="n">ends</span><span class="p">))</span>
+</span><span data-line="122">    <span class="n">xy</span><span class="p">,</span> <span class="n">along</span><span class="p">,</span> <span class="n">zones</span> <span class="o">=</span> <span class="n">_along_streets</span><span class="p">(</span>
+</span><span data-line="123">        <span class="n">urban_graph</span><span class="p">,</span> <span class="n">edges</span><span class="p">[</span><span class="n">walked</span><span class="p">],</span> <span class="p">[</span><span class="n">end</span><span class="p">[</span><span class="n">walked</span><span class="p">]</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ends</span><span class="p">],</span> <span class="n">zone</span><span class="p">,</span> <span class="n">cost</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span>
+</span><span data-line="124">    <span class="p">)</span>
+</span><span data-line="125">    <span class="n">reached</span> <span class="o">=</span> <span class="n">along</span> <span class="o">&lt;=</span> <span class="n">limit</span>
+</span><span data-line="126">    <span class="k">if</span> <span class="ow">not</span> <span class="n">reached</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="127">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;no street is reached within weight_value_cutoff&quot;</span><span class="p">)</span>
+</span><span data-line="128">    <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="129">        <span class="n">box</span> <span class="o">=</span> <span class="n">mask</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="130">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="131">        <span class="c1"># nothing farther than this from a reached street can be reached</span>
+</span><span data-line="132">        <span class="n">margin</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">reach</span><span class="p">,</span> <span class="p">(</span><span class="n">limit</span> <span class="o">-</span> <span class="n">along</span><span class="p">[</span><span class="n">reached</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">/</span> <span class="n">metre</span><span class="p">)</span>
+</span><span data-line="133">        <span class="n">margin</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">margin</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">margin</span><span class="p">)</span> <span class="k">else</span> <span class="n">cell_size</span>
+</span><span data-line="134">        <span class="n">box</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">reached</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">margin</span><span class="p">),</span> <span class="o">*</span><span class="p">(</span><span class="n">xy</span><span class="p">[</span><span class="n">reached</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">margin</span><span class="p">))</span>
+</span><span data-line="135">    <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">box</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">box</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">*</span> <span class="n">cell_size</span>
+</span><span data-line="136">    <span class="n">size</span> <span class="o">=</span> <span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">)</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="ow">in</span> <span class="p">((</span><span class="n">x0</span><span class="p">,</span> <span class="n">box</span><span class="p">[</span><span class="mi">2</span><span class="p">]),</span> <span class="p">(</span><span class="n">y0</span><span class="p">,</span> <span class="n">box</span><span class="p">[</span><span class="mi">3</span><span class="p">]))]</span>
+</span><span data-line="137">    <span class="n">grid</span> <span class="o">=</span> <span class="n">Grid</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">x0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">y0</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">cell_size</span><span class="p">),</span> <span class="o">*</span><span class="n">size</span><span class="p">)</span>
+</span><span data-line="138">
+</span><span data-line="139">    <span class="n">closed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</span><span data-line="140">    <span class="k">if</span> <span class="n">buildings</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="141">        <span class="n">closed</span><span class="p">[</span><span class="n">cover</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">grid</span><span class="p">)]</span> <span class="o">=</span> <span class="n">BUILDING</span>
+</span><span data-line="142">    <span class="k">if</span> <span class="n">barriers</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="143">        <span class="n">closed</span><span class="p">[</span><span class="n">cover</span><span class="p">([</span><span class="n">barriers</span><span class="p">],</span> <span class="n">grid</span><span class="p">)]</span> <span class="o">=</span> <span class="n">CLOSED</span>
+</span><span data-line="144">    <span class="c1"># Streets that are not reached in time are streets too, not land that a walk between the houses may cross.</span>
+</span><span data-line="145">    <span class="n">lines</span> <span class="o">=</span> <span class="n">edges</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()[</span><span class="o">~</span><span class="n">walked</span><span class="p">]</span>
+</span><span data-line="146">    <span class="n">lines</span> <span class="o">=</span> <span class="n">lines</span><span class="p">[</span><span class="n">shapely</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">shapely</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x0</span> <span class="o">+</span> <span class="n">size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">y0</span> <span class="o">+</span> <span class="n">size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">cell_size</span><span class="p">))]</span>
+</span><span data-line="147">    <span class="n">col</span><span class="p">,</span> <span class="n">row</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">((</span><span class="n">_street_points</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="n">cell_size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">))</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+</span><span data-line="148">    <span class="n">inside</span> <span class="o">=</span> <span class="p">(</span><span class="n">col</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">col</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">nx</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">row</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
+</span><span data-line="149">    <span class="n">closed</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">inside</span><span class="p">],</span> <span class="n">col</span><span class="p">[</span><span class="n">inside</span><span class="p">]]</span> <span class="o">=</span> <span class="n">CLOSED</span>
+</span><span data-line="150">    <span class="n">seeds</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">_street_cells</span><span class="p">(</span><span class="n">xy</span><span class="p">,</span> <span class="n">along</span><span class="p">,</span> <span class="n">zones</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">metre</span><span class="p">)</span>
+</span><span data-line="151">    <span class="n">values</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">travel_field</span><span class="p">(</span><span class="n">seeds</span><span class="p">,</span> <span class="n">closed</span><span class="p">,</span> <span class="n">cell_size</span> <span class="o">*</span> <span class="n">metre</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+</span><span data-line="152">    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">reach</span><span class="p">):</span>
+</span><span data-line="153">        <span class="c1"># The straight distance, not the length of the walk: a limit on the walk would tear the field where the</span>
+</span><span data-line="154">        <span class="c1"># walk from one street runs out and another one takes over.</span>
+</span><span data-line="155">        <span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">cells_within</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">seeds</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">seeds</span> <span class="o">&lt;=</span> <span class="n">limit</span><span class="p">),</span> <span class="nb">int</span><span class="p">((</span><span class="n">reach</span> <span class="o">/</span> <span class="n">cell_size</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">))]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+</span><span data-line="156">    <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="157">        <span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">cover</span><span class="p">([</span><span class="n">mask</span><span class="p">],</span> <span class="n">grid</span><span class="p">)]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+</span><span data-line="158">
+</span><span data-line="159">    <span class="n">transform</span> <span class="o">=</span> <span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">x0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">y0</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">ny</span> <span class="o">*</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell</span><span class="p">)</span>
+</span><span data-line="160">    <span class="n">zone_raster</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="161">    <span class="k">if</span> <span class="n">labels</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="162">        <span class="n">found</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">labels</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span>
+</span><span data-line="163">        <span class="n">zone_raster</span> <span class="o">=</span> <span class="n">Raster</span><span class="p">(</span><span class="n">found</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">transform</span><span class="p">,</span> <span class="n">crs</span><span class="p">)</span>
+</span><span data-line="164">    <span class="k">return</span> <span class="n">Raster</span><span class="p">(</span><span class="n">values</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">transform</span><span class="p">,</span> <span class="n">crs</span><span class="p">),</span> <span class="n">zone_raster</span>
+</span><span data-line="165">
+</span><span data-line="166">
+</span><span data-line="167"><span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="n">weight_type</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">off_network_distance</span><span class="p">):</span>
+</span><span data-line="168">    <span class="k">if</span> <span class="n">weight_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;time_min&quot;</span><span class="p">,</span> <span class="s2">&quot;length_meter&quot;</span><span class="p">}:</span>
+</span><span data-line="169">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported weight_type=</span><span class="si">{</span><span class="n">weight_type</span><span class="si">!r}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="170">    <span class="n">check_cutoff</span><span class="p">(</span><span class="n">weight_value_cutoff</span><span class="p">)</span>
+</span><span data-line="171">    <span class="n">check_positive</span><span class="p">(</span><span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="172">    <span class="k">if</span> <span class="n">off_network_distance</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="173">        <span class="n">check_positive</span><span class="p">(</span><span class="n">off_network_distance</span><span class="o">=</span><span class="n">off_network_distance</span><span class="p">)</span>
+</span><span data-line="174">
+</span><span data-line="175">
+</span><span data-line="176"><span class="k">def</span><span class="w"> </span><span class="nf">_areas</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source_crs</span><span class="p">,</span> <span class="n">crs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="177">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="178">        <span class="s2">&quot;mask&quot;</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">mask</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">read_area</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="s2">&quot;mask&quot;</span><span class="p">,</span> <span class="n">shapely_crs</span><span class="o">=</span><span class="n">source_crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">),</span>
+</span><span data-line="179">        <span class="s2">&quot;buildings&quot;</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">buildings</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">read_layer</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;buildings&quot;</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span> <span class="n">kinds</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,)),</span>
+</span><span data-line="180">        <span class="s2">&quot;barriers&quot;</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">barriers</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">read_area</span><span class="p">(</span><span class="n">barriers</span><span class="p">,</span> <span class="s2">&quot;barriers&quot;</span><span class="p">,</span> <span class="n">shapely_crs</span><span class="o">=</span><span class="n">source_crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">),</span>
+</span><span data-line="181">    <span class="p">}</span>
+</span><span data-line="182">
+</span><span data-line="183">
+<div class="viewcode-block" id="get_isochrone_raster">
+<a class="viewcode-back" href="../../../../methods/isochrones.html#objectnat.get_isochrone_raster">[документация]</a>
+</span><span data-line="184"><span class="k">def</span><span class="w"> </span><span class="nf">get_isochrone_raster</span><span class="p">(</span>
+</span><span data-line="185">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="186">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="187">    <span class="n">origins</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="188">    <span class="n">origin_nodes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="189">    <span class="n">graph_node_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;graph_node_id&quot;</span><span class="p">,</span>
+</span><span data-line="190">    <span class="n">weight_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;time_min&quot;</span><span class="p">,</span> <span class="s2">&quot;length_meter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;time_min&quot;</span><span class="p">,</span>
+</span><span data-line="191">    <span class="n">weight_value_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="192">    <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+</span><span data-line="193">    <span class="n">mask</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">BaseGeometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="194">    <span class="n">buildings</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="195">    <span class="n">barriers</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">BaseGeometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="196">    <span class="n">off_network_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mf">150.0</span><span class="p">,</span>
+</span><span data-line="197">    <span class="n">departure_time</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="198">    <span class="n">stat</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="s2">&quot;min&quot;</span><span class="p">,</span> <span class="s2">&quot;max&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="199">    <span class="n">max_transfers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="200">    <span class="n">min_transfer_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="201"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Raster</span><span class="p">:</span>
+</span><span data-line="202"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="203"><span class="sd">    Travel time or distance from the origins to every cell of a grid: an isochrone as a smooth raster, without bands.</span>
+</span><span data-line="204">
+</span><span data-line="205"><span class="sd">    The cost is known at every point of every street, not only at the crossings. From the streets people walk on to</span>
+</span><span data-line="206"><span class="sd">    the places between them, around ``buildings`` and ``barriers``. A walk off the street ends at the next street, so</span>
+</span><span data-line="207"><span class="sd">    it never becomes a shortcut that the network does not have.</span>
+</span><span data-line="208">
+</span><span data-line="209"><span class="sd">    Args:</span>
+</span><span data-line="210"><span class="sd">        urban_graph: City graph with node and edge tables.</span>
+</span><span data-line="211"><span class="sd">        origins: Origin objects. Ids in ``graph_node_column`` are used if present, otherwise geometries are snapped to</span>
+</span><span data-line="212"><span class="sd">            the nearest nodes. With several origins a cell has the cost from the nearest one. Pass either this or</span>
+</span><span data-line="213"><span class="sd">            ``origin_nodes``.</span>
+</span><span data-line="214"><span class="sd">        origin_nodes: Node ids of the origins, used instead of ``origins``.</span>
+</span><span data-line="215"><span class="sd">        graph_node_column: Name of the column with node ids in ``origins``.</span>
+</span><span data-line="216"><span class="sd">        weight_type: ``&quot;time_min&quot;`` for minutes or ``&quot;length_meter&quot;`` for metres.</span>
+</span><span data-line="217"><span class="sd">        weight_value_cutoff: Largest cost. ``None`` covers everything that can be reached.</span>
+</span><span data-line="218"><span class="sd">        cell_size: Cell side in metres. Yards need 5 m or less, a whole city 10 to 20 m.</span>
+</span><span data-line="219"><span class="sd">        mask: Area of the raster. Without it the grid surrounds the reached streets.</span>
+</span><span data-line="220"><span class="sd">        buildings: Building footprints to walk around. Cells inside them, and yards without a way in, get the cost of</span>
+</span><span data-line="221"><span class="sd">            the nearest reached cell plus the straight way from there. Without buildings the way off the street is</span>
+</span><span data-line="222"><span class="sd">            straight.</span>
+</span><span data-line="223"><span class="sd">        barriers: Areas nobody walks into, such as water or railway land. Bridges in the graph still cross them.</span>
+</span><span data-line="224"><span class="sd">        off_network_distance: Largest distance from a reached street in metres, ``None`` for no limit.</span>
+</span><span data-line="225"><span class="sd">        departure_time: Departure time on a graph with a timetable: ``&quot;HH:MM&quot;`` or a window ``(start, end)`` or</span>
+</span><span data-line="226"><span class="sd">            ``(start, end, step_min)`` summarised by ``stat``. ``None`` uses the mean waits stored in the graph.</span>
+</span><span data-line="227"><span class="sd">        stat: How the costs of a departure window are combined: ``&quot;mean&quot;``, ``&quot;median&quot;``, ``&quot;min&quot;``, ``&quot;max&quot;`` or a</span>
+</span><span data-line="228"><span class="sd">            percentile as a number.</span>
+</span><span data-line="229"><span class="sd">        max_transfers: Largest number of transfers between vehicles.</span>
+</span><span data-line="230"><span class="sd">        min_transfer_min: Shortest time for a transfer, minutes.</span>
+</span><span data-line="231">
+</span><span data-line="232"><span class="sd">    Returns:</span>
+</span><span data-line="233"><span class="sd">        :class:`Raster` of the cost in the CRS of the graph, ``NaN`` where nothing is reached.</span>
+</span><span data-line="234">
+</span><span data-line="235"><span class="sd">    Raises:</span>
+</span><span data-line="236"><span class="sd">        ValueError: No street is reached within ``weight_value_cutoff``.</span>
+</span><span data-line="237">
+</span><span data-line="238"><span class="sd">    Notes:</span>
+</span><span data-line="239"><span class="sd">        Off the street people move at the median speed of the reached edges. A cell with two streets, for example an</span>
+</span><span data-line="240"><span class="sd">        embankment under a bridge, has the lower cost of the two.</span>
+</span><span data-line="241">
+</span><span data-line="242"><span class="sd">    Examples:</span>
+</span><span data-line="243"><span class="sd">        &gt;&gt;&gt; time = get_isochrone_raster(graph, origins=stop, weight_value_cutoff=15, buildings=buildings)</span>
+</span><span data-line="244"><span class="sd">        &gt;&gt;&gt; time.plot(cmap=&quot;viridis&quot;, interpolation=&quot;bilinear&quot;)</span>
+</span><span data-line="245"><span class="sd">        &gt;&gt;&gt; bands = get_isopolygons(time, step=5)</span>
+</span><span data-line="246"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="247">    <span class="n">_check</span><span class="p">(</span><span class="n">weight_type</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">off_network_distance</span><span class="p">)</span>
+</span><span data-line="248">    <span class="n">crs</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="249">    <span class="n">origins</span><span class="p">,</span> <span class="n">source_crs</span> <span class="o">=</span> <span class="n">routing_table</span><span class="p">(</span><span class="n">urban_graph</span><span class="p">,</span> <span class="n">origins</span><span class="p">,</span> <span class="s2">&quot;origins&quot;</span><span class="p">,</span> <span class="n">graph_node_column</span><span class="p">,</span> <span class="n">node_ids</span><span class="o">=</span><span class="n">origin_nodes</span><span class="p">)</span>
+</span><span data-line="250">    <span class="n">areas</span> <span class="o">=</span> <span class="n">_areas</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="n">source_crs</span><span class="o">=</span><span class="n">source_crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="251">    <span class="n">cost</span> <span class="o">=</span> <span class="n">multi_source_dijkstra</span><span class="p">(</span>
+</span><span data-line="252">        <span class="n">urban_graph</span><span class="p">,</span>
+</span><span data-line="253">        <span class="n">source_nodes</span><span class="o">=</span><span class="n">origin_nodes</span><span class="p">,</span>
+</span><span data-line="254">        <span class="n">gdf_sources</span><span class="o">=</span><span class="n">origins</span><span class="p">,</span>
+</span><span data-line="255">        <span class="n">graph_node_column</span><span class="o">=</span><span class="n">graph_node_column</span><span class="p">,</span>
+</span><span data-line="256">        <span class="n">weight</span><span class="o">=</span><span class="n">weight_type</span><span class="p">,</span>
+</span><span data-line="257">        <span class="n">cutoff</span><span class="o">=</span><span class="n">weight_value_cutoff</span><span class="p">,</span>
+</span><span data-line="258">        <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="259">        <span class="n">output</span><span class="o">=</span><span class="s2">&quot;distances&quot;</span><span class="p">,</span>
+</span><span data-line="260">        <span class="o">**</span><span class="n">timetable_kwargs</span><span class="p">(</span>
+</span><span data-line="261">            <span class="n">departure_time</span><span class="o">=</span><span class="n">departure_time</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="n">stat</span><span class="p">,</span> <span class="n">max_transfers</span><span class="o">=</span><span class="n">max_transfers</span><span class="p">,</span> <span class="n">min_transfer_min</span><span class="o">=</span><span class="n">min_transfer_min</span>
+</span><span data-line="262">        <span class="p">),</span>
+</span><span data-line="263">    <span class="p">)</span><span class="o">.</span><span class="n">sparse</span><span class="o">.</span><span class="n">to_dense</span><span class="p">()</span>
+</span><span data-line="264">    <span class="k">return</span> <span class="n">_surface</span><span class="p">(</span>
+</span><span data-line="265">        <span class="n">urban_graph</span><span class="p">,</span>
+</span><span data-line="266">        <span class="n">cost</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">weight_type</span><span class="p">),</span>
+</span><span data-line="267">        <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="268">        <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="n">weight_value_cutoff</span><span class="p">,</span>
+</span><span data-line="269">        <span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">,</span>
+</span><span data-line="270">        <span class="n">off_network_distance</span><span class="o">=</span><span class="n">off_network_distance</span><span class="p">,</span>
+</span><span data-line="271">        <span class="n">reverse</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="272">        <span class="o">**</span><span class="n">areas</span><span class="p">,</span>
+</span><span data-line="273">    <span class="p">)[</span><span class="mi">0</span><span class="p">]</span></div>
+
+</span><span data-line="274">
+</span><span data-line="275">
+<div class="viewcode-block" id="get_coverage_raster">
+<a class="viewcode-back" href="../../../../methods/coverage.html#objectnat.get_coverage_raster">[документация]</a>
+</span><span data-line="276"><span class="k">def</span><span class="w"> </span><span class="nf">get_coverage_raster</span><span class="p">(</span>
+</span><span data-line="277">    <span class="n">urban_graph</span><span class="p">:</span> <span class="n">UrbanGraph</span><span class="p">,</span>
+</span><span data-line="278">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="279">    <span class="n">destinations</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="280">    <span class="n">destination_nodes</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="281">    <span class="n">graph_node_column</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;graph_node_id&quot;</span><span class="p">,</span>
+</span><span data-line="282">    <span class="n">weight_type</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;time_min&quot;</span><span class="p">,</span> <span class="s2">&quot;length_meter&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;time_min&quot;</span><span class="p">,</span>
+</span><span data-line="283">    <span class="n">weight_value_cutoff</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="284">    <span class="n">cell_size</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+</span><span data-line="285">    <span class="n">mask</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">BaseGeometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="286">    <span class="n">buildings</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="287">    <span class="n">barriers</span><span class="p">:</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span> <span class="o">|</span> <span class="n">BaseGeometry</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="288">    <span class="n">off_network_distance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mf">150.0</span><span class="p">,</span>
+</span><span data-line="289">    <span class="n">arrival_time</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="290">    <span class="n">stat</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="s2">&quot;min&quot;</span><span class="p">,</span> <span class="s2">&quot;max&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="291">    <span class="n">max_transfers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="292">    <span class="n">min_transfer_min</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="293"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoverageRaster</span><span class="p">:</span>
+</span><span data-line="294"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="295"><span class="sd">    Travel time or distance from every cell of a grid to its nearest destination, and which destination that is.</span>
+</span><span data-line="296">
+</span><span data-line="297"><span class="sd">    The raster counterpart of :func:`get_graph_coverage` and :func:`get_stepped_graph_coverage`: a smooth cost instead</span>
+</span><span data-line="298"><span class="sd">    of bands. Places between the streets are filled as in :func:`get_isochrone_raster`.</span>
+</span><span data-line="299">
+</span><span data-line="300"><span class="sd">    Args:</span>
+</span><span data-line="301"><span class="sd">        urban_graph: City graph with node and edge tables.</span>
+</span><span data-line="302"><span class="sd">        destinations: Services the cost is measured to. Ids in ``graph_node_column`` are used if present, otherwise</span>
+</span><span data-line="303"><span class="sd">            geometries are snapped to the nearest nodes. Pass either this or ``destination_nodes``.</span>
+</span><span data-line="304"><span class="sd">        destination_nodes: Node ids of the destinations, used instead of ``destinations``.</span>
+</span><span data-line="305"><span class="sd">        graph_node_column: Name of the column with node ids in ``destinations``.</span>
+</span><span data-line="306"><span class="sd">        weight_type: ``&quot;time_min&quot;`` for minutes or ``&quot;length_meter&quot;`` for metres.</span>
+</span><span data-line="307"><span class="sd">        weight_value_cutoff: Largest cost. ``None`` covers everything that can reach a destination.</span>
+</span><span data-line="308"><span class="sd">        cell_size: Cell side in metres. Yards need 5 m or less, a whole city 10 to 20 m.</span>
+</span><span data-line="309"><span class="sd">        mask: Area of the rasters. Without it the grid surrounds the reached streets.</span>
+</span><span data-line="310"><span class="sd">        buildings: Building footprints to walk around, see :func:`get_isochrone_raster`.</span>
+</span><span data-line="311"><span class="sd">        barriers: Areas nobody walks into, such as water or railway land. Bridges in the graph still cross them.</span>
+</span><span data-line="312"><span class="sd">        off_network_distance: Largest distance from a reached street in metres, ``None`` for no limit.</span>
+</span><span data-line="313"><span class="sd">        arrival_time: Arrival time on a graph with a timetable: ``&quot;HH:MM&quot;`` or a window ``(start, end)`` or</span>
+</span><span data-line="314"><span class="sd">            ``(start, end, step_min)`` summarised by ``stat``. ``None`` uses the mean waits stored in the graph.</span>
+</span><span data-line="315"><span class="sd">        stat: How the costs of an arrival window are combined: ``&quot;mean&quot;``, ``&quot;median&quot;``, ``&quot;min&quot;``, ``&quot;max&quot;`` or a</span>
+</span><span data-line="316"><span class="sd">            percentile as a number.</span>
+</span><span data-line="317"><span class="sd">        max_transfers: Largest number of transfers between vehicles.</span>
+</span><span data-line="318"><span class="sd">        min_transfer_min: Shortest time for a transfer, minutes.</span>
+</span><span data-line="319">
+</span><span data-line="320"><span class="sd">    Returns:</span>
+</span><span data-line="321"><span class="sd">        :class:`CoverageRaster` with the rasters ``cost`` and ``zone`` in the CRS of the graph, ``NaN`` where no</span>
+</span><span data-line="322"><span class="sd">        destination is reached. ``get_class_polygons(coverage.zone)`` turns the zones into polygons.</span>
+</span><span data-line="323">
+</span><span data-line="324"><span class="sd">    Raises:</span>
+</span><span data-line="325"><span class="sd">        ValueError: No street is reached within ``weight_value_cutoff``.</span>
+</span><span data-line="326">
+</span><span data-line="327"><span class="sd">    Examples:</span>
+</span><span data-line="328"><span class="sd">        &gt;&gt;&gt; coverage = get_coverage_raster(graph, destinations=schools, weight_value_cutoff=15, buildings=buildings)</span>
+</span><span data-line="329"><span class="sd">        &gt;&gt;&gt; coverage.cost.plot(cmap=&quot;viridis&quot;, interpolation=&quot;bilinear&quot;)</span>
+</span><span data-line="330"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="331">    <span class="n">_check</span><span class="p">(</span><span class="n">weight_type</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="p">,</span> <span class="n">cell_size</span><span class="p">,</span> <span class="n">off_network_distance</span><span class="p">)</span>
+</span><span data-line="332">    <span class="n">crs</span> <span class="o">=</span> <span class="n">urban_graph</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="333">    <span class="n">destinations</span><span class="p">,</span> <span class="n">source_crs</span> <span class="o">=</span> <span class="n">routing_table</span><span class="p">(</span>
+</span><span data-line="334">        <span class="n">urban_graph</span><span class="p">,</span> <span class="n">destinations</span><span class="p">,</span> <span class="s2">&quot;destinations&quot;</span><span class="p">,</span> <span class="n">graph_node_column</span><span class="p">,</span> <span class="n">node_ids</span><span class="o">=</span><span class="n">destination_nodes</span>
+</span><span data-line="335">    <span class="p">)</span>
+</span><span data-line="336">    <span class="n">areas</span> <span class="o">=</span> <span class="n">_areas</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">barriers</span><span class="p">,</span> <span class="n">source_crs</span><span class="o">=</span><span class="n">source_crs</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="337">    <span class="n">nearest</span> <span class="o">=</span> <span class="n">multi_source_dijkstra_nearest_source</span><span class="p">(</span>
+</span><span data-line="338">        <span class="n">urban_graph</span><span class="p">,</span>
+</span><span data-line="339">        <span class="n">source_nodes</span><span class="o">=</span><span class="n">destination_nodes</span><span class="p">,</span>
+</span><span data-line="340">        <span class="n">gdf_sources</span><span class="o">=</span><span class="n">destinations</span><span class="p">,</span>
+</span><span data-line="341">        <span class="n">graph_node_column</span><span class="o">=</span><span class="n">graph_node_column</span><span class="p">,</span>
+</span><span data-line="342">        <span class="n">weight</span><span class="o">=</span><span class="n">weight_type</span><span class="p">,</span>
+</span><span data-line="343">        <span class="n">cutoff</span><span class="o">=</span><span class="n">weight_value_cutoff</span><span class="p">,</span>
+</span><span data-line="344">        <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="345">        <span class="o">**</span><span class="n">timetable_kwargs</span><span class="p">(</span>
+</span><span data-line="346">            <span class="n">arrival_time</span><span class="o">=</span><span class="n">arrival_time</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="n">stat</span><span class="p">,</span> <span class="n">max_transfers</span><span class="o">=</span><span class="n">max_transfers</span><span class="p">,</span> <span class="n">min_transfer_min</span><span class="o">=</span><span class="n">min_transfer_min</span>
+</span><span data-line="347">        <span class="p">),</span>
+</span><span data-line="348">    <span class="p">)</span>
+</span><span data-line="349">    <span class="c1"># destinations at one node share a zone, which is named after the first of them</span>
+</span><span data-line="350">    <span class="n">source_nodes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Index</span><span class="p">(</span><span class="n">nearest</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;source_nodes&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+</span><span data-line="351">    <span class="n">first</span> <span class="o">=</span> <span class="o">~</span><span class="n">source_nodes</span><span class="o">.</span><span class="n">duplicated</span><span class="p">()</span>
+</span><span data-line="352">    <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">first</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="353">    <span class="n">zone</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="n">source_nodes</span><span class="p">[</span><span class="n">first</span><span class="p">]</span><span class="o">.</span><span class="n">get_indexer</span><span class="p">(</span><span class="n">nearest</span><span class="p">[</span><span class="s2">&quot;source_node&quot;</span><span class="p">])],</span> <span class="n">index</span><span class="o">=</span><span class="n">nearest</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+</span><span data-line="354">    <span class="k">return</span> <span class="n">CoverageRaster</span><span class="p">(</span>
+</span><span data-line="355">        <span class="o">*</span><span class="n">_surface</span><span class="p">(</span>
+</span><span data-line="356">            <span class="n">urban_graph</span><span class="p">,</span>
+</span><span data-line="357">            <span class="n">nearest</span><span class="p">[</span><span class="s2">&quot;dist&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">sparse</span><span class="o">.</span><span class="n">to_dense</span><span class="p">()</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">weight_type</span><span class="p">),</span>
+</span><span data-line="358">            <span class="n">zone</span><span class="p">,</span>
+</span><span data-line="359">            <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="n">weight_value_cutoff</span><span class="p">,</span>
+</span><span data-line="360">            <span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">,</span>
+</span><span data-line="361">            <span class="n">off_network_distance</span><span class="o">=</span><span class="n">off_network_distance</span><span class="p">,</span>
+</span><span data-line="362">            <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="363">            <span class="o">**</span><span class="n">areas</span><span class="p">,</span>
+</span><span data-line="364">        <span class="p">)</span>
+</span><span data-line="365">    <span class="p">)</span></div>
+
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

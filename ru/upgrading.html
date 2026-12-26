@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Переход на ObjectNat 4.0 и 3.0</title>
+<link rel="shortcut icon" href="_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="genindex.html" /><link rel="search" title="Поиск" href="search.html" /><link rel="next" title="Функции старых версий" href="renamed.html" /><link rel="prev" title="Экологический каркас района" href="methods/examples/ecological_network.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/upgrading.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Переход на ObjectNat 4.0 и 3.0" name="title" translated="True" />
+<meta content="Новые имена аргументов в ObjectNat 4.0, одно правило для высот зданий, удалённые функции шума, другие значения по умолчанию и результаты, а также изменения между 2.x и 3.0." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Переход на ObjectNat 4.0 и 3.0">
+<meta property="og:description" content="Новые имена аргументов в ObjectNat 4.0, одно правило для высот зданий, удалённые функции шума, другие значения по умолчанию и результаты, а также изменения между 2.x и 3.0.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/upgrading.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/upgrading.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/upgrading.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/upgrading.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      <img class="light-logo" src="_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="start.html">Начало работы</a></li><li class="link"><a href="methods/inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="methods/isochrones.html">Изохроны</a></li><li><a href="methods/coverage.html">Зоны покрытия</a></li><li><a href="methods/timetable.html">Расписания</a></li><li><a href="methods/needs.html">Повседневные нужды</a></li><li><a href="methods/provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="methods/visibility.html">Анализ видимости</a></li><li><a href="methods/noise.html">Моделирование шума</a></li><li><a href="methods/insolation.html">Инсоляция</a></li><li><a href="methods/air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="methods/ecology.html">Экологический каркас</a></li><li><a href="methods/water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="methods/rasters.html">Растры</a></li><li><a href="methods/vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="methods/skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="methods/examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="#">Переход на новые версии</a></li><li><a href="renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../upgrading.html">English</a></li><li><a href="upgrading.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="methods/examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="methods/examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#upgrading-to-4-0">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 4.0</a><ul>
+<li><a class="reference internal" href="#changed-names">&#1053;&#1086;&#1074;&#1099;&#1077; &#1080;&#1084;&#1077;&#1085;&#1072;</a></li>
+<li><a class="reference internal" href="#changed-results">&#1044;&#1088;&#1091;&#1075;&#1080;&#1077; &#1088;&#1077;&#1079;&#1091;&#1083;&#1100;&#1090;&#1072;&#1090;&#1099;</a></li>
+<li><a class="reference internal" href="#what-is-new">&#1063;&#1090;&#1086; &#1085;&#1086;&#1074;&#1086;&#1075;&#1086;</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#upgrading-to-3-0">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; 3.0</a><ul>
+<li><a class="reference internal" href="#what-changes-for-code-of-2-x">&#1063;&#1090;&#1086; &#1084;&#1077;&#1085;&#1103;&#1077;&#1090;&#1089;&#1103; &#1076;&#1083;&#1103; &#1082;&#1086;&#1076;&#1072; 2.x</a></li>
+<li><a class="reference internal" href="#what-was-new-in-3-0">&#1063;&#1090;&#1086; &#1073;&#1099;&#1083;&#1086; &#1085;&#1086;&#1074;&#1086;&#1075;&#1086; &#1074; 3.0</a></li>
+</ul>
+</li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/upgrading.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Переход на новые версии</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/upgrading.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/upgrading.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/upgrading.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/upgrading.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/upgrading.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="upgrading">
+<h1>Переход на новые версии<a class="headerlink" href="#upgrading" title="Ссылка на этот заголовок">#</a></h1>
+<section id="upgrading-to-4-0">
+<h2>Переход на 4.0<a class="headerlink" href="#upgrading-to-4-0" title="Ссылка на этот заголовок">#</a></h2>
+<p>В ObjectNat 4.0 одно и то же называется одинаково во всех функциях, а таблицы читаются по одним правилам (<a class="reference internal" href="methods/inputs.html"><span class="doc">Входные данные</span></a>). Старые имена аргументов ещё работают, но выдают <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code> с новым именем; в 5.0 они перестанут работать. О других результатах и столбцах предупреждений нет, поэтому сначала посмотрите вторую таблицу.</p>
+<section id="changed-names">
+<h3>Новые имена<a class="headerlink" href="#changed-names" title="Ссылка на этот заголовок">#</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 30.0%" />
+<col style="width: 36.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>В 3.x</p></th>
+<th class="head"><p>В 4.0</p></th>
+<th class="head"><p>Функции</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gdf_origins</span></code>, <code class="docutils literal notranslate"><span class="pre">gdf_from</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">origins</span></code></p></td>
+<td><p>изохроны, <a class="reference internal" href="methods/timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gdf_destinations</span></code>, <code class="docutils literal notranslate"><span class="pre">gdf_from</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">destinations</span></code></p></td>
+<td><p>зоны покрытия, <a class="reference internal" href="methods/coverage.html#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_radius_coverage()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">gdf_opportunities</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">opportunities</span></code></p></td>
+<td><p><a class="reference internal" href="methods/timetable.html#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">zone</span></code>, <code class="docutils literal notranslate"><span class="pre">selection_zone</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mask</span></code></p></td>
+<td><p>изохроны, зоны покрытия, <a class="reference internal" href="methods/provision.html#objectnat.clip_provision" title="objectnat.clip_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">clip_provision()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">area</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">territory</span></code></p></td>
+<td><p>инсоляция, <a class="reference internal" href="methods/visibility.html#objectnat.get_isovist_grid" title="objectnat.get_isovist_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isovist_grid()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid_step</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_size</span></code></p></td>
+<td><p><a class="reference internal" href="methods/insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>, <a class="reference internal" href="methods/noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">point_from</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">observers</span></code></p></td>
+<td><p><a class="reference internal" href="methods/visibility.html#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a>, <a class="reference internal" href="methods/visibility.html#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_viewshed()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>столбец <code class="docutils literal notranslate"><span class="pre">visibility_distance</span></code></p></td>
+<td><p>столбец <code class="docutils literal notranslate"><span class="pre">view_distance</span></code></p></td>
+<td><p>видимость и области видимости</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">source_points</span></code>, <code class="docutils literal notranslate"><span class="pre">source_position_buffer_r</span></code>, <code class="docutils literal notranslate"><span class="pre">standard_absorb_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">reflection_n</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sources</span></code>, <code class="docutils literal notranslate"><span class="pre">source_clearance</span></code>, <code class="docutils literal notranslate"><span class="pre">default_absorb_ratio</span></code>, <code class="docutils literal notranslate"><span class="pre">reflections</span></code></p></td>
+<td><p><a class="reference internal" href="methods/noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">height_column</span></code>, <code class="docutils literal notranslate"><span class="pre">storeys_column</span></code>, <code class="docutils literal notranslate"><span class="pre">storey_height</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">buildings=get_building_heights(buildings,</span> <span class="pre">...)</span></code></p></td>
+<td><p>инсоляция, области видимости, шум</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">terrain_height_column</span></code>, <code class="docutils literal notranslate"><span class="pre">terrain_cell</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">terrain=Raster.from_polygons(terrain,</span> <span class="pre">column,</span> <span class="pre">cell_size=...)</span></code></p></td>
+<td><p>инсоляция, области видимости, шум</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tree_height</span></code>, <code class="docutils literal notranslate"><span class="pre">tree_crown_diameter</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_on</span></code>, <code class="docutils literal notranslate"><span class="pre">sunlit_threshold</span></code> и другие аргументы деревьев</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tree_settings=TreeSettings(...)</span></code></p></td>
+<td><p>инсоляция</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">buildings_gdf</span></code>, <code class="docutils literal notranslate"><span class="pre">services_gdf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">buildings</span></code>, <code class="docutils literal notranslate"><span class="pre">services</span></code></p></td>
+<td><p>таблицы обеспеченности</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">buildings_demand_column</span></code>, <code class="docutils literal notranslate"><span class="pre">services_capacity_column</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">demand_column</span></code>, <code class="docutils literal notranslate"><span class="pre">capacity_column</span></code></p></td>
+<td><p><a class="reference internal" href="methods/provision.html#objectnat.get_service_provision" title="objectnat.get_service_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_service_provision()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">new_max_dist</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">threshold</span></code></p></td>
+<td><p><a class="reference internal" href="methods/provision.html#objectnat.recalculate_links" title="objectnat.recalculate_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">recalculate_links()</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">gdf</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">polygons</span></code></p></td>
+<td><p><a class="reference internal" href="methods/skeleton.html#objectnat.get_straight_skeleton" title="objectnat.get_straight_skeleton"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_straight_skeleton()</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geometry_type=None</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;voronoi&quot;</span></code></p></td>
+<td><p>зоны покрытия и ступенчатые изохроны</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="changed-results">
+<h3>Другие результаты<a class="headerlink" href="#changed-results" title="Ссылка на этот заголовок">#</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Изменение</p></th>
+<th class="head"><p>Следствие</p></th>
+<th class="head"><p>Как получить результат 3.x</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Одно правило для высот зданий</p></td>
+<td><p>Здания без <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> имеют высоту 9 м; раньше инсоляция и области видимости их пропускали. Учитываются этажи из <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> и текст вроде <code class="docutils literal notranslate"><span class="pre">&quot;15</span> <span class="pre">m&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default_height=None</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Шум читает высоты зданий</p></td>
+<td><p>Звук проходит через крыши всех зданий; раньше высоты действовали, только если был указан их столбец</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default_height=None</span></code> и таблица без столбцов высоты</p></td>
+</tr>
+<tr class="row-even"><td><p>Деревья в шуме</p></td>
+<td><p>Точки и линии ослабляют звук; раньше они не учитывались</p></td>
+<td><p>Передавайте в <code class="docutils literal notranslate"><span class="pre">trees</span></code> только полигоны</p></td>
+</tr>
+<tr class="row-odd"><td><p>Столбец стоимости пути</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dist</span></code> называется <code class="docutils literal notranslate"><span class="pre">time_min</span></code> или <code class="docutils literal notranslate"><span class="pre">length_meter</span></code>, как и вес</p></td>
+<td><p>Переименуйте столбец</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="methods/coverage.html#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_stepped_graph_coverage()</span></code></a></p></td>
+<td><p>По умолчанию ячейки Вороного, как в <a class="reference internal" href="methods/coverage.html#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="methods/ecology.html#objectnat.get_environment_field" title="objectnat.get_environment_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_environment_field()</span></code></a></p></td>
+<td><p>У зданий без этажности 3 этажа, а не 4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">default_storeys=4</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">simulate_noise</span></code>, <code class="docutils literal notranslate"><span class="pre">calculate_simplified_noise_frame</span></code></p></td>
+<td><p>Удалены. Упрощённый расчёт принимал дорогу за ряд отдельных точек и сильно занижал её шум</p></td>
+<td><p><a class="reference internal" href="methods/noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a>; с <code class="docutils literal notranslate"><span class="pre">reflections=0,</span> <span class="pre">diffraction=False</span></code> считает быстро</p></td>
+</tr>
+<tr class="row-odd"><td><p>Пустые таблицы</p></td>
+<td><p>Инсоляция, видимость и области видимости возвращают пустую таблицу со всеми столбцами и системой координат; раньше возникал <code class="docutils literal notranslate"><span class="pre">ValueError</span></code></p></td>
+<td><p>Проверяйте <code class="docutils literal notranslate"><span class="pre">result.empty</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">buffer_factor</span></code> в <a class="reference internal" href="methods/coverage.html#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a></p></td>
+<td><p>Ни на что не влиял; до 5.0 выдаёт предупреждение</p></td>
+<td><p>Уберите аргумент</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="what-is-new">
+<h3>Что нового<a class="headerlink" href="#what-is-new" title="Ссылка на этот заголовок">#</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="methods/water.html"><span class="doc">Водная сеть и разливы</span></a>: расходы рек по карте (<a class="reference internal" href="methods/water.html#objectnat.get_water_network" title="objectnat.get_water_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_water_network()</span></code></a>) и разливы в реках, озёрах и прибрежных водах (<a class="reference internal" href="methods/water.html#objectnat.simulate_spill" title="objectnat.simulate_spill"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_spill()</span></code></a>).</p></li>
+<li><p><a class="reference internal" href="methods/air.html"><span class="doc">Загрязнение воздуха</span></a>: выбросы дорог (<a class="reference internal" href="methods/air.html#objectnat.get_road_emissions" title="objectnat.get_road_emissions"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_road_emissions()</span></code></a>) и их средняя концентрация между зданиями (<a class="reference internal" href="methods/air.html#objectnat.simulate_air_pollution" title="objectnat.simulate_air_pollution"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_air_pollution()</span></code></a>).</p></li>
+<li><p><a class="reference internal" href="methods/isochrones.html#objectnat.get_isochrone_raster" title="objectnat.get_isochrone_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isochrone_raster()</span></code></a> и <a class="reference internal" href="methods/coverage.html#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_coverage_raster()</span></code></a>: время в пути плавным растром без поясов, в обход зданий и воды (<a class="reference internal" href="methods/isochrones.html#smooth-isochrones"><span class="std std-ref">Плавные растры</span></a>).</p></li>
+<li><p><a class="reference internal" href="methods/vectorize.html"><span class="doc">Векторизация растров и анализ рельефа</span></a>: изолинии, полосы значений, контуры классов, крутизна и экспозиция склонов.</p></li>
+<li><p><a class="reference internal" href="methods/inputs.html"><span class="doc">Входные данные</span></a>: <a class="reference internal" href="methods/inputs.html#objectnat.get_building_heights" title="objectnat.get_building_heights"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_building_heights()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">Raster.from_file</span></code>, шум улиц по их классу (<a class="reference internal" href="methods/noise.html#objectnat.get_road_noise" title="objectnat.get_road_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_road_noise()</span></code></a>), где взять погоду и типичные значения аргументов.</p></li>
+<li><p><a class="reference internal" href="methods/noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a> рассчитывает заданную <code class="docutils literal notranslate"><span class="pre">territory</span></code>, а не всё в пределах досягаемости источников.</p></li>
+<li><p>Любой полигональный аргумент принимает GeoDataFrame, GeoSeries или геометрию shapely; рельеф может быть в градусах.</p></li>
+<li><p>Журнал предупреждает о местах дальше 500 м от сети; раньше они молча переносились на неё.</p></li>
+</ul>
+</section>
+</section>
+<section id="upgrading-to-3-0">
+<span id="upgrading-3"></span><h2>Переход на 3.0<a class="headerlink" href="#upgrading-to-3-0" title="Ссылка на этот заголовок">#</a></h2>
+<p>ObjectNat 3.0 выполняет ресурсоёмкие расчёты в скомпилированном движке на Rust, <code class="docutils literal notranslate"><span class="pre">objectnat._rust</span></code>, и добавляет на его основе методы 2.5D и расчёты на сетке. Ни одна функция не удалена и не переименована, но параметры прежних реализаций на Python удалены, часть результатов изменилась, а установка из исходного кода требует инструментов Rust. Версия 2.2.0 уже содержит новый движок и ещё принимает удалённые параметры с предупреждением, поэтому эта страница относится к переходу с любой версии 2.x.</p>
+<section id="what-changes-for-code-of-2-x">
+<h3>Что меняется для кода 2.x<a class="headerlink" href="#what-changes-for-code-of-2-x" title="Ссылка на этот заголовок">#</a></h3>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 40.0%" />
+<col style="width: 30.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Изменение</p></th>
+<th class="head"><p>Следствие</p></th>
+<th class="head"><p>Что сделать</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Изохроны и зоны покрытия типа radius следуют за сетью</p></td>
+<td><p>При <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code> каждый достижимый узел окружается буфером по оставшемуся бюджету, но не больше <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code> (по умолчанию 150 м), поэтому область больше не разрастается в круг по прямой вокруг начальной точки</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">off_network_distance=None</span></code> сохраняет форму из 2.x</p></td>
+</tr>
+<tr class="row-odd"><td><p>У <a class="reference internal" href="methods/visibility.html#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a> один точный метод</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">method</span></code>, <code class="docutils literal notranslate"><span class="pre">resolution</span></code> и <code class="docutils literal notranslate"><span class="pre">parallel</span></code> удалены: видимость всегда точная и считается в параллельных потоках; <code class="docutils literal notranslate"><span class="pre">max_workers</span></code> ограничивает число потоков</p></td>
+<td><p>Уберите эти аргументы; <code class="docutils literal notranslate"><span class="pre">get_visibility(points,</span> <span class="pre">obstacles,</span> <span class="pre">100)</span></code> заменяет <code class="docutils literal notranslate"><span class="pre">get_visibility(points,</span> <span class="pre">obstacles,</span> <span class="pre">100,</span> <span class="pre">&quot;simple&quot;)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Распределение обеспеченности выполняется на Rust</p></td>
+<td><p>При заданном <code class="docutils literal notranslate"><span class="pre">seed</span></code> распределение отличается от 2.1, но статистически с ним совпадает и одинаково на любом числе ядер; <a class="reference internal" href="methods/provision.html#objectnat.get_service_provision" title="objectnat.get_service_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_service_provision()</span></code></a> также принимает разреженную OD-матрицу pandas</p></td>
+<td><p>Ничего: модель и сигнатура не изменились</p></td>
+</tr>
+<tr class="row-odd"><td><p>Отражения шума детерминированы</p></td>
+<td><p>Расчёт шума даёт одинаковый результат при каждом запуске</p></td>
+<td><p>Ничего</p></td>
+</tr>
+<tr class="row-even"><td><p>Установка</p></td>
+<td><p>Колёса (wheels) содержат скомпилированное расширение; сборка из исходного кода требует Rust; нужен IduEdu 2.4.2 или новее, включая 3.x</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-U</span> <span class="pre">objectnat</span></code> устанавливает колесо, компилятор не нужен</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="what-was-new-in-3-0">
+<h3>Что было нового в 3.0<a class="headerlink" href="#what-was-new-in-3-0" title="Ссылка на этот заголовок">#</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="methods/insolation.html"><span class="doc">Инсоляция</span></a>: часы прямого солнца на земле (<a class="reference internal" href="methods/insolation.html#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>) и на фасадах по этажам (<a class="reference internal" href="methods/insolation.html#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>) среди зданий и рельефа, за день или период.</p></li>
+<li><p><a class="reference internal" href="methods/visibility.html"><span class="doc">Анализ видимости</span></a>: области видимости 2.5D с учётом высот зданий и рельефа (<a class="reference internal" href="methods/visibility.html#objectnat.get_viewshed" title="objectnat.get_viewshed"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_viewshed()</span></code></a>), метрики изовист в <a class="reference internal" href="methods/visibility.html#objectnat.get_visibility" title="objectnat.get_visibility"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility()</span></code></a>, поля изовист на сетке (<a class="reference internal" href="methods/visibility.html#objectnat.get_isovist_grid" title="objectnat.get_isovist_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isovist_grid()</span></code></a>), охват множества наблюдателей в 2D и 2.5D (<a class="reference internal" href="methods/visibility.html#objectnat.get_visibility_catchment" title="objectnat.get_visibility_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_visibility_catchment()</span></code></a>, <a class="reference internal" href="methods/visibility.html#objectnat.get_viewshed_catchment" title="objectnat.get_viewshed_catchment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_viewshed_catchment()</span></code></a>) и наблюдатели вдоль пешеходного графа (<a class="reference internal" href="methods/visibility.html#objectnat.get_observer_points" title="objectnat.get_observer_points"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_observer_points()</span></code></a>).</p></li>
+<li><p><a class="reference internal" href="methods/noise.html"><span class="doc">Моделирование шума</span></a>: <a class="reference internal" href="methods/noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a>, уровни звука на сетке приёмников вокруг точечных, линейных и площадных источников с отражениями и дифракцией на углах зданий.</p></li>
+<li><p><a class="reference internal" href="methods/rasters.html"><span class="doc">Растры</span></a>: <a class="reference internal" href="methods/rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> и <a class="reference internal" href="methods/rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a> превращают результаты на сетке в графики matplotlib, файлы GeoTIFF и веб-карты.</p></li>
+<li><p>Скорость: точная видимость и распределение обеспеченности стали во много раз быстрее (обеспеченность на данных примера считается за 0,06 с вместо 2,6 с), а изохроны для многих начальных точек строятся быстрее с той же геометрией.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="methods/examples/ecological_network.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Экологический каркас района</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="renamed.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Функции старых версий</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/lightbox.js?v=31747db2"></script></body>
+</html>

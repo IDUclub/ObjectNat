@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Инсоляция территории и фасадов на Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Загрязнение воздуха" href="air.html" /><link rel="prev" title="Моделирование шума" href="noise.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/insolation.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Инсоляция территории и фасадов на Python" name="title" translated="True" />
+<meta content="Расчёт часов прямого солнечного света (инсоляции) и теней среди зданий, деревьев и рельефа по контурам GeoPandas с высотами: сетка на земле и фасады по этажам, за день или период." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Инсоляция территории и фасадов на Python">
+<meta property="og:description" content="Расчёт часов прямого солнечного света (инсоляции) и теней среди зданий, деревьев и рельефа по контурам GeoPandas с высотами: сетка на земле и фасады по этажам, за день или период.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/insolation.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/insolation.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/insolation.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/insolation.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="#">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/insolation.html">English</a></li><li><a href="../methods/insolation.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a></li>
+<li><a class="reference internal" href="#building-details-from-osm">&#1044;&#1077;&#1090;&#1072;&#1083;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1087;&#1086; &#1076;&#1072;&#1085;&#1085;&#1099;&#1084; OSM</a></li>
+<li><a class="reference internal" href="#trees">&#1044;&#1077;&#1088;&#1077;&#1074;&#1100;&#1103;</a><ul>
+<li><a class="reference internal" href="#objectnat.TreeSettings"><code class="docutils literal notranslate"><span class="pre">TreeSettings</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.TreeSettings.height"><code class="docutils literal notranslate"><span class="pre">TreeSettings.height</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.crown_diameter"><code class="docutils literal notranslate"><span class="pre">TreeSettings.crown_diameter</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.crown_base"><code class="docutils literal notranslate"><span class="pre">TreeSettings.crown_base</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.transmittance"><code class="docutils literal notranslate"><span class="pre">TreeSettings.transmittance</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.leaf_on"><code class="docutils literal notranslate"><span class="pre">TreeSettings.leaf_on</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.spacing"><code class="docutils literal notranslate"><span class="pre">TreeSettings.spacing</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.TreeSettings.sunlit_threshold"><code class="docutils literal notranslate"><span class="pre">TreeSettings.sunlit_threshold</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#ground-insolation">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_insolation"><code class="docutils literal notranslate"><span class="pre">get_insolation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#facade-insolation">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103; &#1092;&#1072;&#1089;&#1072;&#1076;&#1086;&#1074;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_facade_insolation"><code class="docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#daylight-at-windows">&#1044;&#1085;&#1077;&#1074;&#1085;&#1086;&#1081; &#1089;&#1074;&#1077;&#1090; &#1091; &#1086;&#1082;&#1086;&#1085;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_facade_daylight"><code class="docutils literal notranslate"><span class="pre">get_facade_daylight()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#example-notebook">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088; &#1074; &#1085;&#1086;&#1091;&#1090;&#1073;&#1091;&#1082;&#1077;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/insolation.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Инсоляция</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/insolation.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/insolation.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/insolation.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/insolation.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/insolation.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="insolation">
+<h1>Инсоляция<a class="headerlink" href="#insolation" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p>Анализ инсоляции оценивает, как долго место освещается прямым солнцем среди зданий известной высоты и, при необходимости, с учётом рельефа. <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> рассчитывает суточные <strong>часы солнца</strong> на регулярной сетке точек на земле; <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> рассчитывает их для точек на фасадах на каждом этаже выбранных зданий. Обе функции принимают один день или период. <a class="reference internal" href="#objectnat.get_facade_daylight" title="objectnat.get_facade_daylight"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_daylight()</span></code></a> оценивает свет неба у окон, который от даты не зависит. Типичные задачи: проверка норм инсоляции детских площадок и жилья, сравнение вариантов застройки и размещение посадок, которым нужно прямое солнце.</p>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif"><img alt="Тени на земле в жилом районе 21 июня, кадры через 15 минут" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_shadows_2026-06-21_v3.gif" style="width: 70%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Освещённая и затенённая земля 21 июня 2026 года в районе из примера (Васильевский остров, Санкт-Петербург, 59,96° с. ш.), кадр каждые 15 минут от восхода до заката. В заголовке — московское время (UTC+3), высота и азимут солнца.</span><a class="headerlink" href="#id1" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="method">
+<h2>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h2>
+<p><strong>Положение солнца.</strong> Для каждого моделируемого дня положение солнца вычисляется каждые <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code> минут (в серединах интервалов местных солнечных суток) по алгоритму NOAA с учётом атмосферной рефракции; заявленная точность алгоритма около 0,01°. Дата и центр территории определяют путь солнца, поэтому учитываются широта и сезон. Положения ниже <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code> (градусы) считаются отсутствием солнца.</p>
+<p><strong>Сцена.</strong> Здания — вытянутые вверх контуры с плоскими крышами. Их высоты и необязательный <code class="docutils literal notranslate"><span class="pre">terrain</span></code> читаются как во всех методах, см. <a class="reference internal" href="inputs.html#building-heights"><span class="std std-ref">Высоты зданий</span></a> и <a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Рельеф</span></a>.</p>
+<p>Здания стоят на рельефе по своему контуру, а приёмники размещаются на высоте <code class="docutils literal notranslate"><span class="pre">receiver_height</span></code> над рельефом. Расчёт идёт в локальной метрической системе координат (системе растра, если он задан, иначе в оценённой зоне UTM). Азимуты отсчитываются от истинного севера с поправкой на разницу между истинным севером и севером сетки (сближение меридианов).</p>
+<p><strong>Проверка тени.</strong> Для каждого приёмника и каждого положения солнца строится луч к солнцу. Приёмник освещён, если луч проходит выше каждой пересекаемой стены здания и выше рельефа. Луч прослеживается, только пока он ниже самой высокой крыши или точки рельефа в сцене, поэтому лучи к высокому солнцу заканчиваются рано и почти ничего не стоят. Проверка выполняется в расширении ObjectNat на Rust параллельно по приёмникам.</p>
+<p><strong>Суточная статистика.</strong> Для каждого приёмника и дня расширение на Rust возвращает число освещённых шагов времени и самый длинный непрерывный освещённый отрезок. Из них получаются три величины, все в часах:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>: среднесуточное прямое солнце за моделируемые дни;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code>: прямое солнце в худший моделируемый день;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>: наибольшая непрерывная продолжительность инсоляции в худший день (минимум по дням от наибольшего суточного отрезка). Нормативы инсоляции обычно задают минимум для этой величины; например, СанПиН 1.2.3685-21 (Россия) устанавливает минимальную непрерывную инсоляцию жилья и детских площадок.</p></li>
+</ul>
+<p>Шаги времени дискретны, поэтому каждое значение кратно <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code>.</p>
+<p><strong>Периоды.</strong> <code class="docutils literal notranslate"><span class="pre">date=(&quot;2026-04-22&quot;,</span> <span class="pre">&quot;2026-08-22&quot;)</span></code> моделирует каждый <code class="docutils literal notranslate"><span class="pre">day_step</span></code>-й день периода и его последний день; сцена строится один раз.</p>
+</section>
+<section id="building-details-from-osm">
+<h2>Детализация зданий по данным OSM<a class="headerlink" href="#building-details-from-osm" title="Ссылка на этот заголовок">#</a></h2>
+<p>Задайте <code class="docutils literal notranslate"><span class="pre">building_details=True</span></code> в любой из функций инсоляции, чтобы читать необязательные столбцы Simple 3D Buildings (S3DB): <code class="docutils literal notranslate"><span class="pre">building:part</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">min_height</span></code>, <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">building:min_level</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:shape</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:direction</span></code> и <code class="docutils literal notranslate"><span class="pre">roof:orientation</span></code>. Отсутствующие столбцы означают отсутствие данных. Числовые значения допускают единицы измерения, десятичные запятые и списки через точку с запятой (используется первое число). Направления крыш задаются в градусах или одним из 16 румбов и пересчитываются с истинного севера на север координатной сетки; <code class="docutils literal notranslate"><span class="pre">roof:orientation=&quot;across&quot;</span></code> поворачивает конёк по умолчанию поперёк длинной стороны контура.</p>
+<p>Контуры, содержащие части здания, заменяются этими частями; непокрытый остаток сохраняется как объём с плоской крышей и высотой контура. Отдельная часть остаётся самостоятельным объёмом. Части без <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> наследуют высоту или этажность родительского контура; если у родителя нет ни того, ни другого, применяются настроенные для части резервные значения высоты. Теги низа и крыши не наследуются. <code class="docutils literal notranslate"><span class="pre">height</span></code> включает крышу; <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> — нет. Низ задаётся <code class="docutils literal notranslate"><span class="pre">min_height</span></code> или произведением <code class="docutils literal notranslate"><span class="pre">building:min_level</span></code> на 3 м. Высота крыши определяется по <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, затем по произведению <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code> на 3 м, затем по уклону из <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code> или <code class="docutils literal notranslate"><span class="pre">default_roof_angle=30.0</span></code> и ширине контура. Для уклона используется половина короткой стороны минимального повёрнутого прямоугольника (вся короткая сторона для односкатной крыши). Объёмы стоят на рельефе, высота которого берётся в их репрезентативных точках. Высоты ограничиваются так, чтобы карниз находился между низом и верхом; объёмы без высоты над своим низом пропускаются с предупреждением об их числе.</p>
+<p>Плоские, односкатные (skillion), двускатные (gabled), вальмовые (hipped), пирамидальные (pyramidal) и конические (cone) крыши, части зданий и приподнятые части с плоским низом моделируются точно. Купольные (dome), луковичные (onion), полукуполы (half-dome) и округлые (round) крыши представлены плоскими гранями. Для half-hipped, side_hipped, quadruple_saltbox и mansard используется hipped; для gambrel и saltbox — gabled; для many и неизвестных форм — flat. Крыши с вершиной на контурах с отверстиями или незвёздной формы используют hipped. Некорректные вальмовые сетки заменяются двускатными; число приближений и замен выводится в предупреждении. Балконы, лоджии, карнизные свесы, слуховые окна, дымовые трубы, парапеты и наклонные нижние поверхности не моделируются.</p>
+<p>Наземные приёмники под приподнятыми объёмами сохраняются, поэтому арки могут получать солнце. Точки фасадов следуют границе объёма, включая фронтоны, и размещаются только между низом и локальным верхом стены. Точки внутри другого объёма на той же высоте удаляются. В результате для фасадов <code class="docutils literal notranslate"><span class="pre">building</span></code> содержит метку родительского контура, а дополнительный столбец <code class="docutils literal notranslate"><span class="pre">part</span></code> — метку строки входного объёма; этажи по-прежнему отсчитываются от уровня земли у основания.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_insolation</span><span class="p">,</span> <span class="n">get_facade_insolation</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">buildings</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="s2">&quot;examples/examples_data/buildings_osm3d.parquet&quot;</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">receivers</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">building_details</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">default_roof_angle</span><span class="o">=</span><span class="mf">30.0</span><span class="p">,</span>
+</span><span data-line="8"><span class="p">)</span>
+</span><span data-line="9"><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_insolation</span><span class="p">(</span>
+</span><span data-line="10">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">building_details</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="mf">12.0</span><span class="p">,</span>
+</span><span data-line="11"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>При <code class="docutils literal notranslate"><span class="pre">building_details=False</span></code> (по умолчанию) сохраняются исходный расчёт с плоскими крышами и столбцы результата.</p>
+</section>
+<section id="trees">
+<h2>Деревья<a class="headerlink" href="#trees" title="Ссылка на этот заголовок">#</a></h2>
+<p>Обе функции <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> и <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> принимают необязательный GeoDataFrame <code class="docutils literal notranslate"><span class="pre">trees</span></code> при любом значении <code class="docutils literal notranslate"><span class="pre">building_details</span></code>. Его система координат может отличаться от системы координат зданий. Геометрии Point/MultiPoint описывают отдельные деревья. Геометрии LineString/MultiLineString преобразуются в центрированные аллеи с расстоянием <code class="docutils literal notranslate"><span class="pre">spacing</span></code> между стволами (по умолчанию — диаметр кроны объекта), с отступом не менее половины этого расстояния с каждого конца; на более короткой линии размещается одно дерево в её середине. Геометрии Polygon/MultiPolygon преобразуются в гексагональную решётку с тем же шагом, обрезанную по полигону с учётом его отверстий. В небольших полигонах без точек решётки размещается одно дерево в репрезентативной точке. Неподдерживаемые типы геометрии пропускаются с предупреждением.</p>
+<p>Необязательные столбцы OSM: <code class="docutils literal notranslate"><span class="pre">height</span></code> (или <code class="docutils literal notranslate"><span class="pre">est_height</span></code>), <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> и <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code>. Числовые теги допускают единицы измерения, десятичные запятые и списки через точку с запятой; используется первое число. Недостающие размеры и доля света, проходящая через кроны, берутся из <code class="docutils literal notranslate"><span class="pre">tree_settings</span></code> — объекта <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">objectnat.TreeSettings</span></code></a>: по умолчанию деревья высотой 10 м с кронами 6 м. Неположительные значения пропускаются с предупреждением, содержащим их количество. Стволы стоят на рельефе, высота которого определяется в месте их расположения; стволы внутри контуров зданий исключаются с предупреждением, содержащим их количество. Приёмники на земле под кронами и размещение приёмников на фасадах сохраняются.</p>
+<p>Кроны лиственных деревьев — сфероиды; кроны хвойных — конусы с вершиной вверху. Для смешанного и неизвестного типов листвы используются сфероиды. Кроны простираются от доли <code class="docutils literal notranslate"><span class="pre">crown_base=0.3</span></code> высоты дерева до его вершины; доля высоты основания должна быть в [0, 1). Стволы и структура ветвей не моделируются. Эти идеализированные кроны ослабляют прямой свет с использованием точной трёхмерной хорды вдоль каждого луча от приёмника к солнцу. Пропускание по закону Бугера — Ламберта — Бера: <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">exp(-sum(mu</span> <span class="pre">*</span> <span class="pre">chord_length))</span></code>, где <code class="docutils literal notranslate"><span class="pre">mu</span> <span class="pre">=</span> <span class="pre">-log(tau)</span> <span class="pre">/</span> <span class="pre">crown_diameter</span></code>. Таким образом, <code class="docutils literal notranslate"><span class="pre">transmittance=(0.2,</span> <span class="pre">0.6)</span></code> задаёт пропускание через полный горизонтальный диаметр в сезон облиствения и вне его, а не постоянный множитель для каждого пересекающего крону луча. Более короткие хорды пропускают больше света, а пропускание перекрывающихся крон перемножается. Значения пропускания должны быть в (0, 1]. Здания и рельеф остаются непрозрачными.</p>
+<p>Сезон облиствения листопадных деревьев задаётся как <code class="docutils literal notranslate"><span class="pre">leaf_on=(&quot;05-01&quot;,</span> <span class="pre">&quot;10-15&quot;)</span></code> с включением обеих границ; он может пересекать Новый год, например <code class="docutils literal notranslate"><span class="pre">(&quot;10-01&quot;,</span> <span class="pre">&quot;04-30&quot;)</span></code>. Вечнозелёные деревья используют пропускание сезона облиствения круглый год. При отсутствии <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code> лиственные деревья считаются листопадными, а хвойные — вечнозелёными. Явные значения <code class="docutils literal notranslate"><span class="pre">deciduous</span></code> и <code class="docutils literal notranslate"><span class="pre">evergreen</span></code> переопределяют это правило; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code> и <code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> используют сезон облиствения листопадных деревьев.</p>
+<p>Если задан <code class="docutils literal notranslate"><span class="pre">trees</span></code> (включая пустой GeoDataFrame), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> и <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> содержат часы, взвешенные по пропусканию. <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> учитывает последовательные положения солнца с пропусканием не менее <code class="docutils literal notranslate"><span class="pre">sunlit_threshold=0.5</span></code> (диапазон [0, 1]); ориентация фасада по-прежнему учитывается. При пороге 0 учитываются даже полностью затенённые положения. <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> содержит исходное среднесуточное число часов с учётом только зданий и рельефа, а <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> — количество деревьев, оставшихся после размещения и фильтрации. Накопленное пропускание ниже 1e-6 считается нулевым. При <code class="docutils literal notranslate"><span class="pre">trees=None</span></code> исходный расчёт, столбцы и атрибуты не меняются. Методы видимости и зон видимости остаются без изменений.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeSettings</span><span class="p">,</span> <span class="n">get_insolation</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">receivers</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="4">    <span class="n">buildings</span><span class="p">,</span> <span class="s2">&quot;2026-06-21&quot;</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">tree_settings</span><span class="o">=</span><span class="n">TreeSettings</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">crown_diameter</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">leaf_on</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;05-10&quot;</span><span class="p">,</span> <span class="s2">&quot;10-01&quot;</span><span class="p">)),</span>
+</span><span data-line="6"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Ослабляется только прямой солнечный свет: рассеянный свет неба, отражения, детальная структура листвы и метеорологические условия не учитываются. Нормативные расчёты инсоляции обычно не учитывают озеленение; деревья необязательны, поэтому их можно включать в экологический анализ, когда это уместно.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.TreeSettings">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">TreeSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crown_diameter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crown_base</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transmittance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.2,</span> <span class="pre">0.6)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leaf_on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('05-01',</span> <span class="pre">'10-15')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sunlit_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/utils/trees.html#TreeSettings"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.TreeSettings" title="Ссылка на это определение">#</a></dt>
+<dd><p>Деревья в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a> и <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>: размеры для деревьев без собственных тегов и доля света, проходящая через кроны. Значения по умолчанию подходят уличным деревьям средних широт.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>crown_diameter</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>crown_base</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>transmittance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>]</em>)</p></li>
+<li><p><strong>leaf_on</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>)</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><em>None</em>)</p></li>
+<li><p><strong>sunlit_threshold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.height">
+<span class="sig-name descname"><span class="pre">height</span></span><a class="headerlink" href="#objectnat.TreeSettings.height" title="Ссылка на это определение">#</a></dt>
+<dd><p>Высота дерева в метрах там, где нет тегов <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">est_height</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.crown_diameter">
+<span class="sig-name descname"><span class="pre">crown_diameter</span></span><a class="headerlink" href="#objectnat.TreeSettings.crown_diameter" title="Ссылка на это определение">#</a></dt>
+<dd><p>Диаметр кроны в метрах там, где нет <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.crown_base">
+<span class="sig-name descname"><span class="pre">crown_base</span></span><a class="headerlink" href="#objectnat.TreeSettings.crown_base" title="Ссылка на это определение">#</a></dt>
+<dd><p>Где начинается крона: доля высоты дерева в [0, 1).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.transmittance">
+<span class="sig-name descname"><span class="pre">transmittance</span></span><a class="headerlink" href="#objectnat.TreeSettings.transmittance" title="Ссылка на это определение">#</a></dt>
+<dd><p>Доли прямого света, проходящие через середину кроны с листьями и без них, каждая в (0, 1]. Вечнозелёные деревья весь год используют первую.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.leaf_on">
+<span class="sig-name descname"><span class="pre">leaf_on</span></span><a class="headerlink" href="#objectnat.TreeSettings.leaf_on" title="Ссылка на это определение">#</a></dt>
+<dd><p>Первый и последний день с листьями, <code class="docutils literal notranslate"><span class="pre">&quot;MM-DD&quot;</span></code>. Сезон может включать Новый год.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.spacing">
+<span class="sig-name descname"><span class="pre">spacing</span></span><a class="headerlink" href="#objectnat.TreeSettings.spacing" title="Ссылка на это определение">#</a></dt>
+<dd><p>Расстояние между деревьями в рядах и рощах в метрах; <code class="docutils literal notranslate"><span class="pre">None</span></code> — диаметр кроны.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.TreeSettings.sunlit_threshold">
+<span class="sig-name descname"><span class="pre">sunlit_threshold</span></span><a class="headerlink" href="#objectnat.TreeSettings.sunlit_threshold" title="Ссылка на это определение">#</a></dt>
+<dd><p>Доля света в [0, 1], начиная с которой место считается освещённым в непрерывных часах.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="ground-insolation">
+<h2>Инсоляция на земле<a class="headerlink" href="#ground-insolation" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_insolation()</span></code></a> размещает приёмники с шагом <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> метров внутри <code class="docutils literal notranslate"><span class="pre">territory</span></code> (по умолчанию — охватывающего прямоугольника зданий) вне контуров зданий. Включайте в <code class="docutils literal notranslate"><span class="pre">buildings</span></code> здания вокруг территории: их тени падают на неё.</p>
+<p>Результат — точки приёмников с <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> и <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>; <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> равно <code class="docutils literal notranslate"><span class="pre">0</span></code> на земле, куда прямое солнце не попадает ни в один моделируемый день. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> содержат моделируемые дни <code class="docutils literal notranslate"><span class="pre">days</span></code>, <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code> (среднее время, когда солнце выше <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code>) и сетку, поэтому <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> превращает любой столбец в растр для карт, файлов GeoTIFF и веб-карт (см. <a class="reference internal" href="rasters.html"><span class="doc">Растры</span></a>). Растр показывает часы непрерывной цветовой шкалой; пороги, например норматив, применяются к столбцам напрямую, например <code class="docutils literal notranslate"><span class="pre">receivers[&quot;max_continuous_hours&quot;]</span> <span class="pre">&gt;=</span> <span class="pre">2.5</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_insolation">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_insolation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sun_elevation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/insolation.html#get_insolation"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_insolation" title="Ссылка на это определение">#</a></dt>
+<dd><p>Часы прямого солнечного света на земле за день или за период среди зданий известной высоты и рельефа.</p>
+<p>Солнце прослеживается в течение каждого моделируемого дня с шагом <code class="docutils literal notranslate"><span class="pre">time_step_min</span></code> (положение солнца по NOAA для даты и места территории, с рефракцией), поэтому его путь меняется с широтой и сезоном. Для каждой точки регулярной сетки и каждого положения солнца выше <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code> строится луч к солнцу; точка освещена, если луч проходит выше каждой пересекаемой стены здания и выше рельефа. По умолчанию здания — выдавленные контуры с плоскими крышами, стоящие на рельефе. Результат показывает, сколько часов солнца получает каждое место и какие места всё время остаются в тени.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Контуры зданий (Polygon/MultiPolygon) в любой системе координат. Включайте и здания вокруг изучаемой территории: тени падают и от них.</p></li>
+<li><p><strong>date</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">datetime.date</span> <span class="pre">|</span> <span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>) – Один день (<code class="docutils literal notranslate"><span class="pre">&quot;2026-06-21&quot;</span></code>) или период <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>, оба дня включительно (<code class="docutils literal notranslate"><span class="pre">(&quot;2026-04-22&quot;,</span> <span class="pre">&quot;2026-08-22&quot;)</span></code>). Каждый день рассчитывается от восхода до заката.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Где размещать приёмники. Геометрии shapely считаются заданными в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code>. По умолчанию — охватывающий прямоугольник зданий.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высота в метрах для зданий без <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>. По умолчанию 9. None пропускает такие здания. Высоты могут быть числами или текстом OSM. Каждый этаж — 3 м.</p></li>
+<li><p><strong>building_details</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Читать необязательные теги OSM S3DB: <code class="docutils literal notranslate"><span class="pre">building:part</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">min_height</span></code>, <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">building:min_level</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:shape</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:height</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:levels</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:angle</span></code>, <code class="docutils literal notranslate"><span class="pre">roof:direction</span></code> и <code class="docutils literal notranslate"><span class="pre">roof:orientation</span></code>. По умолчанию False. Контуры, содержащие части, заменяются своими частями; непокрытый остаток сохраняется как объём с плоской крышей и высотой контура. Часть без высоты и этажности наследует высоту или этажность контура, затем использует собственные настроенные резервные значения. Теги низа и крыши не наследуются. Этажность не включает крышу. Приёмники под приподнятыми объёмами сохраняются. Плоские, односкатные (skillion), двускатные (gabled), вальмовые (hipped), пирамидальные (pyramidal) и конические (cone) крыши, части зданий и приподнятые части с плоским низом моделируются точно. Купольные (dome), луковичные (onion), полукуполы (half-dome) и округлые (round) крыши представлены плоскими гранями; для half-hipped, side_hipped, quadruple_saltbox и mansard используется hipped; для gambrel и saltbox — gabled; для many и неизвестных форм — flat. Некорректные вальмовые сетки заменяются двускатными; крыши с вершиной на контурах с отверстиями или незвёздной формы заменяются вальмовыми. Балконы, лоджии, карнизные свесы, слуховые окна, дымовые трубы, парапеты и наклонные нижние поверхности не моделируются.</p></li>
+<li><p><strong>default_roof_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Уклон крыши в градусах, если у неплоской крыши не заданы высота, этажность или угол. По умолчанию 30; должен быть конечным и находиться в [0, 90). Используется только при <code class="docutils literal notranslate"><span class="pre">building_details=True</span></code>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высоты земли в метрах: <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, путь к растровому файлу, кортеж <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> или полигоны со столбцом <code class="docutils literal notranslate"><span class="pre">height</span></code>. Без рельефа земля плоская.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Шаг приёмников в метрах. По умолчанию 2.</p></li>
+<li><p><strong>time_step_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Шаг времени в минутах; сутки должны делиться на него без остатка. По умолчанию 10.</p></li>
+<li><p><strong>day_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Для периода — моделировать каждый <code class="docutils literal notranslate"><span class="pre">day_step</span></code>-й день (последний день периода включается всегда). По умолчанию 7.</p></li>
+<li><p><strong>min_sun_elevation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Положения солнца ниже этого угла (градусы) считаются отсутствием солнца, например чтобы, как в нормативах инсоляции, не учитывать низкое утреннее и вечернее солнце. По умолчанию 0.</p></li>
+<li><p><strong>receiver_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота приёмников над землёй в метрах. По умолчанию 0.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Необязательные деревья в любой системе координат: Point/MultiPoint (по одному на точку), LineString/MultiLineString (центрированные аллеи), Polygon/MultiPolygon (обрезанная гексагональная решётка с учётом отверстий; небольшие полигоны получают репрезентативную точку). Необязательные теги OSM <code class="docutils literal notranslate"><span class="pre">height</span></code> (иначе <code class="docutils literal notranslate"><span class="pre">est_height</span></code>), <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> и <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code> допускают отсутствующие значения; числовые теги допускают единицы измерения, десятичные запятые и списки через точку с запятой. Кроны хвойных деревьев — конусы; лиственных, смешанного и неизвестного типов — сфероиды. При отсутствии цикла хвойные деревья считаются вечнозелёными, остальные — листопадными; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code>/<code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> используют сезон облиствения листопадных деревьев. Деревья стоят на рельефе; стволы внутри контуров зданий и объекты с неположительной высотой или диаметром пропускаются с предупреждениями, содержащими их количество. По умолчанию None, что сохраняет исходный расчёт, столбцы и атрибуты в обоих режимах моделирования зданий.</p></li>
+<li><p><strong>tree_settings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Размеры крон по умолчанию, пропускание света, сезон облиствения, расстояние между деревьями и порог непрерывного освещения. None — значения <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a> по умолчанию.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>Точки приёмников в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code>; точки внутри контуров исключаются, кроме точек под приподнятыми объёмами в режиме детализации. Столбцы:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>: среднесуточное прямое солнце в часах (<code class="docutils literal notranslate"><span class="pre">0</span></code> для земли, куда прямое солнце не попадает ни в один моделируемый день);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code>: часы в худший день;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>: наибольшая непрерывная продолжительность инсоляции в худший день (наименьший из суточных наибольших отрезков), для которой нормативы инсоляции обычно задают минимум.</p></li>
+</ul>
+<p>При заданном <code class="docutils literal notranslate"><span class="pre">trees</span></code> значения <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code> и <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> взвешены по пропусканию; <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> использует <code class="docutils literal notranslate"><span class="pre">tree_settings.sunlit_threshold</span></code>. <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> — среднее число часов с учётом только зданий и рельефа, а <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> — количество оставшихся деревьев. Приёмники под кронами сохраняются. Стволы, структура ветвей и рассеянный свет не моделируются.</p>
+<p><code class="docutils literal notranslate"><span class="pre">attrs</span></code> содержат <code class="docutils literal notranslate"><span class="pre">days</span></code> (моделируемые даты) и <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code> (среднее время, когда солнце выше <code class="docutils literal notranslate"><span class="pre">min_sun_elevation</span></code>) и записывают сетку, поэтому <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> превращает любой столбец в <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – При отсутствии системы координат, некорректном шаге времени или периоде.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><strong>ImportError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">terrain</span></code> — путь к файлу, а <code class="docutils literal notranslate"><span class="pre">rasterio</span></code> не установлен.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v5.png"><img alt="Часы прямого солнца 21 марта и 21 июня" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_day_sun_hours_v5.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Часы прямого солнца 21 марта и 21 июня 2026 года на территории 500 × 400 м (обведена), <code class="docutils literal notranslate"><span class="pre">cell_size=2</span></code>, <code class="docutils literal notranslate"><span class="pre">time_step_min=10</span></code>; приёмники растеризованы функцией <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> в одной цветовой шкале. Высота зданий — <code class="docutils literal notranslate"><span class="pre">storeys_count</span></code> × 3 м.</span><a class="headerlink" href="#id2" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v3.png"><img alt="Средние часы солнца и наибольшая непрерывная инсоляция за период" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_period_receivers_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Период 22 апреля – 22 августа 2026 года с <code class="docutils literal notranslate"><span class="pre">day_step=7</span></code> (19 моделируемых дней), приёмники растеризованы <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> в одной шкале. Слева: среднесуточные часы солнца. Справа: наибольшая непрерывная продолжительность инсоляции в худший день.</span><a class="headerlink" href="#id3" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v3.png"><img alt="Часы солнца без гряды к югу от территории и с ней, и их разность" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_terrain_ridge_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Та же территория 21 марта на ровной земле и с синтетической грядой высотой 50 м, вытянутой с запада на восток, с гребнем в 50 м к югу от территории, заданной массивом <code class="docutils literal notranslate"><span class="pre">(heights,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code>. Низкое солнце в равноденствие светит с юга. В южных 40 м территории, у подножия гряды, приёмники теряют в среднем 7 ч в сутки, и две трети из них вообще не получают прямого солнца; до 140 м от южного края отдельные места всё ещё теряют 1–3 ч. Холм под самой территорией мало что меняет, потому что здания и приёмники поднимаются вместе с землёй.</span><a class="headerlink" href="#id4" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="facade-insolation">
+<h2>Инсоляция фасадов<a class="headerlink" href="#facade-insolation" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_insolation()</span></code></a> размещает точки вдоль каждой стены зданий, пересекающих <code class="docutils literal notranslate"><span class="pre">territory</span></code> (внешних и дворовых стен), с шагом <code class="docutils literal notranslate"><span class="pre">spacing</span></code> метров, в 0,1 м перед стеной, на каждом этаже на высоте <code class="docutils literal notranslate"><span class="pre">window_height</span></code> над уровнем пола. На стенах, общих с соседним зданием, точек нет. Число этажей — <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>, если этот столбец заполнен, иначе высота, делённая на <code class="docutils literal notranslate"><span class="pre">storey_height</span></code>. Точка учитывает солнце, только пока солнце находится перед её фасадом не ближе <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code> градусов (по горизонтали) к плоскости фасада, а луч к солнцу не перекрыт другими зданиями или рельефом. Тени отбрасывают все здания из <code class="docutils literal notranslate"><span class="pre">buildings</span></code>, в том числе за пределами <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p>
+<p>В результате по одной точке на позицию на стене и этаж со столбцами <code class="docutils literal notranslate"><span class="pre">building</span></code> (метка индекса здания), <code class="docutils literal notranslate"><span class="pre">floor</span></code> (1 — первый этаж), <code class="docutils literal notranslate"><span class="pre">height</span></code> над землёй, <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (направление, куда обращён фасад, в градусах по часовой стрелке от истинного севера), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> и <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code>. С <code class="docutils literal notranslate"><span class="pre">norm_hours</span></code> добавляется <code class="docutils literal notranslate"><span class="pre">meets_norm</span></code> (<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span> <span class="pre">&gt;=</span> <span class="pre">norm_hours</span></code>). Группировка точек по <code class="docutils literal notranslate"><span class="pre">building</span></code> и <code class="docutils literal notranslate"><span class="pre">floor</span></code> показывает, какие этажи и фасады не проходят по нормативу; сравнение расчётов с проектируемым зданием и без него показывает, какие окна оно затеняет.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_facade_insolation">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_facade_insolation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storey_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">day_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sun_elevation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_facade_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">norm_hours</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/insolation.html#get_facade_insolation"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_facade_insolation" title="Ссылка на это определение">#</a></dt>
+<dd><p>Часы прямого солнечного света на фасадах зданий по этажам: какие окна получают солнце, а какие нет.</p>
+<p>Расчётные точки размещаются вдоль каждой стены зданий в <code class="docutils literal notranslate"><span class="pre">territory</span></code> (внешних и дворовых стен) с шагом <code class="docutils literal notranslate"><span class="pre">spacing</span></code> метров, на каждом этаже на высоте <code class="docutils literal notranslate"><span class="pre">window_height</span></code> над уровнем пола, прямо перед стеной. На стенах, общих с соседним зданием, точек нет. Точка освещена, если солнце находится перед её фасадом не ближе <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code> к плоскости фасада, а луч к солнцу проходит выше всех других стен и рельефа, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. Тени отбрасывают все здания, в том числе за пределами <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Контуры зданий с высотами, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>date</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">datetime.date</span> <span class="pre">|</span> <span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>) – Один день или период <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code>, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Здания, пересекающие эту территорию, получают точки на фасадах (геометрии shapely в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code>). По умолчанию — все здания.</p></li>
+<li><p><strong>default_height</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высота в метрах для зданий без <code class="docutils literal notranslate"><span class="pre">height</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code>. По умолчанию 9. None пропускает такие здания. Высоты могут быть числами или текстом OSM.</p></li>
+<li><p><strong>storey_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота одного этажа в метрах. По умолчанию 3. Здания без <code class="docutils literal notranslate"><span class="pre">height</span></code> имеют высоту <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> этажей; у зданий без <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> столько этажей, сколько помещается в их высоту.</p></li>
+<li><p><strong>building_details</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Использовать объёмы OSM S3DB, крыши и приподнятые части с тегами, точными формами, приближениями и немоделируемыми деталями, описанными в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. По умолчанию False. Точки размещаются на граничных участках стен, включая фронтоны, только выше низа объёма и ниже его интерполированного верха; точки внутри другого объёма на той же высоте удаляются. Этажи отсчитываются от уровня земли у основания, в том числе для приподнятых частей. <code class="docutils literal notranslate"><span class="pre">building</span></code> обозначает родительский контур, а <code class="docutils literal notranslate"><span class="pre">part</span></code> — строку входного объёма (отдельная часть сама является своим родителем).</p></li>
+<li><p><strong>default_roof_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Резервный уклон крыши в градусах, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. По умолчанию 30.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высоты земли в метрах: <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, путь к растровому файлу, кортеж <code class="docutils literal notranslate"><span class="pre">(values,</span> <span class="pre">transform,</span> <span class="pre">crs)</span></code> или полигоны со столбцом <code class="docutils literal notranslate"><span class="pre">height</span></code>. Без рельефа земля плоская.</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Расстояние между точками вдоль стены в метрах; более короткие стены получают одну точку. По умолчанию 3.</p></li>
+<li><p><strong>window_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота точек над уровнем каждого этажа в метрах. По умолчанию 1.2.</p></li>
+<li><p><strong>floors</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence[int]</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Только эти этажи (1 — первый этаж). По умолчанию все этажи.</p></li>
+<li><p><strong>time_step_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Выборка положений солнца, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>day_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Выборка положений солнца, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>min_sun_elevation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Выборка положений солнца, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>min_facade_angle</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Солнце ближе этого угла (градусы, по горизонтали) к плоскости фасада не учитывается. По умолчанию 0: учитывается любое солнце перед фасадом.</p></li>
+<li><p><strong>norm_hours</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Требуемая непрерывная инсоляция в часах; добавляет <code class="docutils literal notranslate"><span class="pre">meets_norm</span></code> (<code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span> <span class="pre">&gt;=</span> <span class="pre">norm_hours</span></code>).</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Необязательные деревья в любой системе координат: Point/MultiPoint (по одному на точку), LineString/MultiLineString (центрированные аллеи), Polygon/MultiPolygon (обрезанная гексагональная решётка с учётом отверстий; небольшие полигоны получают репрезентативную точку). Необязательные теги OSM <code class="docutils literal notranslate"><span class="pre">height</span></code> (иначе <code class="docutils literal notranslate"><span class="pre">est_height</span></code>), <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf_type</span></code> и <code class="docutils literal notranslate"><span class="pre">leaf_cycle</span></code> допускают отсутствующие значения; числовые теги допускают единицы измерения, десятичные запятые и списки через точку с запятой. Кроны хвойных деревьев — конусы; лиственных, смешанного и неизвестного типов — сфероиды. При отсутствии цикла хвойные деревья считаются вечнозелёными, остальные — листопадными; <code class="docutils literal notranslate"><span class="pre">semi_deciduous</span></code>/<code class="docutils literal notranslate"><span class="pre">semi_evergreen</span></code> используют сезон облиствения листопадных деревьев. Деревья стоят на рельефе; стволы внутри контуров зданий и объекты с неположительной высотой или диаметром пропускаются с предупреждениями, содержащими их количество. По умолчанию None, что сохраняет исходный расчёт, столбцы и атрибуты в обоих режимах моделирования зданий.</p></li>
+<li><p><strong>tree_settings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Размеры крон по умолчанию, пропускание света, сезон облиствения, расстояние между деревьями и порог непрерывного освещения. None — значения <a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a> по умолчанию.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>По одной точке на позицию на стене и этаж в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code> со столбцами <code class="docutils literal notranslate"><span class="pre">building</span></code> (метка индекса здания), <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code> (над землёй), <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (направление, куда обращён фасад, в градусах по часовой стрелке от истинного севера), <code class="docutils literal notranslate"><span class="pre">sun_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">min_sun_hours</span></code> и <code class="docutils literal notranslate"><span class="pre">max_continuous_hours</span></code> (как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>) и, при <code class="docutils literal notranslate"><span class="pre">norm_hours</span></code>, <code class="docutils literal notranslate"><span class="pre">meets_norm</span></code>. При заданном <code class="docutils literal notranslate"><span class="pre">trees</span></code> часы взвешены по пропусканию крон, непрерывные периоды используют <code class="docutils literal notranslate"><span class="pre">tree_settings.sunlit_threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">sun_hours_no_trees</span></code> содержит среднее число часов с учётом только зданий и рельефа, а <code class="docutils literal notranslate"><span class="pre">attrs[&quot;trees&quot;]</span></code> — количество оставшихся деревьев. Размещение точек на фасадах не меняется; стволы, структура ветвей и рассеянный свет не моделируются. <code class="docutils literal notranslate"><span class="pre">attrs</span></code> содержат <code class="docutils literal notranslate"><span class="pre">days</span></code> и <code class="docutils literal notranslate"><span class="pre">day_length_hours</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id5">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v3.png"><img alt="Непрерывная инсоляция фасадов на 1, 5 и 10 этажах и доля точек, получающих 2,5 ч" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/insolation_facades_v3.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Точки на фасадах (<code class="docutils literal notranslate"><span class="pre">spacing=3</span></code>) 22 апреля 2026 года, окрашенные по наибольшей непрерывной продолжительности инсоляции, для 1, 5 и 10 этажей, и доля точек, получающих не меньше 2,5 ч непрерывного солнца, по этажам (<code class="docutils literal notranslate"><span class="pre">norm_hours=2.5</span></code>). Число точек на этаже указано в скобках. Порог 2,5 ч — пример; используйте норматив и расчётный день, которые относятся к проекту.</span><a class="headerlink" href="#id5" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="daylight-at-windows">
+<h2>Дневной свет у окон<a class="headerlink" href="#daylight-at-windows" title="Ссылка на этот заголовок">#</a></h2>
+<p>В северное окно прямое солнце почти не попадает, но за ним может быть светло: большую часть света комната получает от неба. <a class="reference internal" href="#objectnat.get_facade_daylight" title="objectnat.get_facade_daylight"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_facade_daylight()</span></code></a> берёт те же точки на фасадах и оценивает, сколько света даёт им небо, независимо от даты.</p>
+<p><strong>Вертикальная компонента неба.</strong> <code class="docutils literal notranslate"><span class="pre">sky_component</span></code> — свет, который попадает в точку стены прямо от пасмурного неба, в процентах от освещённости открытой земли. Небо соответствует стандартному пасмурному небу МКО: в зените оно втрое ярче, чем у горизонта. Оно представлено 72 направлениями и 24 высотами, подобранными так, чтобы каждая давала стене одинаковую долю света, а те же лучи, что и для солнца, проверяют, какие из них закрыты зданиями и рельефом. Стена, перед которой ничего нет, получает 39,6 %. Британское руководство BRE BR 209 считает достаточными для хорошего дневного света 27 %; столько остаётся, если длинный дом напротив поднимается над окном на 25°. Это рекомендация, а не закон, и в других странах действуют свои правила.</p>
+<p><strong>Что стоит напротив.</strong> <code class="docutils literal notranslate"><span class="pre">facing_distance</span></code> — расстояние прямо по направлению взгляда до первой стены, которая поднимается выше окна, <code class="docutils literal notranslate"><span class="pre">obstruction_angle</span></code> — угол над горизонтом самой высокой из них в пределах <code class="docutils literal notranslate"><span class="pre">facing_range</span></code>. Малое расстояние означает ещё и то, что соседи видят окна друг друга.</p>
+<p><strong>Деревья.</strong> Кроны ослабляют свет неба за ними так же, как солнечный. <code class="docutils literal notranslate"><span class="pre">leaves</span></code> переключает лето и зиму, а <code class="docutils literal notranslate"><span class="pre">sky_component_no_trees</span></code> даёт значение только с учётом зданий.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_facade_daylight">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_facade_daylight</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storey_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">building_details</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_roof_angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">facing_range</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tree_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leaves</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/insolation/daylight.html#get_facade_daylight"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_facade_daylight" title="Ссылка на это определение">#</a></dt>
+<dd><p>Дневной свет у окон зданий по этажам: какую долю неба они видят и сколько метров до дома напротив.</p>
+<p>Прямое солнце зависит от даты и от того, куда выходит окно, а дневной свет приходит от всего неба. Функция возвращает вертикальную компоненту неба: свет, который попадает в точку стены прямо от пасмурного неба, в процентах от освещённости открытой земли. Стена, перед которой ничего нет, получает 39,6 %. Британское руководство BRE BR 209 считает достаточными для хорошего дневного света 27 % и предлагает внимательнее проверять окна, над которыми дом напротив поднимается больше чем на 25 градусов; в других странах действуют свои правила.</p>
+<p>Точки размещаются вдоль стен так же, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Контуры зданий с высотами, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>. Небо закрывают все здания.</p></li>
+<li><p><strong>territory</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">gpd.GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Точки получают здания, которые её пересекают (геометрии shapely в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code>). По умолчанию все здания.</p></li>
+<li><p><strong>storey_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Высоты и этажи зданий, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>default_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Высоты и этажи зданий, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>building_details</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Части зданий и крыши по тегам OpenStreetMap, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>default_roof_angle</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Части зданий и крыши по тегам OpenStreetMap, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>.</p></li>
+<li><p><strong>terrain</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">TerrainInput</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Высоты земли, как в <a class="reference internal" href="#objectnat.get_insolation" title="objectnat.get_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_insolation()</span></code></a>.</p></li>
+<li><p><strong>spacing</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Расстояние между точками вдоль стены в метрах; более короткие стены получают одну точку. По умолчанию 3.</p></li>
+<li><p><strong>window_height</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Высота точек над уровнем каждого этажа в метрах. По умолчанию 1.2.</p></li>
+<li><p><strong>floors</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence[int]</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Только эти этажи (1 — первый этаж). По умолчанию все этажи.</p></li>
+<li><p><strong>facing_range</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – На каком расстоянии искать стену напротив, в метрах. По умолчанию 100.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков (<code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра).</p></li>
+<li><p><strong>trees</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Деревья, которые ослабляют свет неба за ними, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>. Препятствием напротив окна они не считаются.</p></li>
+<li><p><strong>tree_settings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.TreeSettings" title="objectnat.methods.utils.trees.TreeSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">TreeSettings</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Деревья, которые ослабляют свет неба за ними, как в <a class="reference internal" href="#objectnat.get_facade_insolation" title="objectnat.get_facade_insolation"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_facade_insolation()</span></code></a>. Препятствием напротив окна они не считаются.</p></li>
+<li><p><strong>leaves</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <em>optional</em>) – Есть ли листва на листопадных деревьях. По умолчанию True. <code class="docutils literal notranslate"><span class="pre">tree_settings.leaf_on</span></code> здесь не действует.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>По одной точке на каждое место стены и этаж в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code> со столбцами <code class="docutils literal notranslate"><span class="pre">building</span></code> (метка индекса здания), <code class="docutils literal notranslate"><span class="pre">floor</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code> (над землёй), <code class="docutils literal notranslate"><span class="pre">facade_azimuth</span></code> (куда обращена стена, градусы по часовой стрелке от истинного севера) и</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sky_component</span></code>: вертикальная компонента неба в процентах, от 0 до 39,6;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">facing_distance</span></code>: расстояние прямо перед окном до первой стены, которая поднимается выше него, в метрах; NaN, если в пределах <code class="docutils literal notranslate"><span class="pre">facing_range</span></code> её нет;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">obstruction_angle</span></code>: угол над горизонтом самой высокой стены прямо перед окном в пределах <code class="docutils literal notranslate"><span class="pre">facing_range</span></code>, в градусах; 0, если стен нет.</p></li>
+</ul>
+<p>С <code class="docutils literal notranslate"><span class="pre">trees</span></code> добавляется <code class="docutils literal notranslate"><span class="pre">sky_component_no_trees</span></code>, с <code class="docutils literal notranslate"><span class="pre">building_details</span></code> — <code class="docutils literal notranslate"><span class="pre">part</span></code>.</p>
+</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<ul class="simple">
+<li><p>Небо соответствует стандартному пасмурному дню МКО: в зените оно втрое ярче, чем у горизонта. Оно представлено 72 направлениями и 24 высотами.</p></li>
+<li><p>Свет, отражённый от стен и земли, балконы, размеры окон и комнат не моделируются.</p></li>
+</ul>
+<p class="rubric">Примеры</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_building_heights</span><span class="p">,</span> <span class="n">get_facade_daylight</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">block</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_daylight</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">block</span><span class="p">,</span> <span class="n">floors</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">dark</span> <span class="o">=</span> <span class="n">windows</span><span class="p">[</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">27</span><span class="p">]</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_building_heights</span><span class="p">,</span> <span class="n">get_facade_daylight</span><span class="p">,</span> <span class="n">load_example</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">),</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">block</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_daylight</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">block</span><span class="p">)</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">windows</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;floor&quot;</span><span class="p">)[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>     <span class="c1"># how light grows with the floor</span>
+</span><span data-line="8"><span class="n">windows</span><span class="p">[</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">27</span><span class="p">]</span>                 <span class="c1"># windows worth a closer look</span>
+</span></pre></div>
+</div>
+<p>Свет, отражённый от стен и от земли, не учитывается, как и балконы, размеры окон и комнат: функция сравнивает места и проекты, но не заменяет расчёт естественного освещения внутри помещения.</p>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>По умолчанию крыши плоские; включите <code class="docutils literal notranslate"><span class="pre">building_details</span></code> для описанных выше форм крыш и частей зданий. Необязательные деревья используют описанные выше идеализированные кроны без стволов и структуры ветвей.</p></li>
+<li><p>Точки на фасадах лежат перед внешней поверхностью стены; оконные откосы (толщина стены) не моделируются, поэтому углы солнца, которые срезал бы глубокий оконный проём, всё равно учитываются, если их не исключает <code class="docutils literal notranslate"><span class="pre">min_facade_angle</span></code>.</p></li>
+<li><p>В часах солнца учитывается только прямой солнечный свет; рассеянный свет неба и отражённый свет не учитываются, облачность не принимается во внимание.</p></li>
+<li><p>Результаты дискретны по времени (<code class="docutils literal notranslate"><span class="pre">time_step_min</span></code>) и пространству (<code class="docutils literal notranslate"><span class="pre">cell_size</span></code>, <code class="docutils literal notranslate"><span class="pre">spacing</span></code>); непрерывный период может быть занижен или завышен на один шаг времени с каждого конца.</p></li>
+<li><p>Точность результата ограничена высотами зданий: высоты, полученные из этажности, могут отличаться от измеренных на несколько метров.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Пример в ноутбуке<a class="headerlink" href="#example-notebook" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="examples/insolation.html"><span class="doc">Инсоляция: часы солнца на земле и на фасадах</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="noise.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Моделирование шума</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="air.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Загрязнение воздуха</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

@@ -1,0 +1,410 @@
+/* Main page (docs/index.rst): the questions on the left, their maps on the right, the methods below */
+body:has(.home) .sy-container.body,
+body:has(.home) .sy-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.home) .yue {
+  padding: 0;
+}
+
+.home {
+  --home-side: max(1.5rem, calc((100vw - 86rem) / 2));
+  --home-muted: #55616a;
+  --home-line: #1d242818;
+  display: grid;
+  grid-template-columns: minmax(26rem, 5fr) 8fr;
+  grid-template-rows: 1fr auto repeat(6, 2.75rem) 0.6fr;
+  color: #1d2428;
+}
+
+html.dark .home {
+  --home-muted: #a9b3ba;
+  --home-line: #ffffff20;
+  color: #e8ecee;
+}
+
+.yue section.home:first-of-type > h1 {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 2.5rem 2.5rem 1.25rem var(--home-side);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.home-intro {
+  grid-area: 2 / 1;
+  margin: 0 2.5rem 2rem var(--home-side);
+}
+
+.yue .home-intro p {
+  max-width: 30rem;
+  margin: 0 0 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--home-muted);
+}
+
+.yue .home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.yue .home-links a {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--home-line);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.yue .home-links a:hover {
+  border-color: var(--home-muted);
+}
+
+.yue .home-links a:first-child {
+  border-color: #137aa3;
+  background: #137aa3;
+  color: #fff;
+}
+
+.yue .home-links a:first-child:hover {
+  background: #0f678a;
+}
+
+/* the tab set gives its labels and panels to the grid of the page */
+.home > .home-questions {
+  display: contents;
+}
+
+.home .home-questions > input {
+  grid-area: 3 / 1;
+  height: 1px;
+}
+
+.yue .home .home-questions > label {
+  grid-column: 1;
+  margin: 0 2.5rem 0 var(--home-side);
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 1px var(--home-line);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 2.75rem;
+  color: var(--home-muted);
+}
+
+.yue .home .home-questions > label:hover {
+  color: inherit;
+}
+
+.yue .home .home-questions > input:checked + label {
+  box-shadow: inset 0 1px var(--home-line), inset 0 -2px #137aa3;
+  font-weight: 500;
+  color: inherit;
+}
+
+.home .home-questions > input:focus-visible + label {
+  outline: 2px solid #137aa3;
+}
+
+.home .home-questions > .sd-tab-content {
+  position: relative;
+  grid-area: 1 / 2 / -1 / 2;
+  min-height: min(47rem, calc(100vh - var(--sy-s-navbar-height, 3.5rem)));
+  padding: 0;
+  overflow: hidden;
+  box-shadow: none;
+  background: #f7f6f3;
+}
+
+.home .home-questions > .sd-tab-content > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home .home-questions > .sd-tab-content > img {
+    animation: home-map 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes home-map {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.home-card {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  box-sizing: border-box;
+  width: min(27.5rem, calc(100% - 3rem));
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--sy-c-background, #fff);
+  box-shadow: 0 0.5rem 1.5rem #0000001f;
+  font-size: 0.875rem;
+}
+
+.yue .home-card p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.yue .home-card a {
+  font-weight: 500;
+  color: var(--sy-c-link);
+  text-decoration: none;
+}
+
+.yue .home-card a:hover {
+  text-decoration: underline;
+}
+
+.yue .home-card .home-scale {
+  color: var(--home-muted);
+}
+
+.home-scale::before {
+  content: "";
+  display: block;
+  height: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.125rem;
+  background: var(--scale);
+}
+
+/* colours of docs/home_maps.py */
+.home-scale-walk,
+.home-scale-view {
+  --scale: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
+}
+
+.home-scale-schools {
+  --scale: linear-gradient(90deg, #a50026, #f46d43, #ffffbf, #66bd63, #006837);
+}
+
+.home-scale-noise {
+  --scale: linear-gradient(90deg, #006837, #66bd63, #ffffbf, #f46d43, #a50026);
+}
+
+.home-scale-sun {
+  --scale: linear-gradient(90deg, #000004, #57106e, #bc3754, #f98e09, #fcffa4);
+}
+
+.home-scale-green {
+  --scale: linear-gradient(90deg, #d98a80, #f3e3a1, #8dbb84);
+}
+
+.yue .home-card div[class*="highlight-"] {
+  margin: 0.75rem 0;
+}
+
+.yue .home-card .highlight,
+.yue .home-card .highlight pre {
+  padding: 0;
+  background: none;
+  font-size: 0.8125rem;
+  line-height: 1.3125rem;
+}
+
+.home-card .copybtn {
+  display: none;
+}
+
+.home > .home-groups,
+.home > .home-start,
+.home > .home-about {
+  grid-column: 1 / -1;
+}
+
+.home-groups {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5rem;
+  padding: 5rem var(--home-side) 4.5rem;
+}
+
+.yue .home h2.rubric,
+.yue .home .rubric {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.75rem;
+  color: inherit;
+}
+
+.yue .home-group > p:not(.rubric) {
+  min-height: 2.75rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  color: var(--home-muted);
+}
+
+.yue .home-group dl {
+  margin: 0;
+}
+
+.yue .home-group dt {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--home-line);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5rem;
+}
+
+.yue .home-group dt a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.yue .home-group dt a:hover {
+  color: #137aa3;
+}
+
+.yue .home-group dd {
+  margin: 0;
+  padding: 0 0 0.75rem;
+}
+
+.yue .home-group dd p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--home-muted);
+}
+
+.home-start {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 3.5rem;
+  align-items: center;
+  padding: 4rem var(--home-side);
+  background: #eef1f2;
+}
+
+html.dark .home-start {
+  background: #ffffff0a;
+}
+
+.yue .home-start .rubric {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+.yue .home-start p:not(.rubric) {
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  color: var(--home-muted);
+}
+
+.yue .home-start .highlight,
+.yue .home-start .highlight pre {
+  background: var(--sy-c-background, #fff);
+}
+
+.home-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  padding: 3.5rem var(--home-side) 2rem;
+}
+
+.yue .home-about p:not(.rubric),
+.yue .home-about li {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+@media (max-width: 68rem) {
+  .home-groups {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 56rem) {
+  .home {
+    --home-side: 1.25rem;
+    display: block;
+  }
+
+  .yue section.home:first-of-type > h1 {
+    margin: 2.5rem 1.25rem 1.25rem;
+    font-size: 2.125rem;
+  }
+
+  .home-intro {
+    margin: 0 1.25rem 1.5rem;
+  }
+
+  .home > .home-questions {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .yue .home .home-questions > label {
+    margin: 0 1.25rem;
+  }
+
+  .home .home-questions > .sd-tab-content {
+    min-height: 38rem;
+    margin-top: 1.5rem;
+  }
+
+  .home-card {
+    bottom: 0.75rem;
+    left: 0.75rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .home-start,
+  .home-about {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    padding: 3rem var(--home-side);
+  }
+}
+
+@media (max-width: 38rem) {
+  .home-groups {
+    grid-template-columns: 1fr;
+    padding: 3.5rem var(--home-side);
+  }
+
+  .yue .home-group > p:not(.rubric) {
+    min-height: 0;
+  }
+}
+
+/* long lines of code scroll inside the block instead of widening the page */
+.home-start > * {
+  min-width: 0;
+}

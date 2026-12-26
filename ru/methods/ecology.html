@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Экологический каркас города, озеленение и тишина на Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Водная сеть и разливы" href="water.html" /><link rel="prev" title="Загрязнение воздуха" href="air.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/ecology.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Экологический каркас города, озеленение и тишина на Python" name="title" translated="True" />
+<meta content="Постройте экологический каркас региона, города или района по данным OpenStreetMap и карте покрова земли. Найдите зелёные ядра, коридоры и их разрывы, нанесите на карту видимое озеленение и транспортный шум и определите, какое жильё находится в плохом окружении." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Экологический каркас города, озеленение и тишина на Python">
+<meta property="og:description" content="Постройте экологический каркас региона, города или района по данным OpenStreetMap и карте покрова земли. Найдите зелёные ядра, коридоры и их разрывы, нанесите на карту видимое озеленение и транспортный шум и определите, какое жильё находится в плохом окружении.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/ecology.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/ecology.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/ecology.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/ecology.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="coverage.html">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="#">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/ecology.html">English</a></li><li><a href="../methods/ecology.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#network">&#1050;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li><a class="reference internal" href="#levels">&#1059;&#1088;&#1086;&#1074;&#1085;&#1080;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_ecological_network"><code class="docutils literal notranslate"><span class="pre">get_ecological_network()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork.elements"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork.elements</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork.corridors"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork.corridors</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork.background"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork.background</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork.summary"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork.summary</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EcologicalNetwork.scale"><code class="docutils literal notranslate"><span class="pre">EcologicalNetwork.scale</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#objectnat.NetworkScale"><code class="docutils literal notranslate"><span class="pre">NetworkScale</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.NetworkScale.level"><code class="docutils literal notranslate"><span class="pre">NetworkScale.level</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.cell_size"><code class="docutils literal notranslate"><span class="pre">NetworkScale.cell_size</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.massif_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.massif_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.massif_width"><code class="docutils literal notranslate"><span class="pre">NetworkScale.massif_width</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.node_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.node_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.node_width"><code class="docutils literal notranslate"><span class="pre">NetworkScale.node_width</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.node_reach"><code class="docutils literal notranslate"><span class="pre">NetworkScale.node_reach</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.node_homes"><code class="docutils literal notranslate"><span class="pre">NetworkScale.node_homes</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.band"><code class="docutils literal notranslate"><span class="pre">NetworkScale.band</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.axis_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.axis_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.bank"><code class="docutils literal notranslate"><span class="pre">NetworkScale.bank</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.side_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.side_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.loop_max"><code class="docutils literal notranslate"><span class="pre">NetworkScale.loop_max</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.cross_reach"><code class="docutils literal notranslate"><span class="pre">NetworkScale.cross_reach</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.cross_homes"><code class="docutils literal notranslate"><span class="pre">NetworkScale.cross_homes</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.texture"><code class="docutils literal notranslate"><span class="pre">NetworkScale.texture</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.canal"><code class="docutils literal notranslate"><span class="pre">NetworkScale.canal</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.rivers"><code class="docutils literal notranslate"><span class="pre">NetworkScale.rivers</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.river_width"><code class="docutils literal notranslate"><span class="pre">NetworkScale.river_width</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.use_reserves"><code class="docutils literal notranslate"><span class="pre">NetworkScale.use_reserves</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.reserve_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.reserve_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.wet"><code class="docutils literal notranslate"><span class="pre">NetworkScale.wet</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.use_buildings"><code class="docutils literal notranslate"><span class="pre">NetworkScale.use_buildings</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.split_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.split_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.calm_ha"><code class="docutils literal notranslate"><span class="pre">NetworkScale.calm_ha</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.core_classes"><code class="docutils literal notranslate"><span class="pre">NetworkScale.core_classes</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.rail_resistance"><code class="docutils literal notranslate"><span class="pre">NetworkScale.rail_resistance</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.yard_resistance"><code class="docutils literal notranslate"><span class="pre">NetworkScale.yard_resistance</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.turn"><code class="docutils literal notranslate"><span class="pre">NetworkScale.turn</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.industry_run"><code class="docutils literal notranslate"><span class="pre">NetworkScale.industry_run</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.along_streets"><code class="docutils literal notranslate"><span class="pre">NetworkScale.along_streets</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.city"><code class="docutils literal notranslate"><span class="pre">NetworkScale.city()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.district"><code class="docutils literal notranslate"><span class="pre">NetworkScale.district()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.NetworkScale.region"><code class="docutils literal notranslate"><span class="pre">NetworkScale.region()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#environment-at-street-level">&#1057;&#1088;&#1077;&#1076;&#1072; &#1085;&#1072; &#1091;&#1088;&#1086;&#1074;&#1085;&#1077; &#1091;&#1083;&#1080;&#1094;&#1099;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_environment_field"><code class="docutils literal notranslate"><span class="pre">get_environment_field()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EnvironmentField"><code class="docutils literal notranslate"><span class="pre">EnvironmentField</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.EnvironmentField.score"><code class="docutils literal notranslate"><span class="pre">EnvironmentField.score</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EnvironmentField.green_view"><code class="docutils literal notranslate"><span class="pre">EnvironmentField.green_view</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EnvironmentField.noise"><code class="docutils literal notranslate"><span class="pre">EnvironmentField.noise</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.EnvironmentField.open_share"><code class="docutils literal notranslate"><span class="pre">EnvironmentField.open_share</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#housing-in-poor-surroundings">&#1046;&#1080;&#1083;&#1100;&#1105; &#1074; &#1087;&#1083;&#1086;&#1093;&#1086;&#1084; &#1086;&#1082;&#1088;&#1091;&#1078;&#1077;&#1085;&#1080;&#1080;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_housing_environment"><code class="docutils literal notranslate"><span class="pre">get_housing_environment()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_problem_areas"><code class="docutils literal notranslate"><span class="pre">get_problem_areas()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#example-notebook">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088; &#1074; &#1085;&#1086;&#1091;&#1090;&#1073;&#1091;&#1082;&#1077;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/ecology.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Экологический каркас</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/ecology.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/ecology.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/ecology.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/ecology.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/ecology.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="ecological-network">
+<h1>Экологический каркас<a class="headerlink" href="#ecological-network" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p>Парки и леса приносят городу больше пользы, если связаны между собой. <a class="reference internal" href="#objectnat.get_ecological_network" title="objectnat.get_ecological_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_ecological_network()</span></code></a> находит зелёные <strong>ядра</strong> территории и соединяет их <strong>коридорами</strong> вдоль водоёмов, улиц и участков с озеленением. Результат показывает, где коридоры ослаблены или разорваны. Каркас строится на трёх вложенных уровнях: регион, город и район.</p>
+<p><a class="reference internal" href="#objectnat.get_environment_field" title="objectnat.get_environment_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_environment_field()</span></code></a> оценивает ту же территорию на уровне улицы: сколько озеленения видно и насколько громко шумит транспорт. По этому полю <a class="reference internal" href="#objectnat.get_housing_environment" title="objectnat.get_housing_environment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_housing_environment()</span></code></a> и <a class="reference internal" href="#objectnat.get_problem_areas" title="objectnat.get_problem_areas"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_problem_areas()</span></code></a> определяют долю жилья в плохом окружении.</p>
+<p>Все функции принимают слои GeoPandas с тегами OpenStreetMap в том же виде, в каком их возвращает <code class="docutils literal notranslate"><span class="pre">iduedu.get_osm_features</span></code>. Дополнительно можно передать растровую карту покрова земли с классами ESA WorldCover. Методы подходят для разных стран и климатических зон.</p>
+</section>
+<section id="network">
+<h2>Каркас<a class="headerlink" href="#network" title="Ссылка на этот заголовок">#</a></h2>
+<p><strong>Озеленение.</strong> Полигоны озеленения и ячейки карты покрова земли с деревьями, кустарниками и травой сводятся к одной сетке. Здания и вода из неё вырезаются. Карта покрова земли помогает найти леса, которых нет в OpenStreetMap, и моря, для которых там есть только береговая линия.</p>
+<p><strong>Деревья.</strong> Отдельные деревья и аллеи из <code class="docutils literal notranslate"><span class="pre">trees</span></code> рисуются кронами по 40 м². Они притягивают коридоры к озеленённым улицам и учитываются в состоянии коридора. Ряд деревьев не считается парком, поэтому ядер и узлов из него не получается.</p>
+<p><strong>Ядра</strong> — леса, парки и охраняемые природные территории площадью не менее <code class="docutils literal notranslate"><span class="pre">massif_ha</span></code> и шириной не менее <code class="docutils literal notranslate"><span class="pre">massif_width</span></code>. Участки между домами, частные сады и садоводства в ядра не входят.</p>
+<p><strong>Узлы</strong> — парки поменьше. Парк становится узлом, только если рядом с ним много жителей, а до ближайшего ядра им дальше, чем <code class="docutils literal notranslate"><span class="pre">node_reach</span></code>. Так в каркас попадают парки, которые нужны жителям вдали от ядер.</p>
+<p><strong>Дворы</strong> — зелёные территории между домами вдали от общедоступных улиц, парков и берегов. Дворы не становятся узлами, а прокладка коридоров через них обходится дорого.</p>
+<p><strong>Оси</strong> проходят по берегам широких водоёмов, в том числе по обоим берегам островов, и по руслам длинных рек и каналов. В городе или районе осями также служат коридоры уровня выше.</p>
+<p><strong>Коридоры</strong> соединяют ядра, узлы и оси деревом путей с наименьшей стоимостью по растру сопротивления. По озеленённым участкам и берегам идти дешевле, по открытой земле без растительности — дороже, а здания, крупные дороги и железнодорожные пути дают высокое сопротивление. Вторые пути добавляются там, где дорога в обход по каркасу более чем в 2,5 раза длиннее прямой. Поперечные связи проводят через плотную жилую застройку, оставшуюся в стороне от каркаса. Концы осей не остаются висячими: каждый ведёт к ближайшему парку или линии в пределах <code class="docutils literal notranslate"><span class="pre">loop_max</span></code>. Русло реки может закончиться на границе территории, потому что за ней оно продолжается. Стоимость поворота (<code class="docutils literal notranslate"><span class="pre">turn</span></code>) помогает спрямить коридоры. Оставшиеся повороты скругляются.</p>
+<p><strong>Состояние.</strong> Состояние каждого участка коридора определяется долей озеленения в его полосе без учёта зданий и воды:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">holds</span></code> — не менее половины</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">weak</span></code> — не менее одной пятой</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">broken</span></code> — меньше одной пятой.</p></li>
+</ul>
+</section>
+<section id="levels">
+<h2>Уровни<a class="headerlink" href="#levels" title="Ссылка на этот заголовок">#</a></h2>
+<p>Для каждого масштаба карты заданы свои размеры:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+<col style="width: 22.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">&quot;region&quot;</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">&quot;city&quot;</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">&quot;district&quot;</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Минимальная площадь ядра</p></td>
+<td><p>1000 га</p></td>
+<td><p>50 га</p></td>
+<td><p>4 га</p></td>
+</tr>
+<tr class="row-odd"><td><p>Минимальная площадь узла</p></td>
+<td><p>300 га</p></td>
+<td><p>5 га</p></td>
+<td><p>0,7 га</p></td>
+</tr>
+<tr class="row-even"><td><p>Ширина коридора</p></td>
+<td><p>1 км</p></td>
+<td><p>300 м</p></td>
+<td><p>60 м</p></td>
+</tr>
+<tr class="row-odd"><td><p>Размер ячейки карты покрова земли</p></td>
+<td><p>100 м</p></td>
+<td><p>10 м</p></td>
+<td><p>5 м</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Передайте каркас региона в <code class="docutils literal notranslate"><span class="pre">parent</span></code> для города, а каркас города — в <code class="docutils literal notranslate"><span class="pre">parent</span></code> для района. Нижний уровень продолжит каркас верхнего. Столбец <code class="docutils literal notranslate"><span class="pre">level</span></code> показывает, к какому уровню относится элемент.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">NetworkScale</span><span class="p">,</span> <span class="n">get_ecological_network</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">city</span> <span class="o">=</span> <span class="n">get_ecological_network</span><span class="p">(</span><span class="n">city_border</span><span class="p">,</span> <span class="n">greenery</span><span class="p">,</span> <span class="n">land_cover</span><span class="o">=</span><span class="n">land_cover</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">streets</span><span class="o">=</span><span class="n">streets</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">district</span> <span class="o">=</span> <span class="n">get_ecological_network</span><span class="p">(</span>
+</span><span data-line="7">    <span class="n">district_border</span><span class="p">,</span> <span class="n">greenery</span><span class="p">,</span> <span class="n">land_cover</span><span class="o">=</span><span class="n">land_cover</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">streets</span><span class="o">=</span><span class="n">streets</span><span class="p">,</span>
+</span><span data-line="8">    <span class="n">scale</span><span class="o">=</span><span class="n">replace</span><span class="p">(</span><span class="n">NetworkScale</span><span class="o">.</span><span class="n">district</span><span class="p">(),</span> <span class="n">massif_ha</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>  <span class="c1"># any size can be changed</span>
+</span><span data-line="9">    <span class="n">parent</span><span class="o">=</span><span class="n">city</span><span class="p">,</span>
+</span><span data-line="10"><span class="p">)</span>
+</span></pre></div>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_ecological_network">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_ecological_network</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">territory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">greenery</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">land_cover</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waterways</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">streets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">railways</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">industry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reserves</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'city'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">served_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor_area_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_storeys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/network.html#get_ecological_network"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_ecological_network" title="Ссылка на это определение">#</a></dt>
+<dd><p>Построить экологический каркас региона, города или района. Результат показывает зелёные ядра, коридоры между ними вдоль воды и существующего озеленения, а также участки, где коридоры ослаблены или разорваны.</p>
+<p>Ядра — широкие участки лесов, парков и охраняемых природных территорий. Там, где много жителей и до всех ядер далеко, крупнейший парк поблизости становится узлом. Оси проходят по берегам широких водоёмов и руслам длинных рек. Все элементы соединяет дерево коридоров с наименьшей стоимостью по растру сопротивления. Озеленение и берега дают низкую стоимость, здания, дороги и железнодорожные пути — высокую. Вторые пути добавляются там, где по дереву пришлось бы делать большой крюк. Поперечные связи проводят через плотную жилую застройку, оставшуюся в стороне от каркаса. Каждый коридор делится на участки по доле озеленения в его полосе.</p>
+<p>Уровни вложены друг в друга. Передайте каркас региона в <code class="docutils literal notranslate"><span class="pre">parent</span></code> для города, а каркас города — в <code class="docutils literal notranslate"><span class="pre">parent</span></code> для района. Нижний уровень продолжит каркас верхнего.</p>
+<p>Слои могут быть в любой системе координат. Теги OpenStreetMap передаются как столбцы, как в результате <code class="docutils literal notranslate"><span class="pre">iduedu.get_osm_features</span></code>. Отсутствующий столбец считается пустым. Слои должны выходить за границу территории на 500 м, а для региона — на 1 км.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code></span>) – Полигоны территории: GeoDataFrame, GeoSeries или геометрия в системе координат озеленения.</p></li>
+<li><p><strong>greenery</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Полигоны озеленения. <code class="docutils literal notranslate"><span class="pre">natural=wood</span></code>, <code class="docutils literal notranslate"><span class="pre">landuse=forest</span></code> и <code class="docutils literal notranslate"><span class="pre">leisure=park|garden</span></code> считаются лесом, <code class="docutils literal notranslate"><span class="pre">landuse=allotments</span></code> — садоводствами. Остальные участки считаются открытой местностью.</p></li>
+<li><p><strong>land_cover</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Карта покрова земли с кодами классов ESA WorldCover в любой системе координат. По ней определяются участки озеленения, которых нет в OpenStreetMap. Для региона карта обязательна, так как по ней также определяются застроенные участки и вода.</p></li>
+<li><p><strong>buildings</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Полигоны зданий. По <code class="docutils literal notranslate"><span class="pre">building</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> определяются жилые дома и площадь жилья.</p></li>
+<li><p><strong>water</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Полигоны водоёмов. Моря и озёра, которых нет в этом слое, берутся из <code class="docutils literal notranslate"><span class="pre">land_cover</span></code>. При <code class="docutils literal notranslate"><span class="pre">None</span></code> оттуда берутся все водоёмы.</p></li>
+<li><p><strong>waterways</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Линии рек, каналов и ручьёв с тегами <code class="docutils literal notranslate"><span class="pre">waterway</span></code>, <code class="docutils literal notranslate"><span class="pre">name</span></code> и <code class="docutils literal notranslate"><span class="pre">tunnel</span></code>.</p></li>
+<li><p><strong>streets</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Линии улиц с тегом <code class="docutils literal notranslate"><span class="pre">highway</span></code>. Участки в тоннелях пропускаются.</p></li>
+<li><p><strong>railways</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Линии железных дорог.</p></li>
+<li><p><strong>industry</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Промышленные территории. Учитываются на уровне района. В их пределах берег не становится осью.</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Отдельные деревья точками и аллеи линиями. Они притягивают коридоры к озеленённым улицам и учитываются в состоянии коридора, но не образуют ядер и узлов.</p></li>
+<li><p><strong>reserves</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Охраняемые природные территории считаются ядрами независимо от растительности. Если есть <code class="docutils literal notranslate"><span class="pre">protect_class</span></code>, учитываются только природоохранные классы.</p></li>
+<li><p><strong>scale</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">NetworkScale</span></code>, <em>optional</em>) – <code class="docutils literal notranslate"><span class="pre">&quot;region&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;city&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;district&quot;</span></code> или свои размеры. По умолчанию — <code class="docutils literal notranslate"><span class="pre">&quot;city&quot;</span></code>.</p></li>
+<li><p><strong>parent</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">EcologicalNetwork</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Каркас уровня выше.</p></li>
+<li><p><strong>served_area</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Часть территории, жилые дома которой должен обслуживать каркас, если в границы расчёта включены окрестности. По умолчанию берётся вся территория. Принимает те же типы, что и <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p></li>
+<li><p><strong>floor_area_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Столбец <code class="docutils literal notranslate"><span class="pre">buildings</span></code> с площадью жилья в м². Используется вместо тегов.</p></li>
+<li><p><strong>default_storeys</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Этажность жилых домов без <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> и <code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Число потоков. <code class="docutils literal notranslate"><span class="pre">None</span></code> — все ядра.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Элементы каркаса, коридоры, фоновые объекты и сводка в системе координат <code class="docutils literal notranslate"><span class="pre">territory</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(<a class="reference internal" href="#objectnat.EcologicalNetwork" title="objectnat.EcologicalNetwork">EcologicalNetwork</a>)</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">territory</span></code> пуста, значение <code class="docutils literal notranslate"><span class="pre">scale</span></code> неизвестно, для региона отсутствует <code class="docutils literal notranslate"><span class="pre">land_cover</span></code> или сетка слишком велика для выбранного уровня.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">EcologicalNetwork</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elements</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">corridors</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">summary</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/network.html#EcologicalNetwork"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.EcologicalNetwork" title="Ссылка на это определение">#</a></dt>
+<dd><p>Результат <a class="reference internal" href="#objectnat.get_ecological_network" title="objectnat.get_ecological_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_ecological_network()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>elements</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>corridors</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>background</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><em>GeoDataFrame</em></a>)</p></li>
+<li><p><strong>summary</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>)</p></li>
+<li><p><strong>scale</strong> (<a class="reference internal" href="#objectnat.NetworkScale" title="objectnat.methods.ecology.scales.NetworkScale"><em>NetworkScale</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork.elements">
+<span class="sig-name descname"><span class="pre">elements</span></span><a class="headerlink" href="#objectnat.EcologicalNetwork.elements" title="Ссылка на это определение">#</a></dt>
+<dd><p>Полигоны ядер (<code class="docutils literal notranslate"><span class="pre">kind=&quot;core&quot;</span></code>) и парков, которые обслуживают жилые дома вдали от ядер (<code class="docutils literal notranslate"><span class="pre">kind=&quot;node&quot;</span></code>). Столбец <code class="docutils literal notranslate"><span class="pre">area_ha</span></code> содержит площадь, а <code class="docutils literal notranslate"><span class="pre">level</span></code> — уровень каркаса, для которого элемент важнее всего.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork.corridors">
+<span class="sig-name descname"><span class="pre">corridors</span></span><a class="headerlink" href="#objectnat.EcologicalNetwork.corridors" title="Ссылка на это определение">#</a></dt>
+<dd><p>Линии разделены в местах, где меняется состояние. В <code class="docutils literal notranslate"><span class="pre">kind</span></code> записывается <code class="docutils literal notranslate"><span class="pre">axis</span></code> для реки, берега или коридора уровня выше, <code class="docutils literal notranslate"><span class="pre">corridor</span></code> для связи двух элементов или <code class="docutils literal notranslate"><span class="pre">cross</span></code> для поперечной связи через жильё вдали от каркаса. В <code class="docutils literal notranslate"><span class="pre">state</span></code> записывается <code class="docutils literal notranslate"><span class="pre">holds</span></code>, <code class="docutils literal notranslate"><span class="pre">weak</span></code> или <code class="docutils literal notranslate"><span class="pre">broken</span></code> в зависимости от доли озеленения в полосе (<code class="docutils literal notranslate"><span class="pre">green</span></code>, <code class="docutils literal notranslate"><span class="pre">green_min</span></code>). Части одного коридора имеют общий <code class="docutils literal notranslate"><span class="pre">link</span></code>. В <code class="docutils literal notranslate"><span class="pre">start</span></code> и <code class="docutils literal notranslate"><span class="pre">end</span></code> хранятся индексы <code class="docutils literal notranslate"><span class="pre">elements</span></code> или -1 для оси и для другого коридора. <code class="docutils literal notranslate"><span class="pre">loop</span></code> отмечает вторые пути. <code class="docutils literal notranslate"><span class="pre">water</span></code>, <code class="docutils literal notranslate"><span class="pre">along_water</span></code> и <code class="docutils literal notranslate"><span class="pre">built</span></code> — доли пути по воде, вдоль воды и через застройку.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork.background">
+<span class="sig-name descname"><span class="pre">background</span></span><a class="headerlink" href="#objectnat.EcologicalNetwork.background" title="Ссылка на это определение">#</a></dt>
+<dd><p>Полигоны для чтения карты — <code class="docutils literal notranslate"><span class="pre">open_land</span></code> (степи и луга) и <code class="docutils literal notranslate"><span class="pre">forest</span></code> на уровне региона.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork.summary">
+<span class="sig-name descname"><span class="pre">summary</span></span><a class="headerlink" href="#objectnat.EcologicalNetwork.summary" title="Ссылка на это определение">#</a></dt>
+<dd><p>Количество элементов, площадь ядер, протяжённость в километрах по каждому состоянию и доли площади жилья рядом с каркасом.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EcologicalNetwork.scale">
+<span class="sig-name descname"><span class="pre">scale</span></span><a class="headerlink" href="#objectnat.EcologicalNetwork.scale" title="Ссылка на это определение">#</a></dt>
+<dd><p>Размеры, использованные при расчёте.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.NetworkScale">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">NetworkScale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'city'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">massif_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">massif_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_reach</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_homes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">350000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">axis_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">90</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loop_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cross_reach</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cross_homes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">texture</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">canal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rivers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">river_width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_reserves</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reserve_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wet</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calm_ha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">core_classes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(10,)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rail_resistance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">yard_resistance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">turn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">industry_run</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">along_streets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/scales.html#NetworkScale"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.NetworkScale" title="Ссылка на это определение">#</a></dt>
+<dd><p>Пороговые размеры элементов экологического каркаса в метрах и гектарах.</p>
+<p>Выберите уровень с помощью <a class="reference internal" href="#objectnat.NetworkScale.region" title="objectnat.NetworkScale.region"><code class="xref py py-meth docutils literal notranslate"><span class="pre">region()</span></code></a>, <a class="reference internal" href="#objectnat.NetworkScale.city" title="objectnat.NetworkScale.city"><code class="xref py py-meth docutils literal notranslate"><span class="pre">city()</span></code></a> или <a class="reference internal" href="#objectnat.NetworkScale.district" title="objectnat.NetworkScale.district"><code class="xref py py-meth docutils literal notranslate"><span class="pre">district()</span></code></a>. Отдельные размеры можно задать через <code class="docutils literal notranslate"><span class="pre">dataclasses.replace</span></code>, например <code class="docutils literal notranslate"><span class="pre">replace(NetworkScale.city(),</span> <span class="pre">massif_ha=20)</span></code>. По умолчанию используются размеры для города.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>level</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>massif_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>massif_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>node_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>node_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>node_reach</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>node_homes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>band</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>axis_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>bank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>side_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>loop_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>cross_reach</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>cross_homes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>texture</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>canal</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>rivers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>river_width</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>use_reserves</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>reserve_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>wet</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>use_buildings</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+<li><p><strong>split_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>calm_ha</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>core_classes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a>)</p></li>
+<li><p><strong>rail_resistance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>yard_resistance</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>turn</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>industry_run</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>along_streets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.level">
+<span class="sig-name descname"><span class="pre">level</span></span><a class="headerlink" href="#objectnat.NetworkScale.level" title="Ссылка на это определение">#</a></dt>
+<dd><p>Название уровня. Записывается в столбец <code class="docutils literal notranslate"><span class="pre">level</span></code> результата.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.cell_size">
+<span class="sig-name descname"><span class="pre">cell_size</span></span><a class="headerlink" href="#objectnat.NetworkScale.cell_size" title="Ссылка на это определение">#</a></dt>
+<dd><p>Размер ячейки растровой карты покрова земли. Коридоры прокладываются по ячейкам втрое крупнее.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.massif_ha">
+<span class="sig-name descname"><span class="pre">massif_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.massif_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная площадь ядра.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.massif_width">
+<span class="sig-name descname"><span class="pre">massif_width</span></span><a class="headerlink" href="#objectnat.NetworkScale.massif_width" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная ширина ядра.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.node_ha">
+<span class="sig-name descname"><span class="pre">node_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.node_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная площадь узла, то есть парка для жилых домов вдали от всех ядер.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.node_width">
+<span class="sig-name descname"><span class="pre">node_width</span></span><a class="headerlink" href="#objectnat.NetworkScale.node_width" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная ширина узла.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.node_reach">
+<span class="sig-name descname"><span class="pre">node_reach</span></span><a class="headerlink" href="#objectnat.NetworkScale.node_reach" title="Ссылка на это определение">#</a></dt>
+<dd><p>Расстояние, в пределах которого ядро или узел обслуживает жилые дома.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.node_homes">
+<span class="sig-name descname"><span class="pre">node_homes</span></span><a class="headerlink" href="#objectnat.NetworkScale.node_homes" title="Ссылка на это определение">#</a></dt>
+<dd><p>Площадь жилья в м², которую должен охватить узел в пределах <code class="docutils literal notranslate"><span class="pre">node_reach</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.band">
+<span class="sig-name descname"><span class="pre">band</span></span><a class="headerlink" href="#objectnat.NetworkScale.band" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ширина коридора. Его состояние зависит от доли озеленения в этой полосе.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.axis_ha">
+<span class="sig-name descname"><span class="pre">axis_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.axis_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная площадь водоёма, берега которого становятся осями.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.bank">
+<span class="sig-name descname"><span class="pre">bank</span></span><a class="headerlink" href="#objectnat.NetworkScale.bank" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ширина полосы вдоль такого берега.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.side_ha">
+<span class="sig-name descname"><span class="pre">side_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.side_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная площадь суши по одну сторону водоёма, при которой у берега появляется своя ось.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.loop_max">
+<span class="sig-name descname"><span class="pre">loop_max</span></span><a class="headerlink" href="#objectnat.NetworkScale.loop_max" title="Ссылка на это определение">#</a></dt>
+<dd><p>Максимальная длина в метрах второго пути и новой связи от конца оси или от парка.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.cross_reach">
+<span class="sig-name descname"><span class="pre">cross_reach</span></span><a class="headerlink" href="#objectnat.NetworkScale.cross_reach" title="Ссылка на это определение">#</a></dt>
+<dd><p>Расстояние от каркаса, за пределами которого плотная жилая застройка получает поперечную связь.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.cross_homes">
+<span class="sig-name descname"><span class="pre">cross_homes</span></span><a class="headerlink" href="#objectnat.NetworkScale.cross_homes" title="Ссылка на это определение">#</a></dt>
+<dd><p>Площадь жилья в м², которую должна обслуживать поперечная связь.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.texture">
+<span class="sig-name descname"><span class="pre">texture</span></span><a class="headerlink" href="#objectnat.NetworkScale.texture" title="Ссылка на это определение">#</a></dt>
+<dd><p>Размер окна для оценки плотности застройки.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.canal">
+<span class="sig-name descname"><span class="pre">canal</span></span><a class="headerlink" href="#objectnat.NetworkScale.canal" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная длина реки или канала, которые становятся осью независимо от названия. Значение 0 включает порог <code class="docutils literal notranslate"><span class="pre">rivers</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.rivers">
+<span class="sig-name descname"><span class="pre">rivers</span></span><a class="headerlink" href="#objectnat.NetworkScale.rivers" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная длина реки или канала с названием, при которой они становятся осью.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.river_width">
+<span class="sig-name descname"><span class="pre">river_width</span></span><a class="headerlink" href="#objectnat.NetworkScale.river_width" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальная ширина водоёма, берега которого становятся осями.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.use_reserves">
+<span class="sig-name descname"><span class="pre">use_reserves</span></span><a class="headerlink" href="#objectnat.NetworkScale.use_reserves" title="Ссылка на это определение">#</a></dt>
+<dd><p>Охраняемая природная территория становится ядром даже без деревьев.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.reserve_ha">
+<span class="sig-name descname"><span class="pre">reserve_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.reserve_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Охраняемые территории начиная с этой площади становятся ядрами при любой ширине. При 0 для них действуют общие правила.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.wet">
+<span class="sig-name descname"><span class="pre">wet</span></span><a class="headerlink" href="#objectnat.NetworkScale.wet" title="Ссылка на это определение">#</a></dt>
+<dd><p>Расстояние от воды, в пределах которого открытые зелёные территории могут образовывать ядра наравне с лесами.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.use_buildings">
+<span class="sig-name descname"><span class="pre">use_buildings</span></span><a class="headerlink" href="#objectnat.NetworkScale.use_buildings" title="Ссылка на это определение">#</a></dt>
+<dd><p>Задайте <code class="docutils literal notranslate"><span class="pre">False</span></code>, чтобы брать застроенные участки из карты покрова земли вместо слоя зданий.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.split_ha">
+<span class="sig-name descname"><span class="pre">split_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.split_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Ядра большей площади делятся по дорогам и населённым пунктам.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.calm_ha">
+<span class="sig-name descname"><span class="pre">calm_ha</span></span><a class="headerlink" href="#objectnat.NetworkScale.calm_ha" title="Ссылка на это определение">#</a></dt>
+<dd><p>Минимальный размер тихого участка после разделения такого ядра.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.core_classes">
+<span class="sig-name descname"><span class="pre">core_classes</span></span><a class="headerlink" href="#objectnat.NetworkScale.core_classes" title="Ссылка на это определение">#</a></dt>
+<dd><p>Классы ESA WorldCover, из которых может состоять ядро.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.rail_resistance">
+<span class="sig-name descname"><span class="pre">rail_resistance</span></span><a class="headerlink" href="#objectnat.NetworkScale.rail_resistance" title="Ссылка на это определение">#</a></dt>
+<dd><p>Дополнительное сопротивление прокладке коридора по территории железной дороги.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.yard_resistance">
+<span class="sig-name descname"><span class="pre">yard_resistance</span></span><a class="headerlink" href="#objectnat.NetworkScale.yard_resistance" title="Ссылка на это определение">#</a></dt>
+<dd><p>Дополнительное сопротивление во дворах. Это участки между жилыми домами за пределами улиц, общедоступных парков и берегов. Дворы не становятся узлами.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.turn">
+<span class="sig-name descname"><span class="pre">turn</span></span><a class="headerlink" href="#objectnat.NetworkScale.turn" title="Ссылка на это определение">#</a></dt>
+<dd><p>Стоимость поворота коридора на 90 градусов. Измеряется в ширинах его полосы, умноженных на сопротивление. Чем выше стоимость, тем прямее коридор.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.industry_run">
+<span class="sig-name descname"><span class="pre">industry_run</span></span><a class="headerlink" href="#objectnat.NetworkScale.industry_run" title="Ссылка на это определение">#</a></dt>
+<dd><p>Максимальная длина участка берега в пределах промышленной территории, при которой ось сохраняется.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.along_streets">
+<span class="sig-name descname"><span class="pre">along_streets</span></span><a class="headerlink" href="#objectnat.NetworkScale.along_streets" title="Ссылка на это определение">#</a></dt>
+<dd><p>Коридоры идут вдоль улиц. При оценке их полосы здания исключаются.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.city">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">city</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/scales.html#NetworkScale.city"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.NetworkScale.city" title="Ссылка на это определение">#</a></dt>
+<dd><p>Город целиком — крупные парки и леса, реки и коридоры шириной 300 м.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.NetworkScale" title="objectnat.methods.ecology.scales.NetworkScale"><code class="xref py py-class docutils literal notranslate"><span class="pre">NetworkScale</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.district">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">district</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/scales.html#NetworkScale.district"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.NetworkScale.district" title="Ссылка на это определение">#</a></dt>
+<dd><p>Район города — парки и скверы, связанные вдоль улиц и каналов коридорами шириной 60 м.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.NetworkScale" title="objectnat.methods.ecology.scales.NetworkScale"><code class="xref py py-class docutils literal notranslate"><span class="pre">NetworkScale</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="objectnat.NetworkScale.region">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">region</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/scales.html#NetworkScale.region"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.NetworkScale.region" title="Ссылка на это определение">#</a></dt>
+<dd><p>Регион — тихие и охраняемые территории, крупные реки и коридоры шириной 1 км.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.NetworkScale" title="objectnat.methods.ecology.scales.NetworkScale"><code class="xref py py-class docutils literal notranslate"><span class="pre">NetworkScale</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="environment-at-street-level">
+<h2>Среда на уровне улицы<a class="headerlink" href="#environment-at-street-level" title="Ссылка на этот заголовок">#</a></h2>
+<p><strong>Видимое озеленение.</strong> Для каждой точки учитывается озеленение в радиусе 150 м, которое видно с высоты глаз с учётом зданий (<a class="reference internal" href="visibility.html"><span class="doc">Анализ видимости</span></a>, метод 2,5D). Деревья дают больший вклад, чем парки без деревьев и газоны. До 25 м озеленение учитывается полностью, дальше его вес падает так же, как видимый размер дерева: вдвое дальше – вчетверо меньше. Примерно двенадцати крон поблизости достаточно, чтобы тихое место получило нейтральную оценку.</p>
+<p><strong>Шум.</strong> Для <a class="reference internal" href="noise.html#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> источниками шума служат улицы с учётом их класса (<a class="reference internal" href="noise.html#objectnat.get_road_noise" title="objectnat.get_road_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_road_noise()</span></code></a>) и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Отражения исключены. Шумовая нагрузка равна 0 при 55 дБ и 1 при 75 дБ.</p>
+<p><strong>Оценка.</strong> Оба показателя сводятся к одному числу от -1 (озеленения не видно, шумно) через 0 (нейтрально) до 1 (много озеленения, тихо). Чем меньше озеленения, тем сильнее шум снижает оценку.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_environment_field">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_environment_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">territory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">greenery</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">streets</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">land_cover</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">water</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">railways</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_storeys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/environment.html#get_environment_field"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_environment_field" title="Ссылка на это определение">#</a></dt>
+<dd><p>Оценить видимое озеленение и шум в каждой точке города на уровне улицы.</p>
+<p>Видимое озеленение оценивается в радиусе 150 м с учётом высот зданий. Ближнее озеленение даёт больший вклад. Источники транспортного шума — улицы и трамвайные линии. Расчёт учитывает дифракцию вокруг зданий. Чем больше озеленения видно, тем выше оценка. Там, где его мало, шум сильнее снижает оценку. Большие территории рассчитываются по участкам размером 5 км, что ограничивает расход памяти.</p>
+<p>Слои могут быть в любой системе координат. Теги OpenStreetMap передаются как столбцы, как и для <a class="reference internal" href="#objectnat.get_ecological_network" title="objectnat.get_ecological_network"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_ecological_network()</span></code></a>. Слои должны выходить за границу территории на 500 м.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code></span>) – Полигоны территории: GeoDataFrame, GeoSeries или геометрия в системе координат озеленения.</p></li>
+<li><p><strong>greenery</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Полигоны озеленения.</p></li>
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Полигоны зданий; этажность определяется по <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> или <code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+<li><p><strong>streets</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Линии улиц. Уровень их шума определяется по <code class="docutils literal notranslate"><span class="pre">highway</span></code>.</p></li>
+<li><p><strong>land_cover</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Карта покрова земли с кодами классов ESA WorldCover в любой системе координат. Она дополняет данные деревьями и газонами, которых нет в OpenStreetMap.</p></li>
+<li><p><strong>water</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Полигоны водоёмов. Вырезаются из слоя озеленения.</p></li>
+<li><p><strong>railways</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Линии железных дорог. В расчёт шума входят линии с <code class="docutils literal notranslate"><span class="pre">railway=tram</span></code>.</p></li>
+<li><p><strong>trees</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Отдельные деревья в виде точек и ряды деревьев в виде линий.</p></li>
+<li><p><strong>min_buildings</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Минимальное число зданий на участке полного размера. Участки с меньшим числом зданий не рассчитываются. Для участков меньшего размера порог снижается пропорционально площади.</p></li>
+<li><p><strong>default_storeys</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Этажность зданий без <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> и <code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">int</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Число потоков. При <code class="docutils literal notranslate"><span class="pre">None</span></code> используются все.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Растры в местной системе координат UTM.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(<a class="reference internal" href="#objectnat.EnvironmentField" title="objectnat.EnvironmentField">EnvironmentField</a>)</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – Если <code class="docutils literal notranslate"><span class="pre">territory</span></code> пуста.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.EnvironmentField">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">EnvironmentField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">score</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">green_view</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_share</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/environment.html#EnvironmentField"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.EnvironmentField" title="Ссылка на это определение">#</a></dt>
+<dd><p>Результат <a class="reference internal" href="#objectnat.get_environment_field" title="objectnat.get_environment_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_environment_field()</span></code></a>. Растры с ячейками 10 м. В ячейках, где расчёт не выполнялся, стоит <code class="docutils literal notranslate"><span class="pre">NaN</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>score</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>green_view</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>noise</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>open_share</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EnvironmentField.score">
+<span class="sig-name descname"><span class="pre">score</span></span><a class="headerlink" href="#objectnat.EnvironmentField.score" title="Ссылка на это определение">#</a></dt>
+<dd><p>От -1 (озеленения не видно, шумно) через 0 (нейтрально) до 1 (много озеленения, тихо). На морях и озёрах, которые есть только на карте покрова земли, стоит <code class="docutils literal notranslate"><span class="pre">NaN</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EnvironmentField.green_view">
+<span class="sig-name descname"><span class="pre">green_view</span></span><a class="headerlink" href="#objectnat.EnvironmentField.green_view" title="Ссылка на это определение">#</a></dt>
+<dd><p>Видимое озеленение с высоты глаз в гектарах с учётом типа растительности и расстояния до неё.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EnvironmentField.noise">
+<span class="sig-name descname"><span class="pre">noise</span></span><a class="headerlink" href="#objectnat.EnvironmentField.noise" title="Ссылка на это определение">#</a></dt>
+<dd><p>Нагрузка от транспортного шума от 0 (55 дБ и ниже) до 1 (75 дБ и выше).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.EnvironmentField.open_share">
+<span class="sig-name descname"><span class="pre">open_share</span></span><a class="headerlink" href="#objectnat.EnvironmentField.open_share" title="Ссылка на это определение">#</a></dt>
+<dd><p>Доля ячейки вне контуров зданий.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="housing-in-poor-surroundings">
+<h2>Жильё в плохом окружении<a class="headerlink" href="#housing-in-poor-surroundings" title="Ссылка на этот заголовок">#</a></h2>
+<p>Усреднять поле по всему району нельзя. Крупный парк скроет соседние кварталы без озеленения. <a class="reference internal" href="#objectnat.get_housing_environment" title="objectnat.get_housing_environment"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_housing_environment()</span></code></a> оценивает поле в пределах 35 м от каждого жилого дома и показывает, почему окружение плохое: <code class="docutils literal notranslate"><span class="pre">green</span></code> (мало озеленения), <code class="docutils literal notranslate"><span class="pre">noise</span></code> (шум) или <code class="docutils literal notranslate"><span class="pre">both</span></code> (обе причины). <a class="reference internal" href="#objectnat.get_problem_areas" title="objectnat.get_problem_areas"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_problem_areas()</span></code></a> суммирует площадь такого жилья по шестиугольникам или по заданным зонам. Эти суммы можно передавать с уровня района на уровень города и региона.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_housing_environment">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_housing_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">field</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">floor_area_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_storeys</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/environment.html#get_housing_environment"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_housing_environment" title="Ссылка на это определение">#</a></dt>
+<dd><p>Оценить окружение каждого жилого дома по полю среды и определить причину его плохой оценки.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>field</strong> (<a class="reference internal" href="#objectnat.EnvironmentField" title="objectnat.EnvironmentField"><code class="xref py py-class docutils literal notranslate"><span class="pre">EnvironmentField</span></code></a>) – Результат <a class="reference internal" href="#objectnat.get_environment_field" title="objectnat.get_environment_field"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_environment_field()</span></code></a>.</p></li>
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Полигоны зданий. По <code class="docutils literal notranslate"><span class="pre">building</span></code> и <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> определяются жилые дома и площадь жилья.</p></li>
+<li><p><strong>floor_area_column</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Столбец <code class="docutils literal notranslate"><span class="pre">buildings</span></code> с площадью жилья в м². Используется вместо тегов.</p></li>
+<li><p><strong>default_storeys</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Этажность жилых домов без <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> и <code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Точки жилых домов в системе координат <code class="docutils literal notranslate"><span class="pre">buildings</span></code>. Поля <code class="docutils literal notranslate"><span class="pre">floor_area</span></code>, <code class="docutils literal notranslate"><span class="pre">score</span></code> в пределах 35 м, <code class="docutils literal notranslate"><span class="pre">noise</span></code> с самой шумной стороны и <code class="docutils literal notranslate"><span class="pre">cause</span></code> со значениями <code class="docutils literal notranslate"><span class="pre">green</span></code> (мало видимого озеленения), <code class="docutils literal notranslate"><span class="pre">noise</span></code>, <code class="docutils literal notranslate"><span class="pre">both</span></code> или пустой строкой, если окружение не получило плохую оценку.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(gpd.GeoDataFrame)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_problem_areas">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_problem_areas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">homes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zones</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_floor_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3000</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/ecology/environment.html#get_problem_areas"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_problem_areas" title="Ссылка на это определение">#</a></dt>
+<dd><p>Суммировать площадь жилья в плохом окружении по шестиугольникам или заданным зонам, например по районам или городам.</p>
+<p>Усреднять само поле среды по району нельзя. Парки скроют кварталы с плохим окружением между ними. На уровень выше передаётся доля жилья в плохом окружении.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>homes</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>) – Результат <a class="reference internal" href="#objectnat.get_housing_environment" title="objectnat.get_housing_environment"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_housing_environment()</span></code></a>.</p></li>
+<li><p><strong>zones</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">gpd.GeoDataFrame</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Полигоны для суммирования. При <code class="docutils literal notranslate"><span class="pre">None</span></code> строятся шестиугольники.</p></li>
+<li><p><strong>cell_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Длина стороны квадрата, равного шестиугольнику по площади, в метрах.</p></li>
+<li><p><strong>min_floor_area</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Зоны, где площадь жилья в м² меньше этого значения, исключаются.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Зоны со столбцами <code class="docutils literal notranslate"><span class="pre">floor_area</span></code>, <code class="docutils literal notranslate"><span class="pre">poor_area</span></code>, <code class="docutils literal notranslate"><span class="pre">poor_share</span></code>, площадью жилья в плохом окружении по каждой причине (<code class="docutils literal notranslate"><span class="pre">green_area</span></code>, <code class="docutils literal notranslate"><span class="pre">noise_area</span></code>, <code class="docutils literal notranslate"><span class="pre">both_area</span></code>) и основной причиной <code class="docutils literal notranslate"><span class="pre">cause</span></code>. Первыми идут зоны с наибольшей площадью жилья в плохом окружении.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(gpd.GeoDataFrame)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Каркас показывает, как озеленённые территории связаны на карте. Модель не учитывает отдельные виды и не определяет, где можно посадить деревья. Для этого нужны данные о трубах, кабелях и собственности на землю.</p></li>
+<li><p>Охраняемые территории учитываются, только если переданы в <code class="docutils literal notranslate"><span class="pre">reserves</span></code>.</p></li>
+<li><p>Уровни шума рассчитываются по классам улиц без данных о числе проезжающих машин. Эти оценки позволяют сравнивать места. Фактический шум определяют измерениями.</p></li>
+<li><p>Жилые дома и площадь жилья определяются по <code class="docutils literal notranslate"><span class="pre">building</span></code>, <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> и <code class="docutils literal notranslate"><span class="pre">height</span></code> или по <code class="docutils literal notranslate"><span class="pre">floor_area_column</span></code>. Если тегов нет, заданная по умолчанию этажность даёт приблизительный результат.</p></li>
+<li><p>Размер ячейки карты покрова земли — 10 м, поэтому отдельные уличные деревья учитываются в основном при передаче слоя <code class="docutils literal notranslate"><span class="pre">trees</span></code>.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Пример в ноутбуке<a class="headerlink" href="#example-notebook" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="examples/ecological_network.html"><span class="doc">Экологический каркас района</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="air.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Загрязнение воздуха</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="water.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Водная сеть и разливы</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

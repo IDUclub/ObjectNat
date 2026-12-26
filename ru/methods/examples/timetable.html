@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Расписания - ObjectNat</title>
+<link rel="shortcut icon" href="../../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../../genindex.html" /><link rel="search" title="Поиск" href="../../search.html" /><link rel="next" title="Матрица времени в пути от зданий до сервисов" href="calculate_od_matrix.html" /><link rel="prev" title="Зоны покрытия" href="coverage.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="На графе с расписанием (IduEdu 3.6+) стоимость поездки зависит от времени её начала.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Расписания">
+<meta property="og:description" content="На графе с расписанием (IduEdu 3.6+) стоимость поездки зависит от времени её начала.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/examples/timetable.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/examples/timetable.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/examples/timetable.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../start.html">Начало работы</a></li><li class="link"><a href="../inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../isochrones.html">Изохроны</a></li><li><a href="../coverage.html">Зоны покрытия</a></li><li><a href="../timetable.html">Расписания</a></li><li><a href="../needs.html">Повседневные нужды</a></li><li><a href="../provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../visibility.html">Анализ видимости</a></li><li><a href="../noise.html">Моделирование шума</a></li><li><a href="../insolation.html">Инсоляция</a></li><li><a href="../air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../ecology.html">Экологический каркас</a></li><li><a href="../water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../rasters.html">Растры</a></li><li><a href="../vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="../skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../upgrading.html">Переход на новые версии</a></li><li><a href="../../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../methods/examples/timetable.html">English</a></li><li><a href="../../methods/examples/timetable.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#graph-with-a-timetable">1. &#1043;&#1088;&#1072;&#1092; &#1089; &#1088;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1077;&#1084;</a></li>
+<li><a class="reference internal" href="#reliable-isochrone">2. &#1053;&#1072;&#1076;&#1105;&#1078;&#1085;&#1072;&#1103; &#1080;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1072;</a></li>
+<li><a class="reference internal" href="#daily-profile">3. &#1057;&#1091;&#1090;&#1086;&#1095;&#1085;&#1099;&#1081; &#1087;&#1088;&#1086;&#1092;&#1080;&#1083;&#1100;</a></li>
+<li><a class="reference internal" href="#schools-within-reach">4. &#1044;&#1086;&#1089;&#1090;&#1080;&#1078;&#1080;&#1084;&#1099;&#1077; &#1096;&#1082;&#1086;&#1083;&#1099;</a></li>
+<li><a class="reference internal" href="#transfers">5. &#1055;&#1077;&#1088;&#1077;&#1089;&#1072;&#1076;&#1082;&#1080;</a></li>
+<li><a class="reference internal" href="#opening-hours">6. &#1063;&#1072;&#1089;&#1099; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li><a class="reference internal" href="#transit-noise-by-hour">7. &#1064;&#1091;&#1084; &#1090;&#1088;&#1072;&#1085;&#1089;&#1087;&#1086;&#1088;&#1090;&#1072; &#1087;&#1086; &#1095;&#1072;&#1089;&#1072;&#1084;</a></li>
+<li><a class="reference internal" href="#your-own-area">8. &#1057;&#1074;&#1086;&#1103; &#1090;&#1077;&#1088;&#1088;&#1080;&#1090;&#1086;&#1088;&#1080;&#1103;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/examples/timetable.ipynb">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Примеры</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Расписания</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/examples/timetable.ipynb.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/examples/timetable.ipynb.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/examples/timetable.ipynb.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/examples/timetable.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/examples/timetable.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="timetables">
+<h1>Расписания<a class="headerlink" href="#timetables" title="Ссылка на этот заголовок">#</a></h1>
+<p><a class="reference external" href="https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/timetable.ipynb"><img alt="Открыть в Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
+<p>На графе с расписанием (IduEdu 3.6+) стоимость поездки зависит от времени её начала. Этот ноутбук показывает, что это меняет на Васильевском острове:</p>
+<ul class="simple">
+<li><p>надёжные изохроны: охват, выдерживаемый в большинстве отправлений временного окна (<code class="docutils literal notranslate"><span class="pre">stat</span></code>);</p></li>
+<li><p>суточный профиль изохроны, <code class="docutils literal notranslate"><span class="pre">get_isochrone_profile</span></code>;</p></li>
+<li><p>школы, достижимые из каждого здания, <code class="docutils literal notranslate"><span class="pre">get_cumulative_opportunities</span></code>;</p></li>
+<li><p>что дают пересадки (<code class="docutils literal notranslate"><span class="pre">max_transfers</span></code>);</p></li>
+<li><p>часы работы школ;</p></li>
+<li><p>шум транспорта по числу рейсов в час.</p></li>
+</ul>
+<p>Граф OSM получает сгенерированное расписание (<code class="docutils literal notranslate"><span class="pre">iduedu.generate_timetable</span></code>): каждый маршрут ходит с постоянным интервалом и случайной фазой, поэтому результаты сводятся по временным окнам, а не читаются для отдельной минуты.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">if</span> <span class="s2">&quot;google.colab&quot;</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+</span><span data-line="4">    <span class="o">%</span><span class="k">pip</span> install -q &quot;objectnat[examples]&quot;
+</span><span data-line="5"><span class="c1"># elsewhere: pip install &quot;objectnat[examples]&quot;</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_timetable</span><span class="p">,</span> <span class="n">get_4326_boundary</span><span class="p">,</span> <span class="n">get_intermodal_graph</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">shapely</span><span class="w"> </span><span class="kn">import</span> <span class="n">Point</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="9">    <span class="n">get_cumulative_opportunities</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">get_graph_isochrones</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">get_isochrone_profile</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">load_example</span><span class="p">,</span>
+</span><span data-line="13">    <span class="n">simulate_noise_grid</span><span class="p">,</span>
+</span><span data-line="14"><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">def</span><span class="w"> </span><span class="nf">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">bounds</span><span class="p">):</span>
+</span><span data-line="2"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Buildings in light grey under the results, axes cropped to `bounds` (metres, local CRS).&quot;&quot;&quot;</span>
+</span><span data-line="3">    <span class="n">ax</span><span class="o">.</span><span class="n">set_facecolor</span><span class="p">(</span><span class="s2">&quot;#eeeeea&quot;</span><span class="p">)</span>
+</span><span data-line="4">    <span class="n">buildings</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#d6d3cc&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="5">    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+</span><span data-line="6">    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+</span><span data-line="7">    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<section id="graph-with-a-timetable">
+<h2>1. Граф с расписанием<a class="headerlink" href="#graph-with-a-timetable" title="Ссылка на этот заголовок">#</a></h2>
+<p>Интермодальный граф района, затем рейсы с 05:00 до 01:00 (<code class="docutils literal notranslate"><span class="pre">&quot;25:00&quot;</span></code>), сгенерированные с фиксированным <code class="docutils literal notranslate"><span class="pre">seed</span></code>, чтобы каждый запуск давал одно и то же расписание.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="c1"># Vasilyevsky Island district, Saint Petersburg (OSM relation 1114252): walking and public transport.</span>
+</span><span data-line="2"><span class="c1"># load_example downloads a ready graph; the last section builds one for any territory with IduEdu.</span>
+</span><span data-line="3"><span class="n">G</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;graph&quot;</span><span class="p">)</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">G</span> <span class="o">=</span> <span class="n">generate_timetable</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">&quot;05:00&quot;</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">&quot;25:00&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="6"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">G</span><span class="o">.</span><span class="n">routes</span><span class="p">)</span><span class="si">}</span><span class="s2"> routes, </span><span class="si">{</span><span class="n">G</span><span class="o">.</span><span class="n">timetable</span><span class="p">[</span><span class="s1">&#39;trip_id&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span><span class="si">}</span><span class="s2"> trips&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">61 routes, 4213 trips
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">local_crs</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">nodes_gdf</span><span class="o">.</span><span class="n">crs</span>
+</span><span data-line="2"><span class="n">buildings</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">schools</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;services&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">living</span> <span class="o">=</span> <span class="n">buildings</span><span class="p">[</span><span class="n">buildings</span><span class="p">[</span><span class="s2">&quot;demand&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">metro</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="mf">30.2783</span><span class="p">,</span> <span class="mf">59.9425</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span>  <span class="c1"># Vasileostrovskaya metro station</span>
+</span><span data-line="6"><span class="n">island</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">total_bounds</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="reliable-isochrone">
+<h2>2. Надёжная изохрона<a class="headerlink" href="#reliable-isochrone" title="Ссылка на этот заголовок">#</a></h2>
+<p>20 минут от метро, отправления каждые 2 минуты с 07:00 до 09:00. <code class="docutils literal notranslate"><span class="pre">stat</span></code> сводит окно: <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code> — лучшее отправление, <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code> — типичное, <code class="docutils literal notranslate"><span class="pre">85</span></code> — охват, выдерживаемый в 85% отправлений, а <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> — средняя поездка. Порог применяется к сводному времени, поэтому одно медленное отправление не исключает место. Пунктир не учитывает расписание и использует средние ожидания, сохранённые в графе.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">window</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;07:00&quot;</span><span class="p">,</span> <span class="s2">&quot;09:00&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">))</span>
+</span><span data-line="3"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">island</span><span class="p">)</span>
+</span><span data-line="4"><span class="k">for</span> <span class="n">stat</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;min&quot;</span><span class="p">,</span> <span class="s2">&quot;#f0c987&quot;</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="s2">&quot;#d9772e&quot;</span><span class="p">),</span> <span class="p">(</span><span class="mi">85</span><span class="p">,</span> <span class="s2">&quot;#a3401f&quot;</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;mean&quot;</span><span class="p">,</span> <span class="s2">&quot;#4a1a10&quot;</span><span class="p">)]:</span>
+</span><span data-line="5">    <span class="n">iso</span> <span class="o">=</span> <span class="n">get_graph_isochrones</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">metro</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">departure_time</span><span class="o">=</span><span class="n">window</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="n">stat</span><span class="p">)</span>
+</span><span data-line="6">    <span class="n">iso</span> <span class="o">=</span> <span class="n">iso</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="7">    <span class="n">iso</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">stat</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">iso</span><span class="o">.</span><span class="n">area</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> km²&quot;</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">static</span> <span class="o">=</span> <span class="n">get_graph_isochrones</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">metro</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">static</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#333333&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;--&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;no timetable: </span><span class="si">{</span><span class="n">static</span><span class="o">.</span><span class="n">area</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> km²&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">metro</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#222222&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;20 min, departures 07:00-09:00&quot;</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;lower left&quot;</span><span class="p">)</span>
+</span><span data-line="12"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/a98d3eaa4a3395c96d196833f7c0c0d67db0e0553c8886da5854939885e3113b.png" class="align-center" src="../../_images/a98d3eaa4a3395c96d196833f7c0c0d67db0e0553c8886da5854939885e3113b.png" />
+</div>
+</div>
+</section>
+<section id="daily-profile">
+<h2>3. Суточный профиль<a class="headerlink" href="#daily-profile" title="Ссылка на этот заголовок">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_isochrone_profile</span></code> повторяет изохрону для каждого времени отправления, здесь каждые 30 минут с 05:00 до 24:00. Каждое отправление сводится медианой по следующим 30 минутам (<code class="docutils literal notranslate"><span class="pre">window_min</span></code>). Ночное значение (03:00, рейсов нет) — только пешком.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">h</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">m</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">24</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">&quot;24:00&quot;</span><span class="p">]</span>
+</span><span data-line="2"><span class="n">profile</span> <span class="o">=</span> <span class="n">get_isochrone_profile</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">metro</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">departure_times</span><span class="o">=</span><span class="n">times</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">walk</span> <span class="o">=</span> <span class="n">get_isochrone_profile</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">metro</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">departure_times</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;03:00&quot;</span><span class="p">],</span> <span class="n">window_min</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">hours</span> <span class="o">=</span> <span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">[:</span><span class="mi">2</span><span class="p">])</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span> <span class="o">/</span> <span class="mi">60</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">profile</span><span class="p">[</span><span class="s2">&quot;departure_time&quot;</span><span class="p">]]</span>
+</span><span data-line="6"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+</span><span data-line="7"><span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">hours</span><span class="p">,</span> <span class="n">profile</span><span class="p">[</span><span class="s2">&quot;area&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#b4532a&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;median over 30 min&quot;</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="n">walk</span><span class="p">[</span><span class="s2">&quot;area&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#777777&quot;</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">&quot;:&quot;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;walking only (03:00)&quot;</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;departure, h&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;area within 20 min, km²&quot;</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
+</span><span data-line="12"><span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+</span><span data-line="13"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span><span data-line="14"><span class="n">profile</span><span class="p">[[</span><span class="s2">&quot;departure_time&quot;</span><span class="p">,</span> <span class="s2">&quot;area&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/9c71283edfd6c6a09aa18d7458d8fe0e8124b1612c901890dbb08e2939bd70d5.png" class="align-center" src="../../_images/9c71283edfd6c6a09aa18d7458d8fe0e8124b1612c901890dbb08e2939bd70d5.png" />
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>departure_time</th>
+      <th>area</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>05:00</td>
+      <td>8.883650e+06</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>05:30</td>
+      <td>9.935533e+06</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>06:00</td>
+      <td>9.890801e+06</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>06:30</td>
+      <td>9.636976e+06</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>07:00</td>
+      <td>9.120225e+06</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="schools-within-reach">
+<h2>4. Достижимые школы<a class="headerlink" href="#schools-within-reach" title="Ссылка на этот заголовок">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_cumulative_opportunities</span></code> считает для каждого жилого здания школы, достижимые за 20 минут при прибытии с 07:30 до 08:30 (медиана по прибытиям каждые 5 минут). Поиск идёт по одному разу от каждой школы по обращённому графу. Только пешком — тот же подсчёт в 03:30, когда транспорт не ходит.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">common</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">origins</span><span class="o">=</span><span class="n">living</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">morning</span> <span class="o">=</span> <span class="n">get_cumulative_opportunities</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;07:30&quot;</span><span class="p">,</span> <span class="s2">&quot;08:30&quot;</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">stat</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">walking</span> <span class="o">=</span> <span class="n">get_cumulative_opportunities</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="s2">&quot;03:30&quot;</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span><span class="p">)</span>
+</span><span data-line="4"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;schools within 20 min, mean per building: walking </span><span class="si">{</span><span class="n">walking</span><span class="p">[</span><span class="s1">&#39;opportunities&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">, &quot;</span>
+</span><span data-line="5">      <span class="sa">f</span><span class="s2">&quot;by 08:00 </span><span class="si">{</span><span class="n">morning</span><span class="p">[</span><span class="s1">&#39;opportunities&#39;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+</span><span data-line="8"><span class="n">vmax</span> <span class="o">=</span> <span class="n">morning</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+</span><span data-line="9"><span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="p">[</span>
+</span><span data-line="10">    <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">walking</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">],</span> <span class="s2">&quot;walking only&quot;</span><span class="p">),</span>
+</span><span data-line="11">    <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">morning</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">],</span> <span class="s2">&quot;by 08:00 with transit&quot;</span><span class="p">),</span>
+</span><span data-line="12">    <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">morning</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">walking</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">],</span> <span class="s2">&quot;added by transit&quot;</span><span class="p">),</span>
+</span><span data-line="13"><span class="p">]:</span>
+</span><span data-line="14">    <span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">living</span><span class="o">.</span><span class="n">total_bounds</span><span class="p">)</span>
+</span><span data-line="15">    <span class="n">living</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">v</span><span class="o">=</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;v&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrBr&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="16">    <span class="n">schools</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#222222&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</span><span data-line="17">    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span>
+</span><span data-line="18"><span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="p">),</span> <span class="s2">&quot;YlOrBr&quot;</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;horizontal&quot;</span><span class="p">,</span>
+</span><span data-line="19">             <span class="n">fraction</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;schools within 20 min&quot;</span><span class="p">)</span>
+</span><span data-line="20"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">schools within 20 min, mean per building: walking 10.8, by 08:00 20.3
+</span></pre></div>
+</div>
+<img alt="../../_images/a2943aecc5c3c647c0869f1a97e770f4f06f248f93abf214d9701bca0f1601c1.png" class="align-center" src="../../_images/a2943aecc5c3c647c0869f1a97e770f4f06f248f93abf214d9701bca0f1601c1.png" />
+</div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">nearest</span></code> — время в пути до ближайшей школы, NaN, если ни одна не достижима в пределах порога.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">morning</span><span class="p">[[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">,</span> <span class="s2">&quot;nearest&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>opportunities</th>
+      <th>nearest</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>1680.0</td>
+      <td>1648.0</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>20.3</td>
+      <td>4.8</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>6.5</td>
+      <td>2.7</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>0.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>17.0</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>21.0</td>
+      <td>4.4</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>25.0</td>
+      <td>6.0</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>33.0</td>
+      <td>19.8</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="transfers">
+<h2>5. Пересадки<a class="headerlink" href="#transfers" title="Ссылка на этот заголовок">#</a></h2>
+<p>Тот же подсчёт с <code class="docutils literal notranslate"><span class="pre">max_transfers=0</span></code>: только прямые поездки. Карта показывает, сколько школ теряет каждое здание без пересадок.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">direct</span> <span class="o">=</span> <span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">G</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;07:30&quot;</span><span class="p">,</span> <span class="s2">&quot;08:30&quot;</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">stat</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="n">max_transfers</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">common</span>
+</span><span data-line="3"><span class="p">)</span>
+</span><span data-line="4"><span class="n">lost</span> <span class="o">=</span> <span class="n">morning</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">direct</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span>
+</span><span data-line="5"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="p">(</span><span class="n">lost</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">living</span><span class="p">)</span><span class="si">}</span><span class="s2"> buildings lose at least one school, at most </span><span class="si">{</span><span class="n">lost</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+</span><span data-line="8"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">living</span><span class="o">.</span><span class="n">total_bounds</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">living</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">v</span><span class="o">=</span><span class="n">lost</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;v&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;Reds&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="10">                           <span class="n">legend_kwds</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;shrink&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;schools lost without transfers&quot;</span><span class="p">})</span>
+</span><span data-line="11"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">502 of 1680 buildings lose at least one school, at most 7
+</span></pre></div>
+</div>
+<img alt="../../_images/85a944872a6c514c67645510aa5023caaf51dd2954ac96c16a7f63970482b20f.png" class="align-center" src="../../_images/85a944872a6c514c67645510aa5023caaf51dd2954ac96c16a7f63970482b20f.png" />
+</div>
+</div>
+</section>
+<section id="opening-hours">
+<h2>6. Часы работы<a class="headerlink" href="#opening-hours" title="Ссылка на этот заголовок">#</a></h2>
+<p>В данных примера нет часов работы, поэтому здесь они придуманы: все школы открываются в 08:00, большинство закрывается в 15:00, часть в 19:00 (группы продлённого дня) и несколько в 21:00 (кружки). С <code class="docutils literal notranslate"><span class="pre">opens_column</span></code> и <code class="docutils literal notranslate"><span class="pre">closes_column</span></code> учитываются только школы, открытые ко времени прибытия. Закрашенные точки — открытые школы, кольца — закрытые.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">schools_hours</span> <span class="o">=</span> <span class="n">schools</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span>
+</span><span data-line="3">    <span class="n">opens</span><span class="o">=</span><span class="s2">&quot;08:00&quot;</span><span class="p">,</span> <span class="n">closes</span><span class="o">=</span><span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">&quot;15:00&quot;</span><span class="p">,</span> <span class="s2">&quot;19:00&quot;</span><span class="p">,</span> <span class="s2">&quot;21:00&quot;</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">schools</span><span class="p">),</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">])</span>
+</span><span data-line="4"><span class="p">)</span>
+</span><span data-line="5"><span class="n">moments</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;10:00&quot;</span><span class="p">:</span> <span class="s2">&quot;lessons&quot;</span><span class="p">,</span> <span class="s2">&quot;17:00&quot;</span><span class="p">:</span> <span class="s2">&quot;after-school&quot;</span><span class="p">,</span> <span class="s2">&quot;20:30&quot;</span><span class="p">:</span> <span class="s2">&quot;clubs&quot;</span><span class="p">}</span>
+</span><span data-line="6"><span class="n">counts</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="7">    <span class="n">arrival</span><span class="p">:</span> <span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="8">        <span class="n">G</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">living</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools_hours</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="n">arrival</span><span class="p">,</span>
+</span><span data-line="9">        <span class="n">opens_column</span><span class="o">=</span><span class="s2">&quot;opens&quot;</span><span class="p">,</span> <span class="n">closes_column</span><span class="o">=</span><span class="s2">&quot;closes&quot;</span><span class="p">,</span>
+</span><span data-line="10">    <span class="p">)[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span>
+</span><span data-line="11">    <span class="k">for</span> <span class="n">arrival</span> <span class="ow">in</span> <span class="n">moments</span>
+</span><span data-line="12"><span class="p">}</span>
+</span><span data-line="13">
+</span><span data-line="14"><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mf">5.4</span><span class="p">))</span>
+</span><span data-line="15"><span class="n">vmax</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+</span><span data-line="16"><span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="p">(</span><span class="n">arrival</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">moments</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+</span><span data-line="17">    <span class="n">is_open</span> <span class="o">=</span> <span class="p">(</span><span class="n">schools_hours</span><span class="p">[</span><span class="s2">&quot;opens&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">arrival</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">arrival</span> <span class="o">&lt;</span> <span class="n">schools_hours</span><span class="p">[</span><span class="s2">&quot;closes&quot;</span><span class="p">])</span>
+</span><span data-line="18">    <span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">living</span><span class="o">.</span><span class="n">total_bounds</span><span class="p">)</span>
+</span><span data-line="19">    <span class="n">living</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">v</span><span class="o">=</span><span class="n">counts</span><span class="p">[</span><span class="n">arrival</span><span class="p">])</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;v&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrBr&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="n">vmax</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="20">    <span class="k">if</span> <span class="p">(</span><span class="o">~</span><span class="n">is_open</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+</span><span data-line="21">        <span class="n">schools_hours</span><span class="p">[</span><span class="o">~</span><span class="n">is_open</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">facecolor</span><span class="o">=</span><span class="s2">&quot;none&quot;</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;#777777&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span data-line="22">    <span class="n">schools_hours</span><span class="p">[</span><span class="n">is_open</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#222222&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+</span><span data-line="23">    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">arrival</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">is_open</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">schools</span><span class="p">)</span><span class="si">}</span><span class="s2"> open, &quot;</span>
+</span><span data-line="24">                 <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">counts</span><span class="p">[</span><span class="n">arrival</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> within reach&quot;</span><span class="p">)</span>
+</span><span data-line="25"><span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">cm</span><span class="o">.</span><span class="n">ScalarMappable</span><span class="p">(</span><span class="n">plt</span><span class="o">.</span><span class="n">Normalize</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="p">),</span> <span class="s2">&quot;YlOrBr&quot;</span><span class="p">),</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;horizontal&quot;</span><span class="p">,</span>
+</span><span data-line="26">             <span class="n">fraction</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;open schools within 20 min&quot;</span><span class="p">)</span>
+</span><span data-line="27"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/34fd785c16141989a029388cd393e8d6d80c3aa5a22e54359685e5d289ea6474.png" class="align-center" src="../../_images/34fd785c16141989a029388cd393e8d6d80c3aa5a22e54359685e5d289ea6474.png" />
+</div>
+</div>
+</section>
+<section id="transit-noise-by-hour">
+<h2>7. Шум транспорта по часам<a class="headerlink" href="#transit-noise-by-hour" title="Ссылка на этот заголовок">#</a></h2>
+<p>Расписание даёт число рейсов в час на каждом участке маршрута. Линейный источник из <code class="docutils literal notranslate"><span class="pre">N</span></code> машин в час на <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg</span> <span class="pre">N</span></code> дБ громче одной машины (здесь 58 дБ на 1 м, иллюстративный уровень), а совпадающие участки складываются по энергии в <code class="docutils literal notranslate"><span class="pre">simulate_noise_grid</span></code>. Сгенерированные расписания сохраняют один интервал на весь день, поэтому шум различается только днём и ночью; реальные пики дают расписания GTFS.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">tt</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">timetable</span>
+</span><span data-line="2"><span class="n">starts</span> <span class="o">=</span> <span class="n">tt</span><span class="p">[</span><span class="n">tt</span><span class="p">[</span><span class="s2">&quot;stop_position&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+</span><span data-line="3"><span class="n">trips</span> <span class="o">=</span> <span class="n">starts</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">,</span> <span class="n">starts</span><span class="p">[</span><span class="s2">&quot;departure_min&quot;</span><span class="p">]</span> <span class="o">//</span> <span class="mi">60</span> <span class="o">%</span> <span class="mi">24</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="4"><span class="n">edges</span> <span class="o">=</span> <span class="n">G</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="5"><span class="n">transit</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="n">edges</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;trolleybus&quot;</span><span class="p">,</span> <span class="s2">&quot;tram&quot;</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">edges</span><span class="p">[</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="6">
+</span><span data-line="7"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</span><span data-line="8"><span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">trips</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">trips</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#b4532a&quot;</span><span class="p">)</span>
+</span><span data-line="9"><span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;hour&quot;</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;trips started&quot;</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+</span><span data-line="12"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/ffbc62eb69ea592826c610c527b16ebaabca67b8a47e7997dfc0f7d1d5bbbfa6.png" class="align-center" src="../../_images/ffbc62eb69ea592826c610c527b16ebaabca67b8a47e7997dfc0f7d1d5bbbfa6.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">center</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoSeries</span><span class="p">([</span><span class="n">Point</span><span class="p">(</span><span class="mf">30.2770</span><span class="p">,</span> <span class="mf">59.9405</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">local_crs</span><span class="p">)</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="2"><span class="n">area</span> <span class="o">=</span> <span class="n">center</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">450</span><span class="p">)</span><span class="o">.</span><span class="n">envelope</span>
+</span><span data-line="3"><span class="n">n</span> <span class="o">=</span> <span class="n">transit</span><span class="p">[</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="mi">8</span><span class="p">])</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>  <span class="c1"># trips per hour, 08:00-09:00</span>
+</span><span data-line="4"><span class="n">sources</span> <span class="o">=</span> <span class="n">transit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">source_noise_db</span><span class="o">=</span><span class="mi">58</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]))</span>
+</span><span data-line="5"><span class="n">sources</span> <span class="o">=</span> <span class="n">sources</span><span class="p">[</span><span class="n">sources</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">150</span><span class="p">))]</span>
+</span><span data-line="6"><span class="n">obstacles</span> <span class="o">=</span> <span class="n">buildings</span><span class="p">[</span><span class="n">buildings</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">150</span><span class="p">))][[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span>
+</span><span data-line="7"><span class="n">noise</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="n">obstacles</span><span class="p">,</span> <span class="n">target_noise_db</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;receivers&quot;</span><span class="p">)</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">))</span>
+</span><span data-line="10"><span class="n">base_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">bounds</span><span class="p">)</span>
+</span><span data-line="11"><span class="n">noise</span><span class="p">[</span><span class="n">noise</span><span class="o">.</span><span class="n">within</span><span class="p">(</span><span class="n">area</span><span class="p">)]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;noise_level&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;YlOrRd&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="12">                               <span class="n">legend</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">legend_kwds</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;shrink&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">&quot;label&quot;</span><span class="p">:</span> <span class="s2">&quot;dB, 08:00-09:00&quot;</span><span class="p">})</span>
+</span><span data-line="13"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/bb73c50917a198e4cbed2f9cd058493e5ebf48d1b2336e6cfb90707405da06d7.png" class="align-center" src="../../_images/bb73c50917a198e4cbed2f9cd058493e5ebf48d1b2336e6cfb90707405da06d7.png" />
+</div>
+</div>
+</section>
+<section id="your-own-area">
+<h2>8. Своя территория<a class="headerlink" href="#your-own-area" title="Ссылка на этот заголовок">#</a></h2>
+<p>Подойдёт любой <code class="docutils literal notranslate"><span class="pre">UrbanGraph</span></code> с расписанием: граф GTFS из IduEdu или граф OSM после <code class="docutils literal notranslate"><span class="pre">generate_timetable</span></code>. Замените территорию, точки отправления и возможности; на сгенерированных расписаниях оставляйте временные окна.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">OSM_ID</span><span class="p">,</span> <span class="n">REGION</span> <span class="o">=</span> <span class="mi">1114252</span><span class="p">,</span> <span class="s2">&quot;northwestern-fed-district&quot;</span>  <span class="c1"># your territory</span>
+</span><span data-line="2"><span class="n">my_origins</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="p">[</span><span class="n">Point</span><span class="p">(</span><span class="mf">30.2783</span><span class="p">,</span> <span class="mf">59.9425</span><span class="p">)],</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="k">with</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">use_pbf</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="n">OSM_ID</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">REGION</span><span class="p">):</span>
+</span><span data-line="5">    <span class="n">my_graph</span> <span class="o">=</span> <span class="n">get_intermodal_graph</span><span class="p">(</span><span class="n">territory</span><span class="o">=</span><span class="n">get_4326_boundary</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="n">OSM_ID</span><span class="p">),</span> <span class="n">clip_by_territory</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">my_graph</span> <span class="o">=</span> <span class="n">generate_timetable</span><span class="p">(</span><span class="n">my_graph</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">&quot;05:00&quot;</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">&quot;25:00&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">my_profile</span> <span class="o">=</span> <span class="n">get_isochrone_profile</span><span class="p">(</span>
+</span><span data-line="9">    <span class="n">my_graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">my_origins</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">departure_times</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;08:00&quot;</span><span class="p">,</span> <span class="s2">&quot;13:00&quot;</span><span class="p">,</span> <span class="s2">&quot;18:00&quot;</span><span class="p">,</span> <span class="s2">&quot;22:00&quot;</span><span class="p">]</span>
+</span><span data-line="10"><span class="p">)</span>
+</span><span data-line="11"><span class="n">my_profile</span><span class="p">[[</span><span class="s2">&quot;departure_time&quot;</span><span class="p">,</span> <span class="s2">&quot;area&quot;</span><span class="p">]]</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>departure_time</th>
+      <th>area</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>08:00</td>
+      <td>1.024723e+07</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>13:00</td>
+      <td>1.009544e+07</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>18:00</td>
+      <td>1.014482e+07</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>22:00</td>
+      <td>9.453283e+06</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="coverage.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Зоны покрытия</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="calculate_od_matrix.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Матрица времени в пути от зданий до сервисов</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script>
+      <script type="application/vnd.jupyter.widget-state+json">{"state": {"11bbe56704374965ae19fc6276f3f0d9": {"model_module": "@jupyter-widgets/base", "model_module_version": "2.0.0", "model_name": "LayoutModel", "state": {"_model_module": "@jupyter-widgets/base", "_model_module_version": "2.0.0", "_model_name": "LayoutModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "LayoutView", "align_content": null, "align_items": null, "align_self": null, "border_bottom": null, "border_left": null, "border_right": null, "border_top": null, "bottom": null, "display": null, "flex": null, "flex_flow": null, "grid_area": null, "grid_auto_columns": null, "grid_auto_flow": null, "grid_auto_rows": null, "grid_column": null, "grid_gap": null, "grid_row": null, "grid_template_areas": null, "grid_template_columns": null, "grid_template_rows": null, "height": null, "justify_content": null, "justify_items": null, "left": null, "margin": null, "max_height": null, "max_width": null, "min_height": null, "min_width": null, "object_fit": null, "object_position": null, "order": null, "overflow": null, "padding": null, "right": null, "top": null, "visibility": null, "width": null}}, "181e50289ad548228fbf19769752937e": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "HBoxModel", "state": {"_dom_classes": [], "_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "HBoxModel", "_view_count": null, "_view_module": "@jupyter-widgets/controls", "_view_module_version": "2.0.0", "_view_name": "HBoxView", "box_style": "", "children": ["IPY_MODEL_cecb9171dad440d09ebcab09a08e3b5a", "IPY_MODEL_976cc1c8b98e4079b8e7c3aec6db8748", "IPY_MODEL_d7a38c0826e541e8a4c7f39e25c650a4"], "layout": "IPY_MODEL_11bbe56704374965ae19fc6276f3f0d9", "tabbable": null, "tooltip": null}}, "7bb7e43b9b6d4fb6ba78f1011af66663": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "HTMLStyleModel", "state": {"_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "HTMLStyleModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "StyleView", "background": null, "description_width": "", "font_size": null, "text_color": null}}, "976cc1c8b98e4079b8e7c3aec6db8748": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "FloatProgressModel", "state": {"_dom_classes": [], "_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "FloatProgressModel", "_view_count": null, "_view_module": "@jupyter-widgets/controls", "_view_module_version": "2.0.0", "_view_name": "ProgressView", "bar_style": "success", "description": "", "description_allow_html": false, "layout": "IPY_MODEL_a343af908d7e4a968adb4f77eeb1983a", "max": 663824361.0, "min": 0.0, "orientation": "horizontal", "style": "IPY_MODEL_aeb4d3e64a1c41848c4ecaa7ede7b93e", "tabbable": null, "tooltip": null, "value": 663824361.0}}, "9beb110550b5403a880868e1e3a374e7": {"model_module": "@jupyter-widgets/base", "model_module_version": "2.0.0", "model_name": "LayoutModel", "state": {"_model_module": "@jupyter-widgets/base", "_model_module_version": "2.0.0", "_model_name": "LayoutModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "LayoutView", "align_content": null, "align_items": null, "align_self": null, "border_bottom": null, "border_left": null, "border_right": null, "border_top": null, "bottom": null, "display": null, "flex": null, "flex_flow": null, "grid_area": null, "grid_auto_columns": null, "grid_auto_flow": null, "grid_auto_rows": null, "grid_column": null, "grid_gap": null, "grid_row": null, "grid_template_areas": null, "grid_template_columns": null, "grid_template_rows": null, "height": null, "justify_content": null, "justify_items": null, "left": null, "margin": null, "max_height": null, "max_width": null, "min_height": null, "min_width": null, "object_fit": null, "object_position": null, "order": null, "overflow": null, "padding": null, "right": null, "top": null, "visibility": null, "width": null}}, "a343af908d7e4a968adb4f77eeb1983a": {"model_module": "@jupyter-widgets/base", "model_module_version": "2.0.0", "model_name": "LayoutModel", "state": {"_model_module": "@jupyter-widgets/base", "_model_module_version": "2.0.0", "_model_name": "LayoutModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "LayoutView", "align_content": null, "align_items": null, "align_self": null, "border_bottom": null, "border_left": null, "border_right": null, "border_top": null, "bottom": null, "display": null, "flex": null, "flex_flow": null, "grid_area": null, "grid_auto_columns": null, "grid_auto_flow": null, "grid_auto_rows": null, "grid_column": null, "grid_gap": null, "grid_row": null, "grid_template_areas": null, "grid_template_columns": null, "grid_template_rows": null, "height": null, "justify_content": null, "justify_items": null, "left": null, "margin": null, "max_height": null, "max_width": null, "min_height": null, "min_width": null, "object_fit": null, "object_position": null, "order": null, "overflow": null, "padding": null, "right": null, "top": null, "visibility": null, "width": null}}, "aeb4d3e64a1c41848c4ecaa7ede7b93e": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "ProgressStyleModel", "state": {"_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "ProgressStyleModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "StyleView", "bar_color": null, "description_width": ""}}, "bf18ede0fcfd485c8b3d4480df11f7e9": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "HTMLStyleModel", "state": {"_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "HTMLStyleModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "StyleView", "background": null, "description_width": "", "font_size": null, "text_color": null}}, "cecb9171dad440d09ebcab09a08e3b5a": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "HTMLModel", "state": {"_dom_classes": [], "_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "HTMLModel", "_view_count": null, "_view_module": "@jupyter-widgets/controls", "_view_module_version": "2.0.0", "_view_name": "HTMLView", "description": "", "description_allow_html": false, "layout": "IPY_MODEL_9beb110550b5403a880868e1e3a374e7", "placeholder": "\u200b", "style": "IPY_MODEL_bf18ede0fcfd485c8b3d4480df11f7e9", "tabbable": null, "tooltip": null, "value": "Downloading\u2007northwestern-fed-district-latest.osm.pbf:\u2007100%"}}, "d7a38c0826e541e8a4c7f39e25c650a4": {"model_module": "@jupyter-widgets/controls", "model_module_version": "2.0.0", "model_name": "HTMLModel", "state": {"_dom_classes": [], "_model_module": "@jupyter-widgets/controls", "_model_module_version": "2.0.0", "_model_name": "HTMLModel", "_view_count": null, "_view_module": "@jupyter-widgets/controls", "_view_module_version": "2.0.0", "_view_name": "HTMLView", "description": "", "description_allow_html": false, "layout": "IPY_MODEL_ee3fb028decf4a4e8b6041e98ff20fd2", "placeholder": "\u200b", "style": "IPY_MODEL_7bb7e43b9b6d4fb6ba78f1011af66663", "tabbable": null, "tooltip": null, "value": "\u2007664M/664M\u2007[01:51&lt;00:00,\u20075.39MB/s]"}}, "ee3fb028decf4a4e8b6041e98ff20fd2": {"model_module": "@jupyter-widgets/base", "model_module_version": "2.0.0", "model_name": "LayoutModel", "state": {"_model_module": "@jupyter-widgets/base", "_model_module_version": "2.0.0", "_model_name": "LayoutModel", "_view_count": null, "_view_module": "@jupyter-widgets/base", "_view_module_version": "2.0.0", "_view_name": "LayoutView", "align_content": null, "align_items": null, "align_self": null, "border_bottom": null, "border_left": null, "border_right": null, "border_top": null, "bottom": null, "display": null, "flex": null, "flex_flow": null, "grid_area": null, "grid_auto_columns": null, "grid_auto_flow": null, "grid_auto_rows": null, "grid_column": null, "grid_gap": null, "grid_row": null, "grid_template_areas": null, "grid_template_columns": null, "grid_template_rows": null, "height": null, "justify_content": null, "justify_items": null, "left": null, "margin": null, "max_height": null, "max_width": null, "min_height": null, "min_width": null, "object_fit": null, "object_position": null, "order": null, "overflow": null, "padding": null, "right": null, "top": null, "visibility": null, "width": null}}}, "version_major": 2, "version_minor": 0}</script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script crossorigin="anonymous" data-jupyter-widgets-cdn="https://cdn.jsdelivr.net/npm/" src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@1.0.6/dist/embed-amd.js"></script>
+      <script src="../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

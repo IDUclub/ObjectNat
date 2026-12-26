@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Public transport accessibility by time of day in Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Everyday needs" href="needs.html" /><link rel="prev" title="Coverage Zones" href="coverage.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/timetable.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Public transport accessibility by time of day in Python" name="title" />
+<meta content="Isochrones and cumulative opportunities on GTFS or generated timetables: departure and arrival times, percentiles of a time window, transfer limits, daily profiles and opening hours of services." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Public transport accessibility by time of day in Python">
+<meta property="og:description" content="Isochrones and cumulative opportunities on GTFS or generated timetables: departure and arrival times, percentiles of a time window, transfer limits, daily profiles and opening hours of services.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/timetable.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/timetable.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/timetable.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/timetable.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="#">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/timetable.html">English</a></li><li><a href="../ru/methods/timetable.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#time-arguments">Time arguments</a></li>
+<li><a class="reference internal" href="#daily-profile">Daily profile</a><ul>
+<li><a class="reference internal" href="#objectnat.get_isochrone_profile"><code class="docutils literal notranslate"><span class="pre">get_isochrone_profile()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#cumulative-opportunities">Cumulative opportunities</a><ul>
+<li><a class="reference internal" href="#objectnat.get_cumulative_opportunities"><code class="docutils literal notranslate"><span class="pre">get_cumulative_opportunities()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#examples">Examples</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebook">Example notebook</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/timetable.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Timetables</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/timetable.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/timetable.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/timetable.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/timetable.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/timetable.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="timetables">
+<h1>Timetables<a class="headerlink" href="#timetables" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>Since IduEdu 3.6 an <code class="docutils literal notranslate"><span class="pre">iduedu.UrbanGraph</span></code> can carry a <strong>timetable</strong>: GTFS graphs get the trips of one service day,
+and OSM graphs get generated trips from <code class="docutils literal notranslate"><span class="pre">iduedu.generate_timetable</span></code> (a fixed headway per route, estimated by
+IduEdu’s headway model when OSM has no <code class="docutils literal notranslate"><span class="pre">interval</span></code> tag). With a timetable, the cost of a trip depends on when it
+starts: the wait at a stop is the time until the next departure, and at night there may be none.</p>
+<p>ObjectNat uses the timetable in three ways:</p>
+<ul class="simple">
+<li><p>the isochrone and coverage functions accept a departure or arrival time, a summary of a time window and transfer
+limits;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_isochrone_profile" title="objectnat.get_isochrone_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_isochrone_profile()</span></code></a> builds the isochrones of one place for a series of departure times;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_cumulative_opportunities()</span></code></a> counts the opportunities reachable from every object, optionally
+only those open at the arrival time.</p></li>
+</ul>
+<p>Without these arguments every function works as before, with the mean waits stored in the graph.</p>
+</section>
+<section id="time-arguments">
+<h2>Time arguments<a class="headerlink" href="#time-arguments" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">departure_time</span></code> (isochrones) and <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code> (coverage, opportunities) take <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> or a window
+<code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code>. A window is searched once per departure, and <code class="docutils literal notranslate"><span class="pre">stat</span></code> combines the
+costs:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (the default of IduEdu), <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>;</p></li>
+<li><p>a percentile as a number, for example <code class="docutils literal notranslate"><span class="pre">85</span></code> for the cost met in 85% of the departures: a reliable isochrone.</p></li>
+</ul>
+<p>The cutoff applies to the combined cost (IduEdu 3.6.1+), so one slow departure does not drop a place.</p>
+<p><code class="docutils literal notranslate"><span class="pre">max_transfers</span></code> limits the number of transfers between vehicles (<code class="docutils literal notranslate"><span class="pre">0</span></code>: only direct trips), and
+<code class="docutils literal notranslate"><span class="pre">min_transfer_min</span></code> sets the shortest transfer time.</p>
+<p>On OSM graphs the generated trips start at a random phase of their headway, so the result of a single minute is
+one possible schedule. Use a window there; exact times are meaningful on GTFS graphs.</p>
+</section>
+<section id="daily-profile">
+<h2>Daily profile<a class="headerlink" href="#daily-profile" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_isochrone_profile" title="objectnat.get_isochrone_profile"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_isochrone_profile()</span></code></a> repeats <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_graph_isochrones()</span></code></a> for every departure time,
+with a departure window of <code class="docutils literal notranslate"><span class="pre">window_min</span></code> minutes (30 by default) summarised by <code class="docutils literal notranslate"><span class="pre">stat</span></code> (median by default), and
+adds the columns <code class="docutils literal notranslate"><span class="pre">departure_time</span></code> and <code class="docutils literal notranslate"><span class="pre">area</span></code>. Plotting <code class="docutils literal notranslate"><span class="pre">area</span></code> against <code class="docutils literal notranslate"><span class="pre">departure_time</span></code> shows when a place is
+best connected and when it falls back to walking.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_isochrone_profile">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_isochrone_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">departure_times</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">origin_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'radius'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">road_buffer_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/profile.html#get_isochrone_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_isochrone_profile" title="Link to this definition">#</a></dt>
+<dd><p>Isochrones of the same origins for a series of departure times on a graph with a timetable.</p>
+<p>Shows how the reach of a place changes over the day: one isochrone per origin and departure time, with its
+area, so the rows can be mapped one by one or plotted as a daily profile.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code>) – IduEdu graph with a timetable (IduEdu 3.6+, for example from <code class="docutils literal notranslate"><span class="pre">iduedu.generate_timetable</span></code> or GTFS).</p></li>
+<li><p><strong>departure_times</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>) – Departure times, <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> strings or minutes after midnight, for example
+<code class="docutils literal notranslate"><span class="pre">[f&quot;{h:02d}:00&quot;</span> <span class="pre">for</span> <span class="pre">h</span> <span class="pre">in</span> <span class="pre">range(6,</span> <span class="pre">24)]</span></code>.</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Travel time limit of every isochrone, minutes.</p></li>
+<li><p><strong>origins</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>, <em>optional</em>) – Origins as geometries or a table with a graph node column. Alternative to <code class="docutils literal notranslate"><span class="pre">origin_nodes</span></code>.</p></li>
+<li><p><strong>origin_nodes</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>, <em>optional</em>) – Origin graph node ids; alternative to <code class="docutils literal notranslate"><span class="pre">origins</span></code>.</p></li>
+<li><p><strong>window_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Width of the departure window that starts at each departure time, minutes (default 30). The costs
+of the departures in the window are combined by <code class="docutils literal notranslate"><span class="pre">stat</span></code>, which suits generated timetables whose
+single trips depend on a random phase. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the exact departure time.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – How the costs of a window are combined: <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code>
+or a percentile as a number. The cutoff applies to the combined cost.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>geometry_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'radius'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ways'</span></code>, <code class="docutils literal notranslate"><span class="pre">'separate'</span></code>]</span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>mask</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>buffer_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>road_buffer_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>off_network_distance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – As in <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a>.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Largest number of transfers between transit vehicles. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) sets no limit.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Shortest time for a transfer between vehicles, minutes. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) uses IduEdu’s value.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The isochrones of <a class="reference internal" href="isochrones.html#objectnat.get_graph_isochrones" title="objectnat.get_graph_isochrones"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_isochrones()</span></code></a> for every departure time, with the columns
+<code class="docutils literal notranslate"><span class="pre">departure_time</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code>) and <code class="docutils literal notranslate"><span class="pre">area</span></code> (square metres, in the graph CRS).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="cumulative-opportunities">
+<h2>Cumulative opportunities<a class="headerlink" href="#cumulative-opportunities" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_cumulative_opportunities" title="objectnat.get_cumulative_opportunities"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_cumulative_opportunities()</span></code></a> gives every object of <code class="docutils literal notranslate"><span class="pre">origins</span></code> (buildings, grid cells) the
+number of opportunities of <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> within <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>, or their sum by <code class="docutils literal notranslate"><span class="pre">weight_column</span></code>
+(capacity, jobs), and the cost to the nearest one. The search runs from the opportunities over the reversed graph,
+once per opportunity location.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">opens_column</span></code> and <code class="docutils literal notranslate"><span class="pre">closes_column</span></code> only opportunities open at <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code> (or for the whole arrival
+window) are counted, so the same buildings can be compared during the working day and in the evening.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_cumulative_opportunities">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_cumulative_opportunities</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">origins</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opportunities</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">opens_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">closes_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/opportunities.html#get_cumulative_opportunities"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_cumulative_opportunities" title="Link to this definition">#</a></dt>
+<dd><p>Count the opportunities (services, jobs, places) that can be reached from every object within a cost limit.</p>
+<p>This is the cumulative-opportunities measure of accessibility: for every object of <code class="docutils literal notranslate"><span class="pre">origins</span></code> (buildings,
+grid cells, stops) it counts, or sums by <code class="docutils literal notranslate"><span class="pre">weight_column</span></code>, the objects of <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> reachable
+within <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>. On a graph with a timetable the search can be tied to an arrival time
+(<code class="docutils literal notranslate"><span class="pre">arrival_time</span></code>), summarised over a window of arrivals (<code class="docutils literal notranslate"><span class="pre">stat</span></code>) and limited in transfers, and
+opportunities can be filtered by opening hours.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code>) – IduEdu graph to search on.</p></li>
+<li><p><strong>origins</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code>) – Objects to measure accessibility for. Each is attached to its nearest graph node; on walk and
+intermodal graphs only nodes of walkable edges are used.</p></li>
+<li><p><strong>opportunities</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code>) – Opportunities to count, attached to the graph the same way.</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Largest cost to an opportunity that still counts, in units of <code class="docutils literal notranslate"><span class="pre">weight_type</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Literal[``</span></code>”time_min”<code class="docutils literal notranslate"><span class="pre">,</span> <span class="pre">``&quot;length_meter&quot;</span></code><code class="xref py py-class docutils literal notranslate"><span class="pre">]</span></code>, <em>optional</em>) – Cost of the edges: travel time in minutes (default) or length in metres.</p></li>
+<li><p><strong>weight_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Column of <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> summed instead of counting (capacity, jobs, floor area).</p></li>
+<li><p><strong>arrival_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>, <em>optional</em>) – Arrival time at the opportunities on a graph with a timetable (IduEdu 3.6+): <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code>, or a
+window <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> summarised by <code class="docutils literal notranslate"><span class="pre">stat</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) uses
+the mean waits stored in the graph.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – How the costs of an arrival window are combined: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> or a
+percentile as a number. Only used with a window.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Largest number of transfers between transit vehicles. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) sets no limit.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Shortest time for a transfer between vehicles, minutes. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) uses IduEdu’s value.</p></li>
+<li><p><strong>opens_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Columns of <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> with opening and closing times (<code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> or minutes after
+midnight; a closing time before the opening time means open past midnight). With them, only
+opportunities open at <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code>, or for the whole arrival window, are counted. If either column is
+omitted, its default is midnight for opening and the end of the day for closing.</p></li>
+<li><p><strong>closes_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <em>optional</em>) – Columns of <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> with opening and closing times (<code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> or minutes after
+midnight; a closing time before the opening time means open past midnight). With them, only
+opportunities open at <code class="docutils literal notranslate"><span class="pre">arrival_time</span></code>, or for the whole arrival window, are counted. If either column is
+omitted, its default is midnight for opening and the end of the day for closing.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Number of parallel searches. None uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A copy of <code class="docutils literal notranslate"><span class="pre">origins</span></code> with two columns: <code class="docutils literal notranslate"><span class="pre">opportunities</span></code> (the count, or the sum of
+<code class="docutils literal notranslate"><span class="pre">weight_column</span></code>, of the opportunities within reach) and <code class="docutils literal notranslate"><span class="pre">nearest</span></code> (the cost to the nearest
+counted opportunity, NaN when none is within <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The search runs from the opportunities over the reversed graph, once per graph node that carries
+opportunities, so its time depends on the number of opportunity locations, not on <code class="docutils literal notranslate"><span class="pre">origins</span></code>.</p></li>
+<li><p>On OSM graphs whose timetable is generated by IduEdu, use an arrival window: the trips of a single
+minute depend on the random phase of the generated schedule.</p></li>
+</ul>
+</dd></dl>
+
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
+<p>The graph needs a timetable, for example a generated one:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">on</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">graph</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_intermodal_graph</span><span class="p">(</span><span class="n">territory</span><span class="o">=</span><span class="n">boundary</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">graph</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">generate_timetable</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">&quot;05:00&quot;</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">&quot;25:00&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Reliable isochrone: 20 minutes from a place in 85% of the departures between 07:00 and 09:00.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">iso</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">get_graph_isochrones</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">origin</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">departure_time</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;07:00&quot;</span><span class="p">,</span> <span class="s2">&quot;09:00&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">stat</span><span class="o">=</span><span class="mi">85</span>
+</span><span data-line="3"><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Schools reachable from every building by 08:00, and what transfers add:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">window</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;07:30&quot;</span><span class="p">,</span> <span class="s2">&quot;08:30&quot;</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">morning</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="3">    <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="n">window</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="s2">&quot;median&quot;</span>
+</span><span data-line="4"><span class="p">)</span>
+</span><span data-line="5"><span class="n">direct</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="n">window</span><span class="p">,</span>
+</span><span data-line="7">    <span class="n">stat</span><span class="o">=</span><span class="s2">&quot;median&quot;</span><span class="p">,</span> <span class="n">max_transfers</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span data-line="8"><span class="p">)</span>
+</span><span data-line="9"><span class="n">lost_without_transfers</span> <span class="o">=</span> <span class="n">morning</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span> <span class="o">-</span> <span class="n">direct</span><span class="p">[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span>
+</span></pre></div>
+</div>
+<p>Opening hours: schools open from 08:00, some until 15:00, some until 19:00 or 21:00.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">for</span> <span class="n">arrival</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;10:00&quot;</span><span class="p">,</span> <span class="s2">&quot;17:00&quot;</span><span class="p">,</span> <span class="s2">&quot;20:30&quot;</span><span class="p">]:</span>
+</span><span data-line="2">    <span class="n">open_now</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="3">        <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">arrival_time</span><span class="o">=</span><span class="n">arrival</span><span class="p">,</span>
+</span><span data-line="4">        <span class="n">opens_column</span><span class="o">=</span><span class="s2">&quot;opens&quot;</span><span class="p">,</span> <span class="n">closes_column</span><span class="o">=</span><span class="s2">&quot;closes&quot;</span><span class="p">,</span>
+</span><span data-line="5">    <span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Transit noise by hour: the timetable gives the number of trips per hour on every route section, and a line
+source of <code class="docutils literal notranslate"><span class="pre">N</span></code> vehicles per hour is <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg</span> <span class="pre">N</span></code> dB louder than one vehicle. Coincident sections add up as
+energies, so the sections can be passed as they are.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">starts</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">timetable</span><span class="p">[</span><span class="n">graph</span><span class="o">.</span><span class="n">timetable</span><span class="p">[</span><span class="s2">&quot;stop_position&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">]</span>
+</span><span data-line="4"><span class="n">trips</span> <span class="o">=</span> <span class="n">starts</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">,</span> <span class="n">starts</span><span class="p">[</span><span class="s2">&quot;departure_min&quot;</span><span class="p">]</span> <span class="o">//</span> <span class="mi">60</span> <span class="o">%</span> <span class="mi">24</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">(</span><span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="5"><span class="n">edges</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="6"><span class="n">transit</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="n">edges</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;trolleybus&quot;</span><span class="p">,</span> <span class="s2">&quot;tram&quot;</span><span class="p">])</span> <span class="o">&amp;</span> <span class="n">edges</span><span class="p">[</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="n">n</span> <span class="o">=</span> <span class="n">transit</span><span class="p">[</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">trips</span><span class="p">[</span><span class="mi">8</span><span class="p">])</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>  <span class="c1"># 08:00-09:00</span>
+</span><span data-line="9"><span class="n">sources</span> <span class="o">=</span> <span class="n">transit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">source_noise_db</span><span class="o">=</span><span class="mi">58</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="n">n</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]))</span>
+</span><span data-line="10"><span class="n">noise</span> <span class="o">=</span> <span class="n">on</span><span class="o">.</span><span class="n">simulate_noise_grid</span><span class="p">(</span><span class="n">sources</span><span class="p">,</span> <span class="n">buildings</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">target_noise_db</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>Generated OSM timetables keep one headway for the whole day, so this noise changes only when routes stop at
+night; GTFS timetables give the real peaks.</p>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Generated OSM timetables are a model: headways come from OSM tags or IduEdu’s headway model, with one headway per
+route for the whole service day. Use windows and percentiles on them.</p></li>
+<li><p>Objects and opportunities are attached to the nearest walkable graph node; the access distance is not added.</p></li>
+<li><p>The level of one vehicle per hour in the noise example (58 dB at 1 m) is an illustrative calibration.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Example notebook<a class="headerlink" href="#example-notebook" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="examples/timetable.html"><span class="doc">Timetables</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="coverage.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Coverage Zones</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="needs.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Everyday needs</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

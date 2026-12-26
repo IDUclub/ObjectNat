@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>District passport: eight indicators for one neighbourhood - ObjectNat</title>
+<link rel="shortcut icon" href="../../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Isochrones" href="isochrones.html" /><link rel="prev" title="Examples" href="index.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="description" content="This notebook describes every residential building of a neighbourhood by eight indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="District passport: eight indicators for one neighbourhood">
+<meta property="og:description" content="This notebook describes every residential building of a neighbourhood by eight indicators from different methods of ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_isochrones_stepped_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/examples/district_passport.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/examples/district_passport.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../start.html">Getting started</a></li><li class="link"><a href="../inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../isochrones.html">Isochrones</a></li><li><a href="../coverage.html">Coverage Zones</a></li><li><a href="../timetable.html">Timetables</a></li><li><a href="../needs.html">Everyday needs</a></li><li><a href="../provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../visibility.html">Visibility Analysis</a></li><li><a href="../noise.html">Noise Simulation</a></li><li><a href="../insolation.html">Insolation</a></li><li><a href="../air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../ecology.html">Ecological network</a></li><li><a href="../water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../rasters.html">Rasters</a></li><li><a href="../vectorize.html">Raster vectorization and terrain</a></li><li><a href="../skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../upgrading.html">Upgrading</a></li><li><a href="../../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/examples/district_passport.html">English</a></li><li><a href="../../ru/methods/examples/district_passport.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Examples</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#schools-and-everyday-needs">1. Schools and everyday needs</a></li>
+<li><a class="reference internal" href="#transit-noise">2. Transit noise</a></li>
+<li><a class="reference internal" href="#sun-and-daylight-on-the-facades">3. Sun and daylight on the facades</a></li>
+<li><a class="reference internal" href="#open-space-and-greenery">4. Open space and greenery</a></li>
+<li><a class="reference internal" href="#passport">5. Passport</a></li>
+<li><a class="reference internal" href="#your-own-area">6. Your own area</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">Examples</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">District passport: eight indicators for one neighbourhood</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/examples/district_passport.ipynb.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/examples/district_passport.ipynb.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/examples/district_passport.ipynb.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/examples/district_passport.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/examples/district_passport.ipynb.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="district-passport-eight-indicators-for-one-neighbourhood">
+<h1>District passport: eight indicators for one neighbourhood<a class="headerlink" href="#district-passport-eight-indicators-for-one-neighbourhood" title="Link to this heading">#</a></h1>
+<p><a class="reference external" href="https://colab.research.google.com/github/IDUclub/ObjectNat/blob/master/docs/methods/examples/district_passport.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
+<p>This notebook describes every residential building of a neighbourhood by eight indicators from different methods of
+ObjectNat, joins them into one table and shows which buildings meet all chosen thresholds.</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Question</p></th>
+<th class="head"><p>Function</p></th>
+<th class="head"><p>Indicator of a building</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>How many schools are near?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_cumulative_opportunities</span></code></p></td>
+<td><p>schools within 15 minutes</p></td>
+</tr>
+<tr class="row-odd"><td><p>Are there enough places in them?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_service_provision</span></code></p></td>
+<td><p>share of demand supplied within 10 minutes</p></td>
+</tr>
+<tr class="row-even"><td><p>Are everyday needs met on foot?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_everyday_needs</span></code></p></td>
+<td><p>minutes until all nine needs are met, from groceries to a stop</p></td>
+</tr>
+<tr class="row-odd"><td><p>Is it quiet?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">simulate_noise_grid</span></code></p></td>
+<td><p>highest transit noise level at the walls, dB</p></td>
+</tr>
+<tr class="row-even"><td><p>Is there enough sun?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_facade_insolation</span></code></p></td>
+<td><p>share of facade points with 2.5 hours of continuous sun</p></td>
+</tr>
+<tr class="row-odd"><td><p>Do the windows get daylight?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_facade_daylight</span></code></p></td>
+<td><p>share of windows that get at least 27% of the light of open ground</p></td>
+</tr>
+<tr class="row-even"><td><p>Is the space around open?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_isovist_grid</span></code></p></td>
+<td><p>share of the surroundings visible from the ground</p></td>
+</tr>
+<tr class="row-odd"><td><p>Is greenery in view?</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_environment_field</span></code></p></td>
+<td><p>greenery seen from the street and the yard, m²</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The input is a graph and GeoDataFrames of buildings, schools, places and OpenStreetMap objects, so the same code works for any city. The last
+section shows how to get the data for your own area.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">if</span> <span class="s2">&quot;google.colab&quot;</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="p">:</span>
+</span><span data-line="4">    <span class="o">%</span><span class="k">pip</span> install -q &quot;objectnat[examples]&quot;
+</span><span data-line="5"><span class="c1"># elsewhere: pip install &quot;objectnat[examples]&quot;</span>
+</span></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">generate_timetable</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">font_manager</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">Normalize</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.patches</span><span class="w"> </span><span class="kn">import</span> <span class="n">Patch</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.ndimage</span><span class="w"> </span><span class="kn">import</span> <span class="n">distance_transform_edt</span>
+</span><span data-line="11">
+</span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="13">    <span class="n">config</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">get_building_heights</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">get_cumulative_opportunities</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">get_environment_field</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">get_everyday_needs</span><span class="p">,</span>
+</span><span data-line="18">    <span class="n">get_facade_daylight</span><span class="p">,</span>
+</span><span data-line="19">    <span class="n">get_facade_insolation</span><span class="p">,</span>
+</span><span data-line="20">    <span class="n">get_insolation</span><span class="p">,</span>
+</span><span data-line="21">    <span class="n">get_isovist_grid</span><span class="p">,</span>
+</span><span data-line="22">    <span class="n">get_provision_buildings</span><span class="p">,</span>
+</span><span data-line="23">    <span class="n">get_provision_links</span><span class="p">,</span>
+</span><span data-line="24">    <span class="n">get_service_provision</span><span class="p">,</span>
+</span><span data-line="25">    <span class="n">load_example</span><span class="p">,</span>
+</span><span data-line="26">    <span class="n">rasterize</span><span class="p">,</span>
+</span><span data-line="27">    <span class="n">simulate_noise_grid</span><span class="p">,</span>
+</span><span data-line="28"><span class="p">)</span>
+</span><span data-line="29">
+</span><span data-line="30"><span class="n">config</span><span class="o">.</span><span class="n">set_enable_tqdm</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="n">buildings</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;buildings&quot;</span><span class="p">)</span>  <span class="c1"># Vasilyevsky Island, Saint Petersburg; EPSG:32636, metres</span>
+</span><span data-line="33"><span class="c1"># heights in metres from the storeys; 0 storeys means &quot;unknown&quot; in this dataset, such buildings get 6 m</span>
+</span><span data-line="34"><span class="n">buildings</span> <span class="o">=</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">,</span> <span class="n">default_height</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+</span><span data-line="35"><span class="n">schools</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;services&quot;</span><span class="p">)</span>
+</span><span data-line="36"><span class="n">places</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;places&quot;</span><span class="p">)</span>  <span class="c1"># shops, clinics, parks, stops and other places by category</span>
+</span><span data-line="37"><span class="n">graph</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;graph&quot;</span><span class="p">)</span>  <span class="c1"># walking and public transport</span>
+</span><span data-line="38"><span class="n">osm</span> <span class="o">=</span> <span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;osm_features&quot;</span><span class="p">)</span>  <span class="c1"># OpenStreetMap objects with their tags</span>
+</span><span data-line="39">
+</span><span data-line="40"><span class="n">area</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="mi">347720</span><span class="p">,</span> <span class="mi">6647690</span><span class="p">,</span> <span class="mi">348520</span><span class="p">,</span> <span class="mi">6648490</span><span class="p">)</span>  <span class="c1"># the neighbourhood, in the CRS of the buildings</span>
+</span><span data-line="41"><span class="n">around</span> <span class="o">=</span> <span class="n">buildings</span><span class="p">[</span><span class="n">buildings</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">300</span><span class="p">))]</span>  <span class="c1"># neighbours that cast shadows and block sound</span>
+</span><span data-line="42"><span class="n">inside</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">area</span><span class="p">)</span>
+</span><span data-line="43"><span class="n">passport</span> <span class="o">=</span> <span class="n">buildings</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">inside</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">buildings</span><span class="p">[</span><span class="s2">&quot;demand&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">),</span> <span class="p">[</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">,</span> <span class="s2">&quot;demand&quot;</span><span class="p">,</span> <span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+</span><span data-line="44"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">passport</span><span class="p">)</span><span class="si">}</span><span class="s2"> buildings with schoolchildren of </span><span class="si">{</span><span class="n">inside</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> in the neighbourhood&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">358 buildings with schoolchildren of 518 in the neighbourhood
+</span></pre></div>
+</div>
+</div>
+</div>
+<section id="schools-and-everyday-needs">
+<h2>1. Schools and everyday needs<a class="headerlink" href="#schools-and-everyday-needs" title="Link to this heading">#</a></h2>
+<p>The number of schools within reach says how much choice a family has. Provision also takes into account that the places
+in every school are limited and shared with the neighbours, so it is computed for the whole district.</p>
+<p>The everyday needs are the nine categories of <code class="docutils literal notranslate"><span class="pre">places</span></code>: groceries, food, health, education and so on. The set is complete
+when the nearest place of every category is reached.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;schools_15min&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_cumulative_opportunities</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">passport</span><span class="p">,</span> <span class="n">opportunities</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">15</span>
+</span><span data-line="3"><span class="p">)[</span><span class="s2">&quot;opportunities&quot;</span><span class="p">]</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">provision</span> <span class="o">=</span> <span class="n">get_service_provision</span><span class="p">(</span>
+</span><span data-line="6">    <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">services</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">distance_matrix</span><span class="o">=</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;travel_times&quot;</span><span class="p">),</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">runs</span><span class="o">=</span><span class="mi">20</span>
+</span><span data-line="7"><span class="p">)</span>
+</span><span data-line="8"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;school_places&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_provision_buildings</span><span class="p">(</span><span class="n">buildings</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">&quot;demand&quot;</span><span class="p">),</span> <span class="n">provision</span><span class="p">)[</span><span class="s2">&quot;provision_value&quot;</span><span class="p">]</span>
+</span><span data-line="9"><span class="n">links</span> <span class="o">=</span> <span class="n">get_provision_links</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">schools</span><span class="p">,</span> <span class="n">provision</span><span class="p">)</span>  <span class="c1"># who goes to which school, for the map below</span>
+</span><span data-line="10"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;minutes_to_all&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">get_everyday_needs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">origins</span><span class="o">=</span><span class="n">passport</span><span class="p">,</span> <span class="n">places</span><span class="o">=</span><span class="n">places</span><span class="p">)[</span><span class="s2">&quot;to_all_needs&quot;</span><span class="p">]</span>
+</span><span data-line="11"><span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;schools_15min&quot;</span><span class="p">,</span> <span class="s2">&quot;school_places&quot;</span><span class="p">,</span> <span class="s2">&quot;minutes_to_all&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>schools_15min</th>
+      <th>school_places</th>
+      <th>minutes_to_all</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>358.00</td>
+      <td>358.00</td>
+      <td>358.00</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>8.74</td>
+      <td>0.89</td>
+      <td>3.39</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>1.53</td>
+      <td>0.20</td>
+      <td>0.91</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>6.00</td>
+      <td>0.15</td>
+      <td>1.17</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>8.00</td>
+      <td>0.87</td>
+      <td>2.73</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>9.00</td>
+      <td>1.00</td>
+      <td>3.30</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>10.00</td>
+      <td>1.00</td>
+      <td>3.99</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>12.00</td>
+      <td>1.00</td>
+      <td>6.30</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="transit-noise">
+<h2>2. Transit noise<a class="headerlink" href="#transit-noise" title="Link to this heading">#</a></h2>
+<p>The generated timetable gives the number of buses, trolleybuses and trams per hour on every street. A line source of
+<code class="docutils literal notranslate"><span class="pre">N</span></code> vehicles per hour is <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg</span> <span class="pre">N</span></code> dB louder than one vehicle (here 58 dB at 1 m, an illustrative level). Private cars
+are not included: add their streets to <code class="docutils literal notranslate"><span class="pre">sources</span></code> in the same way if you have traffic counts.
+The sound goes around the buildings and over their roofs; 0 storeys means an unknown height in this dataset.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">timetable_graph</span> <span class="o">=</span> <span class="n">generate_timetable</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">start_time</span><span class="o">=</span><span class="s2">&quot;05:00&quot;</span><span class="p">,</span> <span class="n">end_time</span><span class="o">=</span><span class="s2">&quot;25:00&quot;</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">starts</span> <span class="o">=</span> <span class="n">timetable_graph</span><span class="o">.</span><span class="n">timetable</span><span class="o">.</span><span class="n">query</span><span class="p">(</span><span class="s2">&quot;stop_position == 0 and 480 &lt;= departure_min &lt; 540&quot;</span><span class="p">)</span>  <span class="c1"># 08:00-09:00</span>
+</span><span data-line="3"><span class="n">trips</span> <span class="o">=</span> <span class="n">starts</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+</span><span data-line="4">
+</span><span data-line="5"><span class="n">edges</span> <span class="o">=</span> <span class="n">timetable_graph</span><span class="o">.</span><span class="n">edges_gdf</span>
+</span><span data-line="6"><span class="n">transit</span> <span class="o">=</span> <span class="n">edges</span><span class="p">[</span><span class="n">edges</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;trolleybus&quot;</span><span class="p">,</span> <span class="s2">&quot;tram&quot;</span><span class="p">])]</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">200</span><span class="p">))</span>
+</span><span data-line="7"><span class="n">per_hour</span> <span class="o">=</span> <span class="n">transit</span><span class="p">[</span><span class="s2">&quot;pattern_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">trips</span><span class="p">)</span>
+</span><span data-line="8"><span class="n">sources</span> <span class="o">=</span> <span class="n">transit</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">per_hour</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">source_noise_db</span><span class="o">=</span><span class="mi">58</span> <span class="o">+</span> <span class="mi">10</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">per_hour</span><span class="p">[</span><span class="n">per_hour</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]))</span>
+</span><span data-line="9">
+</span><span data-line="10"><span class="n">noise</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span>
+</span><span data-line="11">    <span class="n">sources</span><span class="p">,</span>
+</span><span data-line="12">    <span class="n">around</span><span class="p">,</span>
+</span><span data-line="13">    <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="14">    <span class="mi">1000</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">ground_absorption</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">target_noise_db</span><span class="o">=</span><span class="mi">45</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">cell_size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
+</span><span data-line="18">    <span class="n">output</span><span class="o">=</span><span class="s2">&quot;receivers&quot;</span><span class="p">,</span>
+</span><span data-line="19"><span class="p">)</span>
+</span><span data-line="20"><span class="n">walls</span> <span class="o">=</span> <span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">passport</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span><span class="o">.</span><span class="n">sjoin</span><span class="p">(</span><span class="n">noise</span><span class="p">)</span>
+</span><span data-line="21"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;noise_db&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">walls</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="s2">&quot;noise_level&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+</span><span data-line="22"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;noise_db&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;noise_db&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">45</span><span class="p">)</span>  <span class="c1"># no receiver above 45 dB near the building</span>
+</span><span data-line="23"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;noise_db&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">count    358.0
+</span><span data-line="2">mean      53.9
+</span><span data-line="3">std       10.8
+</span><span data-line="4">min       45.0
+</span><span data-line="5">25%       45.0
+</span><span data-line="6">50%       47.8
+</span><span data-line="7">75%       62.1
+</span><span data-line="8">max       77.6
+</span><span data-line="9">Name: noise_db, dtype: float64
+</span></pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="sun-and-daylight-on-the-facades">
+<h2>3. Sun and daylight on the facades<a class="headerlink" href="#sun-and-daylight-on-the-facades" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_facade_insolation</span></code> places points along the walls on every floor. <code class="docutils literal notranslate"><span class="pre">norm_hours=2.5</span></code> marks the points that get at
+least 2.5 hours of continuous sun on 22 April. <code class="docutils literal notranslate"><span class="pre">get_insolation</span></code> computes the hours of sun on the ground, here only for
+the map below.</p>
+<p>Sunlight depends on the side a wall faces, daylight comes from the whole sky. <code class="docutils literal notranslate"><span class="pre">get_facade_daylight</span></code> gives the share of light
+that reaches a window from an overcast sky, compared with open ground: 39.6% when nothing stands in front. The British
+guide BRE BR 209 takes 27% as enough.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">facades</span> <span class="o">=</span> <span class="n">get_facade_insolation</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">around</span><span class="p">,</span>
+</span><span data-line="3">    <span class="s2">&quot;2026-04-22&quot;</span><span class="p">,</span>
+</span><span data-line="4">    <span class="n">territory</span><span class="o">=</span><span class="n">passport</span><span class="p">,</span>
+</span><span data-line="5">    <span class="n">norm_hours</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span>
+</span><span data-line="6"><span class="p">)</span>
+</span><span data-line="7"><span class="n">ground</span> <span class="o">=</span> <span class="n">get_insolation</span><span class="p">(</span>
+</span><span data-line="8">    <span class="n">around</span><span class="p">,</span>
+</span><span data-line="9">    <span class="s2">&quot;2026-04-22&quot;</span><span class="p">,</span>
+</span><span data-line="10">    <span class="n">territory</span><span class="o">=</span><span class="n">area</span><span class="p">,</span>
+</span><span data-line="11">    <span class="n">cell_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="12"><span class="p">)</span>
+</span><span data-line="13"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;sunny_facades&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">facades</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;building&quot;</span><span class="p">)[</span><span class="s2">&quot;meets_norm&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</span><span data-line="14"><span class="n">windows</span> <span class="o">=</span> <span class="n">get_facade_daylight</span><span class="p">(</span><span class="n">around</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">passport</span><span class="p">)</span>
+</span><span data-line="15"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;bright_windows&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;sky_component&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">27</span><span class="p">)</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">windows</span><span class="p">[</span><span class="s2">&quot;building&quot;</span><span class="p">])</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</span><span data-line="16"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">facades</span><span class="p">)</span><span class="si">}</span><span class="s2"> facade points&quot;</span><span class="p">)</span>
+</span><span data-line="17"><span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;sunny_facades&quot;</span><span class="p">,</span> <span class="s2">&quot;bright_windows&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><span data-line="1">68628 facade points
+</span></pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>sunny_facades</th>
+      <th>bright_windows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>358.00</td>
+      <td>358.00</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>0.61</td>
+      <td>0.43</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>0.25</td>
+      <td>0.24</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>0.52</td>
+      <td>0.32</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>0.64</td>
+      <td>0.45</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>0.77</td>
+      <td>0.60</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>1.00</td>
+      <td>1.00</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="open-space-and-greenery">
+<h2>4. Open space and greenery<a class="headerlink" href="#open-space-and-greenery" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">get_isovist_grid</span></code> puts an observer into every open cell and measures how much of the disc within 150 m is visible.
+A building gets the mean of the cells within 15 m of its walls.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_environment_field</span></code> counts the greenery that is seen between the buildings at eye height: parks, lawns and single
+trees from OpenStreetMap, and trees that only the satellite land cover shows. Nearer greenery weighs more, and a tree
+weighs more than a lawn, so the square metres are weighted.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">isovists</span> <span class="o">=</span> <span class="n">get_isovist_grid</span><span class="p">(</span><span class="n">around</span><span class="p">,</span> <span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span> <span class="n">view_distance</span><span class="o">=</span><span class="mi">150</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">near</span> <span class="o">=</span> <span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">passport</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span><span class="o">.</span><span class="n">sjoin</span><span class="p">(</span><span class="n">isovists</span><span class="p">[[</span><span class="s2">&quot;visible_share&quot;</span><span class="p">,</span> <span class="s2">&quot;geometry&quot;</span><span class="p">]])</span>
+</span><span data-line="3"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;openness&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">near</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="s2">&quot;visible_share&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</span><span data-line="4"><span class="n">polygons</span> <span class="o">=</span> <span class="n">osm</span><span class="o">.</span><span class="n">geom_type</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;Polygon&quot;</span><span class="p">,</span> <span class="s2">&quot;MultiPolygon&quot;</span><span class="p">])</span>
+</span><span data-line="5"><span class="n">green</span> <span class="o">=</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;leisure&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;park&quot;</span><span class="p">,</span> <span class="s2">&quot;garden&quot;</span><span class="p">])</span> <span class="o">|</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;natural&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;wood&quot;</span><span class="p">,</span> <span class="s2">&quot;scrub&quot;</span><span class="p">,</span> <span class="s2">&quot;grassland&quot;</span><span class="p">])</span>
+</span><span data-line="6"><span class="n">green</span> <span class="o">|=</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;landuse&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;forest&quot;</span><span class="p">,</span> <span class="s2">&quot;cemetery&quot;</span><span class="p">,</span> <span class="s2">&quot;recreation_ground&quot;</span><span class="p">,</span> <span class="s2">&quot;meadow&quot;</span><span class="p">])</span>
+</span><span data-line="7"><span class="n">field</span> <span class="o">=</span> <span class="n">get_environment_field</span><span class="p">(</span>
+</span><span data-line="8">    <span class="n">area</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">15</span><span class="p">),</span>
+</span><span data-line="9">    <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="n">green</span><span class="p">],</span>
+</span><span data-line="10">    <span class="n">osm</span><span class="p">[</span><span class="n">polygons</span> <span class="o">&amp;</span> <span class="n">osm</span><span class="p">[</span><span class="s2">&quot;building&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()],</span>
+</span><span data-line="11">    <span class="n">osm</span><span class="p">[</span><span class="n">osm</span><span class="p">[</span><span class="s2">&quot;highway&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">polygons</span><span class="p">],</span>
+</span><span data-line="12">    <span class="n">land_cover</span><span class="o">=</span><span class="n">load_example</span><span class="p">(</span><span class="s2">&quot;land_cover&quot;</span><span class="p">),</span>
+</span><span data-line="13">    <span class="n">trees</span><span class="o">=</span><span class="n">osm</span><span class="p">[</span><span class="n">osm</span><span class="p">[</span><span class="s2">&quot;natural&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;tree_row&quot;</span><span class="p">])],</span>
+</span><span data-line="14"><span class="p">)</span>
+</span><span data-line="15"><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">west</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">north</span><span class="p">)</span> <span class="o">=</span> <span class="n">field</span><span class="o">.</span><span class="n">green_view</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">field</span><span class="o">.</span><span class="n">green_view</span><span class="o">.</span><span class="n">transform</span>
+</span><span data-line="16"><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">nonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">field</span><span class="o">.</span><span class="n">open_share</span><span class="o">.</span><span class="n">values</span> <span class="o">&gt;</span> <span class="mf">0.3</span><span class="p">))</span>
+</span><span data-line="17"><span class="n">greenery</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span><span class="p">(</span>
+</span><span data-line="18">    <span class="p">{</span><span class="s2">&quot;green_view&quot;</span><span class="p">:</span> <span class="n">values</span><span class="p">[</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="p">]</span> <span class="o">*</span> <span class="mi">10_000</span><span class="p">},</span>  <span class="c1"># hectares to m²</span>
+</span><span data-line="19">    <span class="n">geometry</span><span class="o">=</span><span class="n">shapely</span><span class="o">.</span><span class="n">points</span><span class="p">(</span><span class="n">west</span> <span class="o">+</span> <span class="n">cell</span> <span class="o">*</span> <span class="p">(</span><span class="n">columns</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">north</span> <span class="o">-</span> <span class="n">cell</span> <span class="o">*</span> <span class="p">(</span><span class="n">rows</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)),</span>
+</span><span data-line="20">    <span class="n">crs</span><span class="o">=</span><span class="n">field</span><span class="o">.</span><span class="n">green_view</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
+</span><span data-line="21"><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">passport</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
+</span><span data-line="22"><span class="n">near</span> <span class="o">=</span> <span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;geometry&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">geometry</span><span class="o">=</span><span class="n">passport</span><span class="o">.</span><span class="n">buffer</span><span class="p">(</span><span class="mi">15</span><span class="p">))</span><span class="o">.</span><span class="n">sjoin</span><span class="p">(</span><span class="n">greenery</span><span class="p">)</span>
+</span><span data-line="23"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;green_view&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">near</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="s2">&quot;green_view&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+</span><span data-line="24"><span class="n">passport</span><span class="p">[[</span><span class="s2">&quot;openness&quot;</span><span class="p">,</span> <span class="s2">&quot;green_view&quot;</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>openness</th>
+      <th>green_view</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>358.00</td>
+      <td>358.00</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>0.06</td>
+      <td>403.73</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>0.04</td>
+      <td>349.39</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>0.02</td>
+      <td>133.33</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>0.05</td>
+      <td>330.48</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>0.07</td>
+      <td>604.62</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>0.23</td>
+      <td>1752.88</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="passport">
+<h2>5. Passport<a class="headerlink" href="#passport" title="Link to this heading">#</a></h2>
+<p>The thresholds below are examples, not norms: replace them with the requirements of your project.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">criteria</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+</span><span data-line="2">    <span class="p">{</span>
+</span><span data-line="3">        <span class="s2">&quot;schools within 15 min&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;schools_15min&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">8</span><span class="p">,</span>
+</span><span data-line="4">        <span class="s2">&quot;school places&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;school_places&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.9</span><span class="p">,</span>
+</span><span data-line="5">        <span class="s2">&quot;everyday needs&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;minutes_to_all&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">5</span><span class="p">,</span>
+</span><span data-line="6">        <span class="s2">&quot;quiet&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;noise_db&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">55</span><span class="p">,</span>
+</span><span data-line="7">        <span class="s2">&quot;sunny&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;sunny_facades&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="8">        <span class="s2">&quot;daylight&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;bright_windows&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="9">        <span class="s2">&quot;open&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;openness&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mf">0.05</span><span class="p">,</span>
+</span><span data-line="10">        <span class="s2">&quot;green&quot;</span><span class="p">:</span> <span class="n">passport</span><span class="p">[</span><span class="s2">&quot;green_view&quot;</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="p">,</span>
+</span><span data-line="11">    <span class="p">}</span>
+</span><span data-line="12"><span class="p">)</span>
+</span><span data-line="13"><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;criteria_met&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">criteria</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="14"><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">&quot;buildings meeting the criterion&quot;</span><span class="p">:</span> <span class="n">criteria</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">&quot;share&quot;</span><span class="p">:</span> <span class="n">criteria</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)})</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>buildings meeting the criterion</th>
+      <th>share</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>schools within 15 min</th>
+      <td>279</td>
+      <td>0.78</td>
+    </tr>
+    <tr>
+      <th>school places</th>
+      <td>265</td>
+      <td>0.74</td>
+    </tr>
+    <tr>
+      <th>everyday needs</th>
+      <td>338</td>
+      <td>0.94</td>
+    </tr>
+    <tr>
+      <th>quiet</th>
+      <td>231</td>
+      <td>0.65</td>
+    </tr>
+    <tr>
+      <th>sunny</th>
+      <td>279</td>
+      <td>0.78</td>
+    </tr>
+    <tr>
+      <th>daylight</th>
+      <td>155</td>
+      <td>0.43</td>
+    </tr>
+    <tr>
+      <th>open</th>
+      <td>177</td>
+      <td>0.49</td>
+    </tr>
+    <tr>
+      <th>green</th>
+      <td>122</td>
+      <td>0.34</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The upper two rows of the figure show what the methods compute: a line leads from a building to every school that has places
+for its children within 10 minutes. The lower part turns it into the passport; the grey buildings have no schoolchildren,
+so they are left out. <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">B</span></code> are two buildings to compare: every line of a row is one building, better values are on
+the right, and the green part of the row meets the threshold. Put the ids of your own buildings into <code class="docutils literal notranslate"><span class="pre">compare</span></code> and what
+you see into <code class="docutils literal notranslate"><span class="pre">finding</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">INK</span><span class="p">,</span> <span class="n">OTHER</span><span class="p">,</span> <span class="n">SCHOOL</span> <span class="o">=</span> <span class="s2">&quot;#1c1c1c&quot;</span><span class="p">,</span> <span class="s2">&quot;#d4d4d4&quot;</span><span class="p">,</span> <span class="s2">&quot;#1f4e9c&quot;</span>
+</span><span data-line="2"><span class="n">COLORS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;3 or fewer&quot;</span><span class="p">:</span> <span class="s2">&quot;#c8553d&quot;</span><span class="p">,</span> <span class="s2">&quot;4 or 5&quot;</span><span class="p">:</span> <span class="s2">&quot;#e9b872&quot;</span><span class="p">,</span> <span class="s2">&quot;6&quot;</span><span class="p">:</span> <span class="s2">&quot;#7fa99b&quot;</span><span class="p">,</span> <span class="s2">&quot;7 or 8&quot;</span><span class="p">:</span> <span class="s2">&quot;#2f5d73&quot;</span><span class="p">}</span>  <span class="c1"># by criteria met</span>
+</span><span data-line="3"><span class="n">MISSED</span><span class="p">,</span> <span class="n">MET</span> <span class="o">=</span> <span class="s2">&quot;#f2d5cd&quot;</span><span class="p">,</span> <span class="s2">&quot;#d0e0da&quot;</span>
+</span><span data-line="4"><span class="n">narrow</span> <span class="o">=</span> <span class="s2">&quot;Bahnschrift&quot;</span> <span class="ow">in</span> <span class="n">font_manager</span><span class="o">.</span><span class="n">get_font_names</span><span class="p">()</span>  <span class="c1"># a font of Windows; the default one is wider</span>
+</span><span data-line="5"><span class="n">HEADLINE</span> <span class="o">=</span> <span class="mi">19</span> <span class="k">if</span> <span class="n">narrow</span> <span class="k">else</span> <span class="mi">17</span>
+</span><span data-line="6"><span class="n">font</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;Bahnschrift&quot;</span><span class="p">,</span> <span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">narrow</span> <span class="k">else</span> <span class="p">[</span><span class="s2">&quot;DejaVu Sans&quot;</span><span class="p">]</span>
+</span><span data-line="7"><span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">&quot;font.family&quot;</span><span class="p">:</span> <span class="n">font</span><span class="p">,</span> <span class="s2">&quot;text.color&quot;</span><span class="p">:</span> <span class="n">INK</span><span class="p">,</span> <span class="s2">&quot;axes.titlelocation&quot;</span><span class="p">:</span> <span class="s2">&quot;left&quot;</span><span class="p">})</span>
+</span><span data-line="8"><span class="n">compare</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;A&quot;</span><span class="p">:</span> <span class="mi">1172</span><span class="p">,</span> <span class="s2">&quot;B&quot;</span><span class="p">:</span> <span class="mi">3723</span><span class="p">}</span>
+</span><span data-line="9"><span class="n">finding</span> <span class="o">=</span> <span class="s2">&quot;A meets all eight criteria, B only two&quot;</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">area</span><span class="o">.</span><span class="n">bounds</span>
+</span><span data-line="12"><span class="n">centres</span> <span class="o">=</span> <span class="n">passport</span><span class="o">.</span><span class="n">representative_point</span><span class="p">()</span>
+</span><span data-line="13"><span class="n">roofs</span> <span class="o">=</span> <span class="n">shapely</span><span class="o">.</span><span class="n">union_all</span><span class="p">(</span><span class="n">around</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+</span><span data-line="14"><span class="n">shapely</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">roofs</span><span class="p">)</span>
+</span><span data-line="15">
+</span><span data-line="16">
+</span><span data-line="17"><span class="k">def</span><span class="w"> </span><span class="nf">draw_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">16</span><span class="p">):</span>
+</span><span data-line="18"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Buildings, the title and the two compared buildings; the layer of a method is drawn before or after it.&quot;&quot;&quot;</span>
+</span><span data-line="19">    <span class="n">around</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">OTHER</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</span><span data-line="20">    <span class="k">for</span> <span class="n">letter</span><span class="p">,</span> <span class="n">building</span> <span class="ow">in</span> <span class="n">compare</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="21">        <span class="n">passport</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="n">building</span><span class="p">]]</span><span class="o">.</span><span class="n">boundary</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">INK</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.6</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</span><span data-line="22">        <span class="n">draw_letter</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">centres</span><span class="p">[</span><span class="n">building</span><span class="p">]</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">centres</span><span class="p">[</span><span class="n">building</span><span class="p">]</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">letter</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">size</span> <span class="o">*</span> <span class="mf">0.75</span><span class="p">)</span>
+</span><span data-line="23">    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">x1</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="n">y0</span><span class="p">,</span> <span class="n">y1</span><span class="p">),</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;equal&quot;</span><span class="p">)</span>
+</span><span data-line="24">    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="25">    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span><span data-line="26">
+</span><span data-line="27">
+</span><span data-line="28"><span class="k">def</span><span class="w"> </span><span class="nf">draw_letter</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">letter</span><span class="p">,</span> <span class="n">filled</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+</span><span data-line="29">    <span class="n">circle</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;boxstyle&quot;</span><span class="p">:</span> <span class="s2">&quot;circle,pad=0.25&quot;</span><span class="p">,</span> <span class="s2">&quot;fc&quot;</span><span class="p">:</span> <span class="n">INK</span> <span class="k">if</span> <span class="n">filled</span> <span class="k">else</span> <span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="s2">&quot;ec&quot;</span><span class="p">:</span> <span class="s2">&quot;white&quot;</span> <span class="k">if</span> <span class="n">filled</span> <span class="k">else</span> <span class="n">INK</span><span class="p">}</span>
+</span><span data-line="30">    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">letter</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;white&quot;</span> <span class="k">if</span> <span class="n">filled</span> <span class="k">else</span> <span class="n">INK</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">bbox</span><span class="o">=</span><span class="n">circle</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span><span data-line="31">
+</span><span data-line="32">
+</span><span data-line="33"><span class="k">def</span><span class="w"> </span><span class="nf">draw_scale</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="p">,</span> <span class="n">label</span><span class="p">):</span>
+</span><span data-line="34">    <span class="n">bar</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">inset_axes</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.055</span><span class="p">,</span> <span class="mf">0.46</span><span class="p">,</span> <span class="mf">0.026</span><span class="p">])</span>
+</span><span data-line="35">    <span class="n">bar</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">256</span><span class="p">)[</span><span class="kc">None</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">aspect</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">)</span>
+</span><span data-line="36">    <span class="n">bar</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="37">    <span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.475</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.043</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">12.5</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span><span data-line="38">
+</span><span data-line="39">
+</span><span data-line="40"><span class="k">def</span><span class="w"> </span><span class="nf">draw_raster</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">cmap</span><span class="p">,</span> <span class="n">limits</span><span class="p">,</span> <span class="n">quiet</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span data-line="41"><span class="w">    </span><span class="sd">&quot;&quot;&quot;Grid of a method; `quiet` stands for open cells without a value, cells under roofs take the nearest one.&quot;&quot;&quot;</span>
+</span><span data-line="42">    <span class="n">raster</span> <span class="o">=</span> <span class="n">rasterize</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">cell_size</span><span class="o">=</span><span class="n">cell_size</span><span class="p">)</span>
+</span><span data-line="43">    <span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">upper</span><span class="p">)</span> <span class="o">=</span> <span class="n">raster</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">raster</span><span class="o">.</span><span class="n">transform</span>
+</span><span data-line="44">    <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</span><span data-line="45">    <span class="n">is_open</span> <span class="o">=</span> <span class="o">~</span><span class="n">shapely</span><span class="o">.</span><span class="n">intersects_xy</span><span class="p">(</span><span class="n">roofs</span><span class="p">,</span> <span class="n">left</span> <span class="o">+</span> <span class="n">cell</span> <span class="o">*</span> <span class="p">(</span><span class="n">columns</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">),</span> <span class="n">upper</span> <span class="o">-</span> <span class="n">cell</span> <span class="o">*</span> <span class="p">(</span><span class="n">rows</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">))</span>
+</span><span data-line="46">    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">is_open</span><span class="p">,</span> <span class="n">quiet</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+</span><span data-line="47">    <span class="n">nearest</span> <span class="o">=</span> <span class="n">distance_transform_edt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">return_distances</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">return_indices</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="48">    <span class="n">raster</span><span class="o">.</span><span class="n">_replace</span><span class="p">(</span><span class="n">values</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">nearest</span><span class="p">)])</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="n">Normalize</span><span class="p">(</span><span class="o">*</span><span class="n">limits</span><span class="p">),</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="49">
+</span><span data-line="50">
+</span><span data-line="51"><span class="n">fig</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mf">15.2</span><span class="p">))</span>
+</span><span data-line="52"><span class="n">grid</span> <span class="o">=</span> <span class="n">fig</span><span class="o">.</span><span class="n">add_gridspec</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">height_ratios</span><span class="o">=</span><span class="p">[</span><span class="mf">1.6</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">hspace</span><span class="o">=</span><span class="mf">0.115</span><span class="p">,</span> <span class="n">left</span><span class="o">=</span><span class="mf">0.015</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="mf">0.985</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mf">0.97</span><span class="p">,</span> <span class="n">bottom</span><span class="o">=</span><span class="mf">0.036</span><span class="p">)</span>
+</span><span data-line="53"><span class="n">upper</span> <span class="o">=</span> <span class="p">[</span><span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">subgridspec</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">wspace</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span> <span class="n">hspace</span><span class="o">=</span><span class="mf">0.18</span><span class="p">)]</span>
+</span><span data-line="54"><span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="p">(</span><span class="n">fig</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">subgridspec</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">width_ratios</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.02</span><span class="p">],</span> <span class="n">wspace</span><span class="o">=</span><span class="mf">0.42</span><span class="p">))</span>
+</span><span data-line="55">
+</span><span data-line="56"><span class="c1"># what the methods compute</span>
+</span><span data-line="57"><span class="n">ax</span> <span class="o">=</span> <span class="n">upper</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+</span><span data-line="58"><span class="n">passport</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;school_places&quot;</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;RdYlGn&quot;</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="59"><span class="n">near</span> <span class="o">=</span> <span class="n">links</span><span class="p">[</span><span class="n">links</span><span class="p">[</span><span class="s2">&quot;building_index&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">passport</span><span class="o">.</span><span class="n">index</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">links</span><span class="p">[</span><span class="s2">&quot;distance&quot;</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">10</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">links</span><span class="p">[</span><span class="s2">&quot;demand&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)]</span>
+</span><span data-line="60"><span class="n">near</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;#26415e&quot;</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.28</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">near</span><span class="p">[</span><span class="s2">&quot;demand&quot;</span><span class="p">]),</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+</span><span data-line="61"><span class="n">school_points</span> <span class="o">=</span> <span class="n">schools</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">passport</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span><span class="o">.</span><span class="n">representative_point</span><span class="p">()</span>
+</span><span data-line="62"><span class="n">school_points</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">SCHOOL</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+</span><span data-line="63"><span class="n">draw_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;Children with a school place, %&quot;</span><span class="p">)</span>
+</span><span data-line="64"><span class="n">draw_scale</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="s2">&quot;RdYlGn&quot;</span><span class="p">,</span> <span class="s2">&quot;0 to 100&quot;</span><span class="p">)</span>
+</span><span data-line="65"><span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="mf">0.76</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.043</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">SCHOOL</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">clip_on</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</span><span data-line="66"><span class="n">ax</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.795</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.043</span><span class="p">,</span> <span class="s2">&quot;school&quot;</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">ax</span><span class="o">.</span><span class="n">transAxes</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">12.5</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span><span data-line="67">
+</span><span data-line="68"><span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">cmap</span><span class="p">,</span> <span class="n">limits</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[</span>
+</span><span data-line="69">    <span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;schools_15min&quot;</span><span class="p">,</span> <span class="s2">&quot;Schools within 15 minutes&quot;</span><span class="p">,</span> <span class="s2">&quot;YlGnBu&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">12</span><span class="p">),</span> <span class="s2">&quot;4 to 12&quot;</span><span class="p">),</span>
+</span><span data-line="70">    <span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">&quot;minutes_to_all&quot;</span><span class="p">,</span> <span class="s2">&quot;Minutes to all everyday needs&quot;</span><span class="p">,</span> <span class="s2">&quot;viridis_r&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">&quot;≤1 to ≥6&quot;</span><span class="p">),</span>
+</span><span data-line="71">    <span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">5</span><span class="p">],</span> <span class="s2">&quot;bright_windows&quot;</span><span class="p">,</span> <span class="s2">&quot;Windows with enough daylight, %&quot;</span><span class="p">,</span> <span class="s2">&quot;cividis&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s2">&quot;0 to 100&quot;</span><span class="p">),</span>
+</span><span data-line="72"><span class="p">]:</span>
+</span><span data-line="73">    <span class="n">passport</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="n">column</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">vmin</span><span class="o">=</span><span class="n">limits</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">vmax</span><span class="o">=</span><span class="n">limits</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="74">    <span class="n">draw_map</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span>
+</span><span data-line="75">    <span class="n">draw_scale</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">cmap</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+</span><span data-line="76">
+</span><span data-line="77"><span class="n">draw_raster</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">noise</span><span class="p">,</span> <span class="s2">&quot;noise_level&quot;</span><span class="p">,</span> <span class="s2">&quot;RdYlGn_r&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">75</span><span class="p">),</span> <span class="n">quiet</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+</span><span data-line="78"><span class="n">sources</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">upper</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">INK</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="79"><span class="n">draw_map</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="s2">&quot;Noise of buses and trams, dB&quot;</span><span class="p">)</span>
+</span><span data-line="80"><span class="n">draw_scale</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="s2">&quot;RdYlGn_r&quot;</span><span class="p">,</span> <span class="s2">&quot;≤45 to ≥75&quot;</span><span class="p">)</span>
+</span><span data-line="81"><span class="n">draw_raster</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="n">ground</span><span class="p">,</span> <span class="s2">&quot;sun_hours&quot;</span><span class="p">,</span> <span class="s2">&quot;inferno&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">14</span><span class="p">))</span>
+</span><span data-line="82"><span class="n">draw_map</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="s2">&quot;Hours of sun on 22 April&quot;</span><span class="p">)</span>
+</span><span data-line="83"><span class="n">draw_scale</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">4</span><span class="p">],</span> <span class="s2">&quot;inferno&quot;</span><span class="p">,</span> <span class="s2">&quot;0 to 14&quot;</span><span class="p">)</span>
+</span><span data-line="84"><span class="n">draw_raster</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="n">isovists</span><span class="p">,</span> <span class="s2">&quot;visible_share&quot;</span><span class="p">,</span> <span class="s2">&quot;viridis&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">))</span>
+</span><span data-line="85"><span class="n">draw_map</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="s2">&quot;Open view within 150 m, %&quot;</span><span class="p">)</span>
+</span><span data-line="86"><span class="n">draw_scale</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">6</span><span class="p">],</span> <span class="s2">&quot;viridis&quot;</span><span class="p">,</span> <span class="s2">&quot;0 to ≥30&quot;</span><span class="p">)</span>
+</span><span data-line="87"><span class="n">draw_raster</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="n">greenery</span><span class="p">,</span> <span class="s2">&quot;green_view&quot;</span><span class="p">,</span> <span class="s2">&quot;YlGn&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1500</span><span class="p">),</span> <span class="n">cell_size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</span><span data-line="88"><span class="n">draw_map</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="s2">&quot;Greenery in view, m²&quot;</span><span class="p">)</span>
+</span><span data-line="89"><span class="n">draw_scale</span><span class="p">(</span><span class="n">upper</span><span class="p">[</span><span class="mi">7</span><span class="p">],</span> <span class="s2">&quot;YlGn&quot;</span><span class="p">,</span> <span class="s2">&quot;0 to ≥1500&quot;</span><span class="p">)</span>
+</span><span data-line="90">
+</span><span data-line="91"><span class="c1"># the passport of every building</span>
+</span><span data-line="92"><span class="n">groups</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">passport</span><span class="p">[</span><span class="s2">&quot;criteria_met&quot;</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">COLORS</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">str</span><span class="p">)</span>
+</span><span data-line="93"><span class="n">passport</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">groups</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">COLORS</span><span class="p">),</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;white&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="94"><span class="n">draw_map</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="s2">&quot;Passport: how many of the 8 criteria are met&quot;</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">HEADLINE</span><span class="p">)</span>
+</span><span data-line="95"><span class="n">legend</span> <span class="o">=</span> <span class="n">COLORS</span> <span class="o">|</span> <span class="p">{</span><span class="s2">&quot;no schoolchildren&quot;</span><span class="p">:</span> <span class="n">OTHER</span><span class="p">}</span>
+</span><span data-line="96"><span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">Patch</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">legend</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+</span><span data-line="97"><span class="n">style</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="98">    <span class="s2">&quot;frameon&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="99">    <span class="s2">&quot;fontsize&quot;</span><span class="p">:</span> <span class="mi">14</span><span class="p">,</span>
+</span><span data-line="100">    <span class="s2">&quot;handlelength&quot;</span><span class="p">:</span> <span class="mf">1.3</span><span class="p">,</span>
+</span><span data-line="101">    <span class="s2">&quot;handletextpad&quot;</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+</span><span data-line="102">    <span class="s2">&quot;columnspacing&quot;</span><span class="p">:</span> <span class="mf">1.1</span><span class="p">,</span>
+</span><span data-line="103">    <span class="s2">&quot;borderaxespad&quot;</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span>
+</span><span data-line="104"><span class="p">}</span>
+</span><span data-line="105"><span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">handles</span><span class="o">=</span><span class="n">handles</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">&quot;upper left&quot;</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.005</span><span class="p">),</span> <span class="n">ncols</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">handles</span><span class="p">),</span> <span class="o">**</span><span class="n">style</span><span class="p">)</span>
+</span><span data-line="106">
+</span><span data-line="107"><span class="c1"># two buildings among the others: column, name, criterion, threshold, number format</span>
+</span><span data-line="108"><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="109">    <span class="p">(</span><span class="s2">&quot;schools_15min&quot;</span><span class="p">,</span> <span class="s2">&quot;8 or more schools</span><span class="se">\n</span><span class="s2">within 15 minutes&quot;</span><span class="p">,</span> <span class="s2">&quot;schools within 15 min&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0f}</span><span class="s2">&quot;</span><span class="p">),</span>
+</span><span data-line="110">    <span class="p">(</span><span class="s2">&quot;school_places&quot;</span><span class="p">,</span> <span class="s2">&quot;Places for 90%</span><span class="se">\n</span><span class="s2">of the children&quot;</span><span class="p">,</span> <span class="s2">&quot;school places&quot;</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0%}</span><span class="s2">&quot;</span><span class="p">),</span>
+</span><span data-line="111">    <span class="p">(</span><span class="s2">&quot;minutes_to_all&quot;</span><span class="p">,</span> <span class="s2">&quot;All everyday needs</span><span class="se">\n</span><span class="s2">within 5 minutes&quot;</span><span class="p">,</span> <span class="s2">&quot;everyday needs&quot;</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.1f}</span><span class="s2"> min&quot;</span><span class="p">),</span>
+</span><span data-line="112">    <span class="p">(</span><span class="s2">&quot;noise_db&quot;</span><span class="p">,</span> <span class="s2">&quot;No more than 55 dB</span><span class="se">\n</span><span class="s2">at the walls&quot;</span><span class="p">,</span> <span class="s2">&quot;quiet&quot;</span><span class="p">,</span> <span class="mi">55</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0f}</span><span class="s2"> dB&quot;</span><span class="p">),</span>
+</span><span data-line="113">    <span class="p">(</span><span class="s2">&quot;sunny_facades&quot;</span><span class="p">,</span> <span class="s2">&quot;2.5 hours of sun</span><span class="se">\n</span><span class="s2">on half of the facades&quot;</span><span class="p">,</span> <span class="s2">&quot;sunny&quot;</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0%}</span><span class="s2">&quot;</span><span class="p">),</span>
+</span><span data-line="114">    <span class="p">(</span><span class="s2">&quot;bright_windows&quot;</span><span class="p">,</span> <span class="s2">&quot;Daylight in half</span><span class="se">\n</span><span class="s2">of the windows&quot;</span><span class="p">,</span> <span class="s2">&quot;daylight&quot;</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0%}</span><span class="s2">&quot;</span><span class="p">),</span>
+</span><span data-line="115">    <span class="p">(</span><span class="s2">&quot;openness&quot;</span><span class="p">,</span> <span class="s2">&quot;At least 5</span><span class="si">% o</span><span class="s2">f the view</span><span class="se">\n</span><span class="s2">is open&quot;</span><span class="p">,</span> <span class="s2">&quot;open&quot;</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0%}</span><span class="s2">&quot;</span><span class="p">),</span>
+</span><span data-line="116">    <span class="p">(</span><span class="s2">&quot;green_view&quot;</span><span class="p">,</span> <span class="s2">&quot;500 m² of greenery</span><span class="se">\n</span><span class="s2">in view&quot;</span><span class="p">,</span> <span class="s2">&quot;green&quot;</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="s2">&quot;</span><span class="si">{:.0f}</span><span class="s2"> m²&quot;</span><span class="p">),</span>
+</span><span data-line="117"><span class="p">]</span>
+</span><span data-line="118"><span class="k">for</span> <span class="n">y</span><span class="p">,</span> <span class="p">(</span><span class="n">column</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">criterion</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">number</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="n">rows</span><span class="p">):</span>
+</span><span data-line="119">    <span class="n">better</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;noise_db&quot;</span><span class="p">,</span> <span class="s2">&quot;minutes_to_all&quot;</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1</span>  <span class="c1"># every row goes from worse to better</span>
+</span><span data-line="120">    <span class="n">worst</span><span class="p">,</span> <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">passport</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">*</span> <span class="n">better</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">&quot;min&quot;</span><span class="p">,</span> <span class="s2">&quot;max&quot;</span><span class="p">])</span>
+</span><span data-line="121">    <span class="n">x</span> <span class="o">=</span> <span class="mf">0.033</span> <span class="o">+</span> <span class="mf">0.934</span> <span class="o">*</span> <span class="p">(</span><span class="n">passport</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="o">*</span> <span class="n">better</span> <span class="o">-</span> <span class="n">worst</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">best</span> <span class="o">-</span> <span class="n">worst</span><span class="p">)</span>
+</span><span data-line="122">    <span class="n">limit</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">criteria</span><span class="p">[</span><span class="n">criterion</span><span class="p">]]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">+</span> <span class="n">x</span><span class="p">[</span><span class="o">~</span><span class="n">criteria</span><span class="p">[</span><span class="n">criterion</span><span class="p">]]</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="o">/</span> <span class="mi">2</span>
+</span><span data-line="123">    <span class="n">right</span><span class="o">.</span><span class="n">barh</span><span class="p">([</span><span class="n">y</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="p">[</span><span class="n">limit</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">limit</span><span class="p">],</span> <span class="n">left</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">limit</span><span class="p">],</span> <span class="n">height</span><span class="o">=</span><span class="mf">0.4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">[</span><span class="n">MISSED</span><span class="p">,</span> <span class="n">MET</span><span class="p">])</span>
+</span><span data-line="124">    <span class="n">right</span><span class="o">.</span><span class="n">vlines</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">INK</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.22</span><span class="p">)</span>
+</span><span data-line="125">    <span class="n">right</span><span class="o">.</span><span class="n">vlines</span><span class="p">(</span><span class="n">limit</span><span class="p">,</span> <span class="n">y</span> <span class="o">-</span> <span class="mf">0.27</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="mf">0.27</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">INK</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">1.6</span><span class="p">)</span>
+</span><span data-line="126">    <span class="n">right</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">-</span><span class="mf">0.42</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">,</span> <span class="n">linespacing</span><span class="o">=</span><span class="mf">1.25</span><span class="p">)</span>
+</span><span data-line="127">    <span class="n">left_first</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">compare</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="n">x</span><span class="o">.</span><span class="n">get</span><span class="p">)</span>
+</span><span data-line="128">    <span class="n">close</span> <span class="o">=</span> <span class="n">x</span><span class="p">[</span><span class="n">left_first</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span> <span class="o">-</span> <span class="n">x</span><span class="p">[</span><span class="n">left_first</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span> <span class="o">&lt;</span> <span class="mf">0.12</span>  <span class="c1"># the two numbers would overlap</span>
+</span><span data-line="129">    <span class="k">for</span> <span class="n">letter</span><span class="p">,</span> <span class="n">building</span> <span class="ow">in</span> <span class="n">compare</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="130">        <span class="n">draw_letter</span><span class="p">(</span><span class="n">right</span><span class="p">,</span> <span class="n">x</span><span class="p">[</span><span class="n">building</span><span class="p">],</span> <span class="n">y</span><span class="p">,</span> <span class="n">letter</span><span class="p">,</span> <span class="n">criteria</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">building</span><span class="p">,</span> <span class="n">criterion</span><span class="p">],</span> <span class="mf">12.5</span><span class="p">)</span>
+</span><span data-line="131">        <span class="n">value</span> <span class="o">=</span> <span class="n">number</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">passport</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="n">building</span><span class="p">,</span> <span class="n">column</span><span class="p">])</span>
+</span><span data-line="132">        <span class="n">align</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;right&quot;</span> <span class="k">if</span> <span class="n">building</span> <span class="o">==</span> <span class="n">left_first</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">else</span> <span class="s2">&quot;left&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">close</span> <span class="k">else</span> <span class="s2">&quot;center&quot;</span>
+</span><span data-line="133">        <span class="n">shift</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;right&quot;</span><span class="p">:</span> <span class="mf">0.02</span><span class="p">,</span> <span class="s2">&quot;left&quot;</span><span class="p">:</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">,</span> <span class="s2">&quot;center&quot;</span><span class="p">:</span> <span class="mi">0</span><span class="p">}[</span><span class="n">align</span><span class="p">]</span>
+</span><span data-line="134">        <span class="n">right</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="n">building</span><span class="p">]</span> <span class="o">+</span> <span class="n">shift</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="mf">0.28</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">ha</span><span class="o">=</span><span class="n">align</span><span class="p">)</span>
+</span><span data-line="135"><span class="n">note</span> <span class="o">=</span> <span class="s2">&quot;Each line is a building, better to the right. Filled circle: criterion met.&quot;</span>
+</span><span data-line="136"><span class="n">right</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">-</span><span class="mf">0.42</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">note</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mf">12.5</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">&quot;center&quot;</span><span class="p">)</span>
+</span><span data-line="137"><span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.85</span><span class="p">,</span> <span class="mf">7.6</span><span class="p">))</span>
+</span><span data-line="138"><span class="n">right</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
+</span><span data-line="139"><span class="n">right</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">finding</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">HEADLINE</span><span class="p">,</span> <span class="n">x</span><span class="o">=-</span><span class="mf">0.42</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">pad</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+</span><span data-line="140"><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../_images/24bae801e290ca7dc7febadc579188fd295ce4d7d7fa1dba6f47de35ef5d2d05.png" class="align-center" src="../../_images/24bae801e290ca7dc7febadc579188fd295ce4d7d7fa1dba6f47de35ef5d2d05.png" />
+</div>
+</div>
+<p>The table can be sorted, joined to other data or saved for a GIS with <code class="docutils literal notranslate"><span class="pre">passport.to_file(&quot;passport.gpkg&quot;)</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">best</span> <span class="o">=</span> <span class="n">passport</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">buildings</span><span class="p">[[</span><span class="s2">&quot;addr:street&quot;</span><span class="p">,</span> <span class="s2">&quot;addr:housenumber&quot;</span><span class="p">]])</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">&quot;geometry&quot;</span><span class="p">)</span>
+</span><span data-line="2"><span class="n">best</span><span class="o">.</span><span class="n">sort_values</span><span class="p">([</span><span class="s2">&quot;criteria_met&quot;</span><span class="p">,</span> <span class="s2">&quot;noise_db&quot;</span><span class="p">],</span> <span class="n">ascending</span><span class="o">=</span><span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">])</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>storeys_count</th>
+      <th>demand</th>
+      <th>schools_15min</th>
+      <th>school_places</th>
+      <th>minutes_to_all</th>
+      <th>noise_db</th>
+      <th>sunny_facades</th>
+      <th>bright_windows</th>
+      <th>openness</th>
+      <th>green_view</th>
+      <th>criteria_met</th>
+      <th>addr:street</th>
+      <th>addr:housenumber</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1535</th>
+      <td>3</td>
+      <td>2</td>
+      <td>11.0</td>
+      <td>1.00</td>
+      <td>2.24</td>
+      <td>45.00</td>
+      <td>0.91</td>
+      <td>0.83</td>
+      <td>0.06</td>
+      <td>1344.70</td>
+      <td>8</td>
+      <td>5-я линия В.О.</td>
+      <td>46 литБ</td>
+    </tr>
+    <tr>
+      <th>1547</th>
+      <td>3</td>
+      <td>22</td>
+      <td>10.0</td>
+      <td>1.00</td>
+      <td>2.39</td>
+      <td>45.00</td>
+      <td>1.00</td>
+      <td>0.67</td>
+      <td>0.06</td>
+      <td>1218.40</td>
+      <td>8</td>
+      <td>6-я линия В.О.</td>
+      <td>35 литВ</td>
+    </tr>
+    <tr>
+      <th>1829</th>
+      <td>4</td>
+      <td>2</td>
+      <td>11.0</td>
+      <td>1.00</td>
+      <td>2.81</td>
+      <td>45.00</td>
+      <td>0.98</td>
+      <td>0.85</td>
+      <td>0.06</td>
+      <td>1587.40</td>
+      <td>8</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>1115</th>
+      <td>4</td>
+      <td>5</td>
+      <td>8.0</td>
+      <td>1.00</td>
+      <td>4.55</td>
+      <td>47.04</td>
+      <td>0.98</td>
+      <td>0.82</td>
+      <td>0.10</td>
+      <td>631.78</td>
+      <td>8</td>
+      <td>5-я линия В.О.</td>
+      <td>22</td>
+    </tr>
+    <tr>
+      <th>1612</th>
+      <td>3</td>
+      <td>7</td>
+      <td>10.0</td>
+      <td>1.00</td>
+      <td>2.51</td>
+      <td>47.28</td>
+      <td>0.92</td>
+      <td>0.71</td>
+      <td>0.13</td>
+      <td>570.24</td>
+      <td>8</td>
+      <td>7-я линия В.О.</td>
+      <td>62</td>
+    </tr>
+    <tr>
+      <th>3801</th>
+      <td>5</td>
+      <td>22</td>
+      <td>10.0</td>
+      <td>1.00</td>
+      <td>2.71</td>
+      <td>47.99</td>
+      <td>0.66</td>
+      <td>0.51</td>
+      <td>0.07</td>
+      <td>621.53</td>
+      <td>8</td>
+      <td>6-я линия В.О.</td>
+      <td>37</td>
+    </tr>
+    <tr>
+      <th>1370</th>
+      <td>4</td>
+      <td>6</td>
+      <td>11.0</td>
+      <td>1.00</td>
+      <td>3.92</td>
+      <td>48.27</td>
+      <td>0.78</td>
+      <td>0.62</td>
+      <td>0.08</td>
+      <td>556.93</td>
+      <td>8</td>
+      <td>11-я линия В.О.</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>1172</th>
+      <td>5</td>
+      <td>7</td>
+      <td>8.0</td>
+      <td>1.00</td>
+      <td>3.01</td>
+      <td>49.75</td>
+      <td>0.69</td>
+      <td>0.65</td>
+      <td>0.08</td>
+      <td>678.99</td>
+      <td>8</td>
+      <td>4-я линия В.О.</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <th>1360</th>
+      <td>3</td>
+      <td>16</td>
+      <td>10.0</td>
+      <td>0.95</td>
+      <td>3.19</td>
+      <td>50.19</td>
+      <td>0.86</td>
+      <td>0.58</td>
+      <td>0.07</td>
+      <td>652.63</td>
+      <td>8</td>
+      <td>11-я линия В.О.</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <th>1080</th>
+      <td>4</td>
+      <td>2</td>
+      <td>10.0</td>
+      <td>1.00</td>
+      <td>2.41</td>
+      <td>50.98</td>
+      <td>0.95</td>
+      <td>0.86</td>
+      <td>0.09</td>
+      <td>1035.31</td>
+      <td>8</td>
+      <td>5-я линия В.О.</td>
+      <td>36</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="your-own-area">
+<h2>6. Your own area<a class="headerlink" href="#your-own-area" title="Link to this heading">#</a></h2>
+<p>Replace the example data and <code class="docutils literal notranslate"><span class="pre">area</span></code>; the rest of the code stays the same.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buildings</span></code>: footprints with the storeys for <code class="docutils literal notranslate"><span class="pre">get_building_heights</span></code> and <code class="docutils literal notranslate"><span class="pre">demand</span></code>, for example the number of school-age
+children (buildings without them are left out); <code class="docutils literal notranslate"><span class="pre">iduedu.get_osm_features</span></code> downloads footprints from OpenStreetMap;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">schools</span></code>: points or polygons with <code class="docutils literal notranslate"><span class="pre">capacity</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">places</span></code>: points or polygons with a <code class="docutils literal notranslate"><span class="pre">category</span></code>; the names of the categories are up to you;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">osm</span></code>: OpenStreetMap objects with their tags as columns, for the greenery;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">graph</span></code> and the travel-time matrix: IduEdu builds them for any OSM relation, as below.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">iduedu</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">with</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">use_pbf</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="n">OSM_ID</span><span class="p">):</span>  <span class="c1"># Geofabrik extract, downloaded once</span>
+</span><span data-line="4">    <span class="n">boundary</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_4326_boundary</span><span class="p">(</span><span class="n">osm_id</span><span class="o">=</span><span class="n">OSM_ID</span><span class="p">)</span>
+</span><span data-line="5">    <span class="n">graph</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">get_intermodal_graph</span><span class="p">(</span><span class="n">territory</span><span class="o">=</span><span class="n">boundary</span><span class="p">,</span> <span class="n">clip_by_territory</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>The <a class="reference internal" href="calculate_od_matrix.html"><span class="std std-doc">travel-time matrix</span></a> notebook computes the matrix for <code class="docutils literal notranslate"><span class="pre">get_service_provision</span></code>.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="index.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Examples</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="isochrones.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Isochrones</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

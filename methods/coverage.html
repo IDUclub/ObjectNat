@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Service coverage zones on a street network in Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Timetables" href="timetable.html" /><link rel="prev" title="Isochrones" href="isochrones.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/coverage.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Service coverage zones on a street network in Python" name="title" />
+<meta content="Split a city into the zones served by each school, clinic or shop along the street network, by travel time or distance, without overlaps: get_graph_coverage, get_stepped_graph_coverage and get_radius_coverage." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Service coverage zones on a street network in Python">
+<meta property="og:description" content="Split a city into the zones served by each school, clinic or shop along the street network, by travel time or distance, without overlaps: get_graph_coverage, get_stepped_graph_coverage and get_radius_coverage.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/coverage.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/coverage.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/coverage.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/coverage.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="#">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/coverage.html">English</a></li><li><a href="../ru/methods/coverage.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#method">Method</a></li>
+<li><a class="reference internal" href="#outputs">Outputs</a><ul>
+<li><a class="reference internal" href="#objectnat.get_graph_coverage"><code class="docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_stepped_graph_coverage"><code class="docutils literal notranslate"><span class="pre">get_stepped_graph_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_radius_coverage"><code class="docutils literal notranslate"><span class="pre">get_radius_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_coverage_raster"><code class="docutils literal notranslate"><span class="pre">get_coverage_raster()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.CoverageRaster"><code class="docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.CoverageRaster.cost"><code class="docutils literal notranslate"><span class="pre">CoverageRaster.cost</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.CoverageRaster.zone"><code class="docutils literal notranslate"><span class="pre">CoverageRaster.zone</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#figures">Figures</a></li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebook">Example notebook</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/coverage.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Coverage Zones</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/coverage.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/coverage.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/coverage.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/coverage.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/coverage.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="coverage-zones">
+<h1>Coverage Zones<a class="headerlink" href="#coverage-zones" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>A <strong>coverage zone</strong> is the area served by one service (a destination) within a travel-time or distance budget,
+where each place is assigned to the service that is closest along the network. Coverage differs from an isochrone in
+two respects: the network search runs <strong>towards</strong> the services (on the reversed graph), and zones of different
+services do not overlap.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_graph_coverage()</span></code></a> builds one zone per service on an <code class="docutils literal notranslate"><span class="pre">iduedu.UrbanGraph</span></code>;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> splits the covered area into bands of width <code class="docutils literal notranslate"><span class="pre">step</span></code>;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> is a graph-free variant: a Voronoi partition of the services limited by a
+fixed radius.</p></li>
+</ul>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Every service is snapped to its nearest graph node, or node ids are taken from <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code> or
+<code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p>A multi-source Dijkstra search runs on the reversed graph from all services at once, so every node is labelled
+with the service it reaches at the lowest cost (<code class="docutils literal notranslate"><span class="pre">time_min</span></code> in minutes or <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> in metres) within
+<code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p></li>
+<li><p>Voronoi cells are built around the graph nodes, and the cells of the nodes labelled with one service are
+dissolved into its zone.</p></li>
+<li><p>The zones are clipped to <code class="docutils literal notranslate"><span class="pre">mask</span></code> (for example, a city boundary) or, without it, to the concave hull of the
+reachable nodes. <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code> additionally clips them to buffers around the reachable nodes by the
+residual distance, at most <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code> (150 m by default, as for isochrones), and
+<code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code> to the buffered streets. For <code class="docutils literal notranslate"><span class="pre">time_min</span></code> the residual time is converted to a distance
+with the median speed (<code class="docutils literal notranslate"><span class="pre">length_meter</span> <span class="pre">/</span> <span class="pre">time_min</span></code>) of edges between reached nodes (walk edges on walk and
+intermodal graphs). When these edges have usable speeds, unreached parts of the graph do not affect the conversion.</p></li>
+</ol>
+<p>On walk and intermodal graphs only pedestrian (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">==</span> <span class="pre">&quot;walk&quot;</span></code>) edges shape <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>, and only their end nodes
+shape any geometry, as for isochrones.</p>
+<p>Hills lengthen the travel times when the graph has slopes, see <a class="reference internal" href="isochrones.html#graph-slopes"><span class="std std-ref">Slopes</span></a>.</p>
+<p>Stepped coverage labels every node with the cost to its nearest service and builds one band per cost interval of
+width <code class="docutils literal notranslate"><span class="pre">step</span></code>: Voronoi cells (<code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;voronoi&quot;</span></code>, the default), cells clipped to residual-radius buffers or streets
+(<code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>) or independent buffers (<code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code>).</p>
+<p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> reprojects the services to a local UTM zone, builds their Voronoi polygons,
+clips them to the union of <code class="docutils literal notranslate"><span class="pre">radius</span></code>-metre buffers around the services and smooths every polygon by an inward
+buffer followed by a slightly smaller outward buffer, both proportional to the cube root of the polygon area. The
+smoothing rounds the corners, so zones can be slightly smaller than the clipped Voronoi cells.</p>
+<p><a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> gives a smooth travel cost to the nearest service for every cell of a grid, and
+which service it is. Streets and the places between them are treated as in <a class="reference internal" href="isochrones.html#smooth-isochrones"><span class="std std-ref">Smooth rasters</span></a>.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_graph_coverage()</span></code></a> and <a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> return one polygon per service,
+indexed like the input services (join service attributes back by index).
+<a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> returns polygons with the column <code class="docutils literal notranslate"><span class="pre">time_min</span></code> or <code class="docutils literal notranslate"><span class="pre">length_meter</span></code>,
+the upper bound of the interval. These results are in the CRS of the input services.
+<a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> returns two rasters in the CRS of the graph, <code class="docutils literal notranslate"><span class="pre">cost</span></code> and <code class="docutils literal notranslate"><span class="pre">zone</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_graph_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_graph_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'voronoi'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">road_buffer_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/coverage.html#get_graph_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_graph_coverage" title="Link to this definition">#</a></dt>
+<dd><p>Calculate coverage zones of destinations (services) on an urban graph using
+Dijkstra reachability and Voronoi partitioning.</p>
+<p>Coverage answers <em>“which area is served by each destination”</em>. The function:</p>
+<ol class="arabic simple">
+<li><p>Snaps each destination to its nearest graph node (or uses the provided
+<code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>).</p></li>
+<li><p>Runs a multi-source Dijkstra search on the reversed graph, so every
+reachable node is labelled with its nearest destination within
+<code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p></li>
+<li><p>Builds Voronoi polygons around the graph nodes.</p></li>
+<li><p>Dissolves the reachable Voronoi cells per destination into one zone each.</p></li>
+<li><p>Clips the result to <code class="docutils literal notranslate"><span class="pre">mask</span></code>, to a residual-radius / road geometry
+(<code class="docutils literal notranslate"><span class="pre">geometry_type</span></code>), or to the concave hull of the reachable nodes.</p></li>
+</ol>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – City graph with node (<code class="docutils literal notranslate"><span class="pre">nodes_gdf</span></code>) and edge (<code class="docutils literal notranslate"><span class="pre">edges_gdf</span></code>) tables.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>, <em>optional</em>) – Destinations the coverage is measured <em>to</em>. If the table already
+contains <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code> those node ids are used directly;
+otherwise each geometry is snapped to its nearest graph node. Pass
+either this or <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>, <em>optional</em>) – Node ids of the destinations, used instead of <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name of the column with graph node ids in <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <p>Type of edge weight used for path calculation:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code>: edge travel time in minutes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code>: edge length in metres</p></li>
+</ul>
+</p></li>
+<li><p><strong>geometry_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'radius'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ways'</span></code>, <code class="docutils literal notranslate"><span class="pre">'voronoi'</span></code>]</span>) – <p>Optional refinement of the coverage shape:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;voronoi&quot;</span></code> (default): Voronoi cells clipped to the mask or the concave hull</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>: additionally clip to buffers around the reachable nodes
+(remaining budget as a distance, at most <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>: additionally clip to buffered road geometry inside the
+residual radii (walk edges only on intermodal/walk graphs)</p></li>
+</ul>
+<p>Radius and ways require <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p>
+</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Maximum path cost, e.g. max travel time or distance. Units depend on
+<code class="docutils literal notranslate"><span class="pre">weight_type</span></code>.</p></li>
+<li><p><strong>mask</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span> <span class="pre">|</span> <span class="pre">GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Boundary polygon to clip the resulting zones. Bare geometries use the CRS of destinations,
+or the graph CRS for node ids.</p></li>
+<li><p><strong>road_buffer_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Buffer applied to graph edges for <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code>, in metres
+(default 5.0).</p></li>
+<li><p><strong>off_network_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – For <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code>: how far from the network, in metres, a place may lie and still count
+as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by
+no more than this, so the area follows the network instead of growing into a straight-line circle
+around the start. <code class="docutils literal notranslate"><span class="pre">None</span></code> buffers by the whole remaining budget. Defaults to 150.</p></li>
+<li><p><strong>arrival_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>, <em>optional</em>) – Arrival time at the destinations on a graph with a timetable (IduEdu 3.6+): <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code>, or a
+window <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> of arrivals summarised by <code class="docutils literal notranslate"><span class="pre">stat</span></code>. Zones then
+show from where a destination is reached by that time. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) ignores the timetable
+and uses the mean waits stored in the graph.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – How the costs of an arrival window are combined: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (IduEdu default), <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> or a percentile as a number, e.g. <code class="docutils literal notranslate"><span class="pre">85</span></code> for a cost met in 85% of the cases. Only used
+with a window.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Largest number of transfers between transit vehicles. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) sets no limit.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Shortest time for a transfer between vehicles, minutes. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) uses IduEdu’s value.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Number of workers for polygon construction. None uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One coverage polygon per destination, returned in the CRS of
+<code class="docutils literal notranslate"><span class="pre">destinations</span></code> (or the graph CRS when node ids are passed). The
+index matches <code class="docutils literal notranslate"><span class="pre">destinations</span></code> / <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>For a directed graph the search runs on the reversed edges, so a zone
+describes the area from which its destination can be reached.</p></li>
+<li><p>On walk and intermodal graphs the zones are built from nodes reachable on foot,
+so route nodes sharing a stop cannot give one place to several destinations.</p></li>
+<li><p>An empty <code class="docutils literal notranslate"><span class="pre">GeoDataFrame</span></code> is returned when nothing is reachable.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_stepped_graph_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_stepped_graph_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'voronoi'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">road_buffer_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/coverage.html#get_stepped_graph_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_stepped_graph_coverage" title="Link to this definition">#</a></dt>
+<dd><p>Calculate stepped coverage zones of destinations (services), combining graph
+reachability with banded (stepped) isochrone geometry.</p>
+<p>Like <a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a>, but instead of one zone per destination the
+reachable area is split into concentric bands of width <code class="docutils literal notranslate"><span class="pre">step</span></code>. The
+function:</p>
+<ol class="arabic simple">
+<li><p>Snaps each destination to its nearest graph node (or uses the provided
+<code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>).</p></li>
+<li><p>Runs a multi-source Dijkstra search on the reversed graph, labelling
+every reachable node with the cost to its nearest destination.</p></li>
+<li><p>Buckets the nodes into steps and builds banded geometry with the
+selected <code class="docutils literal notranslate"><span class="pre">geometry_type</span></code>.</p></li>
+<li><p>Optionally clips the bands to <code class="docutils literal notranslate"><span class="pre">mask</span></code>.</p></li>
+</ol>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – City graph with node and edge tables.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>, <em>optional</em>) – Destinations the coverage is measured <em>to</em>. If the table contains
+<code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code> those ids are used; otherwise geometries are
+snapped to nearest nodes. Pass either this or <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>, <em>optional</em>) – Node ids of the destinations, used instead of <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name of the graph node id column in <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <p>Type of edge weight used for path calculation:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code>: edge travel time in minutes</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code>: edge length in metres</p></li>
+</ul>
+</p></li>
+<li><p><strong>geometry_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'radius'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ways'</span></code>, <code class="docutils literal notranslate"><span class="pre">'separate'</span></code>, <code class="docutils literal notranslate"><span class="pre">'voronoi'</span></code>]</span>) – <p>Method used to build each step’s geometry:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;voronoi&quot;</span></code> (default): Voronoi cells clipped to the mask or the convex hull</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>: Voronoi cells clipped to the radius buffers (see <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>: Voronoi cells clipped to buffered road geometry
+(walk edges only on intermodal/walk graphs)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code>: independent circular buffers per step</p></li>
+</ul>
+</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Maximum path cost limiting the coverage extent. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, the
+farthest reachable node defines the extent.</p></li>
+<li><p><strong>mask</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span> <span class="pre">|</span> <span class="pre">GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Boundary polygon to clip the resulting stepped zones. Bare geometries use the CRS of destinations,
+or the graph CRS for node ids.</p></li>
+<li><p><strong>step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Width of each step, in units of <code class="docutils literal notranslate"><span class="pre">weight_type</span></code>. Defaults to
+100 metres for <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> and 1 minute for <code class="docutils literal notranslate"><span class="pre">time_min</span></code>.</p></li>
+<li><p><strong>buffer_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Buffer multiplier used by <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;separate&quot;</span></code> (default 0.7).</p></li>
+<li><p><strong>road_buffer_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Edge buffer for <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code>, in metres (default 5.0).</p></li>
+<li><p><strong>off_network_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – For <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code>: how far from the network, in metres, a place may lie and still count
+as reached. Every reachable node is buffered by its remaining budget converted to a distance, but by
+no more than this, so the area follows the network instead of growing into a straight-line circle
+around the start. <code class="docutils literal notranslate"><span class="pre">None</span></code> buffers by the whole remaining budget. Defaults to 150.</p></li>
+<li><p><strong>arrival_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>, <em>optional</em>) – Arrival time at the destinations on a graph with a timetable (IduEdu 3.6+): <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code>, or a
+window <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> of arrivals summarised by <code class="docutils literal notranslate"><span class="pre">stat</span></code>. Zones then
+show from where a destination is reached by that time. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) ignores the timetable
+and uses the mean waits stored in the graph.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – How the costs of an arrival window are combined: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (IduEdu default), <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> or a percentile as a number, e.g. <code class="docutils literal notranslate"><span class="pre">85</span></code> for a cost met in 85% of the cases. Only used
+with a window.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Largest number of transfers between transit vehicles. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) sets no limit.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Shortest time for a transfer between vehicles, minutes. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) uses IduEdu’s value.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Number of workers for polygon construction. None uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Stepped coverage polygons with a <code class="docutils literal notranslate"><span class="pre">time_min</span></code> or <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> column (the upper bound of
+each step) and <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, returned in
+the CRS of <code class="docutils literal notranslate"><span class="pre">destinations</span></code> (or the graph CRS).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>For a directed graph the search runs on the reversed edges; for an
+undirected graph on the original symmetric adjacency.</p></li>
+<li><p>On walk and intermodal graphs the bands are built from nodes reachable on foot,
+so transit route nodes at a stop, whose cost includes the wait, do not move it to a later band.</p></li>
+<li><p>An empty <code class="docutils literal notranslate"><span class="pre">GeoDataFrame</span></code> is returned when nothing is reachable.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_radius_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_radius_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolution</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/radius.html#get_radius_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_radius_coverage" title="Link to this definition">#</a></dt>
+<dd><p>Calculate radius-based coverage zones using Voronoi polygons.</p>
+<p>This is a graph-free coverage: zones are built purely from the service
+points, a fixed radius and a Voronoi partition, with no network involved.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code>) – Service locations for which coverage zones are calculated. Non-point features contribute their vertices.</p></li>
+<li><p><strong>radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Maximum coverage radius in metres.</p></li>
+<li><p><strong>mask</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Clip to this polygon. Bare geometries use the CRS of destinations.</p></li>
+<li><p><strong>resolution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Number of segments per quarter circle of the buffers (default 32).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Smoothed coverage zones, one polygon per point, in the CRS of <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The calculation runs in a local UTM zone, so <code class="docutils literal notranslate"><span class="pre">radius</span></code> is in metres.</p></li>
+<li><p>The zones are smoothed by a slight inward and outward buffer, which rounds their corners.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_coverage_raster">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_coverage_raster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">barriers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/surface.html#get_coverage_raster"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_coverage_raster" title="Link to this definition">#</a></dt>
+<dd><p>Travel time or distance from every cell of a grid to its nearest destination, and which destination that is.</p>
+<p>The raster counterpart of <a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a> and <a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_stepped_graph_coverage()</span></code></a>: a smooth cost instead
+of bands. Places between the streets are filled as in <a class="reference internal" href="isochrones.html#objectnat.get_isochrone_raster" title="objectnat.get_isochrone_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isochrone_raster()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – City graph with node and edge tables.</p></li>
+<li><p><strong>destinations</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Services the cost is measured to. Ids in <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code> are used if present, otherwise
+geometries are snapped to the nearest nodes. Pass either this or <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Node ids of the destinations, used instead of <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Name of the column with node ids in <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code> for minutes or <code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code> for metres.</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Largest cost. <code class="docutils literal notranslate"><span class="pre">None</span></code> covers everything that can reach a destination.</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Cell side in metres. Yards need 5 m or less, a whole city 10 to 20 m.</p></li>
+<li><p><strong>mask</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Area of the rasters. Without it the grid surrounds the reached streets.</p></li>
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Building footprints to walk around, see <a class="reference internal" href="isochrones.html#objectnat.get_isochrone_raster" title="objectnat.get_isochrone_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isochrone_raster()</span></code></a>.</p></li>
+<li><p><strong>barriers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Areas nobody walks into, such as water or railway land. Bridges in the graph still cross them.</p></li>
+<li><p><strong>off_network_distance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Largest distance from a reached street in metres, <code class="docutils literal notranslate"><span class="pre">None</span></code> for no limit.</p></li>
+<li><p><strong>arrival_time</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – Arrival time on a graph with a timetable: <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> or a window <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> summarised by <code class="docutils literal notranslate"><span class="pre">stat</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the mean waits stored in the graph.</p></li>
+<li><p><strong>stat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>, <code class="docutils literal notranslate"><span class="pre">'median'</span></code>, <code class="docutils literal notranslate"><span class="pre">'min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'max'</span></code>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – How the costs of an arrival window are combined: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> or a
+percentile as a number.</p></li>
+<li><p><strong>max_transfers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Largest number of transfers between vehicles.</p></li>
+<li><p><strong>min_transfer_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Shortest time for a transfer, minutes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.CoverageRaster" title="objectnat.methods.accessibility.surface.CoverageRaster"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#objectnat.CoverageRaster" title="objectnat.CoverageRaster"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a> with the rasters <code class="docutils literal notranslate"><span class="pre">cost</span></code> and <code class="docutils literal notranslate"><span class="pre">zone</span></code> in the CRS of the graph, <code class="docutils literal notranslate"><span class="pre">NaN</span></code> where no
+destination is reached. <code class="docutils literal notranslate"><span class="pre">get_class_polygons(coverage.zone)</span></code> turns the zones into polygons.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – No street is reached within <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">coverage</span> <span class="o">=</span> <span class="n">get_coverage_raster</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">destinations</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">coverage</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">&quot;bilinear&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">CoverageRaster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cost</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/surface.html#CoverageRaster"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.CoverageRaster" title="Link to this definition">#</a></dt>
+<dd><p>Result of <a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_coverage_raster()</span></code></a>: two rasters on one grid.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cost</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>zone</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster.cost">
+<span class="sig-name descname"><span class="pre">cost</span></span><a class="headerlink" href="#objectnat.CoverageRaster.cost" title="Link to this definition">#</a></dt>
+<dd><p>Travel time (minutes) or distance (metres) from the cell to its nearest destination.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster.zone">
+<span class="sig-name descname"><span class="pre">zone</span></span><a class="headerlink" href="#objectnat.CoverageRaster.zone" title="Link to this definition">#</a></dt>
+<dd><p>Position of that destination in the input table: <code class="docutils literal notranslate"><span class="pre">destinations.iloc[int(value)]</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="figures">
+<h2>Figures<a class="headerlink" href="#figures" title="Link to this heading">#</a></h2>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png"><img alt="Coverage zones by time, by distance and by radius" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Coverage zones of the example services: within 10 minutes on the intermodal graph clipped to the district,
+within 600 m of network distance, and the graph-free <a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">radius=800</span></code>.
+Background: pedestrian streets of the graph and the district boundary.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_stepped_2types_v4.png"><img alt="Stepped coverage zones for geometry_type None and separate" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_stepped_2types_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Stepped coverage zones up to 15 minutes in bands of 2 minutes: <code class="docutils literal notranslate"><span class="pre">geometry_type=None</span></code> (Voronoi cells of the
+graph nodes, clipped to the district with <code class="docutils literal notranslate"><span class="pre">zone</span></code>) and <code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code> (independent buffers). <code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code> clip the same Voronoi bands to the radius buffers or to the buffered streets. Background: pedestrian
+streets of the graph and the district boundary.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_raster_v4.png"><img alt="Time to the nearest school in bands of three minutes and as a smooth raster with zone borders" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_raster_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Up to 15 minutes to the nearest school of the example data: <a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> in bands of
+3 minutes, and <a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> with buildings and water. White lines are the borders of the zones.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Each place is assigned to one service, the one with the lowest network cost; capacity is not considered. Use
+<a class="reference internal" href="provision.html"><span class="doc">Service Provision</span></a> to allocate demand under capacity limits.</p></li>
+<li><p>Zone outlines between network nodes come from Voronoi cells and residual-distance buffers, not from the street
+layout; their accuracy depends on the density of graph nodes.</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> ignores the network and barriers such as rivers or railways.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Example notebook<a class="headerlink" href="#example-notebook" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="examples/coverage.html"><span class="doc">Coverage zones</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="isochrones.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Isochrones</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="timetable.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Timetables</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

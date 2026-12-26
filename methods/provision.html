@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Service provision in Python: demand of buildings and capacity of services - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Visibility Analysis" href="visibility.html" /><link rel="prev" title="Everyday needs" href="needs.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/provision.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Service provision in Python: demand of buildings and capacity of services" name="title" />
+<meta content="Allocate the demand of residential buildings to schools, clinics or parks with limited capacity by a gravity model, and find underserved buildings and overloaded services with get_service_provision." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Service provision in Python: demand of buildings and capacity of services">
+<meta property="og:description" content="Allocate the demand of residential buildings to schools, clinics or parks with limited capacity by a gravity model, and find underserved buildings and overloaded services with get_service_provision.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/provision.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_value_v4.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/provision.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/provision.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/provision.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="#">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="noise.html">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/provision.html">English</a></li><li><a href="../ru/methods/provision.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#inputs">Inputs</a></li>
+<li><a class="reference internal" href="#method">Method</a></li>
+<li><a class="reference internal" href="#outputs">Outputs</a><ul>
+<li><a class="reference internal" href="#objectnat.get_service_provision"><code class="docutils literal notranslate"><span class="pre">get_service_provision()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.ProvisionResult"><code class="docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.ProvisionResult.flow"><code class="docutils literal notranslate"><span class="pre">ProvisionResult.flow</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.ProvisionResult.demand_rows"><code class="docutils literal notranslate"><span class="pre">ProvisionResult.demand_rows</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.ProvisionResult.capacity_rows"><code class="docutils literal notranslate"><span class="pre">ProvisionResult.capacity_rows</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.ProvisionResult.distance_matrix"><code class="docutils literal notranslate"><span class="pre">ProvisionResult.distance_matrix</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.ProvisionResult.threshold"><code class="docutils literal notranslate"><span class="pre">ProvisionResult.threshold</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#objectnat.get_provision_buildings"><code class="docutils literal notranslate"><span class="pre">get_provision_buildings()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_provision_services"><code class="docutils literal notranslate"><span class="pre">get_provision_services()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_provision_links"><code class="docutils literal notranslate"><span class="pre">get_provision_links()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#recalculation-and-clipping">Recalculation and clipping</a><ul>
+<li><a class="reference internal" href="#objectnat.recalculate_links"><code class="docutils literal notranslate"><span class="pre">recalculate_links()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.clip_provision"><code class="docutils literal notranslate"><span class="pre">clip_provision()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebooks">Example notebooks</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/provision.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Service Provision</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/provision.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/provision.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/provision.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/provision.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/provision.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="service-provision">
+<h1>Service Provision<a class="headerlink" href="#service-provision" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p>Service provision analysis allocates the <strong>demand</strong> of buildings (for example, the number of school-age children)
+to <strong>services</strong> with limited <strong>capacity</strong> (school places), given a matrix of travel costs between them and a
+normative <strong>threshold</strong> (minutes or metres). It shows which buildings are served within the threshold, which are
+served only by services farther away, and which services are overloaded or underused.</p>
+<p><a class="reference internal" href="#objectnat.get_service_provision" title="objectnat.get_service_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_service_provision()</span></code></a> computes the allocation and returns a <a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">objectnat.ProvisionResult</span></code></a>.
+Helper functions join the metrics back to the buildings and services and build link geometries;
+<a class="reference internal" href="#objectnat.recalculate_links" title="objectnat.recalculate_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.recalculate_links()</span></code></a> and <a class="reference internal" href="#objectnat.clip_provision" title="objectnat.clip_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.clip_provision()</span></code></a> adjust a computed result.</p>
+</section>
+<section id="inputs">
+<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buildings</span></code>: GeoDataFrame with a numeric demand column (<code class="docutils literal notranslate"><span class="pre">demand_column</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;demand&quot;</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">services</span></code>: GeoDataFrame with a numeric capacity column (<code class="docutils literal notranslate"><span class="pre">capacity_column</span></code>, default <code class="docutils literal notranslate"><span class="pre">&quot;capacity&quot;</span></code>);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distance_matrix</span></code>: costs with rows <code class="docutils literal notranslate"><span class="pre">buildings.index</span></code> and columns <code class="docutils literal notranslate"><span class="pre">services.index</span></code>, in the units of
+<code class="docutils literal notranslate"><span class="pre">threshold</span></code>. It may be a dense DataFrame (<code class="docutils literal notranslate"><span class="pre">inf</span></code> or <code class="docutils literal notranslate"><span class="pre">NaN</span></code> for unreachable pairs) or a pandas sparse
+DataFrame (<code class="docutils literal notranslate"><span class="pre">SparseDtype</span></code> with <code class="docutils literal notranslate"><span class="pre">NaN</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> as fill value) that stores only reachable pairs. Sparse
+matrices are read entry by entry without densifying, so large areas fit in memory. IduEdu’s <code class="docutils literal notranslate"><span class="pre">od_matrix</span></code>
+returns such a sparse matrix (see <a class="reference internal" href="examples/calculate_od_matrix.html"><span class="doc">Building-to-service travel-time matrix</span></a>).</p></li>
+</ul>
+</section>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h2>
+<p>The allocation is a gravity-based probabilistic model; it runs in ObjectNat’s Rust extension over the entries of
+the (sparse) matrix. Only building–service pairs with a finite cost <code class="docutils literal notranslate"><span class="pre">d</span></code> of at most <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">threshold</span></code> can receive
+demand. Each such pair has a <strong>gravity weight</strong> <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">(d</span> <span class="pre">+</span> <span class="pre">1)²</span></code>: the closer the building, the larger the weight,
+and a building twice as close gets on average about four times as much. The 1 is added so that a building at zero
+cost, in the same place as the service, gets a finite weight. The allocation runs in rounds:</p>
+<ol class="arabic simple">
+<li><p><strong>Search radius.</strong> The first round considers the pairs with a cost of up to about half the threshold,
+<code class="docutils literal notranslate"><span class="pre">(threshold</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">/</span> <span class="pre">2</span></code>; every round widens this radius 1.5 times, so nearby buildings are served first.</p></li>
+<li><p><strong>Offers.</strong> Every service with free places takes the buildings with unmet demand inside the radius, keeps the
+ones with the largest weights (first the top tenth of them; the share grows as buildings and services drop
+out) and distributes its free places among them at random, in proportion to their weights.</p></li>
+<li><p><strong>Acceptance.</strong> A building that got more offers than it needs accepts its unmet demand, choosing among the
+offers at random in proportion to their size; the rest of the places stay free.</p></li>
+<li><p><strong>Next round.</strong> Buildings with no unmet demand and services with no free places drop out, and the rounds go on
+until nothing more can be allocated.</p></li>
+</ol>
+<p>The random streams are seeded per object and iteration from <code class="docutils literal notranslate"><span class="pre">seed</span></code>, so a fixed seed gives the same result
+regardless of the number of CPU cores. Different seeds give alternative allocations with the same model.</p>
+<p>One allocation is one possible distribution of people, so the provision of a single building changes from seed to
+seed. <code class="docutils literal notranslate"><span class="pre">runs</span></code> averages the allocations of several seeds (<code class="docutils literal notranslate"><span class="pre">seed</span></code>, <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">1</span></code>, …); flows and people then have
+fractions. On the example data the <code class="docutils literal notranslate"><span class="pre">provision_value</span></code> of 17 % of the buildings differs by more than 0.3 between six
+single allocations, and of 0.3 % between six means of 20. Use <code class="docutils literal notranslate"><span class="pre">runs=20</span></code> or more to compare single buildings; for the
+total of a district one allocation is enough.</p>
+</section>
+<section id="outputs">
+<h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">objectnat.ProvisionResult</span></code></a> contains</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">flow</span></code>: sparse building × service matrix of allocated demand;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">demand_rows</span></code>: per building <code class="docutils literal notranslate"><span class="pre">demand</span></code>, <code class="docutils literal notranslate"><span class="pre">demand_left</span></code>, <code class="docutils literal notranslate"><span class="pre">supplied_demands_within</span></code> and
+<code class="docutils literal notranslate"><span class="pre">supplied_demands_without</span></code> (allocated from services within / beyond <code class="docutils literal notranslate"><span class="pre">threshold</span></code>), <code class="docutils literal notranslate"><span class="pre">min_dist</span></code> (cost to the
+nearest service), <code class="docutils literal notranslate"><span class="pre">avg_dist</span></code> (flow-weighted mean cost) and <code class="docutils literal notranslate"><span class="pre">provision_value</span></code> =
+<code class="docutils literal notranslate"><span class="pre">supplied_demands_within</span> <span class="pre">/</span> <span class="pre">demand</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">capacity_rows</span></code>: per service <code class="docutils literal notranslate"><span class="pre">capacity</span></code>, <code class="docutils literal notranslate"><span class="pre">capacity_left</span></code>, <code class="docutils literal notranslate"><span class="pre">carried_capacity_within</span></code>,
+<code class="docutils literal notranslate"><span class="pre">carried_capacity_without</span></code> and <code class="docutils literal notranslate"><span class="pre">service_load</span></code> (total allocated demand);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">distance_matrix</span></code> and <code class="docutils literal notranslate"><span class="pre">threshold</span></code> used for the calculation.</p></li>
+</ul>
+<p><a class="reference internal" href="#objectnat.get_provision_buildings" title="objectnat.get_provision_buildings"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_provision_buildings()</span></code></a> and <a class="reference internal" href="#objectnat.get_provision_services" title="objectnat.get_provision_services"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_provision_services()</span></code></a> join these metrics to copies
+of the input GeoDataFrames; <a class="reference internal" href="#objectnat.get_provision_links" title="objectnat.get_provision_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_provision_links()</span></code></a> returns one straight line per non-zero flow, from the
+representative point of the building to the service, with <code class="docutils literal notranslate"><span class="pre">building_index</span></code>, <code class="docutils literal notranslate"><span class="pre">service_index</span></code>, <code class="docutils literal notranslate"><span class="pre">demand</span></code>
+(allocated units) and <code class="docutils literal notranslate"><span class="pre">distance</span></code> (cost).</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_service_provision">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_service_provision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demand_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'demand'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'capacity'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision.html#get_service_provision"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_service_provision" title="Link to this definition">#</a></dt>
+<dd><p>Compute service provision between demand locations and service facilities.</p>
+<p>The function implements a <strong>gravity-based allocation model</strong>: service capacity is
+distributed across nearby demand points with weights that <strong>decay with the square
+of distance (or generalized cost)</strong>. Closer buildings receive proportionally
+higher shares of the available capacity. Only building-service pairs within
+<code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">threshold</span></code> take part in the allocation, which runs in ObjectNat’s Rust
+extension over those pairs only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a></span>) – Table of demand locations with a unique index. Must include a numeric demand column.</p></li>
+<li><p><strong>distance_matrix</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – OD cost matrix where rows are <code class="docutils literal notranslate"><span class="pre">buildings.index</span></code> and columns are
+<code class="docutils literal notranslate"><span class="pre">services.index</span></code>. Units must match <code class="docutils literal notranslate"><span class="pre">threshold</span></code>. Either a dense
+DataFrame (<code class="docutils literal notranslate"><span class="pre">inf</span></code>/<code class="docutils literal notranslate"><span class="pre">NaN</span></code> = unreachable) or, for large areas, a pandas
+sparse DataFrame (<code class="docutils literal notranslate"><span class="pre">SparseDtype</span></code> with a <code class="docutils literal notranslate"><span class="pre">NaN</span></code> or <code class="docutils literal notranslate"><span class="pre">inf</span></code> fill value)
+that stores only the reachable pairs.</p></li>
+<li><p><strong>services</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a></span>) – Table of service facilities with a unique index. Must include a numeric capacity column.</p></li>
+<li><p><strong>threshold</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Normative cost threshold. Units are the same as in <code class="docutils literal notranslate"><span class="pre">distance_matrix</span></code>.</p></li>
+<li><p><strong>demand_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Column name of building demand values. Default is <code class="docutils literal notranslate"><span class="pre">&quot;demand&quot;</span></code>.</p></li>
+<li><p><strong>capacity_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Column name of service capacity values. Default is <code class="docutils literal notranslate"><span class="pre">&quot;capacity&quot;</span></code>.</p></li>
+<li><p><strong>seed</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Seed of the random draws in the allocation. A fixed seed yields
+reproducible results (independent of the number of CPU cores); vary it
+to sample alternative allocations. Default is <code class="docutils literal notranslate"><span class="pre">0</span></code>.</p></li>
+<li><p><strong>runs</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of allocations to average, with the seeds <code class="docutils literal notranslate"><span class="pre">seed</span></code>, <code class="docutils literal notranslate"><span class="pre">seed</span> <span class="pre">+</span> <span class="pre">1</span></code>, … One allocation is one
+possible distribution of people, and the provision of a single building changes from draw to draw;
+the mean of 20 or more shows what is expected. Flows and people then have fractions. Default is <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Number of worker threads in the allocation. None uses all cores.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><em>ProvisionResult</em></a></p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">distance_matrix</span> <span class="o">=</span> <span class="n">iduedu</span><span class="o">.</span><span class="n">od_matrix</span><span class="p">(</span>
+</span><span data-line="2"><span class="gp">... </span>    <span class="n">graph</span><span class="p">,</span> <span class="n">gdf_origins</span><span class="o">=</span><span class="n">buildings</span><span class="p">,</span> <span class="n">gdf_destinations</span><span class="o">=</span><span class="n">services</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">&quot;time_min&quot;</span>
+</span><span data-line="3"><span class="gp">... </span><span class="p">)</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Dataclass with a sparse building-service flow matrix, building metrics,
+service metrics, the aligned distance matrix, and the provision threshold.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.ProvisionResult">ProvisionResult</a></p>
+</dd>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a><em> | </em><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><em>GeoSeries</em></a>)</p></li>
+<li><p><strong>distance_matrix</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+<li><p><strong>services</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a><em> | </em><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><em>GeoSeries</em></a>)</p></li>
+<li><p><strong>threshold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+<li><p><strong>demand_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>capacity_column</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>)</p></li>
+<li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>runs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>)</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>)</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">ProvisionResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flow</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demand_rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity_rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_matrix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision_result.html#ProvisionResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.ProvisionResult" title="Link to this definition">#</a></dt>
+<dd><p>Result of a service provision calculation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flow</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+<li><p><strong>demand_rows</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+<li><p><strong>capacity_rows</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+<li><p><strong>distance_matrix</strong> (<a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><em>DataFrame</em></a>)</p></li>
+<li><p><strong>threshold</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult.flow">
+<span class="sig-name descname"><span class="pre">flow</span></span><a class="headerlink" href="#objectnat.ProvisionResult.flow" title="Link to this definition">#</a></dt>
+<dd><p>Sparse building-service allocation matrix. Rows match building
+indices, columns match service indices, and non-zero values are
+allocated demand units.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult.demand_rows">
+<span class="sig-name descname"><span class="pre">demand_rows</span></span><a class="headerlink" href="#objectnat.ProvisionResult.demand_rows" title="Link to this definition">#</a></dt>
+<dd><p>Per-building metrics indexed like <code class="docutils literal notranslate"><span class="pre">flow.index</span></code>. Includes original
+demand, remaining demand, supplied demand within/beyond the
+threshold, the cost to the nearest service, the flow-weighted mean cost and
+provision value.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult.capacity_rows">
+<span class="sig-name descname"><span class="pre">capacity_rows</span></span><a class="headerlink" href="#objectnat.ProvisionResult.capacity_rows" title="Link to this definition">#</a></dt>
+<dd><p>Per-service metrics indexed like <code class="docutils literal notranslate"><span class="pre">flow.columns</span></code>. Includes
+original capacity, remaining capacity, carried capacity
+within/beyond the threshold, and total service load.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult.distance_matrix">
+<span class="sig-name descname"><span class="pre">distance_matrix</span></span><a class="headerlink" href="#objectnat.ProvisionResult.distance_matrix" title="Link to this definition">#</a></dt>
+<dd><p>Aligned OD cost matrix used for the calculation (dense, or pandas
+sparse when a sparse matrix was passed). Its index and columns
+must match <code class="docutils literal notranslate"><span class="pre">flow</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.ProvisionResult.threshold">
+<span class="sig-name descname"><span class="pre">threshold</span></span><a class="headerlink" href="#objectnat.ProvisionResult.threshold" title="Link to this definition">#</a></dt>
+<dd><p>Normative distance or time threshold used to split flows into
+within-threshold and beyond-threshold metrics.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_provision_buildings">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_provision_buildings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provision_result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision_result.html#get_provision_buildings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_provision_buildings" title="Link to this definition">#</a></dt>
+<dd><p>Join provision demand metrics to buildings.</p>
+<p>Existing columns with the same names as provision metrics are dropped and
+replaced. The returned object preserves the input type and index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – Input rows indexed by building id. Geometry is optional.</p></li>
+<li><p><strong>provision_result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a></span>) – Allocation with metrics to join by id.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_provision_services">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_provision_services</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">services</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provision_result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision_result.html#get_provision_services"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_provision_services" title="Link to this definition">#</a></dt>
+<dd><p>Join provision capacity metrics to services.</p>
+<p>Existing columns with the same names as provision metrics are dropped and
+replaced. The returned object preserves the input type and index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>services</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span>) – Input rows indexed by service id. Geometry is optional.</p></li>
+<li><p><strong>provision_result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a></span>) – Allocation with metrics to join by id.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_provision_links">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_provision_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provision_result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision_result.html#get_provision_links"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_provision_links" title="Link to this definition">#</a></dt>
+<dd><p>Build building-service link geometries from non-zero provision flows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Building geometries indexed by the building ids of the provision result.</p></li>
+<li><p><strong>services</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Service geometries indexed by service id, in any CRS.</p></li>
+<li><p><strong>provision_result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a></span>) – Allocation with building-to-service flows.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Links in the buildings CRS. Pairs missing from either input table are omitted.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_value_v4.png"><img alt="Provision value of residential buildings" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_value_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Provision value of residential buildings for the example schools with a 10-minute threshold on the intermodal
+travel-time matrix (<code class="docutils literal notranslate"><span class="pre">seed=0</span></code>); dots are schools. Non-residential buildings and streets are
+grey; the black line is the district boundary.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_links_v4.png"><img alt="Provision with building–school links" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_links_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same result with <a class="reference internal" href="#objectnat.get_provision_links" title="objectnat.get_provision_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_provision_links()</span></code></a>: one line per non-zero flow, width proportional to
+the allocated demand. Dark links lie within the threshold, light ones beyond it (up to <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">threshold</span></code>); the
+light links carry the demand that the schools within 10 minutes cannot accommodate.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="recalculation-and-clipping">
+<h2>Recalculation and clipping<a class="headerlink" href="#recalculation-and-clipping" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.recalculate_links" title="objectnat.recalculate_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.recalculate_links()</span></code></a> removes the flows whose cost exceeds <code class="docutils literal notranslate"><span class="pre">threshold</span></code> and rebuilds the
+aggregate metrics without a new allocation. The removed demand is not redistributed to other services; run
+<a class="reference internal" href="#objectnat.get_service_provision" title="objectnat.get_service_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_service_provision()</span></code></a> again for a full reallocation.</p>
+<p><a class="reference internal" href="#objectnat.clip_provision" title="objectnat.clip_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.clip_provision()</span></code></a> keeps the buildings that intersect <code class="docutils literal notranslate"><span class="pre">mask</span></code>, the links of these buildings
+and the services the links refer to.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.recalculate_links">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">recalculate_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">provision_result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision.html#recalculate_links"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.recalculate_links" title="Link to this definition">#</a></dt>
+<dd><p>Remove links with costs above a stricter limit and recompute the aggregates without redistributing demand.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>provision_result</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a></span>) – Existing service provision.</p></li>
+<li><p><strong>threshold</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Maximum cost of the links to keep, in the units of the distance matrix.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.ProvisionResult" title="objectnat.methods.provision.provision_result.ProvisionResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ProvisionResult</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.clip_provision">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">clip_provision</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buildings</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">services</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/provision/provision.html#clip_provision"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.clip_provision" title="Link to this definition">#</a></dt>
+<dd><p>Keep buildings intersecting the mask, their provision links, and the services referenced by those links.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Buildings, indexed by building id.</p></li>
+<li><p><strong>services</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Services, indexed by service id.</p></li>
+<li><p><strong>links</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Links with building_index and service_index columns.</p></li>
+<li><p><strong>mask</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code></span>) – Polygon in any CRS. Bare shapely geometries use the CRS of buildings.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>, <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>, <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The selected buildings, services and links, each in its input CRS.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_recalculated_v4.png"><img alt="Provision after recalculate_links" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_recalculated_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><code class="docutils literal notranslate"><span class="pre">recalculate_links(result,</span> <span class="pre">10)</span></code>: the links longer than 10 minutes are removed and the metrics are rebuilt;
+their demand stays unallocated.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id4">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_clipped_v4.png"><img alt="Provision clipped to a selection zone" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/provision_map_clipped_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><a class="reference internal" href="#objectnat.clip_provision" title="objectnat.clip_provision"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.clip_provision()</span></code></a> with a 450 m circle: the buildings in the zone, all their links and the schools
+these links lead to, including schools outside the zone.</span><a class="headerlink" href="#id4" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The allocation is stochastic: individual flows depend on <code class="docutils literal notranslate"><span class="pre">seed</span></code>; aggregate metrics vary little between seeds
+for large inputs but can vary for small ones. <code class="docutils literal notranslate"><span class="pre">runs</span></code> averages several allocations.</p></li>
+<li><p>Demand and capacity are integers (allocated in units); fractional values are truncated.</p></li>
+<li><p>The model has no explicit choice behaviour (quality, preference, catchment rules); every reachable service
+within <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">threshold</span></code> can receive demand.</p></li>
+<li><p>The result is only as accurate as the cost matrix; the example matrix contains travel times in minutes on an
+intermodal graph.</p></li>
+</ul>
+</section>
+<section id="example-notebooks">
+<h2>Example notebooks<a class="headerlink" href="#example-notebooks" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="examples/calculate_od_matrix.html"><span class="doc">Building-to-service travel-time matrix</span></a> (cost matrix with IduEdu) and <a class="reference internal" href="examples/provision.html"><span class="doc">Service provision</span></a>.</p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="needs.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Everyday needs</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="visibility.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Visibility Analysis</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

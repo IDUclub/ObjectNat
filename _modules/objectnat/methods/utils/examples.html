@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>objectnat.methods.utils.examples - ObjectNat</title>
+<link rel="shortcut icon" href="../../../../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../../../../genindex.html" /><link rel="search" title="Search" href="../../../../search.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/_modules/objectnat/methods/utils/examples.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../../../index.html">
+      <img class="light-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../../../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../../../../start.html">Getting started</a></li><li class="link"><a href="../../../../methods/inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="../../../../methods/isochrones.html">Isochrones</a></li><li><a href="../../../../methods/coverage.html">Coverage Zones</a></li><li><a href="../../../../methods/timetable.html">Timetables</a></li><li><a href="../../../../methods/needs.html">Everyday needs</a></li><li><a href="../../../../methods/provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="../../../../methods/visibility.html">Visibility Analysis</a></li><li><a href="../../../../methods/noise.html">Noise Simulation</a></li><li><a href="../../../../methods/insolation.html">Insolation</a></li><li><a href="../../../../methods/air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="../../../../methods/ecology.html">Ecological network</a></li><li><a href="../../../../methods/water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="../../../../methods/rasters.html">Rasters</a></li><li><a href="../../../../methods/vectorize.html">Raster vectorization and terrain</a></li><li><a href="../../../../methods/skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="../../../../methods/examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../../../../upgrading.html">Upgrading</a></li><li><a href="../../../../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../../../_modules/objectnat/methods/utils/examples.html">English</a></li><li><a href="../../../../ru/_modules/objectnat/methods/utils/examples.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/noise.html">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../methods/examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../../methods/examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../../../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../../index.html"><span itemprop="name">Module code</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">objectnat.methods.utils.examples</strong>
+        <meta itemprop="position" content="3" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <h1>Source code for objectnat.methods.utils.examples</h1><div class="highlight"><pre>
+<span></span><span data-line="1"><span class="sd">&quot;&quot;&quot;Example data of the documentation: a district of Saint Petersburg, downloaded on first use.&quot;&quot;&quot;</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+</span><span data-line="4"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+</span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
+</span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
+</span><span data-line="10">
+</span><span data-line="11"><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
+</span><span data-line="12"><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="13"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+</span><span data-line="14"><span class="kn">from</span><span class="w"> </span><span class="nn">iduedu</span><span class="w"> </span><span class="kn">import</span> <span class="n">UrbanGraph</span><span class="p">,</span> <span class="n">read_urban_graph</span>
+</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span>
+</span><span data-line="16">
+</span><span data-line="17"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._config</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat._version</span><span class="w"> </span><span class="kn">import</span> <span class="n">VERSION</span>
+</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat.methods.utils.raster</span><span class="w"> </span><span class="kn">import</span> <span class="n">Raster</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="n">ExampleName</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span>
+</span><span data-line="22">    <span class="s2">&quot;boundary&quot;</span><span class="p">,</span>
+</span><span data-line="23">    <span class="s2">&quot;buildings&quot;</span><span class="p">,</span>
+</span><span data-line="24">    <span class="s2">&quot;services&quot;</span><span class="p">,</span>
+</span><span data-line="25">    <span class="s2">&quot;trees&quot;</span><span class="p">,</span>
+</span><span data-line="26">    <span class="s2">&quot;graph&quot;</span><span class="p">,</span>
+</span><span data-line="27">    <span class="s2">&quot;travel_times&quot;</span><span class="p">,</span>
+</span><span data-line="28">    <span class="s2">&quot;buildings_3d&quot;</span><span class="p">,</span>
+</span><span data-line="29">    <span class="s2">&quot;osm_features&quot;</span><span class="p">,</span>
+</span><span data-line="30">    <span class="s2">&quot;land_cover&quot;</span><span class="p">,</span>
+</span><span data-line="31">    <span class="s2">&quot;places&quot;</span><span class="p">,</span>
+</span><span data-line="32"><span class="p">]</span>
+</span><span data-line="33">
+</span><span data-line="34"><span class="n">FOLDER</span> <span class="o">=</span> <span class="s2">&quot;docs/methods/examples/examples_data&quot;</span>
+</span><span data-line="35"><span class="n">URL</span> <span class="o">=</span> <span class="s2">&quot;https://raw.githubusercontent.com/IDUclub/ObjectNat/</span><span class="si">{ref}</span><span class="s2">/&quot;</span> <span class="o">+</span> <span class="n">FOLDER</span> <span class="o">+</span> <span class="s2">&quot;/</span><span class="si">{file}</span><span class="s2">&quot;</span>
+</span><span data-line="36"><span class="n">TIMEOUT</span> <span class="o">=</span> <span class="mi">60</span>  <span class="c1"># seconds</span>
+</span><span data-line="37">
+</span><span data-line="38"><span class="c1"># name -&gt; file and its SHA-256</span>
+</span><span data-line="39"><span class="n">FILES</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="40">    <span class="s2">&quot;boundary&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;boundary.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;a966001b38f34e3adf0307571661ab5434934a6c7bc056a74c2cc61ad97ff782&quot;</span><span class="p">),</span>
+</span><span data-line="41">    <span class="s2">&quot;buildings&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;buildings.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;b441879663d8f714ad22e71d343af55bf1dc2826c17b1cc1c10a6b16209dede4&quot;</span><span class="p">),</span>
+</span><span data-line="42">    <span class="s2">&quot;services&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;services.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;3d600f9389ab61a36ec55ba6773f758214e578e6f1898e7d8fb3e6e2ef203f04&quot;</span><span class="p">),</span>
+</span><span data-line="43">    <span class="s2">&quot;trees&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;trees.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;cfbc8e41a26363d9df62a6df78eaf5a9fc873412f137b268dc5d1f6d46b089fd&quot;</span><span class="p">),</span>
+</span><span data-line="44">    <span class="s2">&quot;graph&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;intermodal_graph.urbangraph&quot;</span><span class="p">,</span> <span class="s2">&quot;8ecb68380368b1f72c17ea0e641f806563c272f50fa38bd5f57cd41fdb117797&quot;</span><span class="p">),</span>
+</span><span data-line="45">    <span class="s2">&quot;travel_times&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;matrix_time.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;b5af4046c88ef6e23d1b654027aaf4bf0cb5634c5b4af022668dd312d812636c&quot;</span><span class="p">),</span>
+</span><span data-line="46">    <span class="s2">&quot;buildings_3d&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;buildings_osm3d.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;6162d3d124c3833d91c34e2b741bd541f65ae7e162be28ebe4ce86019942c46f&quot;</span><span class="p">),</span>
+</span><span data-line="47">    <span class="s2">&quot;osm_features&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;osm_features.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;ce21397b413c6405eb3556b1b3188f4bca94b11107dcca3bb8a80086cd9a1770&quot;</span><span class="p">),</span>
+</span><span data-line="48">    <span class="s2">&quot;land_cover&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;land_cover.npz&quot;</span><span class="p">,</span> <span class="s2">&quot;95fdd7e100f1b039051adce41503e29b0a7cdccd39c4b24b60379b9a0f34c64e&quot;</span><span class="p">),</span>
+</span><span data-line="49">    <span class="s2">&quot;places&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;places.parquet&quot;</span><span class="p">,</span> <span class="s2">&quot;4eb1a04965b580cfe23b907862ab360040fafae9d9cbb6052af2b85c9fe2a2fc&quot;</span><span class="p">),</span>
+</span><span data-line="50"><span class="p">}</span>
+</span><span data-line="51">
+</span><span data-line="52">
+<div class="viewcode-block" id="load_example">
+<a class="viewcode-back" href="../../../../methods/examples/index.html#objectnat.load_example">[docs]</a>
+</span><span data-line="53"><span class="k">def</span><span class="w"> </span><span class="nf">load_example</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="n">ExampleName</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gpd</span><span class="o">.</span><span class="n">GeoDataFrame</span> <span class="o">|</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span> <span class="o">|</span> <span class="n">UrbanGraph</span> <span class="o">|</span> <span class="n">Raster</span><span class="p">:</span>
+</span><span data-line="54"><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+</span><span data-line="55"><span class="sd">    Load example data: Vasilyevsky Island, Saint Petersburg, as used in the documentation.</span>
+</span><span data-line="56">
+</span><span data-line="57"><span class="sd">    The file is downloaded from the ObjectNat repository on the first call (all files together take about 7 MB) and</span>
+</span><span data-line="58"><span class="sd">    kept in the user&#39;s cache folder, so later calls work offline. The folder is ``~/.cache/objectnat`` or the one in</span>
+</span><span data-line="59"><span class="sd">    the environment variable ``OBJECTNAT_CACHE_DIR``. Reading the files requires ``pyarrow``, which</span>
+</span><span data-line="60"><span class="sd">    ``pip install &quot;objectnat[examples]&quot;`` installs together with the plotting packages of the example notebooks.</span>
+</span><span data-line="61">
+</span><span data-line="62"><span class="sd">    Args:</span>
+</span><span data-line="63"><span class="sd">        name (str):</span>
+</span><span data-line="64"><span class="sd">            Which data to load:</span>
+</span><span data-line="65">
+</span><span data-line="66"><span class="sd">            - ``&quot;boundary&quot;``: border of the district (EPSG:4326);</span>
+</span><span data-line="67"><span class="sd">            - ``&quot;buildings&quot;``: 4101 buildings with ``storeys_count`` (0 means unknown), ``demand`` (school places</span>
+</span><span data-line="68"><span class="sd">              needed) and ``is_living``;</span>
+</span><span data-line="69"><span class="sd">            - ``&quot;services&quot;``: 36 schools with ``capacity``;</span>
+</span><span data-line="70"><span class="sd">            - ``&quot;trees&quot;``: vegetation polygons;</span>
+</span><span data-line="71"><span class="sd">            - ``&quot;graph&quot;``: intermodal ``iduedu.UrbanGraph``, walking and public transport, built from OpenStreetMap;</span>
+</span><span data-line="72"><span class="sd">            - ``&quot;travel_times&quot;``: travel times on foot and by public transport in minutes, rows</span>
+</span><span data-line="73"><span class="sd">              ``buildings.index`` and columns ``services.index``;</span>
+</span><span data-line="74"><span class="sd">            - ``&quot;buildings_3d&quot;``: buildings and building parts with OpenStreetMap height and roof tags;</span>
+</span><span data-line="75"><span class="sd">            - ``&quot;osm_features&quot;``: greenery, water, buildings, streets, railways and trees of OpenStreetMap with their</span>
+</span><span data-line="76"><span class="sd">              tags, 800 m around the district;</span>
+</span><span data-line="77"><span class="sd">            - ``&quot;land_cover&quot;``: classes of ESA WorldCover 2021 in 10 m cells of the same area;</span>
+</span><span data-line="78"><span class="sd">            - ``&quot;places&quot;``: 3208 places of nine everyday needs (``category``: groceries, education, health, transport and</span>
+</span><span data-line="79"><span class="sd">              others) from OpenStreetMap.</span>
+</span><span data-line="80">
+</span><span data-line="81"><span class="sd">    Returns:</span>
+</span><span data-line="82"><span class="sd">        (gpd.GeoDataFrame | pd.DataFrame | iduedu.UrbanGraph | Raster):</span>
+</span><span data-line="83"><span class="sd">            A GeoDataFrame, in EPSG:32636 (metres) except the border; a DataFrame for ``&quot;travel_times&quot;``; an</span>
+</span><span data-line="84"><span class="sd">            ``iduedu.UrbanGraph`` for ``&quot;graph&quot;``; a :class:`~objectnat.Raster` for ``&quot;land_cover&quot;``. The border,</span>
+</span><span data-line="85"><span class="sd">            buildings, vegetation, the graph and the features contain OpenStreetMap data, © OpenStreetMap contributors,</span>
+</span><span data-line="86"><span class="sd">            ODbL. Land cover: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data, CC BY 4.0.</span>
+</span><span data-line="87">
+</span><span data-line="88"><span class="sd">    Raises:</span>
+</span><span data-line="89"><span class="sd">        ValueError: If ``name`` is unknown.</span>
+</span><span data-line="90"><span class="sd">        ConnectionError: If the file cannot be downloaded.</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="sd">    Examples:</span>
+</span><span data-line="93"><span class="sd">        &gt;&gt;&gt; from objectnat import get_insolation, load_example</span>
+</span><span data-line="94"><span class="sd">        &gt;&gt;&gt; buildings = load_example(&quot;buildings&quot;)</span>
+</span><span data-line="95"><span class="sd">        &gt;&gt;&gt; sun = get_insolation(buildings, &quot;2026-06-21&quot;, height_column=None, storeys_column=&quot;storeys_count&quot;)</span>
+</span><span data-line="96"><span class="sd">    &quot;&quot;&quot;</span>
+</span><span data-line="97">    <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">FILES</span><span class="p">:</span>
+</span><span data-line="98">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unknown example </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">; available: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">FILES</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="99">    <span class="n">path</span> <span class="o">=</span> <span class="n">_example_file</span><span class="p">(</span><span class="o">*</span><span class="n">FILES</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
+</span><span data-line="100">    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;graph&quot;</span><span class="p">:</span>
+</span><span data-line="101">        <span class="k">return</span> <span class="n">read_urban_graph</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="102">    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;land_cover&quot;</span><span class="p">:</span>
+</span><span data-line="103">        <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">data</span><span class="p">:</span>
+</span><span data-line="104">            <span class="k">return</span> <span class="n">Raster</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;values&quot;</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;transform&quot;</span><span class="p">])),</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_epsg</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;epsg&quot;</span><span class="p">])))</span>
+</span><span data-line="105">    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;travel_times&quot;</span><span class="p">:</span>
+</span><span data-line="106">        <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="107">    <span class="k">return</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></div>
+
+</span><span data-line="108">
+</span><span data-line="109">
+</span><span data-line="110"><span class="k">def</span><span class="w"> </span><span class="nf">_example_file</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">digest</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="111"><span class="w">    </span><span class="sd">&quot;&quot;&quot;The file from a source checkout, from the cache or, once, from the repository.&quot;&quot;&quot;</span>
+</span><span data-line="112">    <span class="n">local</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">/</span> <span class="n">FOLDER</span> <span class="o">/</span> <span class="n">file</span>
+</span><span data-line="113">    <span class="k">if</span> <span class="n">local</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="114">        <span class="k">return</span> <span class="n">local</span>
+</span><span data-line="115">    <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">&quot;OBJECTNAT_CACHE_DIR&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">&quot;.cache&quot;</span> <span class="o">/</span> <span class="s2">&quot;objectnat&quot;</span><span class="p">)</span>
+</span><span data-line="116">    <span class="n">cached</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">digest</span><span class="p">[:</span><span class="mi">12</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span data-line="117">    <span class="k">if</span> <span class="ow">not</span> <span class="n">cached</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="118">        <span class="n">folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="119">        <span class="n">content</span> <span class="o">=</span> <span class="n">_download</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="n">digest</span><span class="p">)</span>
+</span><span data-line="120">        <span class="c1"># written under another name first, so an interrupted call leaves no half of a file</span>
+</span><span data-line="121">        <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="nb">dir</span><span class="o">=</span><span class="n">folder</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">part</span><span class="p">:</span>
+</span><span data-line="122">            <span class="n">part</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+</span><span data-line="123">        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">cached</span><span class="p">)</span>
+</span><span data-line="124">    <span class="k">return</span> <span class="n">cached</span>
+</span><span data-line="125">
+</span><span data-line="126">
+</span><span data-line="127"><span class="k">def</span><span class="w"> </span><span class="nf">_download</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">digest</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="128">    <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="129">    <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;v</span><span class="si">{</span><span class="n">VERSION</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;master&quot;</span><span class="p">):</span>
+</span><span data-line="130">        <span class="n">url</span> <span class="o">=</span> <span class="n">URL</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">ref</span><span class="o">=</span><span class="n">ref</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">file</span><span class="p">)</span>
+</span><span data-line="131">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="132">            <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">TIMEOUT</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+</span><span data-line="133">                <span class="n">content</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+</span><span data-line="134">        <span class="k">except</span> <span class="p">(</span><span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">URLError</span><span class="p">,</span> <span class="ne">TimeoutError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="135">            <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="136">            <span class="k">continue</span>
+</span><span data-line="137">        <span class="k">if</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">content</span><span class="p">)</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">==</span> <span class="n">digest</span><span class="p">:</span>
+</span><span data-line="138">            <span class="n">config</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Downloaded </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="139">            <span class="k">return</span> <span class="n">content</span>
+</span><span data-line="140">        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">: the file differs from the one of ObjectNat </span><span class="si">{</span><span class="n">VERSION</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span data-line="141">    <span class="k">raise</span> <span class="ne">ConnectionError</span><span class="p">(</span><span class="s2">&quot;Example data cannot be downloaded. &quot;</span> <span class="o">+</span> <span class="s2">&quot;; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">errors</span><span class="p">))</span>
+</span></pre></div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../../../../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../../../_static/lightbox.js?v=31747db2"></script></body>
+</html>

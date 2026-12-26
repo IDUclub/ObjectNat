@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Urban noise maps in Python: sound levels around roads and point sources - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="Insolation" href="insolation.html" /><link rel="prev" title="Visibility Analysis" href="visibility.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/methods/noise.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Urban noise maps in Python: sound levels around roads and point sources" name="title" />
+<meta content="Simulate noise among buildings and vegetation from GeoPandas data: sound levels in dB on a receiver grid with reflections, diffraction around corners and air absorption, for point, line and polygon sources." name="description" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Urban noise maps in Python: sound levels around roads and point sources">
+<meta property="og:description" content="Simulate noise among buildings and vegetation from GeoPandas data: sound levels in dB on a receiver grid with reflections, diffraction around corners and air absorption, for point, line and polygon sources.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/methods/noise.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/noise.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/noise.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/noise.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Getting started</a></li><li class="link"><a href="inputs.html">Input data</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Accessibility</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Isochrones</a></li><li><a href="coverage.html">Coverage Zones</a></li><li><a href="timetable.html">Timetables</a></li><li><a href="needs.html">Everyday needs</a></li><li><a href="provision.html">Service Provision</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Environment</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Visibility Analysis</a></li><li><a href="#">Noise Simulation</a></li><li><a href="insolation.html">Insolation</a></li><li><a href="air.html">Air pollution</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Nature</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Ecological network</a></li><li><a href="water.html">Water network and spills</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Tools</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Rasters</a></li><li><a href="vectorize.html">Raster vectorization and terrain</a></li><li><a href="skeleton.html">Straight Skeleton</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Examples</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Versions</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Upgrading</a></li><li><a href="../renamed.html">Functions of older versions</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Translations</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../methods/noise.html">English</a></li><li><a href="../ru/methods/noise.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">Getting started</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">Input data</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Accessibility</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">Isochrones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="coverage.html">Coverage Zones</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">Timetables</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">Everyday needs</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">Service Provision</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Environment</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">Visibility Analysis</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Noise Simulation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">Insolation</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">Air pollution</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Nature</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">Ecological network</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">Water network and spills</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Tools</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">Rasters</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">Raster vectorization and terrain</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">Straight Skeleton</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">Examples</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">District passport: eight indicators for one neighbourhood</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">Isochrones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">Coverage zones</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">Timetables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">Building-to-service travel-time matrix</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">Service provision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">2D visibility: visibility polygons, isovist metrics and catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">2.5D visibility: viewsheds and viewshed catchment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">Noise simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">Insolation: sun hours on the ground and on facades</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">Ecological network of a district</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Versions</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">Upgrading</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">Functions of older versions</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#overview">Overview</a></li>
+<li><a class="reference internal" href="#receiver-grid-simulation">Receiver-grid simulation</a><ul>
+<li><a class="reference internal" href="#method">Method</a><ul>
+<li><a class="reference internal" href="#objectnat.simulate_noise_grid"><code class="docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_road_noise"><code class="docutils literal notranslate"><span class="pre">get_road_noise()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#limitations">Limitations</a></li>
+<li><a class="reference internal" href="#example-notebook">Example notebook</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/noise.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Noise Simulation</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/_sources/methods/noise.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/_sources/methods/noise.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/_sources/methods/noise.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>View Source</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/noise.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/_sources/methods/noise.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="noise-simulation">
+<h1>Noise Simulation<a class="headerlink" href="#noise-simulation" title="Link to this heading">#</a></h1>
+<section id="overview">
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> estimates sound levels around <strong>sources</strong> (points, lines and polygons) among
+<strong>obstacles</strong> (buildings, walls) and vegetation. It calculates them on a regular grid of <strong>receivers</strong> and returns
+polygons of level bands or the receivers themselves (<code class="docutils literal notranslate"><span class="pre">noise_level</span></code>, dB).</p>
+<p>A source has a level <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> (dB at 1 m) and a characteristic frequency <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> (1000 Hz by
+default, where traffic is loudest to the ear), both as arguments or as columns. For streets without
+measurements <a class="reference internal" href="#objectnat.get_road_noise" title="objectnat.get_road_noise"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_road_noise()</span></code></a> takes the level from the road class of OpenStreetMap:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">objectnat</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_road_noise</span><span class="p">,</span> <span class="n">simulate_noise_grid</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span><span class="n">get_road_noise</span><span class="p">(</span><span class="n">roads</span><span class="p">),</span> <span class="n">buildings</span><span class="p">,</span> <span class="n">territory</span><span class="o">=</span><span class="n">district</span><span class="p">,</span> <span class="n">trees</span><span class="o">=</span><span class="n">trees</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</section>
+<section id="receiver-grid-simulation">
+<h2>Receiver-grid simulation<a class="headerlink" href="#receiver-grid-simulation" title="Link to this heading">#</a></h2>
+<section id="method">
+<h3>Method<a class="headerlink" href="#method" title="Link to this heading">#</a></h3>
+<p><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> computes the level at every receiver of a regular grid (<code class="docutils literal notranslate"><span class="pre">cell_size</span></code>
+metres). Receivers inside obstacles are skipped. With <code class="docutils literal notranslate"><span class="pre">territory</span></code> only the receivers in it are
+calculated, while sources and buildings around it still count. For each source and receiver it sums, as energies,</p>
+<ul class="simple">
+<li><p>the <strong>direct path</strong>, when no obstacle blocks the line between source and receiver;</p></li>
+<li><p><strong>reflections</strong> from obstacle walls, up to <code class="docutils literal notranslate"><span class="pre">reflections</span></code> on one way (default 2), found with the image-source
+method. A wall reflects when it is within <code class="docutils literal notranslate"><span class="pre">reflection_max_dist</span></code> metres (default 50) of the source or of the
+receiver, and each reflection loses <code class="docutils literal notranslate"><span class="pre">-10</span> <span class="pre">lg(1</span> <span class="pre">-</span> <span class="pre">a)</span></code> dB, where <code class="docutils literal notranslate"><span class="pre">a</span></code> is the absorption ratio of the wall
+(<code class="docutils literal notranslate"><span class="pre">absorb_ratio_column</span></code> or <code class="docutils literal notranslate"><span class="pre">default_absorb_ratio</span></code>, default 0.05);</p></li>
+<li><p><strong>diffraction around vertical edges</strong> (<code class="docutils literal notranslate"><span class="pre">diffraction=True</span></code>): a corner that the source sees at the edge of an
+obstacle acts as a secondary source for the receivers that are hidden from the source but seen from the corner.
+Sound also travels along the shadowed side of the obstacle’s convex hull to the next corner and bends around it;
+this path reaches the receivers right behind a building;</p></li>
+<li><p><strong>the way over the roofs</strong> (heights: <a class="reference internal" href="inputs.html#building-heights"><span class="std std-ref">Building heights</span></a>): the shortest way over everything that
+stands between the source and a receiver hidden from it, for the direct and for the reflected sound. A wall reflects
+such a way only when the way meets it below its top.
+With <code class="docutils literal notranslate"><span class="pre">default_height=None</span></code> nothing gets over obstacles of unknown height.</p></li>
+</ul>
+<p>A path around corners or over roofs loses the geometric spreading and the air absorption of its own length (over the
+roofs, of the straight line) and, in addition, the barrier attenuation of ISO 9613-2 without the ground term,
+<code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">40</span> <span class="pre">C3</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ)</span></code>. Here <code class="docutils literal notranslate"><span class="pre">δ</span></code> is the path
+difference, how much longer the path is than the straight line <code class="docutils literal notranslate"><span class="pre">d</span></code>, and <code class="docutils literal notranslate"><span class="pre">λ</span> <span class="pre">=</span> <span class="pre">c</span> <span class="pre">/</span> <span class="pre">f</span></code> is the wavelength at the
+characteristic frequency (<code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">331.3</span> <span class="pre">+</span> <span class="pre">0.606</span> <span class="pre">T</span></code> m/s, <code class="docutils literal notranslate"><span class="pre">T</span></code> in °C). Around one corner <code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">1</span></code>, which is Maekawa’s formula <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">20</span> <span class="pre">N)</span></code> with the Fresnel number
+<code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ</span></code>; for several edges, the first and the last <code class="docutils literal notranslate"><span class="pre">e</span></code> metres apart,
+<code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span> <span class="pre">/</span> <span class="pre">(1/3</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span></code>. The attenuation is 4.8 dB at the shadow boundary and at most 20 dB
+for one edge and 25 dB for several. Corners
+are the convex vertices of the merged obstacle outlines simplified by 0.5 m (buildings that touch form one
+outline) and the ends of wall lines.</p>
+<p>Every path of length <code class="docutils literal notranslate"><span class="pre">r</span></code> (m) loses <code class="docutils literal notranslate"><span class="pre">20</span> <span class="pre">lg</span> <span class="pre">r</span></code> dB to geometric spreading and <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">r</span></code> dB to air absorption, with
+<code class="docutils literal notranslate"><span class="pre">k</span></code> derived from the temperature and the frequency; a path through vegetation (<code class="docutils literal notranslate"><span class="pre">trees</span></code>) also loses a
+frequency-dependent rate per metre of foliage crossed. Trees given as points are crowns of <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code> or 6 m, and
+tree rows are strips of that width. Line sources (roads, railways) and polygon outlines
+(industrial sites, noisy buildings) are sampled every <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code> metres (default 5 m); each sample gets
+<code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg(π</span> <span class="pre">/</span> <span class="pre">s)</span></code> so that a long line follows the line-source law
+<code class="docutils literal notranslate"><span class="pre">L</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg</span> <span class="pre">d</span> <span class="pre">-</span> <span class="pre">k</span> <span class="pre">d</span></code> (3 dB less per doubling of distance). Because energies add, two equal sources give +3 dB.</p>
+<p>The <strong>ground</strong> reflects sound as well. <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code> describes it from 0 (asphalt, paving, water) to 1 (grass,
+soil): the reflected energy adds <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">ground_absorption)</span></code> dB, and behind roofs twice as much, because the ground
+reflects on both sides of the building. By default the ground is left out.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">terrain</span></code> (<a class="reference internal" href="inputs.html#terrain"><span class="std std-ref">Terrain</span></a>) sources, receivers and buildings stand on the
+<strong>terrain</strong>, and the ground itself can be in the way. It enters the vertical section of a path together with the roofs:
+a hill that rises above the line of sight attenuates the sound like a wall of its height, for the direct sound, for
+reflections and for the ways around corners. Close below the line of sight the attenuation fades out, so there is no jump at the
+edge of the shadow. An even slope only makes the way a little longer, and a valley takes nothing. The model needs the
+bare ground: in a surface model with trees and roofs every bump would be an obstacle.</p>
+<p>A place can be loud because many sources add up there, none of which would be heard alone. Every source is therefore
+followed further than to its own <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>: all that is left out of several point sources is less than 0.4 dB.</p>
+<p>Levels below <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code> are dropped, and the rest are grouped into bands of <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> dB.
+<code class="docutils literal notranslate"><span class="pre">noise_level</span></code> is the upper bound of the band. With
+<code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code> the function returns the receiver points with their exact levels instead of the bands; with
+<code class="docutils literal notranslate"><span class="pre">output=&quot;both&quot;</span></code> it returns both.</p>
+<p>Computation time is proportional to the number of receivers times the number of point sources and line samples
+within reach. Every further reflection makes the calculation longer. Sound over the roofs
+takes about two to three times as long; samples of roads that a receiver sees in
+almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser <code class="docutils literal notranslate"><span class="pre">cell_size</span></code> or <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code>,
+a <code class="docutils literal notranslate"><span class="pre">territory</span></code> or a higher <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.simulate_noise_grid">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">simulate_noise_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sources</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">obstacles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_noise_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometric_mean_freq_hz</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">territory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absorb_ratio_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_absorb_ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">air_temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_noise_db</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">db_sim_step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reflections</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reflection_max_dist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">50.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diffraction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">9.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">terrain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver_height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ground_absorption</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_spacing</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_clearance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'zones'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/noise/noise_grid.html#simulate_noise_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.simulate_noise_grid" title="Link to this definition">#</a></dt>
+<dd><p>Simulate noise from point, line and polygon sources on a regular grid of receivers.</p>
+<p>The model follows the receiver-grid approach of engineering noise models. Every receiver collects sound energy
+from every source along:</p>
+<ul class="simple">
+<li><p>the direct path, when no obstacle blocks it;</p></li>
+<li><p>reflections from obstacle walls (image-source method), up to <code class="docutils literal notranslate"><span class="pre">reflections</span></code> on one way;</p></li>
+<li><p>diffraction around one or two corners of an obstacle (vertical building edges) into its shadow, when
+<code class="docutils literal notranslate"><span class="pre">diffraction</span></code> is True;</p></li>
+<li><p>the way over the roofs, for the direct and the reflected sound, when the obstacles have known or assumed heights.</p></li>
+</ul>
+<p>With <code class="docutils literal notranslate"><span class="pre">terrain</span></code> sources, receivers and buildings stand on the ground, and hills are in the way of the sound like
+roofs are: for the direct sound, for reflections and around corners.</p>
+<p>Each path loses <code class="docutils literal notranslate"><span class="pre">20</span> <span class="pre">lg</span> <span class="pre">r</span></code> (geometric spreading, <code class="docutils literal notranslate"><span class="pre">r</span></code> in metres), air absorption <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">r</span></code> (<code class="docutils literal notranslate"><span class="pre">k</span></code> from
+temperature and frequency), a reflection loss <code class="docutils literal notranslate"><span class="pre">-10</span> <span class="pre">lg(1</span> <span class="pre">-</span> <span class="pre">a)</span></code> per
+reflection (<code class="docutils literal notranslate"><span class="pre">a</span></code> = absorption ratio of the wall) and, through vegetation, a rate that grows
+with the frequency times the length crossed. A path around corners or over roofs also loses the barrier
+attenuation of ISO 9613-2 without the ground term, <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(3</span> <span class="pre">+</span> <span class="pre">40</span> <span class="pre">C3</span> <span class="pre">δ</span> <span class="pre">/</span> <span class="pre">λ)</span></code>: <code class="docutils literal notranslate"><span class="pre">δ</span></code> is how much longer than
+the straight line the path is, <code class="docutils literal notranslate"><span class="pre">λ</span></code> the wavelength, <code class="docutils literal notranslate"><span class="pre">C3</span> <span class="pre">=</span> <span class="pre">1</span></code> for one edge (Maekawa’s formula) and
+<code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span> <span class="pre">/</span> <span class="pre">(1/3</span> <span class="pre">+</span> <span class="pre">(5</span> <span class="pre">λ</span> <span class="pre">/</span> <span class="pre">e)²)</span></code> for several, the first and the last <code class="docutils literal notranslate"><span class="pre">e</span></code> metres apart. The
+attenuation is at most 20 dB for one edge and 25 dB for several. With <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code> the sound the
+ground reflects is added. Paths and sources add up as
+energies, so two equal sources give +3 dB. Receivers inside obstacles are skipped. The levels are then
+grouped into bands of <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> dB and returned as polygons.</p>
+<p>The computation runs in parallel in ObjectNat’s Rust extension.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Noise sources. Points are point sources. Lines (roads, railways) are line sources, sampled
+every <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code> metres. Polygons (industrial sites, noisy buildings) radiate from
+their outline as line sources. Optional columns <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> (level at 1 m from the
+point or line, dB) and <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> override the arguments of the same name
+per source.</p></li>
+<li><p><strong>obstacles</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Buildings, walls and other obstacles (polygons or lines). <code class="docutils literal notranslate"><span class="pre">None</span></code> or empty for free field.</p></li>
+<li><p><strong>source_noise_db</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Level at 1 m for sources without a <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> column, dB.</p></li>
+<li><p><strong>geometric_mean_freq_hz</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Characteristic frequency for sources without a <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> column, Hz (default 1000).</p></li>
+<li><p><strong>territory</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">Geometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Polygon, GeoSeries or GeoDataFrame that limits the receivers and clips the zones. A shapely polygon
+is in the CRS of <code class="docutils literal notranslate"><span class="pre">sources</span></code>. Sources, obstacles and trees outside the territory still affect the sound.</p></li>
+<li><p><strong>absorb_ratio_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Column of <code class="docutils literal notranslate"><span class="pre">obstacles</span></code> with the sound absorption ratio of each obstacle (0-1).</p></li>
+<li><p><strong>default_absorb_ratio</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Absorption ratio for obstacles without a value. Default 0.05 (concrete).</p></li>
+<li><p><strong>trees</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Vegetation polygons, tree points and tree rows as lines. Sound crossing vegetation is attenuated.
+Points and lines are buffered by half their <code class="docutils literal notranslate"><span class="pre">diameter_crown</span></code> in metres (default diameter 6 m).</p></li>
+<li><p><strong>air_temperature</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Air temperature, °C.</p></li>
+<li><p><strong>target_noise_db</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Lowest level to report, dB. Sources reach as far as their own level drops to it.</p></li>
+<li><p><strong>db_sim_step</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Width of the output level bands, dB.</p></li>
+<li><p><strong>reflections</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Largest number of reflections along a path (default 2). The second one matters in yards and narrow
+streets. Each extra reflection makes the calculation longer. <code class="docutils literal notranslate"><span class="pre">False</span></code> means 0 and <code class="docutils literal notranslate"><span class="pre">True</span></code> means 2.</p></li>
+<li><p><strong>reflection_max_dist</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Only walls closer than this to the source or to the receiver reflect, metres (default 50). Larger values
+are slower.</p></li>
+<li><p><strong>diffraction</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Bend sound around the corners of obstacles: a receiver hidden from a source but seen from a
+corner that the source sees at the edge of an obstacle gets the diffracted sound, and along the
+shadowed side of the obstacle’s convex hull the sound also bends around the next corner. Corners
+are the convex vertices of the merged outlines simplified by 0.5 m, and the ends of lines.</p></li>
+<li><p><strong>default_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Height in metres of obstacles with neither <code class="docutils literal notranslate"><span class="pre">height</span></code> nor <code class="docutils literal notranslate"><span class="pre">building:levels</span></code> (3 m per storey).
+The default is 9 m. With <code class="docutils literal notranslate"><span class="pre">None</span></code>, sound cannot pass over obstacles of unknown height.</p></li>
+<li><p><strong>terrain</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">PathLike</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Bare ground heights as a <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>, a (values, transform, CRS) tuple, a raster file path,
+or polygons with a <code class="docutils literal notranslate"><span class="pre">height</span></code> column. Without terrain the ground is flat. Places outside the terrain
+get the nearest known height.</p></li>
+<li><p><strong>source_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Height of the sources above the ground, m (default 0.5, road traffic). Used with heights or terrain.</p></li>
+<li><p><strong>receiver_height</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Height of the receivers above the ground, m (default 1.5, a person). Used with heights or terrain.</p></li>
+<li><p><strong>ground_absorption</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – How soft the ground is, from 0 (asphalt, paving, water) to 1 (grass, soil). The sound reflected by the
+ground adds <code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">ground_absorption)</span></code> dB, and as much again behind roofs, where the ground reflects
+on both sides. <code class="docutils literal notranslate"><span class="pre">None</span></code> (default) leaves the ground out.</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Receiver spacing in metres; smaller is finer, slower and takes more memory: half the step means four
+times as many receivers. Grids of more than 20 million receivers log a warning.</p></li>
+<li><p><strong>source_spacing</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Spacing of the point samples along line and polygon sources, metres (default 5). Each
+sample gets <code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg(pi</span> <span class="pre">/</span> <span class="pre">s)</span></code>, so that a long line follows the line-source
+law <code class="docutils literal notranslate"><span class="pre">source_noise_db</span> <span class="pre">-</span> <span class="pre">10</span> <span class="pre">lg</span> <span class="pre">d</span> <span class="pre">-</span> <span class="pre">k</span> <span class="pre">d</span></code> (3 dB per doubling of distance). Closer to the line
+than about <code class="docutils literal notranslate"><span class="pre">source_spacing</span></code> the individual samples show. Samples of different lines closer than half
+of it are joined into one.</p></li>
+<li><p><strong>source_clearance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Radius in metres cut out of an obstacle or tree that contains a source.</p></li>
+<li><p><strong>output</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'zones'</span></code>, <code class="docutils literal notranslate"><span class="pre">'receivers'</span></code>, <code class="docutils literal notranslate"><span class="pre">'both'</span></code>]</span>) – <code class="docutils literal notranslate"><span class="pre">&quot;zones&quot;</span></code> (default) for the level bands, <code class="docutils literal notranslate"><span class="pre">&quot;receivers&quot;</span></code> for the receiver points with their exact
+levels only (no band polygons are built), <code class="docutils literal notranslate"><span class="pre">&quot;both&quot;</span></code> for the tuple <code class="docutils literal notranslate"><span class="pre">(bands,</span> <span class="pre">receivers)</span></code>.</p></li>
+<li><p><strong>max_workers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Maximum number of threads (<code class="docutils literal notranslate"><span class="pre">None</span></code> uses all cores).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>, <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>GeoDataFrame with columns <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> (upper bound of each <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> band, dB) and <code class="docutils literal notranslate"><span class="pre">geometry</span></code> (one
+polygon per band), in the CRS of <code class="docutils literal notranslate"><span class="pre">sources</span></code>. With <code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code> the receivers, with
+<code class="docutils literal notranslate"><span class="pre">output=&quot;both&quot;</span></code> a tuple <code class="docutils literal notranslate"><span class="pre">(bands,</span> <span class="pre">receivers)</span></code>. The receivers have the exact <code class="docutils literal notranslate"><span class="pre">noise_level</span></code> of every
+receiver that hears at least <code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>; their <code class="docutils literal notranslate"><span class="pre">attrs</span></code> record the grid, so <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">rasterize()</span></code></a> turns
+<code class="docutils literal notranslate"><span class="pre">noise_level</span></code> into a <a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.Raster"><code class="xref py py-class docutils literal notranslate"><span class="pre">Raster</span></code></a>.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>For levels behind buildings give the heights and <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code>: without heights the inner courtyards
+and the second row of buildings get reflected sound only. Sound that came over a roof is reflected by the walls
+of the yard as well. Not modelled: wind and temperature gradients, paths around three or more corners
+in plan, and ways that are both reflected and bent around a corner in plan.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_road_noise">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_road_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">roads</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">class_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'highway'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vehicles_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/noise/road_noise.html#get_road_noise"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#objectnat.get_road_noise" title="Link to this definition">#</a></dt>
+<dd><p>Estimate the line-source levels of roads and tram lines for <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">simulate_noise_grid()</span></code></a>.</p>
+<p>The defaults describe typical traffic by OpenStreetMap class. Where a count and a typical count for that class
+are available, the level changes by <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">lg(count</span> <span class="pre">/</span> <span class="pre">typical)</span></code> dB. Ramp classes ending in <code class="docutils literal notranslate"><span class="pre">_link</span></code>
+use their parent class.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>roads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span>) – Road or tram lines. Rows with a <code class="docutils literal notranslate"><span class="pre">tunnel</span></code> tag other than an empty value or <code class="docutils literal notranslate"><span class="pre">&quot;no&quot;</span></code> are left out.</p></li>
+<li><p><strong>class_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Column with the road class. Use a column containing <code class="docutils literal notranslate"><span class="pre">&quot;tram&quot;</span></code> for tram lines.</p></li>
+<li><p><strong>levels</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Levels in dB at 1 m, by class. These override or add to the defaults.</p></li>
+<li><p><strong>vehicles_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Column with vehicles per day. Counts used for the adjustment must be positive.
+Roads without a count or without typical traffic for their class use the class level.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Roads with known levels in their original CRS, with <code class="docutils literal notranslate"><span class="pre">source_noise_db</span></code> in dB at 1 m
+and <code class="docutils literal notranslate"><span class="pre">geometric_mean_freq_hz</span></code> set to 1000 Hz.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<p>Each band covers <code class="docutils literal notranslate"><span class="pre">db_sim_step</span></code> dB; the receivers (<code class="docutils literal notranslate"><span class="pre">output=&quot;receivers&quot;</span></code>) have the exact level, and
+<a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a> turns them into a continuous map (see <a class="reference internal" href="rasters.html"><span class="doc">Rasters</span></a>).</p>
+<p><strong>Reading the result.</strong> The model is energetic: it returns the time-averaged sound level, the quantity that noise
+maps and norms use, rather than the instantaneous sound pressure. Phase, wave fronts and interference are therefore
+not computed, and the level falls smoothly with distance. The direct sound and the reflections travel along
+straight rays, so they pass through the gaps between buildings as straight beams; a reflection is the
+field of a mirror image of the source behind the wall, limited to the rays that pass through the wall, and the next
+wall mirrors that image again. Where the direct sound already arrives, one reflection with a 5 % absorption ratio adds
+at most 3 dB. In yards that the street reaches only over the roofs, the walls of the yard reflect that sound, and
+<code class="docutils literal notranslate"><span class="pre">reflections</span></code> matter most there. Diffraction fills the
+shadows. At the shadow boundary the level drops by 4.8 dB, and it falls further as the detour grows; the 20 dB
+limit is reached at a detour of 2.4 wavelengths, 0.4 m at 2 kHz and 1.7 m at 500 Hz. Shadows are therefore deeper
+at high frequencies than at low ones. Right behind a building the sound bends around two corners and arrives up to
+about 25 dB below the free-field level. Inner courtyards and the second row behind a building hear the street over the
+roofs, so give the heights of the buildings when their level matters.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">levels</span> <span class="o">=</span> <span class="n">simulate_noise_grid</span><span class="p">(</span>
+</span><span data-line="2">    <span class="n">roads</span><span class="p">,</span> <span class="n">get_building_heights</span><span class="p">(</span><span class="n">buildings</span><span class="p">,</span> <span class="n">storeys_column</span><span class="o">=</span><span class="s2">&quot;storeys_count&quot;</span><span class="p">),</span> <span class="mi">75</span><span class="p">,</span> <span class="n">ground_absorption</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">output</span><span class="o">=</span><span class="s2">&quot;receivers&quot;</span>
+</span><span data-line="3"><span class="p">)</span>
+</span></pre></div>
+</div>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png"><img alt="Sound levels without building heights and with sound over the roofs" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_roofs_v2.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The road and the two point sources of the example below, <code class="docutils literal notranslate"><span class="pre">target_noise_db=35</span></code>, <code class="docutils literal notranslate"><span class="pre">cell_size=3</span></code>. Left: with
+<code class="docutils literal notranslate"><span class="pre">default_height=None</span></code> and no heights the yards are silent. Right: heights from the storeys and
+<code class="docutils literal notranslate"><span class="pre">ground_absorption=0</span></code>.</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png"><img alt="Sound levels on flat ground and with a hill" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_terrain_v1.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">The same sources and buildings with <code class="docutils literal notranslate"><span class="pre">terrain</span></code>. Left: flat ground. Right: an invented hill 12 m high (contours
+every 2 m) next to one of the point sources, with a sound shadow behind it.</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png"><img alt="Continuous receiver levels and the levels added by reflections and by diffraction" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/noise_grid_paths_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text"><a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> for a road (line source, 80 dB at 1 m, 1 kHz) and two point sources (95 dB
+at 2 kHz, 85 dB at 500 Hz) among the example buildings and vegetation, <code class="docutils literal notranslate"><span class="pre">cell_size=2</span></code>, receivers rasterized
+with <a class="reference internal" href="rasters.html#objectnat.rasterize" title="objectnat.rasterize"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.rasterize()</span></code></a>. <code class="docutils literal notranslate"><span class="pre">target_noise_db=30</span></code> shows the sound that reaches the shadows. Left:
+continuous levels with all paths. Centre and right: the level added by reflections (<code class="docutils literal notranslate"><span class="pre">reflections=0</span></code> for
+comparison) and by diffraction (<code class="docutils literal notranslate"><span class="pre">diffraction=False</span></code>); cells reached only by these paths are compared with
+<code class="docutils literal notranslate"><span class="pre">target_noise_db</span></code>. Diffraction fills the shadows beside the beams and behind the buildings next to the point
+sources.</span><a class="headerlink" href="#id3" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Wind and temperature gradients, which bend the sound, are not modelled. <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a>
+follows up to <code class="docutils literal notranslate"><span class="pre">reflections</span></code> reflections, so it underestimates narrow yards, where sound is reflected many times,
+and diffraction around one or two vertical edges in plan, but no way that is both reflected and bent around a corner
+in plan. The terrain and the ground reflection are computed only when <code class="docutils literal notranslate"><span class="pre">terrain</span></code> and <code class="docutils literal notranslate"><span class="pre">ground_absorption</span></code> are
+given.</p></li>
+<li><p>Hills are followed over, not around: the sound does not bend sideways around the end of a hill.</p></li>
+<li><p>Each source is described by one level and one characteristic frequency; spectra are not modelled, and the results
+are not equivalent to standardized calculation methods such as ISO 9613-2 or CNOSSOS-EU.</p></li>
+</ul>
+<p>The physics of <a class="reference internal" href="#objectnat.simulate_noise_grid" title="objectnat.simulate_noise_grid"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.simulate_noise_grid()</span></code></a> is explained step by step, with animations, on the
+<a class="reference external" href="https://github.com/IDUclub/ObjectNat/wiki/Noise-simulation">project wiki</a>; the API reference on this page
+describes the current behaviour.</p>
+</section>
+<section id="example-notebook">
+<h2>Example notebook<a class="headerlink" href="#example-notebook" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="examples/noise.html"><span class="doc">Noise simulation</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="visibility.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Visibility Analysis</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="insolation.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Insolation</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=3304f9e4"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>

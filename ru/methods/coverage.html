@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Зоны покрытия сервисов по улично-дорожной сети на Python - ObjectNat</title>
+<link rel="shortcut icon" href="../_static/ONFavicon.svg"/><link rel="index" title="Алфавитный указатель" href="../genindex.html" /><link rel="search" title="Поиск" href="../search.html" /><link rel="next" title="Расписания" href="timetable.html" /><link rel="prev" title="Изохроны" href="isochrones.html" />
+      <link rel="canonical" href="https://iduclub.github.io/ObjectNat/ru/methods/coverage.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"light");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../_static/objectnat.css?v=2c1afceb" />
+    <link rel="stylesheet" type="text/css" href="../_static/home.css?v=6d56a8b4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Зоны покрытия сервисов по улично-дорожной сети на Python" name="title" translated="True" />
+<meta content="Разделение города на зоны обслуживания школ, поликлиник и магазинов по улично-дорожной сети, по времени или расстоянию, без пересечений: get_graph_coverage, get_stepped_graph_coverage и get_radius_coverage." name="description" translated="True" />
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ObjectNat">
+<meta property="og:title" content="Зоны покрытия сервисов по улично-дорожной сети на Python">
+<meta property="og:description" content="Разделение города на зоны обслуживания школ, поликлиник и магазинов по улично-дорожной сети, по времени или расстоянию, без пересечений: get_graph_coverage, get_stepped_graph_coverage и get_radius_coverage.">
+<meta property="og:url" content="https://iduclub.github.io/ObjectNat/ru/methods/coverage.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://iduclub.github.io/ObjectNat/methods/coverage.html">
+<link rel="alternate" hreflang="ru" href="https://iduclub.github.io/ObjectNat/ru/methods/coverage.html">
+<link rel="alternate" hreflang="x-default" href="https://iduclub.github.io/ObjectNat/methods/coverage.html">
+
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      <img class="light-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <img class="dark-logo" src="../_static/ONlogo.svg" alt="ObjectNat" height="28" loading="lazy" />
+      <strong>ObjectNat</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="../start.html">Начало работы</a></li><li class="link"><a href="inputs.html">Входные данные</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-3" aria-controls="nav-children-3">
+            <span>Доступность</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-3" aria-labelledby="nav-trigger-3"><li><a href="isochrones.html">Изохроны</a></li><li><a href="#">Зоны покрытия</a></li><li><a href="timetable.html">Расписания</a></li><li><a href="needs.html">Повседневные нужды</a></li><li><a href="provision.html">Обеспеченность сервисами</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-4" aria-controls="nav-children-4">
+            <span>Среда</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-4" aria-labelledby="nav-trigger-4"><li><a href="visibility.html">Анализ видимости</a></li><li><a href="noise.html">Моделирование шума</a></li><li><a href="insolation.html">Инсоляция</a></li><li><a href="air.html">Загрязнение воздуха</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-5" aria-controls="nav-children-5">
+            <span>Природа</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-5" aria-labelledby="nav-trigger-5"><li><a href="ecology.html">Экологический каркас</a></li><li><a href="water.html">Водная сеть и разливы</a></li></ul>
+      </li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-6" aria-controls="nav-children-6">
+            <span>Инструменты</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-6" aria-labelledby="nav-trigger-6"><li><a href="rasters.html">Растры</a></li><li><a href="vectorize.html">Векторизация растров и анализ рельефа</a></li><li><a href="skeleton.html">Прямой скелет</a></li></ul>
+      </li><li class="link"><a href="examples/index.html">Примеры</a></li>
+      <li class="link"><button class="js-menu" type="button" id="nav-trigger-8" aria-controls="nav-children-8">
+            <span>Версии</span>
+            <i class="i-lucide chevron-down"></i>
+          </button>
+        <ul id="nav-children-8" aria-labelledby="nav-trigger-8"><li><a href="../upgrading.html">Переход на новые версии</a></li><li><a href="../renamed.html">Функции старых версий</a></li></ul>
+      </li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Поиск" />
+  <kbd>/</kbd>
+</form><div class="nav-languages">
+  <button type="button">
+    <span class="md:hidden">Языки</span>
+    <iconify-icon icon="lucide:languages"></iconify-icon>
+  </button>
+  <div class="nav-languages-choices">
+    <ul><li><a href="../../methods/coverage.html">English</a></li><li><a href="../methods/coverage.html">Русский</a></li></ul>
+  </div>
+</div><div class="sy-head-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Светлая тема"
+data-aria-light="Тёмная тема"
+data-aria-dark="Тема как в системе">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../start.html">&#1053;&#1072;&#1095;&#1072;&#1083;&#1086; &#1088;&#1072;&#1073;&#1086;&#1090;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="inputs.html">&#1042;&#1093;&#1086;&#1076;&#1085;&#1099;&#1077; &#1076;&#1072;&#1085;&#1085;&#1099;&#1077;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1044;&#1086;&#1089;&#1090;&#1091;&#1087;&#1085;&#1086;&#1089;&#1090;&#1100;</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="needs.html">&#1055;&#1086;&#1074;&#1089;&#1077;&#1076;&#1085;&#1077;&#1074;&#1085;&#1099;&#1077; &#1085;&#1091;&#1078;&#1076;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1057;&#1088;&#1077;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="visibility.html">&#1040;&#1085;&#1072;&#1083;&#1080;&#1079; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="air.html">&#1047;&#1072;&#1075;&#1088;&#1103;&#1079;&#1085;&#1077;&#1085;&#1080;&#1077; &#1074;&#1086;&#1079;&#1076;&#1091;&#1093;&#1072;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1055;&#1088;&#1080;&#1088;&#1086;&#1076;&#1072;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ecology.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="water.html">&#1042;&#1086;&#1076;&#1085;&#1072;&#1103; &#1089;&#1077;&#1090;&#1100; &#1080; &#1088;&#1072;&#1079;&#1083;&#1080;&#1074;&#1099;</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1048;&#1085;&#1089;&#1090;&#1088;&#1091;&#1084;&#1077;&#1085;&#1090;&#1099;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="rasters.html">&#1056;&#1072;&#1089;&#1090;&#1088;&#1099;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="vectorize.html">&#1042;&#1077;&#1082;&#1090;&#1086;&#1088;&#1080;&#1079;&#1072;&#1094;&#1080;&#1103; &#1088;&#1072;&#1089;&#1090;&#1088;&#1086;&#1074; &#1080; &#1072;&#1085;&#1072;&#1083;&#1080;&#1079; &#1088;&#1077;&#1083;&#1100;&#1077;&#1092;&#1072;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="skeleton.html">&#1055;&#1088;&#1103;&#1084;&#1086;&#1081; &#1089;&#1082;&#1077;&#1083;&#1077;&#1090;</a></li>
+</ul>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples/index.html">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088;&#1099;</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples/district_passport.html">&#1055;&#1072;&#1089;&#1087;&#1086;&#1088;&#1090; &#1082;&#1074;&#1072;&#1088;&#1090;&#1072;&#1083;&#1072;: &#1074;&#1086;&#1089;&#1077;&#1084;&#1100; &#1087;&#1086;&#1082;&#1072;&#1079;&#1072;&#1090;&#1077;&#1083;&#1077;&#1081; &#1076;&#1083;&#1103; &#1086;&#1076;&#1085;&#1086;&#1075;&#1086; &#1084;&#1077;&#1089;&#1090;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/isochrones.html">&#1048;&#1079;&#1086;&#1093;&#1088;&#1086;&#1085;&#1099;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/coverage.html">&#1047;&#1086;&#1085;&#1099; &#1087;&#1086;&#1082;&#1088;&#1099;&#1090;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/timetable.html">&#1056;&#1072;&#1089;&#1087;&#1080;&#1089;&#1072;&#1085;&#1080;&#1103;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/calculate_od_matrix.html">&#1052;&#1072;&#1090;&#1088;&#1080;&#1094;&#1072; &#1074;&#1088;&#1077;&#1084;&#1077;&#1085;&#1080; &#1074; &#1087;&#1091;&#1090;&#1080; &#1086;&#1090; &#1079;&#1076;&#1072;&#1085;&#1080;&#1081; &#1076;&#1086; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1086;&#1074;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/provision.html">&#1054;&#1073;&#1077;&#1089;&#1087;&#1077;&#1095;&#1077;&#1085;&#1085;&#1086;&#1089;&#1090;&#1100; &#1089;&#1077;&#1088;&#1074;&#1080;&#1089;&#1072;&#1084;&#1080;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/visibility.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2D: &#1087;&#1086;&#1083;&#1080;&#1075;&#1086;&#1085;&#1099; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080;, &#1084;&#1077;&#1090;&#1088;&#1080;&#1082;&#1080; &#1080;&#1079;&#1086;&#1074;&#1080;&#1089;&#1090; &#1080; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/viewshed.html">&#1042;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1100; 2.5D: &#1086;&#1073;&#1083;&#1072;&#1089;&#1090;&#1080; &#1074;&#1080;&#1076;&#1080;&#1084;&#1086;&#1089;&#1090;&#1080; &#1080; &#1080;&#1093; &#1086;&#1093;&#1074;&#1072;&#1090;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/noise.html">&#1052;&#1086;&#1076;&#1077;&#1083;&#1080;&#1088;&#1086;&#1074;&#1072;&#1085;&#1080;&#1077; &#1096;&#1091;&#1084;&#1072;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/insolation.html">&#1048;&#1085;&#1089;&#1086;&#1083;&#1103;&#1094;&#1080;&#1103;: &#1095;&#1072;&#1089;&#1099; &#1089;&#1086;&#1083;&#1085;&#1094;&#1072; &#1085;&#1072; &#1079;&#1077;&#1084;&#1083;&#1077; &#1080; &#1085;&#1072; &#1092;&#1072;&#1089;&#1072;&#1076;&#1072;&#1093;</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples/ecological_network.html">&#1069;&#1082;&#1086;&#1083;&#1086;&#1075;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1081; &#1082;&#1072;&#1088;&#1082;&#1072;&#1089; &#1088;&#1072;&#1081;&#1086;&#1085;&#1072;</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">&#1042;&#1077;&#1088;&#1089;&#1080;&#1080;</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../upgrading.html">&#1055;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076; &#1085;&#1072; &#1085;&#1086;&#1074;&#1099;&#1077; &#1074;&#1077;&#1088;&#1089;&#1080;&#1080;</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../renamed.html">&#1060;&#1091;&#1085;&#1082;&#1094;&#1080;&#1080; &#1089;&#1090;&#1072;&#1088;&#1099;&#1093; &#1074;&#1077;&#1088;&#1089;&#1080;&#1081;</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>На этой странице</h3><ul>
+<li><a class="reference internal" href="#overview">&#1054;&#1073;&#1079;&#1086;&#1088;</a></li>
+<li><a class="reference internal" href="#method">&#1052;&#1077;&#1090;&#1086;&#1076;</a></li>
+<li><a class="reference internal" href="#outputs">&#1056;&#1077;&#1079;&#1091;&#1083;&#1100;&#1090;&#1072;&#1090;&#1099;</a><ul>
+<li><a class="reference internal" href="#objectnat.get_graph_coverage"><code class="docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_stepped_graph_coverage"><code class="docutils literal notranslate"><span class="pre">get_stepped_graph_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_radius_coverage"><code class="docutils literal notranslate"><span class="pre">get_radius_coverage()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.get_coverage_raster"><code class="docutils literal notranslate"><span class="pre">get_coverage_raster()</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.CoverageRaster"><code class="docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a><ul>
+<li><a class="reference internal" href="#objectnat.CoverageRaster.cost"><code class="docutils literal notranslate"><span class="pre">CoverageRaster.cost</span></code></a></li>
+<li><a class="reference internal" href="#objectnat.CoverageRaster.zone"><code class="docutils literal notranslate"><span class="pre">CoverageRaster.zone</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#figures">&#1056;&#1080;&#1089;&#1091;&#1085;&#1082;&#1080;</a></li>
+<li><a class="reference internal" href="#limitations">&#1054;&#1075;&#1088;&#1072;&#1085;&#1080;&#1095;&#1077;&#1085;&#1080;&#1103;</a></li>
+<li><a class="reference internal" href="#example-notebook">&#1055;&#1088;&#1080;&#1084;&#1077;&#1088; &#1074; &#1085;&#1086;&#1091;&#1090;&#1073;&#1091;&#1082;&#1077;</a></li>
+</ul>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/IDUclub/ObjectNat"
+  data-type="github" data-user="IDUclub" data-repo="ObjectNat">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>IDUclub/ObjectNat</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <iconify-icon icon="lucide:star"></iconify-icon>
+        <strong class="js-repo-stars ml-1">0</strong>
+      </span>
+      <span class="flex items-center">
+        <iconify-icon icon="lucide:git-fork"></iconify-icon>
+        <strong class="js-repo-forks ml-1">0</strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/IDUclub/ObjectNat/blob/master/docs/methods/coverage.rst">Исправить страницу</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">ObjectNat</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Зоны покрытия</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/coverage.rst.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Копировать страницу</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="Другие действия"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://iduclub.github.io/ObjectNat/ru/_sources/methods/coverage.rst.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Копировать страницу</span>
+        </button>
+        <a role="menuitem" href="https://iduclub.github.io/ObjectNat/ru/_sources/methods/coverage.rst.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:code-slash"></iconify-icon>
+            <span>Исходный текст</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/coverage.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Открыть в ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//iduclub.github.io/ObjectNat/ru/_sources/methods/coverage.rst.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Открыть в Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="coverage-zones">
+<h1>Зоны покрытия<a class="headerlink" href="#coverage-zones" title="Ссылка на этот заголовок">#</a></h1>
+<section id="overview">
+<h2>Обзор<a class="headerlink" href="#overview" title="Ссылка на этот заголовок">#</a></h2>
+<p><strong>Зона покрытия</strong> — территория, которую обслуживает один сервис (пункт назначения) в пределах бюджета времени или расстояния; каждое место относится к сервису, ближайшему по сети. Зона покрытия отличается от изохроны в двух отношениях: поиск по сети идёт <strong>к</strong> сервисам (по обращённому графу), и зоны разных сервисов не перекрываются.</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_graph_coverage()</span></code></a> строит по одной зоне на сервис на графе <code class="docutils literal notranslate"><span class="pre">iduedu.UrbanGraph</span></code>;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> делит обслуживаемую территорию на пояса шириной <code class="docutils literal notranslate"><span class="pre">step</span></code>;</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> — вариант без графа: разбиение Вороного по сервисам, ограниченное фиксированным радиусом.</p></li>
+</ul>
+</section>
+<section id="method">
+<h2>Метод<a class="headerlink" href="#method" title="Ссылка на этот заголовок">#</a></h2>
+<ol class="arabic simple">
+<li><p>Каждый сервис привязывается к ближайшему узлу графа, либо идентификаторы узлов берутся из <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code> или <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p>Многоисточниковый поиск Дейкстры выполняется по обращённому графу сразу от всех сервисов, поэтому каждый узел помечается сервисом, до которого стоимость пути минимальна (<code class="docutils literal notranslate"><span class="pre">time_min</span></code> в минутах или <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> в метрах), в пределах <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p></li>
+<li><p>Вокруг узлов графа строятся ячейки Вороного, и ячейки узлов, помеченных одним сервисом, объединяются в его зону.</p></li>
+<li><p>Зоны обрезаются по <code class="docutils literal notranslate"><span class="pre">mask</span></code> (например, по границе города), а без него — по вогнутой оболочке достижимых узлов. <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code> дополнительно обрезает их по буферам вокруг достижимых узлов радиусом в остаточное расстояние, но не больше <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code> (по умолчанию 150 м, как для изохрон), а <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code> — по буферам улиц. Для <code class="docutils literal notranslate"><span class="pre">time_min</span></code> остаток времени переводится в расстояние по медианной скорости (<code class="docutils literal notranslate"><span class="pre">length_meter</span> <span class="pre">/</span> <span class="pre">time_min</span></code>) на рёбрах между достигнутыми узлами (на пешеходных и интермодальных графах — на пешеходных рёбрах). Если у этих рёбер есть пригодные скорости, недостигнутые части графа на перевод не влияют.</p></li>
+</ol>
+<p>На пешеходных и интермодальных графах форму <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code> задают только пешеходные рёбра (<code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">==</span> <span class="pre">&quot;walk&quot;</span></code>), а геометрию любого типа — только их концевые узлы, как и для изохрон.</p>
+<p>Подъёмы удлиняют время в пути, если в графе есть уклоны, см. <a class="reference internal" href="isochrones.html#graph-slopes"><span class="std std-ref">Уклоны</span></a>.</p>
+<p>Ступенчатое покрытие помечает каждый узел стоимостью пути до ближайшего сервиса и строит по одному поясу на интервал стоимости шириной <code class="docutils literal notranslate"><span class="pre">step</span></code>: ячейки Вороного (<code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;voronoi&quot;</span></code>, по умолчанию), ячейки, обрезанные по буферам остаточного расстояния или по улицам (<code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>), или независимые буферы (<code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code>).</p>
+<p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> перепроецирует сервисы в локальную зону UTM, строит их полигоны Вороного, обрезает их по объединению буферов радиусом <code class="docutils literal notranslate"><span class="pre">radius</span></code> метров вокруг сервисов и сглаживает каждый полигон внутренним буфером и следующим за ним чуть меньшим внешним, оба пропорциональны кубическому корню из площади полигона. Сглаживание скругляет углы, поэтому зоны могут быть немного меньше обрезанных ячеек Вороного.</p>
+<p><a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> даёт для каждой ячейки сетки плавную стоимость пути до ближайшего сервиса и показывает, какой это сервис. Улицы и места между ними считаются так же, как в разделе <a class="reference internal" href="isochrones.html#smooth-isochrones"><span class="std std-ref">Плавные растры</span></a>.</p>
+</section>
+<section id="outputs">
+<h2>Результаты<a class="headerlink" href="#outputs" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_graph_coverage()</span></code></a> и <a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> возвращают по одному полигону на сервис с индексом входных сервисов (атрибуты сервисов присоединяются по индексу). <a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> возвращает полигоны со столбцом <code class="docutils literal notranslate"><span class="pre">time_min</span></code> или <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> — верхней границей интервала. Эти результаты — в системе координат входных сервисов. <a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> возвращает два растра в системе координат графа, <code class="docutils literal notranslate"><span class="pre">cost</span></code> и <code class="docutils literal notranslate"><span class="pre">zone</span></code>.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_graph_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_graph_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'voronoi'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">road_buffer_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/coverage.html#get_graph_coverage"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_graph_coverage" title="Ссылка на это определение">#</a></dt>
+<dd><p>Рассчитывает зоны покрытия пунктов назначения (сервисов) на городском графе по достижимости Дейкстры и разбиению Вороного.</p>
+<p>Зона покрытия отвечает на вопрос <em>«какую территорию обслуживает каждый пункт назначения»</em>. Функция:</p>
+<ol class="arabic simple">
+<li><p>Привязывает каждый пункт назначения к ближайшему узлу графа (или использует переданные <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>).</p></li>
+<li><p>Выполняет многоисточниковый поиск Дейкстры по обращённому графу, так что каждый достижимый узел помечается ближайшим пунктом назначения в пределах <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p></li>
+<li><p>Строит полигоны Вороного вокруг узлов графа.</p></li>
+<li><p>Объединяет достижимые ячейки Вороного каждого пункта назначения в одну зону.</p></li>
+<li><p>Обрезает результат по <code class="docutils literal notranslate"><span class="pre">mask</span></code>, по геометрии остаточного радиуса или улиц (<code class="docutils literal notranslate"><span class="pre">geometry_type</span></code>) или по вогнутой оболочке достижимых узлов.</p></li>
+</ol>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – Городской граф с таблицами узлов (<code class="docutils literal notranslate"><span class="pre">nodes_gdf</span></code>) и рёбер (<code class="docutils literal notranslate"><span class="pre">edges_gdf</span></code>).</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>, <em>optional</em>) – Пункты назначения, <em>до</em> которых измеряется покрытие. Если в таблице уже есть <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code>, используются эти идентификаторы узлов; иначе каждая геометрия привязывается к ближайшему узлу графа. Передайте либо этот параметр, либо <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>, <em>optional</em>) – Идентификаторы узлов пунктов назначения, используются вместо <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Имя столбца с идентификаторами узлов графа в <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <p>Тип веса рёбер для расчёта путей:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code>: время проезда по ребру в минутах</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code>: длина ребра в метрах</p></li>
+</ul>
+</p></li>
+<li><p><strong>geometry_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'radius'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ways'</span></code>, <code class="docutils literal notranslate"><span class="pre">'voronoi'</span></code>]</span>) – <p>Необязательное уточнение формы зон:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;voronoi&quot;</span></code> (по умолчанию): ячейки Вороного, обрезанные по маске или по вогнутой оболочке</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>: дополнительная обрезка по буферам вокруг достижимых узлов (остаток бюджета в виде расстояния, не больше <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>: дополнительная обрезка по буферам улиц внутри остаточных радиусов (на интермодальных и пешеходных графах только пешеходные рёбра)</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code> и <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code> требуют <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code>.</p>
+</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Максимальная стоимость пути, например время в пути или расстояние. Единицы зависят от <code class="docutils literal notranslate"><span class="pre">weight_type</span></code>.</p></li>
+<li><p><strong>mask</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span> <span class="pre">|</span> <span class="pre">GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Полигон границы, по которому обрезаются зоны. Геометрия без системы координат считается заданной в системе координат пунктов назначения, а при идентификаторах узлов — графа.</p></li>
+<li><p><strong>road_buffer_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Буфер рёбер графа для <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code>, в метрах (по умолчанию 5.0).</p></li>
+<li><p><strong>off_network_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Для <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code>: насколько далеко от сети, в метрах, может лежать место, чтобы считаться достигнутым. Каждый достижимый узел получает буфер радиусом в остаток бюджета, переведённый в расстояние, но не больше этого значения, поэтому территория повторяет сеть, а не разрастается в круг по прямой вокруг начальной точки. <code class="docutils literal notranslate"><span class="pre">None</span></code> строит буферы на весь остаток бюджета. По умолчанию 150.</p></li>
+<li><p><strong>arrival_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>, <em>optional</em>) – Время прибытия к объектам на графе с расписанием (IduEdu 3.6+): <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> или окно <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> прибытий, сводимое по <code class="docutils literal notranslate"><span class="pre">stat</span></code>. Зоны тогда показывают, откуда объект достижим к этому времени. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) не учитывает расписание и использует средние ожидания, сохранённые в графе.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – Как сводятся стоимости по окну прибытий: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (по умолчанию в IduEdu), <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> или процентиль числом, например <code class="docutils literal notranslate"><span class="pre">85</span></code> для стоимости, выдерживаемой в 85% случаев. Используется только с окном.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Наибольшее число пересадок между транспортными средствами. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) — без ограничения.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Наименьшее время пересадки между транспортными средствами, минуты. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) — значение IduEdu.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Число потоков для построения полигонов. None — все ядра.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Один полигон покрытия на пункт назначения в системе координат <code class="docutils literal notranslate"><span class="pre">destinations</span></code> (или графа, если переданы идентификаторы узлов). Индекс совпадает с <code class="docutils literal notranslate"><span class="pre">destinations</span></code> / <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<ul class="simple">
+<li><p>Для ориентированного графа поиск идёт по обращённым рёбрам, поэтому зона описывает территорию, из которой можно добраться до её пункта назначения.</p></li>
+<li><p>На пешеходных и интермодальных графах зоны строятся по узлам, достижимым пешком, поэтому узлы маршрутов на одной остановке не могут отдать одно место нескольким пунктам назначения.</p></li>
+<li><p>Если ничего не достижимо, возвращается пустой <code class="docutils literal notranslate"><span class="pre">GeoDataFrame</span></code>.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_stepped_graph_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_stepped_graph_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">geometry_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'voronoi'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">step</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">road_buffer_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/coverage.html#get_stepped_graph_coverage"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_stepped_graph_coverage" title="Ссылка на это определение">#</a></dt>
+<dd><p>Рассчитывает ступенчатые зоны покрытия пунктов назначения (сервисов), сочетая достижимость по графу с поясной (ступенчатой) геометрией изохрон.</p>
+<p>Как <a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a>, но вместо одной зоны на пункт назначения достижимая территория делится на концентрические пояса шириной <code class="docutils literal notranslate"><span class="pre">step</span></code>. Функция:</p>
+<ol class="arabic simple">
+<li><p>Привязывает каждый пункт назначения к ближайшему узлу графа (или использует переданные <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>).</p></li>
+<li><p>Выполняет многоисточниковый поиск Дейкстры по обращённому графу и помечает каждый достижимый узел стоимостью пути до ближайшего пункта назначения.</p></li>
+<li><p>Распределяет узлы по ступеням и строит геометрию поясов с выбранным <code class="docutils literal notranslate"><span class="pre">geometry_type</span></code>.</p></li>
+<li><p>При необходимости обрезает пояса по <code class="docutils literal notranslate"><span class="pre">mask</span></code>.</p></li>
+</ol>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – Городской граф с таблицами узлов и рёбер.</p></li>
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>, <em>optional</em>) – Пункты назначения, <em>до</em> которых измеряется покрытие. Если в таблице есть <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code>, используются эти идентификаторы; иначе геометрии привязываются к ближайшим узлам. Передайте либо этот параметр, либо <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code>, <em>optional</em>) – Идентификаторы узлов пунктов назначения, используются вместо <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Имя столбца с идентификаторами узлов графа в <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <p>Тип веса рёбер для расчёта путей:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code>: время проезда по ребру в минутах</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code>: длина ребра в метрах</p></li>
+</ul>
+</p></li>
+<li><p><strong>geometry_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'radius'</span></code>, <code class="docutils literal notranslate"><span class="pre">'ways'</span></code>, <code class="docutils literal notranslate"><span class="pre">'separate'</span></code>, <code class="docutils literal notranslate"><span class="pre">'voronoi'</span></code>]</span>) – <p>Способ построения геометрии каждой ступени:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;voronoi&quot;</span></code> (по умолчанию): ячейки Вороного, обрезанные по маске или по выпуклой оболочке</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code>: ячейки Вороного, обрезанные по буферам радиуса (см. <code class="docutils literal notranslate"><span class="pre">off_network_distance</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code>: ячейки Вороного, обрезанные по буферам улиц (на интермодальных и пешеходных графах только пешеходные рёбра)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code>: независимые круговые буферы для каждой ступени</p></li>
+</ul>
+</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Максимальная стоимость пути, ограничивающая покрытие. Если <code class="docutils literal notranslate"><span class="pre">None</span></code>, границу задаёт самый дальний достижимый узел.</p></li>
+<li><p><strong>mask</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span> <span class="pre">|</span> <span class="pre">GeoSeries</span> <span class="pre">|</span> <span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Полигон границы, по которому обрезаются ступенчатые зоны. Геометрия без системы координат считается заданной в системе координат пунктов назначения, а при идентификаторах узлов — графа.</p></li>
+<li><p><strong>step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Ширина каждой ступени в единицах <code class="docutils literal notranslate"><span class="pre">weight_type</span></code>. По умолчанию 100 метров для <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> и 1 минута для <code class="docutils literal notranslate"><span class="pre">time_min</span></code>.</p></li>
+<li><p><strong>buffer_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Множитель буфера для <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;separate&quot;</span></code> (по умолчанию 0.7).</p></li>
+<li><p><strong>road_buffer_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Буфер рёбер для <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;ways&quot;</span></code>, в метрах (по умолчанию 5.0).</p></li>
+<li><p><strong>off_network_distance</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span> <span class="pre">|</span> <span class="pre">None</span></code>, <em>optional</em>) – Для <code class="docutils literal notranslate"><span class="pre">geometry_type=&quot;radius&quot;</span></code>: насколько далеко от сети, в метрах, может лежать место, чтобы считаться достигнутым. Каждый достижимый узел получает буфер радиусом в остаток бюджета, переведённый в расстояние, но не больше этого значения, поэтому территория повторяет сеть, а не разрастается в круг по прямой вокруг начальной точки. <code class="docutils literal notranslate"><span class="pre">None</span></code> строит буферы на весь остаток бюджета. По умолчанию 150.</p></li>
+<li><p><strong>arrival_time</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">tuple</span></code>, <em>optional</em>) – Время прибытия к объектам на графе с расписанием (IduEdu 3.6+): <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> или окно <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> / <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code> прибытий, сводимое по <code class="docutils literal notranslate"><span class="pre">stat</span></code>. Зоны тогда показывают, откуда объект достижим к этому времени. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) не учитывает расписание и использует средние ожидания, сохранённые в графе.</p></li>
+<li><p><strong>stat</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span> <span class="pre">|</span> <span class="pre">float</span></code>, <em>optional</em>) – Как сводятся стоимости по окну прибытий: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code> (по умолчанию в IduEdu), <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> или процентиль числом, например <code class="docutils literal notranslate"><span class="pre">85</span></code> для стоимости, выдерживаемой в 85% случаев. Используется только с окном.</p></li>
+<li><p><strong>max_transfers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Наибольшее число пересадок между транспортными средствами. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) — без ограничения.</p></li>
+<li><p><strong>min_transfer_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <em>optional</em>) – Наименьшее время пересадки между транспортными средствами, минуты. <code class="docutils literal notranslate"><span class="pre">None</span></code> (по умолчанию) — значение IduEdu.</p></li>
+<li><p><strong>max_workers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <em>optional</em>) – Число потоков для построения полигонов. None — все ядра.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Полигоны ступенчатого покрытия со столбцом <code class="docutils literal notranslate"><span class="pre">time_min</span></code> или <code class="docutils literal notranslate"><span class="pre">length_meter</span></code> (верхняя граница каждой ступени) и <code class="docutils literal notranslate"><span class="pre">geometry</span></code> в системе координат <code class="docutils literal notranslate"><span class="pre">destinations</span></code> (или графа).</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<ul class="simple">
+<li><p>Для ориентированного графа поиск идёт по обращённым рёбрам; для неориентированного — по исходной симметричной смежности.</p></li>
+<li><p>На пешеходных и интермодальных графах пояса строятся по узлам, достижимым пешком, поэтому узлы маршрутов транспорта на остановке, стоимость которых включает ожидание, не переносят её в более поздний пояс.</p></li>
+<li><p>Если ничего не достижимо, возвращается пустой <code class="docutils literal notranslate"><span class="pre">GeoDataFrame</span></code>.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_radius_coverage">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_radius_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">destinations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolution</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/radius.html#get_radius_coverage"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_radius_coverage" title="Ссылка на это определение">#</a></dt>
+<dd><p>Рассчитывает зоны покрытия по радиусу с помощью полигонов Вороного.</p>
+<p>Это покрытие без графа: зоны строятся только по точкам сервисов, фиксированному радиусу и разбиению Вороного, без сети.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>destinations</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a> or <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code>) – Точки сервисов, для которых рассчитываются зоны покрытия. У объектов другого типа берутся их вершины.</p></li>
+<li><p><strong>radius</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>) – Максимальный радиус покрытия в метрах.</p></li>
+<li><p><strong>mask</strong> (<a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">geopandas.GeoDataFrame</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code> or <code class="xref py py-class docutils literal notranslate"><span class="pre">shapely</span> <span class="pre">geometry</span></code>, <em>optional</em>) – Полигон, по которому обрезается результат. Геометрия без системы координат считается заданной в системе координат пунктов назначения.</p></li>
+<li><p><strong>resolution</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>) – Число сегментов на четверть окружности в буферах (по умолчанию 32).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Результат<span class="colon">:</span></dt>
+<dd class="field-even"><p>Сглаженные зоны покрытия, по одному полигону на точку, в системе координат <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p>
+</dd>
+<dt class="field-odd">Тип результата<span class="colon">:</span></dt>
+<dd class="field-odd"><p>gpd.GeoDataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Заметки</p>
+<ul class="simple">
+<li><p>Расчёт выполняется в локальной зоне UTM, поэтому <code class="docutils literal notranslate"><span class="pre">radius</span></code> задаётся в метрах.</p></li>
+<li><p>Зоны сглаживаются небольшим внутренним и внешним буфером, который скругляет их углы.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="objectnat.get_coverage_raster">
+<span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">get_coverage_raster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">urban_graph</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">destinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_node_column</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'graph_node_id'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'time_min'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight_value_cutoff</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buildings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">barriers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">off_network_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">150.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">arrival_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_transfers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_transfer_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/surface.html#get_coverage_raster"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.get_coverage_raster" title="Ссылка на это определение">#</a></dt>
+<dd><p>Время в пути или расстояние от каждой ячейки сетки до ближайшего пункта назначения и какой это пункт.</p>
+<p>Растровый вариант <a class="reference internal" href="#objectnat.get_graph_coverage" title="objectnat.get_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_graph_coverage()</span></code></a> и <a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_stepped_graph_coverage()</span></code></a>: плавная стоимость вместо поясов. Места между улицами заполняются так же, как в <a class="reference internal" href="isochrones.html#objectnat.get_isochrone_raster" title="objectnat.get_isochrone_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isochrone_raster()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>urban_graph</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">UrbanGraph</span></code></span>) – Городской граф с таблицами узлов и рёбер.</p></li>
+<li><p><strong>destinations</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Сервисы, до которых считается стоимость. Если есть столбец <code class="docutils literal notranslate"><span class="pre">graph_node_column</span></code>, берутся идентификаторы из него, иначе геометрии привязываются к ближайшим узлам. Передайте либо этот параметр, либо <code class="docutils literal notranslate"><span class="pre">destination_nodes</span></code>.</p></li>
+<li><p><strong>destination_nodes</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Идентификаторы узлов пунктов назначения, используются вместо <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>graph_node_column</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Имя столбца с идентификаторами узлов в <code class="docutils literal notranslate"><span class="pre">destinations</span></code>.</p></li>
+<li><p><strong>weight_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'time_min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'length_meter'</span></code>]</span>) – <code class="docutils literal notranslate"><span class="pre">&quot;time_min&quot;</span></code> для минут или <code class="docutils literal notranslate"><span class="pre">&quot;length_meter&quot;</span></code> для метров.</p></li>
+<li><p><strong>weight_value_cutoff</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Наибольшая стоимость. <code class="docutils literal notranslate"><span class="pre">None</span></code> охватывает всё, откуда можно дойти до пункта назначения.</p></li>
+<li><p><strong>cell_size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Сторона ячейки, м. Для дворов нужно не больше 5 м, для целого города хватает 10–20 м.</p></li>
+<li><p><strong>mask</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Территория растров. Без неё сетка охватывает достигнутые улицы.</p></li>
+<li><p><strong>buildings</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Контуры зданий, которые обходят, см. <a class="reference internal" href="isochrones.html#objectnat.get_isochrone_raster" title="objectnat.get_isochrone_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_isochrone_raster()</span></code></a>.</p></li>
+<li><p><strong>barriers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoDataFrame.html#geopandas.GeoDataFrame" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoDataFrame</span></code></a> | <a class="reference external" href="https://geopandas.org/en/stable/docs/reference/api/geopandas.GeoSeries.html#geopandas.GeoSeries" title="(in GeoPandas v1.2.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoSeries</span></code></a> | <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGeometry</span></code> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Участки, куда никто не заходит: вода, полоса железной дороги. Мосты из графа их по-прежнему пересекают.</p></li>
+<li><p><strong>off_network_distance</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Наибольшее расстояние от достигнутой улицы, м; <code class="docutils literal notranslate"><span class="pre">None</span></code> — без ограничения.</p></li>
+<li><p><strong>arrival_time</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – Время прибытия на графе с расписанием: <code class="docutils literal notranslate"><span class="pre">&quot;HH:MM&quot;</span></code> или окно <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> либо <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end,</span> <span class="pre">step_min)</span></code>, сводимое по <code class="docutils literal notranslate"><span class="pre">stat</span></code>. <code class="docutils literal notranslate"><span class="pre">None</span></code> использует средние ожидания, сохранённые в графе.</p></li>
+<li><p><strong>stat</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'mean'</span></code>, <code class="docutils literal notranslate"><span class="pre">'median'</span></code>, <code class="docutils literal notranslate"><span class="pre">'min'</span></code>, <code class="docutils literal notranslate"><span class="pre">'max'</span></code>] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Как сводятся стоимости по окну прибытий: <code class="docutils literal notranslate"><span class="pre">&quot;mean&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;median&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;min&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> или процентиль числом.</p></li>
+<li><p><strong>max_transfers</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Наибольшее число пересадок между транспортными средствами.</p></li>
+<li><p><strong>min_transfer_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span>) – Наименьшее время на пересадку, мин.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Тип результата<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#objectnat.CoverageRaster" title="objectnat.methods.accessibility.surface.CoverageRaster"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a></span></p>
+</dd>
+<dt class="field-odd">Результат<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#objectnat.CoverageRaster" title="objectnat.CoverageRaster"><code class="xref py py-class docutils literal notranslate"><span class="pre">CoverageRaster</span></code></a> с растрами <code class="docutils literal notranslate"><span class="pre">cost</span></code> и <code class="docutils literal notranslate"><span class="pre">zone</span></code> в системе координат графа, <code class="docutils literal notranslate"><span class="pre">NaN</span></code> там, откуда не дойти ни до одного пункта. <code class="docutils literal notranslate"><span class="pre">get_class_polygons(coverage.zone)</span></code> превращает зоны в полигоны.</p>
+</dd>
+<dt class="field-even">Исключение<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – За <code class="docutils literal notranslate"><span class="pre">weight_value_cutoff</span></code> не достигнута ни одна улица.</p>
+</dd>
+</dl>
+<p class="rubric">Примеры</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">coverage</span> <span class="o">=</span> <span class="n">get_coverage_raster</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">destinations</span><span class="o">=</span><span class="n">schools</span><span class="p">,</span> <span class="n">weight_value_cutoff</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">buildings</span><span class="o">=</span><span class="n">buildings</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">coverage</span><span class="o">.</span><span class="n">cost</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span><span class="p">,</span> <span class="n">interpolation</span><span class="o">=</span><span class="s2">&quot;bilinear&quot;</span><span class="p">)</span>
+</span></pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">objectnat.</span></span><span class="sig-name descname"><span class="pre">CoverageRaster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cost</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/objectnat/methods/accessibility/surface.html#CoverageRaster"><span class="viewcode-link"><span class="pre">[исходный</span> <span class="pre">код]</span></span></a><a class="headerlink" href="#objectnat.CoverageRaster" title="Ссылка на это определение">#</a></dt>
+<dd><p>Результат <a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_coverage_raster()</span></code></a>: два растра на одной сетке.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметры<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>cost</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+<li><p><strong>zone</strong> (<a class="reference internal" href="rasters.html#objectnat.Raster" title="objectnat.methods.utils.raster.Raster"><em>Raster</em></a>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster.cost">
+<span class="sig-name descname"><span class="pre">cost</span></span><a class="headerlink" href="#objectnat.CoverageRaster.cost" title="Ссылка на это определение">#</a></dt>
+<dd><p>Время в пути (мин) или расстояние (м) от ячейки до ближайшего пункта назначения.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="objectnat.CoverageRaster.zone">
+<span class="sig-name descname"><span class="pre">zone</span></span><a class="headerlink" href="#objectnat.CoverageRaster.zone" title="Ссылка на это определение">#</a></dt>
+<dd><p>Номер строки этого пункта во входной таблице: <code class="docutils literal notranslate"><span class="pre">destinations.iloc[int(value)]</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="figures">
+<h2>Рисунки<a class="headerlink" href="#figures" title="Ссылка на этот заголовок">#</a></h2>
+<figure class="align-center" id="id1">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png"><img alt="Зоны покрытия по времени, по расстоянию и по радиусу" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Зоны покрытия сервисов из примера: в пределах 10 минут на интермодальном графе с обрезкой по району, в пределах 600 м сетевого расстояния и без графа, <a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> с <code class="docutils literal notranslate"><span class="pre">radius=800</span></code>. Фон: пешеходные улицы графа и граница района.</span><a class="headerlink" href="#id1" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id2">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_stepped_2types_v4.png"><img alt="Ступенчатые зоны покрытия для geometry_type None и separate" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_stepped_2types_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">Ступенчатые зоны покрытия до 15 минут поясами по 2 минуты: <code class="docutils literal notranslate"><span class="pre">geometry_type=None</span></code> (ячейки Вороного узлов графа, обрезанные по району через <code class="docutils literal notranslate"><span class="pre">zone</span></code>) и <code class="docutils literal notranslate"><span class="pre">&quot;separate&quot;</span></code> (независимые буферы). <code class="docutils literal notranslate"><span class="pre">&quot;radius&quot;</span></code> и <code class="docutils literal notranslate"><span class="pre">&quot;ways&quot;</span></code> обрезают те же пояса Вороного по буферам радиуса или по буферам улиц. Фон: пешеходные улицы графа и граница района.</span><a class="headerlink" href="#id2" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+<figure class="align-center" id="id3">
+<a class="reference internal image-reference" href="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_raster_v4.png"><img alt="Время до ближайшей школы поясами по три минуты и плавным растром с границами зон" src="https://raw.githubusercontent.com/IDUclub/ObjectNat/assets/accessibility_coverage_raster_v4.png" style="width: 100%;" />
+</a>
+<figcaption>
+<p><span class="caption-text">До 15 минут до ближайшей школы из данных примера: <a class="reference internal" href="#objectnat.get_stepped_graph_coverage" title="objectnat.get_stepped_graph_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_stepped_graph_coverage()</span></code></a> поясами по 3 минуты и <a class="reference internal" href="#objectnat.get_coverage_raster" title="objectnat.get_coverage_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_coverage_raster()</span></code></a> со зданиями и водой. Белые линии — границы зон.</span><a class="headerlink" href="#id3" title="Ссылка на это изображение">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="limitations">
+<h2>Ограничения<a class="headerlink" href="#limitations" title="Ссылка на этот заголовок">#</a></h2>
+<ul class="simple">
+<li><p>Каждое место относится к одному сервису — с наименьшей сетевой стоимостью; вместимость не учитывается. Для распределения спроса с учётом вместимости используйте <a class="reference internal" href="provision.html"><span class="doc">Обеспеченность сервисами</span></a>.</p></li>
+<li><p>Границы зон между узлами сети задаются ячейками Вороного и буферами остаточного расстояния, а не планировкой улиц; их точность зависит от плотности узлов графа.</p></li>
+<li><p><a class="reference internal" href="#objectnat.get_radius_coverage" title="objectnat.get_radius_coverage"><code class="xref py py-func docutils literal notranslate"><span class="pre">objectnat.get_radius_coverage()</span></code></a> не учитывает сеть и барьеры, например реки или железные дороги.</p></li>
+</ul>
+</section>
+<section id="example-notebook">
+<h2>Пример в ноутбуке<a class="headerlink" href="#example-notebook" title="Ссылка на этот заголовок">#</a></h2>
+<p><a class="reference internal" href="examples/coverage.html"><span class="doc">Зоны покрытия</span></a></p>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Наверх</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="isochrones.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Назад</span><div class="title">Изохроны</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="timetable.html">
+      <div class="page-info">
+        <span>Далее</span>
+        <div class="title">Расписания</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Donny</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/IDUclub/ObjectNat" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=5d02db2b"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=cd1d70c9"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script>
+      <script src="../_static/lightbox.js?v=31747db2"></script></body>
+</html>
