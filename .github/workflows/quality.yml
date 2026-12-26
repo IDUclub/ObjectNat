@@ -78,6 +78,10 @@ jobs:
       - name: Check formatting
         run: make format-check
 
+      # The QGIS catalogue blocks a version of the plugin with any finding. Skipped: starting processes, see qgis-plugin.yml
+      - name: Security scan of the QGIS plugin
+        run: uvx 'bandit>=1.9,<2' -r qgis_plugin/objectnat_qgis --skip B404,B603
+
       - name: Run pylint
         run: make lint
 
