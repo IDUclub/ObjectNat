@@ -2,6 +2,33 @@
 
 <!-- version list -->
 
+## v4.0.0 (2026-12-26)
+
+### Features
+
+- One set of input rules, water spills, air pollution, raster vectorization, daylight and everyday
+  needs ([#39](https://github.com/IDUclub/ObjectNat/pull/39),
+  [`871d55b`](https://github.com/IDUclub/ObjectNat/commit/871d55b5cd7a359dedc448605f3054c0fad5a240))
+
+New methods: river discharge and spills, air pollution of roads, isolines and class polygons from
+  rasters, daylight at windows, everyday needs near every building, smooth rasters of isochrones and
+  coverage.
+
+All methods share one set of argument names and one set of input rules. The documentation has a new
+  theme, main page and grouped menu. New versions of the QGIS plugin go to the QGIS catalogue after
+  a release.
+
+BREAKING CHANGE: arguments have the same names in every function, building heights follow one rule,
+  and some defaults changed. The old names work with a warning until 5.0; see
+  https://iduclub.github.io/ObjectNat/upgrading.html
+
+### Breaking Changes
+
+- Arguments have the same names in every function, building heights follow one rule, and some
+  defaults changed. The old names work with a warning until 5.0; see
+  https://iduclub.github.io/ObjectNat/upgrading.html
+
+
 ## v3.7.0 (2026-12-24)
 
 ### Documentation
