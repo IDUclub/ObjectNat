@@ -22,9 +22,10 @@ drag and drop).
 
 ## Installation
 
-1. In QGIS 3.34 or newer, QGIS 4 included, open *Plugins → Manage and Install Plugins*, turn on *Show also experimental
-   plugins* in the settings and install [ObjectNat](https://plugins.qgis.org/plugins/objectnat_qgis/). The Python of QGIS must be
-   3.11 or newer; the Windows installers have 3.12. To install from source, build the archive with
+1. In QGIS 3.34 or newer, QGIS 4 included, open *Plugins → Manage and Install Plugins* and install
+   [ObjectNat](https://plugins.qgis.org/plugins/objectnat_qgis/). Versions before 0.3.1 are marked as experimental: to see
+   them, turn on *Show also experimental plugins* in the settings. The Python of QGIS must be 3.11 or newer; the Windows
+   installers have 3.12. To install from source, build the archive with
    `python qgis_plugin/package.py` and choose *Install from ZIP*.
 2. Open *Processing → Toolbox → ObjectNat* and run *Install or update ObjectNat* once. It downloads about 150 MB
    from PyPI.
@@ -64,8 +65,9 @@ Try a tool without the interface: `qgis_process run objectnat:insolation -- BUIL
 
 Raise `version` in `metadata.txt` and add a line to `changelog`. After the next release of the library the workflow
 `.github/workflows/qgis-plugin.yml` builds the plugin from the release tag, once PyPI has that release, and sends it to
-the QGIS catalogue, where it waits for approval. A run by hand on `master` does the same for the newest release, so a
-change of the plugin alone also needs a release. It needs the repository secret `QGIS_PLUGIN_TOKEN`, a token from
+the QGIS catalogue, where it waits for approval. A run by hand on `master` does the same for the newest release. A change
+of the plugin alone needs no release: run the workflow by hand with `from_master`, if the plugin works with the ObjectNat
+already on PyPI. It needs the repository secret `QGIS_PLUGIN_TOKEN`, a token from
 the [page of the plugin](https://plugins.qgis.org/plugins/objectnat_qgis/tokens/).
 
 ## License
