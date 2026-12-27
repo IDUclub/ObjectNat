@@ -2,7 +2,8 @@ name: QGIS plugin
 
 # Sends a new version of the plugin to https://plugins.qgis.org after a release. The plugin is built from the newest
 # release tag and only when PyPI has that release, because the plugin installs ObjectNat from there: the workflow
-# "Release" also succeeds when it publishes nothing. The version is the one in metadata.txt: nothing happens while the
+# "Release" also succeeds when it publishes nothing. A run by hand with "from_master" sends a change of the plugin alone,
+# without a release: only for a plugin that works with the ObjectNat already on PyPI. The version is the one in metadata.txt: nothing happens while the
 # catalogue has it.
 # Needs the secret QGIS_PLUGIN_TOKEN, created on https://plugins.qgis.org/plugins/objectnat_qgis/tokens/.
 
@@ -14,6 +15,10 @@ on:
     inputs:
       replace:
         description: Send the version again when the catalogue has it but has not approved it (for example, blocked it)
+        type: boolean
+        default: false
+      from_master:
+        description: Build the plugin from master instead of the newest release (it must work with ObjectNat from PyPI)
         type: boolean
         default: false
 
@@ -42,6 +47,7 @@ jobs:
           persist-credentials: false
 
       - name: Switch to the newest release on PyPI
+        if: ${{ !inputs.from_master }}
         run: |
           tag="$(git for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' 'refs/tags/v*')"
           test -n "$tag"

@@ -65,8 +65,9 @@ Try a tool without the interface: `qgis_process run objectnat:insolation -- BUIL
 
 Raise `version` in `metadata.txt` and add a line to `changelog`. After the next release of the library the workflow
 `.github/workflows/qgis-plugin.yml` builds the plugin from the release tag, once PyPI has that release, and sends it to
-the QGIS catalogue, where it waits for approval. A run by hand on `master` does the same for the newest release, so a
-change of the plugin alone also needs a release. It needs the repository secret `QGIS_PLUGIN_TOKEN`, a token from
+the QGIS catalogue, where it waits for approval. A run by hand on `master` does the same for the newest release. A change
+of the plugin alone needs no release: run the workflow by hand with `from_master`, if the plugin works with the ObjectNat
+already on PyPI. It needs the repository secret `QGIS_PLUGIN_TOKEN`, a token from
 the [page of the plugin](https://plugins.qgis.org/plugins/objectnat_qgis/tokens/).
 
 ## License
