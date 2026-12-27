@@ -22,9 +22,10 @@ drag and drop).
 
 ## Installation
 
-1. In QGIS 3.34 or newer, QGIS 4 included, open *Plugins → Manage and Install Plugins*, turn on *Show also experimental
-   plugins* in the settings and install [ObjectNat](https://plugins.qgis.org/plugins/objectnat_qgis/). The Python of QGIS must be
-   3.11 or newer; the Windows installers have 3.12. To install from source, build the archive with
+1. In QGIS 3.34 or newer, QGIS 4 included, open *Plugins → Manage and Install Plugins* and install
+   [ObjectNat](https://plugins.qgis.org/plugins/objectnat_qgis/). Versions before 0.3.1 are marked as experimental: to see
+   them, turn on *Show also experimental plugins* in the settings. The Python of QGIS must be 3.11 or newer; the Windows
+   installers have 3.12. To install from source, build the archive with
    `python qgis_plugin/package.py` and choose *Install from ZIP*.
 2. Open *Processing → Toolbox → ObjectNat* and run *Install or update ObjectNat* once. It downloads about 150 MB
    from PyPI.

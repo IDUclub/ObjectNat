@@ -220,8 +220,8 @@ QGIS
 
 The `ObjectNat plugin <https://plugins.qgis.org/plugins/objectnat_qgis/>`__ adds isochrones, coverage zones, provision, visibility,
 noise, sunlight and centre lines to the Processing toolbox of QGIS 3.34 or newer, QGIS 4 included. No code is needed, the
-interface is in English and Russian. The catalogue marks the plugin as experimental: turn on *Show also experimental
-plugins* in the settings of the plugin manager. More in the `description of the plugin <https://github.com/IDUclub/ObjectNat/blob/master/qgis_plugin/README.md>`__.
+interface is in English and Russian. If the plugin manager does not find it, turn on *Show also experimental plugins* in
+its settings: versions before 0.3.1 are marked so. More in the `description of the plugin <https://github.com/IDUclub/ObjectNat/blob/master/qgis_plugin/README.md>`__.
 
 ----
 
