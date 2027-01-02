@@ -60,6 +60,44 @@ pub struct Source {
     pub reflection_reach: f64,
     /// Wavelength at the characteristic frequency, metres.
     pub wavelength: f64,
+    /// Longest way around corners that can still be heard, metres; see `bend_reach`.
+    pub bend_reach: f64,
+    /// Which receivers this source is for.
+    pub ring: Ring,
+}
+
+/// Receivers a source is for when a long street is heard as few large samples from afar and as many small ones
+/// from close by: those at least `near` from it and closer than `upper.1` to the larger sample `upper.0` it is a
+/// part of. `far` is the distance beyond which there are none.
+#[derive(Clone, Copy, Debug)]
+pub struct Ring {
+    pub near: f64,
+    pub far: f64,
+    pub upper: Option<(Pt, f64)>,
+    /// How many of the smallest samples the source stands for: what is too quiet to follow is so for each of them.
+    pub count: f64,
+}
+
+impl Ring {
+    pub const ALL: Ring = Ring {
+        near: 0.0,
+        far: f64::INFINITY,
+        upper: None,
+        count: 1.0,
+    };
+}
+
+impl Source {
+    /// Whether the source is for the receiver `r`, `length` metres away.
+    #[inline]
+    pub(crate) fn is_for(&self, r: Pt, length: f64) -> bool {
+        length >= self.ring.near && self.ring.upper.is_none_or(|(at, near)| dist(at, r) < near)
+    }
+
+    /// Distance to the farthest receivers.
+    fn range(&self) -> f64 {
+        self.max_dist.min(self.ring.far)
+    }
 }
 
 /// A vertical edge sound bends around: in plan, a convex corner of an obstacle outline or the end of
@@ -283,10 +321,37 @@ pub(crate) fn point_segment_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     dist(p, [a[0] + t * ab[0], a[1] + t * ab[1]])
 }
 
+/// How long a way around corners may be before less than `floor` of its energy is left: it loses spreading and air
+/// absorption over its length and at least the attenuation at the shadow boundary.
+pub fn bend_reach(level_db: f64, air_db_per_m: f64, floor: f64) -> f64 {
+    let left = 10f64.powf(level_db / 10.0) * SHADOW_BOUNDARY_FACTOR / floor;
+    if left.is_nan() || left.is_infinite() {
+        return f64::INFINITY;
+    }
+    let (mut low, mut high) = (0.0, left.sqrt().max(1.0));
+    for _ in 0..60 {
+        let d = 0.5 * (low + high);
+        if left / (d * d) * (-DB_TO_NEPER * air_db_per_m * d).exp() > 1.0 {
+            low = d;
+        } else {
+            high = d;
+        }
+    }
+    // the view from a corner is a polygon a little inside its circle
+    1.01 * high
+}
+
+/// How much longer than the distance to the farthest receivers a way around corners may be: a factor and metres.
+const DETOUR: f64 = 1.2;
+const DETOUR_M: f64 = 50.0;
+
 /// Reach of the diffraction paths of a source.
 #[inline]
 fn secondary_reach(src: &Source) -> f64 {
-    src.reflection_reach.min(src.max_dist)
+    src.reflection_reach
+        .min(src.max_dist)
+        .min(src.bend_reach)
+        .min(DETOUR * src.ring.far + DETOUR_M)
 }
 
 /// How the sound of an emitter gets to a receiver.
@@ -390,7 +455,10 @@ struct Sight {
     side: f64,
 }
 
+/// Receivers along the side of a tile ...
 const TILE: usize = 32;
+/// ... and its largest side, metres: on coarse grids the emitters of a large tile are far from most of its receivers.
+const TILE_M: f64 = 200.0;
 
 /// Determines which extent cells can reach the required open-field energy.
 /// Returns 2 where the original sum is needed to resolve rounding at the threshold.
@@ -455,29 +523,38 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
     let emitters = build_emitters(input, &source_inside);
 
     // register emitters in receiver tiles
-    let ntx = g.nx.div_ceil(TILE);
-    let nty = g.ny.div_ceil(TILE);
+    let tile = ((TILE_M / g.step) as usize).clamp(4, TILE);
+    let ntx = g.nx.div_ceil(tile);
+    let nty = g.ny.div_ceil(tile);
     let mut tiles: Vec<Vec<u32>> = vec![Vec::new(); ntx * nty];
     for (k, e) in emitters.iter().enumerate() {
-        let i0 = (((e.bbox[0] - g.x0) / g.step).floor().max(0.0) as usize) / TILE;
-        let j0 = (((e.bbox[1] - g.y0) / g.step).floor().max(0.0) as usize) / TILE;
-        let i1 = ((((e.bbox[2] - g.x0) / g.step).ceil().max(0.0) as usize) / TILE)
+        let i0 = (((e.bbox[0] - g.x0) / g.step).floor().max(0.0) as usize) / tile;
+        let j0 = (((e.bbox[1] - g.y0) / g.step).floor().max(0.0) as usize) / tile;
+        let i1 = ((((e.bbox[2] - g.x0) / g.step).ceil().max(0.0) as usize) / tile)
             .min(ntx.saturating_sub(1));
-        let j1 = ((((e.bbox[3] - g.y0) / g.step).ceil().max(0.0) as usize) / TILE)
+        let j1 = ((((e.bbox[3] - g.y0) / g.step).ceil().max(0.0) as usize) / tile)
             .min(nty.saturating_sub(1));
         if e.bbox[2] < g.x0 || e.bbox[3] < g.y0 || i0 >= ntx || j0 >= nty {
             continue;
         }
+        let ring = input.sources[e.source].ring;
         for tj in j0..=j1 {
             for ti in i0..=i1 {
+                if ring.far.is_finite() || ring.near > 0.0 {
+                    // the same answer for all the emitters of a source
+                    let (near, far) = tile_distances(&g, tile, [ti, tj], e.origin);
+                    if near > ring.far || far < ring.near {
+                        continue;
+                    }
+                }
                 tiles[tj * ntx + ti].push(k as u32);
             }
         }
     }
     let direct: Vec<Vec<u32>> = tiles
         .iter()
-        .map(|tile| {
-            tile.iter()
+        .map(|ids| {
+            ids.iter()
                 .copied()
                 .filter(|&k| matches!(emitters[k as usize].path, Path::Direct(_)))
                 .collect()
@@ -491,9 +568,9 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
     let tile_results: Vec<Vec<(usize, f64)>> = (0..ntx * nty)
         .into_par_iter()
         .filter(|&t| {
-            let (i, j) = (t % ntx * TILE, t / ntx * TILE);
+            let (i, j) = (t % ntx * tile, t / ntx * tile);
             let low = [g.x0 + i as f64 * g.step, g.y0 + j as f64 * g.step];
-            let size = (TILE - 1) as f64 * g.step;
+            let size = (tile - 1) as f64 * g.step;
             let near = |p: Pt| {
                 [
                     p[0].clamp(low[0], low[0] + size),
@@ -519,8 +596,8 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
             |(scratch, free, later, shared), t| {
                 let (ti, tj) = (t % ntx, t / ntx);
                 let mut out = Vec::new();
-                for j in tj * TILE..((tj + 1) * TILE).min(g.ny) {
-                    for i in ti * TILE..((ti + 1) * TILE).min(g.nx) {
+                for j in tj * tile..((tj + 1) * tile).min(g.ny) {
+                    for i in ti * tile..((ti + 1) * tile).min(g.nx) {
                         let idx = j * g.nx + i;
                         if !input.active[idx] {
                             continue;
@@ -530,8 +607,13 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
                         let mut most = 0.0;
                         for &k in &direct[t] {
                             let emitter = &emitters[k as usize];
-                            let length = dist(emitter.origin, r);
-                            let energy = open_energy(input, emitter, length);
+                            let mut length = dist(emitter.origin, r);
+                            let mut energy = 0.0;
+                            if input.sources[emitter.source].is_for(r, length) {
+                                energy = open_energy(input, emitter, length);
+                            } else {
+                                length = f64::INFINITY;
+                            }
                             most += energy;
                             free.push(FreePath {
                                 length,
@@ -619,6 +701,9 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
         )
         .collect();
 
+    // the reflections need the memory
+    drop((emitters, tiles, direct));
+
     let mut energy = vec![0.0; g.nx * g.ny];
     let mut wanted = vec![false; g.nx * g.ny];
     for (idx, e) in tile_results.into_iter().flatten() {
@@ -632,7 +717,52 @@ pub fn receiver_energy(input: &NoiseInput) -> Vec<f64> {
     energy
 }
 
+/// Distances from `p` to the nearest and to the farthest receiver a tile may have.
+fn tile_distances(g: &GridSpec, tile: usize, at: [usize; 2], p: Pt) -> (f64, f64) {
+    let size = (tile - 1) as f64 * g.step;
+    let low = [
+        g.x0 + (at[0] * tile) as f64 * g.step,
+        g.y0 + (at[1] * tile) as f64 * g.step,
+    ];
+    let gap = |k: usize| (low[k] - p[k]).max(p[k] - low[k] - size).max(0.0);
+    let span = |k: usize| (p[k] - low[k]).abs().max((low[k] + size - p[k]).abs());
+    (gap(0).hypot(gap(1)), span(0).hypot(span(1)))
+}
+
+/// Numbers of active receivers in all rows and columns before `(i, j)`, to see quickly whether a box has any.
+struct Counts {
+    grid: GridSpec,
+    before: Vec<u32>,
+}
+
+impl Counts {
+    fn new(input: &NoiseInput) -> Counts {
+        let g = input.grid;
+        let mut before = vec![0u32; (g.nx + 1) * (g.ny + 1)];
+        for j in 0..g.ny {
+            let mut row = 0;
+            for i in 0..g.nx {
+                row += u32::from(input.active[j * g.nx + i]);
+                before[(j + 1) * (g.nx + 1) + i + 1] = before[j * (g.nx + 1) + i + 1] + row;
+            }
+        }
+        Counts { grid: g, before }
+    }
+
+    /// Whether any active receiver lies in the box, or less than a step outside it.
+    fn any_in(&self, b: [f64; 4]) -> bool {
+        let g = self.grid;
+        let from = |v: f64, n: usize| ((v / g.step).floor().max(0.0) as usize).min(n);
+        let to = |v: f64, n: usize| ((v / g.step).ceil() + 1.0).clamp(0.0, n as f64) as usize;
+        let (i0, j0) = (from(b[0] - g.x0, g.nx), from(b[1] - g.y0, g.ny));
+        let (i1, j1) = (to(b[2] - g.x0, g.nx), to(b[3] - g.y0, g.ny));
+        let at = |i: usize, j: usize| u64::from(self.before[j * (g.nx + 1) + i]);
+        i0 < i1 && j0 < j1 && at(i1, j1) + at(i0, j0) > at(i0, j1) + at(i1, j0)
+    }
+}
+
 fn build_emitters(input: &NoiseInput, source_inside: &[bool]) -> Vec<Emitter> {
+    let counts = Counts::new(input);
     let corner_index = corner_grid(input.corners);
     // 1. per source: the direct path and the corners at the edges of what it sees
     let per_source: Vec<SourcePaths> = input
@@ -679,14 +809,18 @@ fn build_emitters(input: &NoiseInput, source_inside: &[bool]) -> Vec<Emitter> {
                     s,
                     sight,
                     &corner_stars,
+                    &counts,
                     crossings,
                     source_inside[s],
                 ));
             }
+            out.shrink_to_fit();
             out
         })
         .collect();
-    per_source.into_iter().flatten().collect()
+    let mut emitters = Vec::with_capacity(per_source.iter().map(Vec::len).sum());
+    emitters.extend(per_source.into_iter().flatten());
+    emitters
 }
 
 fn source_paths(
@@ -696,15 +830,16 @@ fn source_paths(
     src: &Source,
     sc: &mut Scratch,
 ) -> SourcePaths {
-    let r = src.max_dist;
-    let runs = if r > 0.0 {
-        input.walls.visible_runs(src.at, r, 64, sc)
+    let r = src.range();
+    let sight = r.max(secondary_reach(src));
+    let runs = if sight > 0.0 {
+        input.walls.visible_runs(src.at, sight, 64, sc)
     } else {
         None
     };
     let star = runs
         .as_ref()
-        .and_then(|runs| Star::new(src.at, runs.ring(r)))
+        .and_then(|runs| Star::new(src.at, runs.ring(sight)))
         .map(Arc::new);
     let power = 10f64.powf(src.level_db / 10.0);
     let mut out = vec![Emitter {
@@ -830,6 +965,7 @@ fn diffraction_emitter(
     s: usize,
     sight: &Sight,
     corner_stars: &[Option<Arc<Star>>],
+    counts: &Counts,
     crossings: &mut Vec<f64>,
     inside: bool,
 ) -> Option<Emitter> {
@@ -884,7 +1020,21 @@ fn diffraction_emitter(
         }
         roofs.ground_profile(sight.from, corner, sight.to_corner - face, &mut ground);
     }
-    let reach = secondary_reach(src);
+    let reach = secondary_reach(src).min(src.ring.far);
+    let bbox = [
+        bbox[0].max(src.at[0] - reach),
+        bbox[1].max(src.at[1] - reach),
+        bbox[2].min(src.at[0] + reach),
+        bbox[3].min(src.at[1] + reach),
+    ];
+    let farthest = |k: usize| {
+        (src.at[k] - bbox[k])
+            .abs()
+            .max((bbox[k + 2] - src.at[k]).abs())
+    };
+    if farthest(0).hypot(farthest(1)) < src.ring.near || !counts.any_in(bbox) {
+        return None;
+    }
     Some(Emitter {
         source: s,
         power: 10f64.powf(src.level_db / 10.0),
@@ -902,12 +1052,7 @@ fn diffraction_emitter(
             first_star,
             ground,
         })),
-        bbox: [
-            bbox[0].max(src.at[0] - reach),
-            bbox[1].max(src.at[1] - reach),
-            bbox[2].min(src.at[0] + reach),
-            bbox[3].min(src.at[1] + reach),
-        ],
+        bbox,
     })
 }
 
@@ -1014,11 +1159,12 @@ fn over_the_roofs(
             break;
         }
         left -= w.most;
-        if w.most < input.floor_energy {
-            continue;
-        }
         let e = &emitters[w.emitter as usize];
         let src = &input.sources[e.source];
+        let floor = input.floor_energy * src.ring.count;
+        if w.most < floor {
+            continue;
+        }
         let open = open_field(input, e, r);
         // samples of a street seen in nearly the same direction from nearly the same distance share a way
         let slot = shared.place(e.origin, r);
@@ -1027,7 +1173,7 @@ fn over_the_roofs(
             continue;
         }
         let mut factor = roof_factor(input, src, r);
-        let veg = if open * factor < input.floor_energy {
+        let veg = if open * factor < floor {
             0.0
         } else {
             vegetation_from(input, src, src.at, r, source_inside[e.source], crossings)
@@ -1104,7 +1250,8 @@ fn path_energy(
         return 0.0;
     }
     let mut energy = open.energy;
-    if energy < input.floor_energy {
+    let floor = input.floor_energy * src.ring.count;
+    if energy < floor {
         return 0.0;
     }
     let arrives = match &e.path {
@@ -1125,7 +1272,7 @@ fn path_energy(
                     &[],
                     length,
                 );
-                if energy < input.floor_energy {
+                if energy < floor {
                     return 0.0;
                 }
             }
@@ -1145,7 +1292,7 @@ fn path_energy(
         // see `over_the_roofs`
         Path::Roofs(_) => 0.0,
         Path::Diffraction(edge) => {
-            if energy * SHADOW_BOUNDARY_FACTOR < input.floor_energy {
+            if energy * SHADOW_BOUNDARY_FACTOR < floor {
                 return 0.0;
             }
             // in the obstacle's shadow, seen from the corner but not from the source (nor from the
@@ -1176,7 +1323,7 @@ fn path_energy(
                 energy *=
                     section_factor(input, src.wavelength, ends, &[], &scratch.ground, &[], way);
             }
-            if energy < input.floor_energy {
+            if energy < floor {
                 return 0.0;
             }
             let veg = edge.veg_db
@@ -1462,6 +1609,8 @@ mod tests {
             max_dist: 70.0,
             reflection_reach: 70.0,
             wavelength: 0.343,
+            bend_reach: f64::INFINITY,
+            ring: Ring::ALL,
         };
         let input = NoiseInput {
             walls: &obstacles,

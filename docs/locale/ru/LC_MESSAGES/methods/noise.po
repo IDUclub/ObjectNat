@@ -139,8 +139,61 @@ msgstr "Уровни ниже ``target_noise_db`` отбрасываются, о
 # | the roofs. For large road networks use a coarser ``grid_step`` or
 # | ``source_spacing``, or :func:`objectnat.calculate_simplified_noise_frame`
 # | for a first estimate."
-msgid "Computation time is proportional to the number of receivers times the number of point sources and line samples within reach. Every further reflection makes the calculation longer. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``cell_size`` or ``source_spacing``, a ``territory`` or a higher ``target_noise_db``."
-msgstr "Время расчёта пропорционально числу приёмников, умноженному на число точечных источников и точек линий в пределах досягаемости. Каждое следующее отражение удлиняет расчёт. Со звуком через крыши расчёт идёт примерно в два-три раза дольше; точки дорог, которые приёмник видит почти в одном направлении (1°) и почти на одном расстоянии (3 %), используют один общий путь через крыши. Для больших дорожных сетей используйте более крупный ``cell_size`` или ``source_spacing``, ограничьте расчёт аргументом ``territory`` или поднимите ``target_noise_db``."
+msgid "Computation time is proportional to the number of receivers times the number of point sources and line samples within reach. Every further reflection makes the calculation longer. Sound over the roofs takes about two to three times as long; samples of roads that a receiver sees in almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use ``tolerance_db``, a coarser ``cell_size``, a ``territory`` or a higher ``target_noise_db``."
+msgstr "Время расчёта пропорционально числу приёмников, умноженному на число точечных источников и точек линий в пределах досягаемости. Каждое следующее отражение удлиняет расчёт. Со звуком через крыши расчёт идёт примерно в два-три раза дольше; точки дорог, которые приёмник видит почти в одном направлении (1°) и почти на одном расстоянии (3 %), используют один общий путь через крыши. Для больших дорожных сетей задайте ``tolerance_db``, возьмите более крупный ``cell_size``, ограничьте расчёт аргументом ``territory`` или поднимите ``target_noise_db``."
+
+#, python-format
+msgid "With ``tolerance_db`` above 0 a long street is heard as fewer and larger samples from far away and as samples every ``source_spacing`` metres from close by. Every receiver still hears every metre of the street once, so the levels do not shift on the whole; they differ where a house hides the middle of a large sample but not all of it. More than 90 % of the receivers stay within the tolerance, and single quiet places behind buildings can differ by a few dB. The default, 0, calculates every sample."
+msgstr "Если ``tolerance_db`` больше 0, длинная улица издалека слышна как несколько крупных точек, а вблизи как точки через каждые ``source_spacing`` метров. Каждый приёмник по-прежнему слышит каждый метр улицы ровно один раз, поэтому в целом уровни не смещаются. Отличия появляются там, где дом закрывает середину крупной точки, но не весь её участок. Больше 90 % приёмников остаются в пределах допуска, а в отдельных тихих местах за зданиями разница может достигать нескольких дБ. При значении по умолчанию, 0, считается каждая точка."
+
+msgid "A town of 32 km² with 205 km of roads and 14 000 buildings: receivers every 33 m, one reflection, diffraction, 4 threads"
+msgstr "Город площадью 32 км², 205 км дорог и 14 000 зданий: приёмники через 33 м, одно отражение, дифракция, 4 потока"
+
+msgid "``tolerance_db``"
+msgstr "``tolerance_db``"
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Memory"
+msgstr "Память"
+
+#, python-format
+msgid "95 % of the receivers differ by less than"
+msgstr "95 % приёмников отличаются меньше чем на"
+
+msgid "0"
+msgstr "0"
+
+msgid "141 s"
+msgstr "141 с"
+
+msgid "4.5 GB"
+msgstr "4,5 ГБ"
+
+msgid "0.5"
+msgstr "0,5"
+
+msgid "58 s"
+msgstr "58 с"
+
+msgid "2.5 GB"
+msgstr "2,5 ГБ"
+
+msgid "0.3 dB"
+msgstr "0,3 дБ"
+
+msgid "1"
+msgstr "1"
+
+msgid "38 s"
+msgstr "38 с"
+
+msgid "2.3 GB"
+msgstr "2,3 ГБ"
+
+msgid "0.5 dB"
+msgstr "0,5 дБ"
 
 msgid "Simulate noise from point, line and polygon sources on a regular grid of receivers."
 msgstr "Моделирует шум от точечных, линейных и площадных источников на регулярной сетке приёмников."
@@ -258,6 +311,10 @@ msgstr "Шаг точек вдоль линейных и площадных ис
 
 msgid "Radius in metres cut out of an obstacle or tree that contains a source."
 msgstr "Радиус в метрах, вырезаемый из препятствия или дерева, внутри которого находится источник."
+
+#, python-format
+msgid "How much the levels may differ from the exact calculation, dB. 0 (default) is exact. With a tolerance far parts of lines and outlines are heard as fewer and larger samples, and only close to a receiver every ``source_spacing`` metres: for a whole city 0.5 is more than twice as fast and takes half the memory. More than 90 % of the receivers stay within the tolerance; single quiet places behind buildings can differ by a few dB. Point sources are never joined."
+msgstr "Насколько уровни могут отличаться от точного расчёта, дБ. 0 (по умолчанию) означает точный расчёт. С допуском далёкие участки линий и контуров слышны как менее частые и более крупные точки, и только рядом с приёмником точки идут через каждые ``source_spacing`` метров: для целого города значение 0,5 ускоряет расчёт больше чем вдвое и вдвое сокращает память. Больше 90 % приёмников остаются в пределах допуска; в отдельных тихих местах за зданиями разница может достигать нескольких дБ. Точечные источники никогда не объединяются."
 
 msgid "``\"zones\"`` (default) for the level bands, ``\"receivers\"`` for the receiver points with their exact levels only (no band polygons are built), ``\"both\"`` for the tuple ``(bands, receivers)``."
 msgstr "``\"zones\"`` (по умолчанию) — полосы уровня, ``\"receivers\"`` — только точки приёмников с точными уровнями (полигоны полос не строятся), ``\"both\"`` — кортеж ``(bands, receivers)``."

@@ -1,5 +1,6 @@
 import geopandas as gpd
 import numpy as np
+import pandas as pd
 import pytest
 from geopandas.testing import assert_geodataframe_equal
 from scipy.optimize import brentq
@@ -244,3 +245,74 @@ def test_air_absorption_against_tabulated_and_interpolated_rates(temperature, fr
         output="receivers",
     )
     assert _level_at(receivers, 20, 0) == pytest.approx(90 - 20 * np.log10(20) - 20 * rate, abs=1e-6)
+
+
+def _street_network():
+    lines = [LineString([(X0 + x, Y0 - 900), (X0 + x + 60, Y0 + 900)]) for x in (-700, -250, 300, 800)]
+    lines += [LineString([(X0 - 900, Y0 + y), (X0 + 900, Y0 + y + 40)]) for y in (-600, 150, 700)]
+    return gpd.GeoDataFrame({"source_noise_db": [88, 80, 80, 92, 80, 88, 80]}, geometry=lines, crs=CRS)
+
+
+def _joined(exact, other):
+    at = {
+        name: pd.MultiIndex.from_arrays([t.geometry.x.round(3), t.geometry.y.round(3)])
+        for name, t in (("exact", exact), ("other", other))
+    }
+    levels = pd.DataFrame(
+        {
+            "exact": pd.Series(exact["noise_level"].to_numpy(), at["exact"]),
+            "other": pd.Series(other["noise_level"].to_numpy(), at["other"]),
+        }
+    )
+    return levels
+
+
+@pytest.mark.parametrize("tolerance", [0.5, 1, 3])
+def test_every_metre_of_a_street_is_heard_once_with_a_tolerance(tolerance):
+    options = {"target_noise_db": 45, "cell_size": 20, "output": "receivers"}
+    levels = _joined(
+        simulate_noise_grid(_street_network(), **options),
+        simulate_noise_grid(_street_network(), tolerance_db=tolerance, **options),
+    )
+    # without obstacles nothing but the place of the samples changes
+    only_one = levels[levels.isna().any(axis=1)]
+    assert only_one.max().max() < 45 + tolerance  # at the lowest level reported
+    difference = (levels["exact"] - levels["other"]).abs()
+    x, y = (levels.index.get_level_values(k) for k in (0, 1))
+    among_streets = (abs(x - X0) < 900) & (abs(y - Y0) < 900)
+    assert difference[among_streets].max() < 0.1 * tolerance
+    # at the edge of hearing samples are left out one by one
+    assert difference.max() < tolerance
+
+
+@pytest.mark.parametrize("height", [None, 9.0])
+def test_levels_between_houses_stay_within_the_tolerance(height):
+    houses = [box(X0 + x, Y0 + y, X0 + x + 45, Y0 + y + 14) for x in range(-640, 700, 90) for y in range(-560, 680, 60)]
+    streets = _street_network()
+    houses = gpd.GeoDataFrame(geometry=houses, crs=CRS)
+    houses = houses[houses.distance(streets.union_all()) > 5]
+    options = {
+        "target_noise_db": 45,
+        "cell_size": 25,
+        "default_height": height,
+        "reflections": 1,
+        "territory": box(X0 - 500, Y0 - 500, X0 + 500, Y0 + 500),
+        "output": "receivers",
+    }
+    exact = simulate_noise_grid(streets, houses, **options)
+    fast = simulate_noise_grid(streets, houses, tolerance_db=0.5, **options)
+    difference = _joined(exact, fast).pipe(lambda t: t["other"] - t["exact"])
+    assert exact.attrs == fast.attrs
+    assert difference.notna().mean() > 0.99
+    assert (difference.abs() <= 0.5).mean() > 0.9
+    assert abs(difference.mean()) < 0.1
+
+
+def test_points_are_never_joined_and_a_negative_tolerance_is_refused():
+    points = _source((0, 0), (3, 0), (200, 40))
+    assert_geodataframe_equal(
+        simulate_noise_grid(points, cell_size=5.0, output="receivers"),
+        simulate_noise_grid(points, cell_size=5.0, output="receivers", tolerance_db=3),
+    )
+    with pytest.raises(ValueError, match="tolerance_db"):
+        simulate_noise_grid(points, tolerance_db=-1)

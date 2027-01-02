@@ -399,7 +399,10 @@ fn first_walls(
     src: &Source,
     sc: &mut Scratch,
 ) -> Vec<Start> {
-    let reach = src.reflection_reach;
+    // the walls that matter are near the source or near a receiver
+    let reach = src
+        .reflection_reach
+        .min(src.ring.far + input.reflection_max_dist);
     let source = s as u32;
     let rows = (0, input.grid.ny);
     if reach <= 0.0 {
@@ -416,7 +419,8 @@ fn first_walls(
         let w = &input.walls.segs[wall as usize];
         let d = point_segment_dist(src.at, w.a, w.b);
         d <= input.reflection_max_dist
-            || (d < reach && spread(src, power, d) >= scene.least_near(input, wall))
+            || (d < reach
+                && spread(src, power, d) >= src.ring.count * scene.least_near(input, wall))
     });
     let walls = Arc::new(walls);
     let start = |wall: u32, part: Option<(Pt, Pt)>| Start {
@@ -483,6 +487,10 @@ impl Tracer {
             f64::INFINITY,
             g.y0 + (to - 0.5) * g.step,
         ];
+        let limit = meet(
+            limit,
+            widen([src.at[0], src.at[1], src.at[0], src.at[1]], src.ring.far),
+        );
         self.chain.clear();
         self.follow(
             input,
@@ -534,7 +542,10 @@ impl Tracer {
         } else {
             scene.least_near(input, wall)
         };
-        if nearest >= reach || spread(src, power, nearest) < least || !scene.any_in(input, limit) {
+        if nearest >= reach
+            || spread(src, power, nearest) < src.ring.count * least
+            || !scene.any_in(input, limit)
+        {
             return;
         }
         let image = mirror(from, w.a, w.b);
@@ -619,8 +630,8 @@ impl Tracer {
                 let r = [g.x0 + i as f64 * g.step, y];
                 let length = dist(wedge.image, r);
                 let open = spread(src, power, length);
-                let least = input.floor_energy.max(FAINT * scene.known[idx]);
-                if open < least {
+                let least = src.ring.count * input.floor_energy.max(FAINT * scene.known[idx]);
+                if open < least || !src.is_for(r, dist(src.at, r)) {
                     continue;
                 }
                 let e = open * self.passes(input, src, r, length, least / open);
