@@ -933,6 +933,10 @@ const NOISE_VIEW: f64 = 60.0;
 ///         ``tops`` are then above the same zero, and required.
 ///     ground_gain: factor of the energy for the sound the ground reflects, 1 (none) to 2 (hard ground).
 ///     needed_db: receivers that cannot reach this level may be left out (``None``: compute all).
+///     rings: ``(n, 6)`` which receivers each source is for: the least and the largest distance to them, ``x, y`` of
+///         the larger sample the source is a part of and the distance from which that one takes over (``inf``:
+///         none), and how many of the smallest samples the source stands for (``None``: all sources for all
+///         receivers).
 ///
 /// Returns:
 ///     ``(ny, nx)`` float64 energy, ``sum(10 ** (L / 10))``; 0 where nothing arrives.
@@ -941,7 +945,7 @@ const NOISE_VIEW: f64 = 60.0;
     tree_segments, grid, active, reflection_n=2, reflection_max_dist=50.0, floor_db=0.0, n_threads=None,
     reflection_reach=None, corners=None, corner_links=None, wavelength=None,
     tops=None, source_height=0.5, receiver_height=1.5, ground_gain=1.0,
-    needed_db=None, terrain=None, terrain_grid=None))]
+    needed_db=None, terrain=None, terrain_grid=None, rings=None))]
 #[allow(clippy::too_many_arguments)]
 fn noise_grid_energy<'py>(
     py: Python<'py>,
@@ -971,6 +975,7 @@ fn noise_grid_energy<'py>(
     needed_db: Option<f64>,
     terrain: Option<PyReadonlyArray2<'py, f64>>,
     terrain_grid: Option<(f64, f64, f64, f64)>,
+    rings: Option<PyReadonlyArray2<'py, f64>>,
 ) -> PyResult<Bound<'py, PyArray2<f64>>> {
     let src = sources.as_array();
     let n = src.nrows();
@@ -1108,6 +1113,25 @@ fn noise_grid_energy<'py>(
             "wavelength must have one value per source",
         ));
     }
+    let rings = rings.as_ref().map(|r| r.as_array());
+    if rings
+        .as_ref()
+        .is_some_and(|r| r.nrows() != n || r.ncols() != 6)
+    {
+        return Err(PyValueError::new_err(
+            "rings must be (n, 6), one row per source",
+        ));
+    }
+    let ring = |k: usize| {
+        rings.as_ref().map_or(noise::Ring::ALL, |r| noise::Ring {
+            near: r[[k, 0]],
+            far: r[[k, 1]],
+            upper: r[[k, 4]]
+                .is_finite()
+                .then(|| ([r[[k, 2]], r[[k, 3]]], r[[k, 4]])),
+            count: r[[k, 5]],
+        })
+    };
     let sources: Vec<noise::Source> = (0..n)
         .map(|k| noise::Source {
             at: [src[[k, 0]], src[[k, 1]]],
@@ -1117,6 +1141,12 @@ fn noise_grid_energy<'py>(
             max_dist: reach[k],
             reflection_reach: image_reach[k],
             wavelength: lambda[k],
+            bend_reach: noise::bend_reach(
+                level[k],
+                air[k],
+                10f64.powf(floor_db / 10.0) * ring(k).count,
+            ),
+            ring: ring(k),
         })
         .collect();
     let typical = reach.iter().copied().fold(0.0, f64::max);

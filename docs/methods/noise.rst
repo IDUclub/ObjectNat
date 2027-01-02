@@ -87,8 +87,34 @@ Levels below ``target_noise_db`` are dropped, and the rest are grouped into band
 Computation time is proportional to the number of receivers times the number of point sources and line samples
 within reach. Every further reflection makes the calculation longer. Sound over the roofs
 takes about two to three times as long; samples of roads that a receiver sees in
-almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks use a coarser ``cell_size`` or ``source_spacing``,
-a ``territory`` or a higher ``target_noise_db``.
+almost the same direction (1°) at almost the same distance (3 %) share one way over the roofs. For large road networks
+use ``tolerance_db``, a coarser ``cell_size``, a ``territory`` or a higher ``target_noise_db``.
+
+With ``tolerance_db`` above 0 a long street is heard as fewer and larger samples from far away and as samples every
+``source_spacing`` metres from close by. Every receiver still hears every metre of the street once, so the levels do not
+shift on the whole; they differ where a house hides the middle of a large sample but not all of it. More than 90 % of the
+receivers stay within the tolerance, and single quiet places behind buildings can differ by a few dB. The default, 0,
+calculates every sample.
+
+.. list-table:: A town of 32 km² with 205 km of roads and 14 000 buildings: receivers every 33 m, one reflection, diffraction, 4 threads
+   :header-rows: 1
+
+   * - ``tolerance_db``
+     - Time
+     - Memory
+     - 95 % of the receivers differ by less than
+   * - 0
+     - 141 s
+     - 4.5 GB
+     - 0
+   * - 0.5
+     - 58 s
+     - 2.5 GB
+     - 0.3 dB
+   * - 1
+     - 38 s
+     - 2.3 GB
+     - 0.5 dB
 
 .. autofunction:: objectnat.simulate_noise_grid
 

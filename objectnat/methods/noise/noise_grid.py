@@ -37,6 +37,9 @@ FLOOR_MARGIN_DB = 10.0  # paths this far below the target can still add up above
 LINE_FLOOR_MARGIN_DB = 25.0  # many weak samples of a long line add up: keep more of them
 MANY_FLOOR_MARGIN_DB = 30.0  # the most for many point sources
 DIFFRACTION_SIMPLIFY = 0.5  # m: outline details smaller than this are no edges of their own
+# A tolerance of 1 dB joins samples seen from at least this many of their radii; the error falls about as fast as the
+# ratio grows.
+FAR_RATIO_DB = 20.0
 CORNER_OFFSET = 0.05  # m: what a corner sees is computed from this far outside it
 MIN_CORNER_SINE = 0.05  # an outline turning by less than about 3 degrees has no corner there
 
@@ -103,6 +106,7 @@ def simulate_noise_grid(
     cell_size: float = 2.0,
     source_spacing: float | None = None,
     source_clearance: float = 0,
+    tolerance_db: float = 0,
     output: Literal["zones", "receivers", "both"] = "zones",
     max_workers: int | None = None,
 ) -> gpd.GeoDataFrame | tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
@@ -201,6 +205,12 @@ def simulate_noise_grid(
             of it are joined into one.
         source_clearance:
             Radius in metres cut out of an obstacle or tree that contains a source.
+        tolerance_db:
+            How much the levels may differ from the exact calculation, dB. 0 (default) is exact. With a tolerance far
+            parts of lines and outlines are heard as fewer and larger samples, and only close to a receiver every
+            ``source_spacing`` metres: for a whole city 0.5 is more than twice as fast and takes half the memory. More
+            than 90 % of the receivers stay within the tolerance; single quiet places behind buildings can differ by a
+            few dB. Point sources are never joined.
         output:
             ``"zones"`` (default) for the level bands, ``"receivers"`` for the receiver points with their exact
             levels only (no band polygons are built), ``"both"`` for the tuple ``(bands, receivers)``.
@@ -231,6 +241,7 @@ def simulate_noise_grid(
         "cell_size": cell_size,
         "reflection_max_dist": reflection_max_dist,
         "source_clearance": source_clearance,
+        "tolerance_db": tolerance_db,
         "source_height": source_height,
         "receiver_height": receiver_height,
         "default_absorb_ratio": default_absorb_ratio,
@@ -259,6 +270,8 @@ def simulate_noise_grid(
     reflection_n = int(reflections) if obstacles is not None else 0
     if source_clearance < 0:
         raise ValueError("source_clearance must be non-negative.")
+    if tolerance_db < 0:
+        raise ValueError("tolerance_db must be non-negative.")
     if absorb_ratio_column is not None and obstacles is not None and absorb_ratio_column not in obstacles:
         raise ValueError(f"obstacles have no absorb_ratio_column {absorb_ratio_column!r}")
 
@@ -417,6 +430,16 @@ def simulate_noise_grid(
     if terrain_grid is not None:
         z, tx0, ty0, sx, sy = terrain_grid
         ground = {"terrain": z, "terrain_grid": (float(tx0 - x0), float(ty0 - y0), float(sx), float(sy))}
+    # a sample too quiet to follow on its own is not heard directly either
+    reach = np.minimum(reach, 1.01 * reflection_reach)
+    rings = None
+    if tolerance_db > 0 and not samples["is_point"].all():
+        values = {"level": levels, "air": air, "veg": veg, "freq": freqs, "reach": reach, "echo": reflection_reach}
+        merged, rings = _merge_far_samples(
+            {"xy": xy - shift, **values}, samples["is_point"], 2 * spacing, FAR_RATIO_DB / tolerance_db
+        )
+        xy = merged["xy"] + shift
+        levels, air, veg, freqs, reach, reflection_reach = (merged[name] for name in values)
     speed_of_sound = 331.3 + 0.606 * air_temperature  # m/s
     energy = noise_grid_energy(
         np.ascontiguousarray(xy - shift),
@@ -443,6 +466,7 @@ def simulate_noise_grid(
         source_height=float(source_height),
         receiver_height=float(receiver_height),
         ground_gain=float(10 ** (ground_db / 10)),
+        rings=rings,
         **ground,
     ).ravel()
 
@@ -633,6 +657,62 @@ def _join_samples(samples: dict, cell: float) -> dict:
         "owner": samples["owner"][line][first],
     }
     return {name: np.concatenate([values[~line], joined[name]]) for name, values in samples.items()}
+
+
+def _merge_far_samples(samples: dict, is_point: np.ndarray, cell: float, ratio: float) -> tuple[dict, np.ndarray]:
+    """
+    Adds larger samples of the lines for receivers far away: the samples of one frequency in a square as one, in
+    their middle and with their energy, for squares of ``cell`` metres, twice as large and so on. A sample is for
+    receivers at least ``ratio`` times its radius away for which the larger sample it is a part of is still too close,
+    so every receiver hears every metre of a street once.
+
+    Returns the samples with the larger ones behind the given ones, and the rows ``rings`` of ``noise_grid_energy``.
+    """
+    same = ["air", "veg", "freq"]  # equal for one frequency
+    largest = ["reach", "echo"]
+    added = [samples]
+    rings = np.tile([0.0, np.inf, 0.0, 0.0, np.inf, 1.0], (len(is_point), 1))
+    row = np.flatnonzero(~is_point)  # the samples to join next, as rows of all
+    now = {name: values[row] for name, values in samples.items()}
+    now["energy"] = now["loudest"] = 10 ** (now["level"] / 10)
+    now["radius"] = now["near"] = np.zeros(len(row))
+    key = np.floor((now["xy"] - samples["xy"].min(axis=0)) / cell).astype(np.int64)
+    while len(row):
+        _, first, group, size = np.unique(
+            np.column_stack([now["freq"], key]), axis=0, return_index=True, return_inverse=True, return_counts=True
+        )
+        group = group.ravel()
+        energy = np.bincount(group, now["energy"])
+        middle = np.column_stack([np.bincount(group, now["energy"] * now["xy"][:, k]) / energy for k in (0, 1)])
+        gap = np.hypot(*(now["xy"] - middle[group]).T)
+        top = {"xy": middle, "level": 10 * np.log10(energy), "energy": energy, **{k: now[k][first] for k in same}}
+        for name in ("radius", "near", "loudest", *largest):
+            top[name] = np.zeros(len(size))
+            np.maximum.at(top[name], group, now[name] + (gap if name in ("radius", "near") else 0.0))
+        # where a sample takes over, the larger ones it is a part of still do not, and its own parts could
+        top["near"] = np.maximum(top["near"], ratio * top["radius"])
+        joined = size > 1
+        made = joined & (top["near"] < top["reach"])
+
+        part = made[group]
+        near = top["near"][group[part]]
+        rings[row[part], 1:5] = np.column_stack([near + gap[part], middle[group[part]], near])
+        count = (energy / top["loudest"])[made]
+        row = np.where(made, len(rings) + np.cumsum(made) - 1, row[first])
+        rings = np.vstack([rings, np.tile([0.0, np.inf, 0.0, 0.0, np.inf, 1.0], (len(count), 1))])
+        rings[len(rings) - len(count) :, [0, 5]] = np.column_stack([top["near"][made], count])
+        added.append({name: top[name][made] for name in samples})
+
+        # a single sample goes on as it is, a square that would be too large for its reach does not
+        for name in ("xy", "level"):
+            top[name][~joined] = now[name][first][~joined]
+        keep = made | ~joined
+        row, key = row[keep], key[first][keep]
+        now = {name: values[keep] for name, values in top.items()}
+        if (key == 0).all() and len(np.unique(now["freq"])) == len(row):
+            break
+        key //= 2
+    return {name: np.concatenate([values[name] for values in added]) for name in samples}, rings
 
 
 def _audible_extent(
