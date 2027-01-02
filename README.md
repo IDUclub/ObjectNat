@@ -40,7 +40,7 @@
 | objectnat/methods/insolation/daylight.py              |       96 |        3 |       20 |        2 |     96% |159, 161-162 |
 | objectnat/methods/insolation/insolation.py            |      268 |       10 |       82 |       12 |     94% |167-\>173, 171-\>173, 183, 357, 405, 424, 426-427, 429, 465-\>471, 626, 629, 631 |
 | objectnat/methods/noise/\_\_init\_\_.py               |        2 |        0 |        0 |        0 |    100% |           |
-| objectnat/methods/noise/noise\_grid.py                |      374 |       29 |      140 |       23 |     89% |52, 63-\>65, 242, 244, 252, 261, 263, 269, 283, 326, 347-351, 379-\>383, 404, 508-\>514, 525-\>532, 539, 577, 592, 645, 654, 656, 662-669, 685, 686-\>682 |
+| objectnat/methods/noise/noise\_grid.py                |      424 |       29 |      152 |       24 |     90% |55, 66-\>68, 253, 255, 263, 272, 276, 282, 296, 339, 360-364, 392-\>396, 417, 532-\>538, 549-\>556, 563, 601, 616, 680-\>715, 725, 734, 736, 742-749, 765, 766-\>762 |
 | objectnat/methods/noise/noise\_init\_data.py          |        3 |        0 |        0 |        0 |    100% |           |
 | objectnat/methods/noise/noise\_reduce.py              |       64 |        4 |       24 |        5 |     90% |31-\>exit, 86, 89, 94, 96 |
 | objectnat/methods/noise/road\_noise.py                |       33 |        2 |       14 |        3 |     89% |64, 66-\>69, 75 |
@@ -74,7 +74,7 @@
 | objectnat/methods/water/\_graph.py                    |      150 |        9 |       18 |        2 |     91% |64-68, 119-122 |
 | objectnat/methods/water/network.py                    |      102 |        8 |       34 |        9 |     88% |58, 60, 144, 151, 181, 184, 188-\>195, 190, 193 |
 | objectnat/methods/water/spill.py                      |      115 |        5 |       24 |        5 |     93% |89, 91, 110, 238, 241 |
-| **TOTAL**                                             | **6919** |  **485** | **1858** |  **314** | **90%** |           |
+| **TOTAL**                                             | **6969** |  **485** | **1870** |  **315** | **90%** |           |
 
 
 ## Setup coverage badge
