@@ -2,6 +2,32 @@
 
 <!-- version list -->
 
+## v4.1.0 (2027-01-02)
+
+### Chores
+
+- **qgis**: Plugin 0.3.1 is no longer experimental and can be sent without a release
+  ([#41](https://github.com/IDUclub/ObjectNat/pull/41),
+  [`329a0e0`](https://github.com/IDUclub/ObjectNat/commit/329a0e06085361a7737c11c17f7d199fd1f6fd13))
+
+### Continuous Integration
+
+- Declare the reviewed process start to the QGIS catalogue and scan the plugin before a release
+  ([#40](https://github.com/IDUclub/ObjectNat/pull/40),
+  [`06fa826`](https://github.com/IDUclub/ObjectNat/commit/06fa826db0f99636c5a3bfe080d522bab2a8bafc))
+
+A run of the workflow by hand can send a blocked version of the plugin again.
+
+### Features
+
+- **noise**: Tolerance_db for noise of whole cities, and less work without it
+  ([#42](https://github.com/IDUclub/ObjectNat/pull/42),
+  [`fbf6c89`](https://github.com/IDUclub/ObjectNat/commit/fbf6c896efd829e4f61be4d0c969322444331714))
+
+With tolerance_db above 0 far parts of streets are heard as fewer and larger samples. Without it the
+  levels stay the same and the calculation does less work.
+
+
 ## v4.0.0 (2026-12-26)
 
 ### Features
